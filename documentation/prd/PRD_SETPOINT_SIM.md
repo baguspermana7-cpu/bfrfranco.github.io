@@ -1222,3 +1222,12 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
 - **Zoom controls (peer finding on the live page):** the absolute control group covered the panel title at 390 px and
   the tags and RUN pill at every width. Moved into the header row; phone header wraps (title, then tags + controls).
   Gate X6 (no cover, inside the panel, no tag in a column of words). Red on v3.117.7: 7.
+
+## C28. Fuel tank level marks (2026-11-29, v3.117.10)
+
+- **Why:** a cover scan of the nine Conventional pages, confirmed by a screenshot, showed the bulk tank marks under the
+  liquid, and the overfill line at 90 % under a label reading 95 %.
+- **Law:** a threshold drawn on a vessel sits at the level it names and comes from the registry or engine value that
+  writes its label (principle C1.2: a page never types a control number, positions included).
+- **Design:** no new element. `z-index: 1` on the marks; `bindThresholds()` sets `top = 100 − value %`.
+- **Gate:** `tools/test-conv-fuel-truth.mjs` F6 at 1440 and 390. Red on v3.117.9: 8.

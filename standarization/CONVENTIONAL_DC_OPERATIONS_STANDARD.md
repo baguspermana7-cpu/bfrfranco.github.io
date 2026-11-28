@@ -167,6 +167,9 @@ vendor-curve substitute for the 40 MW study.
   `LAL-DT-<set> LO` in the alarm list, below 25 % `LO-LO`. A genset or day-tank symbol opens the equipment modal on
   that set's inside (`js/conv/internals/genset.js`), navigator over the hall's sets. Open: the engine does not yet
   publish the run split (PRD §6.5) — the page states the rule it applies.
+  **Tank level marks (v3.117.10, law F6).** A level mark on a tank is drawn at the level it names: its position
+  comes from the same engine value as its label (`top = 100 − value %`), never from typed markup. Marks are drawn above
+  the liquid fill, so a mark below the surface stays readable.
 
 ### Water
 

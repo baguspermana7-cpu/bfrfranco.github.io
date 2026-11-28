@@ -295,6 +295,7 @@
             position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255,255,255,0.3);
             font-size: 0.62rem; padding-left: 3px;
             font-family: 'JetBrains Mono', monospace; pointer-events: none;
+            z-index: 1;   /* above the liquid: under it the marks were amber on amber (v3.117.10) */
         }
         .ust-mark::first-line { color: inherit; }
         .ust-mark {
@@ -701,7 +702,7 @@
     <script src="js/datahall-ai/alarm-query.js?v=20260920-4d06f77a" defer></script>
     <script src="js/conv-alarm-events.js?v=20260920-05aca3f2" defer></script>
     <script src="js/conv-alarm-workspace.js?v=20260920-a6e2efa0" defer></script>
-    <script src="js/rz-version.js?v=20261128-03e54af4" defer></script>
+    <script src="js/rz-version.js?v=20261128-19c9dd74" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -1538,11 +1539,12 @@
            alarm copy. Engine-published now, so the annotation and the alarm logic cannot
            disagree with each other. */
         function bindThresholds() {
-            var set = function (id, txt) { var e = $(id); if (e) e.textContent = txt; };
+            /* each line sits at its own percentage of the tank height (the overfill line was typed at 90 %) */
+            var set = function (id, pct, word) { var e = $(id); if (e) { e.textContent = pct + '% ' + word; e.style.top = (100 - pct) + '%'; } };
             if (!isNum(FUEL.level_overfill_pct)) return;
-            set('ust-mark-overfill', FUEL.level_overfill_pct + '% overfill');
-            set('ust-mark-low', FUEL.level_low_pct + '% low');
-            set('ust-mark-lowlow', FUEL.level_low_low_pct + '% low-low');
+            set('ust-mark-overfill', FUEL.level_overfill_pct, 'overfill');
+            set('ust-mark-low', FUEL.level_low_pct, 'low');
+            set('ust-mark-lowlow', FUEL.level_low_low_pct, 'low-low');
         }
 
         function bindBasisChip() {

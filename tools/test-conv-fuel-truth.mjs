@@ -418,6 +418,21 @@ for (const W of [1440, 390]) {
     }
     await pg.keyboard.press('Escape'); await sleep(150);
   }
+  /* F6 — the bulk tank's threshold marks: each line sits at its own percentage of the tank height, and is painted
+     above the liquid (a mark under the fill is amber on amber) */
+  { await pg.keyboard.press('Escape'); await sleep(150);
+    const tk = await pg.evaluate(() => { const T = document.querySelector('#tank-ust'), L = document.querySelector('#liq-ust'); if (!T || !L) return null;
+      const tr = T.getBoundingClientRect(), bt = parseFloat(getComputedStyle(T).borderTopWidth), bb = parseFloat(getComputedStyle(T).borderBottomWidth), top = tr.top + bt, h = tr.height - bt - bb;
+      const lz = parseInt(getComputedStyle(L).zIndex, 10) || 0;
+      return [...T.querySelectorAll('.ust-mark')].map((m) => { const r = m.getBoundingClientRect(), pct = parseFloat(m.textContent), z = parseInt(getComputedStyle(m).zIndex, 10);
+        return { txt: m.textContent.trim(), pct, at: 100 - (r.top - top) / h * 100, above: isFinite(z) && z > lz, inside: r.top >= tr.top - 0.5 && r.bottom <= tr.bottom + 0.5 }; }); });
+    if (!tk || tk.length !== 3) fail('F6', `${where}: bulk tank marks not found`);
+    else for (const m of tk) {
+      if (!isFinite(m.pct)) { fail('F6', `${where}: mark "${m.txt}" carries no percentage`); continue; }
+      if (Math.abs(m.at - m.pct) > 1.5) fail('F6', `${where}: mark "${m.txt}" is drawn at ${m.at.toFixed(1)} % of the tank height`);
+      if (!m.above) fail('F6', `${where}: mark "${m.txt}" is painted under the liquid`);
+      if (!m.inside) fail('F6', `${where}: mark "${m.txt}" leaves the tank`);
+    } }
   } catch (e) { fail('RUN', `${W}: the page could not be driven through the laws — ${String(e.message || e).slice(0, 160)}`); }
   const where2 = String(W);
   if (errs.length) fail('F5', `${where2}: ${errs.length} page errors — ${errs.slice(0, 3).join(' | ')}`);

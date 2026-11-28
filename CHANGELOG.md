@@ -11,6 +11,21 @@ release sections rather than semver.
 
 ---
 
+## v3.117.10 — 2026-11-29 — Fuel: bulk tank level marks readable and at their own level
+
+**The three level marks on the bulk tank (overfill, low, low-low) are drawn above the liquid and at the percentage they name**
+
+### Fixed
+- `fuel-system.html`: the marks were painted under the liquid fill, so a mark below the surface was amber text on
+  amber liquid. They now sit above the fill (`z-index: 1`).
+- `fuel-system.html`: the mark positions were typed in the markup (10 %, 40 %, 70 % from the top) while the labels came
+  from the engine, so the 95 % overfill line was drawn at 90 %. `bindThresholds()` now sets each line at
+  `100 − value` % of the tank height from the same engine value that writes its label.
+
+### Added
+- `tools/test-conv-fuel-truth.mjs` law F6 (1440 and 390): three marks in the tank, each within 1.5 % of its own
+  percentage of the tank's inner height, stacked above the liquid, inside the tank. Red on v3.117.9: 8 findings.
+
 ## v3.117.9 — 2026-11-29 — Conventional pages: no text under 8.5 px
 
 **The nine Conventional cockpit pages hold the 8.5 px floor for HTML text, as the DC AI page does since v3.117.6**
