@@ -11,6 +11,20 @@ release sections rather than semver.
 
 ---
 
+## v3.117.9 — 2026-11-29 — Conventional pages: no text under 8.5 px
+
+**The nine Conventional cockpit pages hold the 8.5 px floor for HTML text, as the DC AI page does since v3.117.6**
+
+### Fixed
+- `dc-conventional.html`: the six photo callout labels (PUE, IT LOAD, CHW, TEMP, FUEL, RH) were 8 px at desktop width; 9 px.
+- `fire-system.html`: two 8 px label rules (three visible spans at 1440); 9 px.
+- `cdu-mini-bms.html`: the parameter tile tag, basis and state lines were 8 to 8.3 px (39 texts on a 390 px phone); 9 px.
+
+### Added
+- Ship gate `tools/test-conv-text-floor.mjs` (CF1-CF3, 63 checks): nine pages at rest, 1440 and 390, visible HTML text
+  has a computed size of at least 8.5 px, the phone document does not scroll sideways, the scan saw text on every page
+  and no page threw. Red on v3.117.8 (3 findings), green here.
+
 ## v3.117.8 — 2026-11-28 — CDU mini-BMS: pan cue on clipped drawings, zoom controls out of the panel titles
 
 **On a phone the CDU plan view and P&ID are wider than their panel and pan sideways; nothing on screen said so** (CONVENTIONAL_DC_OPERATIONS_STANDARD rule 26e, PRD_SETPOINT_SIM §C27).

@@ -391,6 +391,9 @@ Before release:
     "Specific power" said ASSUMED while its record is DERIVED (the operating point, 0.1028 kW/kW at 19.4 °C CHWS
     against 0.165 rated). The cell now prints two decimals ("0.10", not "0.1"). Gate
     `tools/test-basis-title-evidence.mjs` (static, every page, both registries): red 1 of 4, green 4/4.
+- **HTML text holds the drawing floor (v3.117.9).** No visible HTML text on a Conventional cockpit page is under
+  8.5 px computed, at 1440 and at 390. New small text is 9 px or more (`.5625rem`). `tools/test-conv-text-floor.mjs`
+  gates the nine pages at rest; it opens no dialog, so author dialog and tooltip text at 9 px too.
 
 ## 10. Change and lesson ledger
 
