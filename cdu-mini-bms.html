@@ -31,7 +31,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
 <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6"><!-- P23: the instrument register this page declares -->
-    <script src="js/rz-version.js?v=20261128-cfad8cc5" defer></script>
+    <script src="js/rz-version.js?v=20261128-8c1858a3" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script type="application/ld+json">
@@ -260,10 +260,19 @@
         #layoutBox{ min-width:420px; }
         #pidBox{ min-width:680px; }
         #layoutBox:focus-visible, #pidBox:focus-visible{ outline:2px solid var(--bm-cyan); outline-offset:-2px; }
-        .panel.zoomable .panel-bd{ overflow:hidden; }
+        .panel.zoomable .panel-bd{ overflow:hidden; position:relative; }
+        /* a drawing clipped by its panel says so: a chevron on each side that still hides something (never a fade or a shadow) */
+        .panel.zoomable .panel-bd.more-l::before, .panel.zoomable .panel-bd.more-r::after{ position:absolute; top:50%; z-index:2; width:16px; height:32px; margin-top:-16px; display:flex; align-items:center; justify-content:center; font:600 16px/1 var(--bm-mono); color:var(--bm-text); background:var(--bm-panel); border:1px solid var(--bm-border); pointer-events:none; }
+        .panel.zoomable .panel-bd.more-l::before{ content:'\2039'; left:0; border-left:0; }
+        .panel.zoomable .panel-bd.more-r::after{ content:'\203A'; right:0; border-right:0; }
         .panel.zoomable.is-pan #layoutBox, .panel.zoomable.is-pan #pidBox{ cursor:grab; -webkit-user-select:none; user-select:none; }
         .panel.zoomable.dragging #layoutBox, .panel.zoomable.dragging #pidBox{ cursor:grabbing; }
-        .zoom-ctl{ position:absolute; top:8px; right:8px; z-index:6; display:flex; gap:3px; background:var(--bm-panel); border:1px solid var(--bm-border); border-radius:7px; padding:3px; opacity:.9; }
+        /* in the header row, after the title and its tags: as an overlay it covered them (v3.117.8) */
+        .panel-hd{ gap:.5rem; }
+        .panel.zoomable .panel-hd h3{ flex:1 1 auto; }   /* the title takes the free width, so tags and controls sit right without auto margins */
+        /* phone: the title takes the first row, tags and controls the second, so nothing is squeezed into a column of words */
+        @media (max-width:640px){ .panel.zoomable .panel-hd{ flex-wrap:wrap; row-gap:.5rem; } .panel.zoomable .panel-hd h3{ flex:1 1 100%; } .panel.zoomable .panel-hd .tag{ margin-left:0 !important; margin-right:auto !important; } .panel.zoomable .zoom-ctl{ margin-left:auto; } }
+        .zoom-ctl{ flex:none; display:flex; gap:3px; background:var(--bm-panel); border:1px solid var(--bm-border); border-radius:7px; padding:3px; opacity:.9; }
         .zoom-ctl button{ width:28px; height:28px; min-height:28px; border:1px solid var(--bm-border); background:var(--bm-inset); color:var(--bm-text); border-radius:5px; cursor:pointer; font-size:.85rem; line-height:1; font-family:var(--bm-mono); padding:0; }
         .zoom-ctl button:hover{ border-color:var(--bm-cyan); color:var(--bm-cyan); }
         .zoom-ctl .zlvl{ display:inline-flex; align-items:center; justify-content:center; min-width:34px; font-family:var(--bm-mono); font-size:.6rem; color:var(--bm-text); }
@@ -419,7 +428,7 @@
         </div>
 
         <div class="panel" style="margin-bottom:1rem;">
-            <div class="panel-hd"><h3>P&amp;ID schematic — piping &amp; instrumentation</h3><span class="tag" style="margin-left:auto;margin-right:.6rem;">click a tag ↔ tile to link</span><span class="statepill st-ok" id="pidState">RUN</span></div>
+            <div class="panel-hd"><h3>P&amp;ID schematic — piping &amp; instrumentation</h3><span class="tag">click a tag ↔ tile to link</span><span class="statepill st-ok" id="pidState">RUN</span></div>
             <div class="panel-bd"><div id="pidBox" style="max-width:920px;margin:0 auto;"></div></div>
         </div>
 
@@ -1034,7 +1043,7 @@
             // zoom control cluster
             var ctl=document.createElement('div'); ctl.className='zoom-ctl';
             ctl.innerHTML='<button type="button" data-z="out" aria-label="Zoom out">−</button><span class="zlvl" data-const>100%</span><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="reset" aria-label="Reset view">⤢</button>';
-            panel.appendChild(ctl);
+            (panel.querySelector('.panel-hd')||panel).appendChild(ctl);
             var lvl=ctl.querySelector('.zlvl');
             function clampPan(){
                 /* the room is the panel body's content box: its padding is not drawing room (the right 10 px stayed hidden) */
@@ -1044,7 +1053,10 @@
             }
             /* a drawing at its legibility floor may be wider than its panel: it pans at 100 % too */
             function wide(){ var pc=getComputedStyle(box.parentNode); return box.clientWidth>box.parentNode.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight)+1; }
-            function apply(){ if(scale<=1.001){ scale=1; ty=0; if(!wide()) tx=0; } clampPan(); box.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+scale.toFixed(3)+')'; lvl.textContent=Math.round(scale*100)+'%'; panel.classList.toggle('is-pan', scale>1||wide()); panel.classList.toggle('is-zoom', scale>1); }
+            function apply(){ if(scale<=1.001){ scale=1; ty=0; if(!wide()) tx=0; } clampPan(); box.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+scale.toFixed(3)+')'; lvl.textContent=Math.round(scale*100)+'%'; panel.classList.toggle('is-pan', scale>1||wide()); panel.classList.toggle('is-zoom', scale>1);
+                /* the clip cue: which sides still hide part of the drawing */
+                var bd=box.parentNode, pc=getComputedStyle(bd), room=bd.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight);
+                bd.classList.toggle('more-l', tx<-1); bd.classList.toggle('more-r', scale*box.clientWidth+tx>room+1); }
             function zoomAt(vx,vy,ns){ ns=Math.max(1,Math.min(5,ns)); var k=ns/scale; tx=vx-k*(vx-tx); ty=vy-k*(vy-ty); scale=ns; apply(); }
             function localXY(e){ var pr=box.parentNode.getBoundingClientRect(), cs=getComputedStyle(box.parentNode); return [e.clientX-pr.left-parseFloat(cs.paddingLeft), e.clientY-pr.top-parseFloat(cs.paddingTop)]; }
             box.addEventListener('wheel', function(e){ if(document.activeElement!==box && !e.ctrlKey) return; e.preventDefault(); var c=localXY(e); zoomAt(c[0],c[1], scale*(e.deltaY<0?1.15:1/1.15)); }, {passive:false});

@@ -13,6 +13,8 @@
  *   X2  no stroked outline (path, line, polyline, polygon, circle, ellipse, rect) passes through a visible text box:
  *       each outline is sampled every 1 user unit and its ink reaches half the stroke width past that centre line; a shape with stroke none / width 0 / opacity 0 is not drawn and skipped
  *   X3  every visible text stays inside the drawing's viewBox (nothing clipped at the frame)
+ *   X6  the zoom controls of a panel never cover that panel's title, tag or state pill (390 and 1440 px)
+ *   X5  a drawing clipped by its panel shows a cue on each side that still hides something, and none when it fits
  *   X4  at 390 px the layout and the P&ID keep every label at 8.5 px or more (their legibility floor); a drawing wider than
  *       its panel pans by drag to its right edge; the page does not scroll sideways (v3.117.7, UIUX ledger row 26)
  *
@@ -144,19 +146,42 @@ if (!only) {
       const fs = [...v.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => [parseFloat(getComputedStyle(t).fontSize) * k, t.textContent.trim().slice(0, 20)]).sort((a, c) => a[0] - c[0])[0];
       if (p.top > innerHeight - 40 || p.bottom < 40) return { off: true };
       const cs = getComputedStyle(b.parentNode);   /* the panel body's CONTENT box: its padding is not drawing room, and overflow clips at the padding edge */
-      return { min: fs[0], who: fs[1], left: r.left, right: r.right, pl: p.left + parseFloat(cs.paddingLeft), pr: p.right - parseFloat(cs.paddingRight), cy: Math.max(p.top + 20, Math.min(p.bottom - 20, innerHeight / 2)), sx: document.documentElement.scrollWidth - innerWidth }; }, sel);
+      const cue = (side) => { const q = getComputedStyle(b.parentNode, side === 'l' ? '::before' : '::after'); return b.parentNode.classList.contains('more-' + side) && q.content !== 'none' && parseFloat(q.width) >= 8 && q.pointerEvents === 'none'; };
+      return { cueL: cue('l'), cueR: cue('r'), min: fs[0], who: fs[1], left: r.left, right: r.right, pl: p.left + parseFloat(cs.paddingLeft), pr: p.right - parseFloat(cs.paddingRight), cy: Math.max(p.top + 20, Math.min(p.bottom - 20, innerHeight / 2)), sx: document.documentElement.scrollWidth - innerWidth }; }, sel);
     const a = await m(), f = [];
     if (a.off) { console.log(`FAIL X4 phone ${sel}: the drawing is not on screen, nothing measured`); bad++; continue; }
     if (a.min < 8.45) f.push(`smallest label "${a.who}" renders at ${a.min.toFixed(1)} px (floor 8.5)`);
     if (a.sx > 1) f.push(`the page scrolls sideways by ${a.sx} px`);
+    /* X5 — a clipped drawing says so: a cue on the side that still hides something, none on a side that is fully shown */
+    if (a.right > a.pr + 1 && !a.cueR) f.push('X5 the right side is clipped and no cue shows it');
+    if (a.cueL) f.push('X5 a left cue shows while the left edge is in view');
     if (a.right > a.pr + 1) {   /* wider than its panel: drag left twice, the right edge must arrive */
       for (let i = 0; i < 3; i++) { await ph.mouse.move(a.pr - 30, a.cy); await ph.mouse.down(); await ph.mouse.move(a.pl + 20, a.cy, { steps: 8 }); await ph.mouse.up(); }
       const z = await m(); if (z.right > z.pr + 1.5) f.push(`drag does not bring the right edge into view (${Math.round(z.right - z.pr)} px still hidden)`);
       if (z.left > z.pl + 1.5) f.push('the drawing left its panel on the left side');
+      if (z.cueR) f.push('X5 the right cue stays after the right edge arrived');
+      if (!z.cueL) f.push('X5 the left side is clipped after the drag and no cue shows it');
     }
     f.forEach((x) => console.log(`FAIL X4 phone ${sel}: ${x}`)); bad += f.length;
     console.log(`${f.length ? 'FAIL' : 'PASS'} phone ${sel}: smallest label ${a.min.toFixed(1)} px, ${a.right > a.pr + 1 ? 'pans to its right edge' : 'fits its panel'}`);
   }
+  /* X6 — the zoom controls never cover the panel's own title, tag or state pill (390 px here, 1440 px below) */
+  const x6 = () => ph.evaluate(() => { const out = [];
+    document.querySelectorAll('.panel.zoomable').forEach((p) => { const c = p.querySelector('.zoom-ctl'); if (!c) return; const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (cr.right > pr.right + 0.5 || cr.left < pr.left - 0.5) out.push('(the controls leave their panel by ' + Math.round(Math.max(cr.right - pr.right, pr.left - cr.left)) + ' px)');
+      p.querySelectorAll('.panel-hd .tag').forEach((e) => { const h = e.getBoundingClientRect().height, lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.4; if (h > lh * 2.6) out.push('(tag "' + e.textContent.trim().slice(0, 16) + '" breaks into ' + Math.round(h / lh) + ' lines)'); });
+      p.querySelectorAll('.panel-hd h3, .panel-hd .tag, .panel-hd .statepill').forEach((e) => { const rg = document.createRange(); rg.selectNodeContents(e);
+        for (const r of rg.getClientRects()) if (r.width > 0 && r.left < cr.right - 1 && r.right > cr.left + 1 && r.top < cr.bottom - 1 && r.bottom > cr.top + 1) { out.push((e.textContent || '').trim().slice(0, 28)); break; } }); });
+    return out; });
+  for (const w of [390, 1440]) {
+    await ph.setViewport({ width: w, height: 900, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 600));
+    const hit = await x6();
+    if (hit.length) { console.log(`FAIL X6 ${w} px panel header: ${hit.map((h) => h[0] === '(' ? h.slice(1, -1) : 'the zoom controls cover "' + h + '"').join('; ')}`); bad += hit.length; } else console.log(`PASS X6 ${w} px: zoom controls clear of the panel header text`);
+  }
+  /* X5 — at 1440 px both drawings fit: no cue at all */
+  await ph.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 600));
+  const wideCue = await ph.evaluate(() => ['#layoutBox', '#pidBox'].filter((s) => /more-[lr]/.test(document.querySelector(s).parentNode.className)));
+  if (wideCue.length) { console.log(`FAIL X5 desktop: a pan cue shows on a drawing that fits (${wideCue.join(', ')})`); bad++; } else console.log('PASS X5 desktop: no pan cue on a drawing that fits');
   await ph.close();
 }
 if (errs.length) { console.log('FAIL page errors: ' + errs.slice(0, 3).join(' | ')); bad++; }

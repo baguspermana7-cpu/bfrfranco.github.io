@@ -1210,3 +1210,15 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   dimension, two captions past the frame), 0 after the moves. Pan clamp fixed (10 px of the right edge stayed hidden).
 - **Gates:** `tools/test-conv-geometry.mjs` enforces the page (report-only set empty); `tools/test-cdu-pid-text-clear.mjs`
   X4 checks the floor and the pan at 390 px. Plant: floor removed, "PDIC" at 4.2 px, red.
+
+## C27. The pan cue (2026-11-28, v3.117.8)
+
+- **Why:** live shots of v3.117.7 at 390 px showed both drawings cut at the panel edge with no sign that they continue.
+- **Law:** a side that hides part of the drawing carries a chevron chip; a side fully in view carries none.
+- **Design:** 18 x 32 px chip at mid height, panel surface, 1 px hairline, ink chevron, `pointer-events: none`. No
+  gradient fade, no shadow, no animation. Classes `more-l` / `more-r` on the panel body, set in the same `apply()` that
+  clamps the pan, so zoom, drag, arrow keys and resize all update it.
+- **Gate:** `tools/test-cdu-pid-text-clear.mjs` X5 (390 px rest and after drag, 1440 px none). Red on v3.117.7: 4.
+- **Zoom controls (peer finding on the live page):** the absolute control group covered the panel title at 390 px and
+  the tags and RUN pill at every width. Moved into the header row; phone header wraps (title, then tags + controls).
+  Gate X6 (no cover, inside the panel, no tag in a column of words). Red on v3.117.7: 7.

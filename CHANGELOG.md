@@ -11,6 +11,19 @@ release sections rather than semver.
 
 ---
 
+## v3.117.8 — 2026-11-28 — CDU mini-BMS: pan cue on clipped drawings, zoom controls out of the panel titles
+
+**On a phone the CDU plan view and P&ID are wider than their panel and pan sideways; nothing on screen said so** (CONVENTIONAL_DC_OPERATIONS_STANDARD rule 26e, PRD_SETPOINT_SIM §C27).
+
+### Added
+- `cdu-mini-bms.html`: a chevron chip on each panel edge that still hides part of the drawing (right at rest, left after a pan, both in between, none when the drawing fits). Panel surface, 1 px hairline, no fade, no shadow, no motion; it takes no pointer input.
+### Fixed
+- `cdu-mini-bms.html`: the zoom controls (− 100% + reset) lay over each panel header. At 390 px they hid the end of "Datahall installation layout — plan view"; at every width they hid the type tag, the "click a tag ↔ tile to link" hint and the RUN state pill. They now sit in the header row after the tags; on a phone the title takes the first row and tags and controls the second.
+- `tools/test-cdu-pid-text-clear.mjs` X6: at 390 and 1440 px the controls cover no header text, stay inside their panel, and no tag breaks into a column of words. Red before the change: 7 failures on v3.117.7.
+
+### Added (gate)
+- `tools/test-cdu-pid-text-clear.mjs` X5: at 390 px the right cue shows at rest and no left cue; after the drag the left cue shows and the right one is gone; at 1440 px no cue. Red before the change: 4 failures on v3.117.7.
+
 ## v3.117.7 — 2026-11-28 — CDU mini-BMS: both drawings readable on a phone, geometry gate enforced
 
 **The CDU layout and P&ID keep every label at 8.5 px or more at any width, and the page left the geometry gate's report-only list** (UIUX_AUDIT_LEDGER row 26, CONVENTIONAL_DC_OPERATIONS_STANDARD rule 26e)

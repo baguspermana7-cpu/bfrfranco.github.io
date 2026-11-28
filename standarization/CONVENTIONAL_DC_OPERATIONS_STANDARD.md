@@ -364,7 +364,11 @@ Before release:
     `min-width`; the card clips it and the drawing pans sideways inside the card (drag, arrow keys), with
     `touch-action: pan-y` at 100 % so a vertical swipe still scrolls the page. Never shrink the labels to fit and never
     let the page scroll sideways. Gates: `tools/test-conv-geometry.mjs` (no report-only page left) and
-    `tools/test-cdu-pid-text-clear.mjs` X4.
+    `tools/test-cdu-pid-text-clear.mjs` X4. A clipped drawing also shows it (v3.117.8): one chevron chip on each
+    side that still hides something, on the panel surface with a 1 px hairline, `pointer-events: none`, no fade,
+    shadow or motion; no chip when the drawing fits (gate X5).
+    Panel controls (zoom, reset) are items of the panel header row, never an overlay on it: an overlay hid the
+    header's title, tags and state pill (gate X6).
 
 27. **The sheet tells the truth about flow, state and quality (W4, PRD-CONV-BMS-UIUX, `js/conv/sheet-truth.js`,
     gates `tools/test-conv-bms-truth.mjs` + `tools/test-conv-sheet-perf.mjs`).** On fire, chiller, water and fuel:
