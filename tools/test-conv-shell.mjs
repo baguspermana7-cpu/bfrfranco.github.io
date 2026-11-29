@@ -29,6 +29,7 @@
  *      lists every secondary action the page has and each works, every bar / menu target >= 44 px high
  *   C7 every bar label >= 4.5 : 1 against what is painted behind it, at rest and hovered (transitions off)
  *   C8 no page error; Tab order through the bar = visual order
+ *   C9 390: in the status row under the bar no item paints over the next one
  *
  * Red proof: RZ_CONV_SHELL_PLANT_CSS='<css>' injects a defect into every page (README in the standard §9).
  * Run: TMPDIR=$HOME/.cache/qa-tmp rz-lane -l 2 -t 1500 -- node tools/test-conv-shell.mjs [--page=a.html,b.html] [--shots=<dir>]
@@ -348,6 +349,14 @@ for (const file of pages) {
   });
   ok(m.ovf <= 1, 'C6', `${file}: page scrolls sideways by ${m.ovf}px at 390`);
   ok(Math.abs(m.h - 48) <= 1, 'C6', `${file}: bar is ${m.h}px at 390`);
+  /* C9 (v3.117.11): the status row under the bar. A child that shrinks below its own nowrap text paints over the next
+     one (fire: SIMULATED ran 12 px into the state banner). Ink = the furthest right edge of anything inside the child. */
+  const row = await page.evaluate(() => { const sub = document.querySelector('.cv-sub'); if (!sub || sub.hidden) return null;
+    const kids = [...sub.children].filter((c) => { const r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0 && c.textContent.trim(); });
+    return kids.map((c) => { const r = c.getBoundingClientRect(); let ink = r.right; for (const d of c.querySelectorAll('*')) { const q = d.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && d.textContent.trim()) ink = Math.max(ink, q.right); }
+      return { t: c.textContent.trim().replace(/\s+/g, ' ').slice(0, 24), left: Math.round(r.left), ink: Math.round(ink), top: Math.round(r.top), bottom: Math.round(r.bottom) }; }); });
+  if (row) for (let i = 0; i + 1 < row.length; i++) { const a = row[i], b = row[i + 1]; if (a.bottom <= b.top || b.bottom <= a.top) continue;
+    ok(a.ink <= b.left + 1, 'C9', `${file}: at 390 "${a.t}" paints to x=${a.ink}, over "${b.t}" which starts at x=${b.left}`); }
   ok(!m.out.length, 'C6', `${file}: bar parts outside the viewport: ${m.out.join(',')}`);
   ok(!m.small.length, 'C6', `${file}: bar targets under 44 px: ${m.small.join(' ')}`);
   /* a title cut by the bar must say so: a flex box clips its text with no ellipsis ("Conve") */

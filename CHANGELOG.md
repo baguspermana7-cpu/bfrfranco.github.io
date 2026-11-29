@@ -11,6 +11,19 @@ release sections rather than semver.
 
 ---
 
+## v3.117.11 — 2026-11-30 — Fire: the SIMULATED label no longer runs into the state banner on a phone
+
+**In the status row under the cockpit bar no item paints over the next one**
+
+### Fixed
+- `css/conv-shell.css`: the telemetry label slot could shrink below its own one-line text. On `fire-system.html` at
+  390 px, where the state banner is long, SIMULATED painted 12 px over "FACP NORMAL · FIRE-WATER RESERVE DESIGN
+  DEFICIT". The slot keeps its width now; the banner wraps beside it.
+
+### Added
+- `tools/test-conv-shell.mjs` law C9: at 390 px, in the status row of each cockpit page, an item's painted text ends
+  before the next item starts. Red on v3.117.10: 1 finding (fire). 550 checks green.
+
 ## v3.117.10 — 2026-11-29 — Fuel: bulk tank level marks readable and at their own level
 
 **The three level marks on the bulk tank (overfill, low, low-low) are drawn above the liquid and at the percentage they name**

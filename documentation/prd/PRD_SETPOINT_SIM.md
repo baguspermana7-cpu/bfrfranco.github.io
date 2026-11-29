@@ -1231,3 +1231,14 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   writes its label (principle C1.2: a page never types a control number, positions included).
 - **Design:** no new element. `z-index: 1` on the marks; `bindThresholds()` sets `top = 100 − value %`.
 - **Gate:** `tools/test-conv-fuel-truth.mjs` F6 at 1440 and 390. Red on v3.117.9: 8.
+
+## C29. Status row on a phone (2026-11-30, v3.117.11)
+
+- **Why:** a live screenshot pass of the fuel, water and fire pages at 390 px showed SIMULATED painted over the fire
+  state banner. The same pass closed two scan candidates: data hall at 390 px (0 covered texts) and the CDU tile guide
+  at 1440 px (a scan artifact, the screenshot shows nothing covered).
+- **Law:** in the status row, an item's painted text ends before the next item starts (C9, 390 px, every cockpit page).
+- **Design:** one CSS rule, the telemetry label slot is `flex: 0 0 auto`. The label is one short word and never
+  truncates; the state banner is the part that wraps.
+- **P10 note:** the rack-inlet what-if cannot show a valve beyond 100 %: the engine holds `crah_valve_open_pct` at
+  99.5 % for 20 to 27 °C and moves `chws_c` instead (14 to 21 °C). Recorded in C16; nothing to build.

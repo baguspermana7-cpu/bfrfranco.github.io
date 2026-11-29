@@ -677,6 +677,8 @@ or a state colour.
   x per slot on every page, empty slots kept at width. Detail and laws: `SITE_CHROME_STANDARD.md` §9.
 - A cockpit page never builds its own bar again: new header controls get a `data-cv` slot or go into the page's
   toolbar row.
+- Status row under the bar (v3.117.11, law C9): the telemetry label slot does not shrink; a long state banner wraps
+  beside it. No item of the row paints over the next one at 390 px.
 - Gate: `tools/test-conv-shell.mjs` (in `tools/run-conv-release-gates.sh` through the family filter).
 
 ### 2026-11-20 — LV distribution contract (E-S-102, PRD-CONV-EQUIPMENT-TRUTH E5)

@@ -305,6 +305,8 @@
 }
 .cv-sub[hidden], .cv-details[hidden], .cv-details__panel[hidden] { display: none !important; }
 .cv-sub > :not(.cv-details) { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+/* v3.117.11: the telemetry word never shrinks under its own text (it painted 12 px over the state banner on fire at 390) */
+.cv-sub > [data-rz-telemetry-banner-slot] { flex: 0 0 auto; }
 .cv-sub .rz-tq-banner { width: auto; max-width: 280px; height: 28px; min-height: 0; padding-left: 0; border-bottom: 0; font-size: 11px; white-space: nowrap; }
 .cv-sub .rz-tq-banner-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-sub .rz-tq-banner-close { min-height: 28px; min-width: 28px; flex-basis: 28px; }
