@@ -430,6 +430,10 @@ compares across the hall.
 * **HTML text holds the same floor (v3.117.6).** No visible HTML text on any tab is under 8.5 px computed, at
   1440 and at 390. New small text is 9 px or more. `tools/test-dcai-text-floor.mjs` gates the 10 tabs at rest;
   it does not open dialogs or tooltips, so author those at 9 px too.
+* **A dialog is above the inspector (v3.117.12).** The inspector (`aside.rz-inspector`, z-index 9999) stays open
+  under an equipment dialog but must never cover it: `css/datahall-ai-operator.css` lowers it to 140 while a
+  `.dh-modal-host.show` or a visible `.hmi-modal-back` exists. A new dialog host needs the same rule.
+  `tools/test-dcai-inspector-under-modal.mjs` hit-tests every dialog opened from the inspector at 1440 and 390.
 * Overlap must be measured with **`getBoundingClientRect()`**, never `getBBox()`. getBBox ignores
   `transform`, so it reads a rotated label at its unrotated position — it reported 34 collisions
   where the reader sees 2.

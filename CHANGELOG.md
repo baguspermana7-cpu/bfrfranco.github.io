@@ -11,6 +11,27 @@ release sections rather than semver.
 
 ---
 
+## v3.117.12 — 2026-11-30 — DC AI: an equipment dialog opens on top of the inspector
+
+**"Open equipment HMI" in the inspector shows the dialog it opens, on a phone too**
+
+### Fixed
+- `css/datahall-ai-operator.css`: the inspector is a z-index 9999 side sheet and the equipment dialogs sit at 200 or
+  8000, so a dialog opened from the inspector's "Open equipment HMI" button was drawn under it. At 390 px the
+  inspector is as wide as the screen: the dialog was not visible at all and the button looked dead. At 1440 px the
+  inspector covered the dialog's right edge and its close button. While a dialog is open the inspector now sits under
+  the dialog scrim; it is back on top when the dialog closes.
+
+### Added
+- `tools/test-dcai-inspector-under-modal.mjs` (laws IM1–IM3), wired into `tools/ship-gate.sh`: for each of the 26
+  equipment classes that offer the button, at 1440 and 390, five points of the dialog box hit the dialog and not the
+  inspector; after Escape the dialog is gone and an inspector that is still open takes clicks again. Red on
+  v3.117.11: every dialog covered at 390, the right corners covered at 1440. 110 checks green.
+
+### Not changed
+- Three dialog kinds (fire zone, main transformer, genset yard) close the inspector with the same Escape that closes
+  the dialog. The other kinds keep the inspector open. This is the behaviour before this release.
+
 ## v3.117.11 — 2026-11-30 — Fire: the SIMULATED label no longer runs into the state banner on a phone
 
 **In the status row under the cockpit bar no item paints over the next one**

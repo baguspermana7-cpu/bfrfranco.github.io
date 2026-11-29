@@ -802,3 +802,10 @@
 .ai-kpi-details[open] > .ai-kpi-strip { margin-top: 6px; }
 @media (max-width: 600px) { .ai-kpi-details > summary { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .ai-kpi-details > summary::after { transition: none; } }
+
+/* An open equipment dialog is above the inspector (v3.117.12). The inspector is a z-index 9999 side sheet and the
+   dialogs sit at 200 (DHModal) or 8000 (sheet modal): on a 390 px phone the full-screen inspector hid the dialog it
+   had just opened, at 1440 it covered the dialog's right edge. It goes under the scrim while a dialog is open and
+   is back on top when the dialog closes. */
+body:has(.dh-modal-host.show) aside.rz-inspector,
+body:has(.hmi-modal-back:not([hidden])) aside.rz-inspector { z-index: 140; }
