@@ -837,4 +837,13 @@ body:has(.hmi-modal-back:not([hidden])) aside.rz-inspector { z-index: 140; }
   #sldMimic .sld-results-panel.collapsed .sld-results-hdr { justify-content: space-between; padding: 6px 10px; }
   #sldMimic .sld-results-panel.collapsed .sld-results-hdr span { display: inline; }
   .dh-modal-host .hmi-bar, .hmi-modal .hmi-bar { overflow-x: auto; scrollbar-width: thin; }
+  /* v3.117.16: a phone is too narrow for the one-line drawing bar (Find shrank to 15-68 px, in a dialog Shade sat
+     off screen). Two rows: sheet number + Find, then the zoom buttons. The spacer becomes the row break.
+     `body` lifts these over css/rz-hmi.css, which loads later. */
+  body .hmi-bar { flex-wrap: wrap; }
+  body .hmi-bar .hmi-sp { order: 2; flex: 0 0 100%; height: 0; }
+  body .hmi-bar .hmi-btn { order: 3; }
+  body .hmi-bar .hmi-find { flex: 1 1 96px; max-width: none; height: 36px; }
+  /* the results panel sits under the drawing on a phone: its fold arrow points down and up, not sideways */
+  #sldMimic .sld-results-toggle { transform: rotate(-90deg); }
 }

@@ -11,6 +11,24 @@ release sections rather than semver.
 
 ---
 
+## v3.117.16 — 2026-11-30 — DC AI: the drawing toolbar on a phone
+
+**Find is readable and every zoom button is on screen at 390 px, in dialogs and on tabs**
+
+### Fixed
+- `css/datahall-ai-operator.css`: at 600 px or narrower the drawing toolbar of a DC AI sheet is two rows: sheet
+  number and the Find list, then the zoom buttons and Shade. On one row the Find list was 15 to 68 px wide (48 px
+  on a tab sheet), too narrow to read, and inside a dialog Shade sat off screen behind a sideways scroll.
+- The MV single-line results panel sits under the drawing on a phone; its fold arrow now points down and up, not
+  sideways.
+
+### Added
+- `tools/test-dcai-inspector-under-modal.mjs` law IM7: at 390, every sheet toolbar (in a dialog or on a tab) needs
+  no sideways scroll and its Find list is at least 96 px wide. Red before the fix: 36 findings; green: 262 checks.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: the two-row toolbar rule. `UIUX_AUDIT_LEDGER.md`: DCAI-L12.
+
 ## v3.117.15 — 2026-11-30 — Fuel: the tank inventory table fits a phone
 
 **Tag, level, volume and Serves are all readable at 390 px without scrolling the table**

@@ -439,6 +439,11 @@ compares across the hall.
   dialog is `inert`, and `elementFromPoint` skips inert content: remove the attribute for the measurement and put
   it back, or the test cannot see the bar. On a phone a dialog is one column: a side panel goes under the drawing,
   a toolbar scrolls inside itself, and a panel that folds keeps its own toggle in view.
+* **A dialog's sheet toolbar is two rows on a phone (v3.117.16).** At 600 px or narrower the drawing bar inside a
+  dialog wraps: row one is the sheet number and the Find list, row two is the zoom buttons and Shade. One row left
+  the Find list 15 to 68 px wide and put Shade off screen. The spacer `.hmi-sp` is the row break (`order: 2`,
+  `flex: 0 0 100%`). The MV single-line results toggle is turned a quarter turn there, because the panel sits under
+  the drawing. Gate: `tools/test-dcai-inspector-under-modal.mjs` IM7 (no sideways scroll, Find at least 96 px).
 * Overlap must be measured with **`getBoundingClientRect()`**, never `getBBox()`. getBBox ignores
   `transform`, so it reads a rotated label at its unrotated position — it reported 34 collisions
   where the reader sees 2.

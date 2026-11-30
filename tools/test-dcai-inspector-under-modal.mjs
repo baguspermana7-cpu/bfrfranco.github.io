@@ -11,6 +11,8 @@
 //   IM3  at least 20 classes were exercised per width; 0 page errors
 //   IM4  no control in a dialog is cut off by an ancestor that does not scroll (the sheet toolbar lost Shade on a phone)
 //   IM5  at 390 a dialog's drawing is at least 300 px wide (the MV single-line drawing was 140 px beside its results)
+//   IM7  at 390 a sheet toolbar (in a dialog or on a tab) needs no sideways scroll and its Find list is at least 96 px wide (it was a
+//        10 px sliver, and Shade sat off screen)
 //   IM6  the MV single-line results panel folds and unfolds: its toggle stays reachable in both states (folded, the
 //        panel was 0 px wide with the toggle inside it: no way back)
 import http from 'http';
@@ -72,6 +74,11 @@ for (const width of [1440, 390]) {
   for (const t of TABS) {
     await pg.evaluate((t) => { const b = document.querySelector('#tabs [data-t="' + t + '"]'); if (b) b.click(); }, t);
     await wait(1600);
+    if (width === 390) {
+      /* IM7 on the tab's own sheets (not in a dialog) */
+      const bars = await pg.evaluate(() => [...document.querySelectorAll('.hmi-bar')].filter((b) => b.getBoundingClientRect().width > 50).map((b) => { const f = b.querySelector('.hmi-find'); return { no: (b.querySelector('.hmi-sheet-no') || {}).textContent, over: b.scrollWidth - b.clientWidth, find: f ? Math.round(f.getBoundingClientRect().width) : null }; }));
+      for (const x of bars) { ok('IM7', x.over <= 1, `390 tab ${t} sheet ${x.no}: the toolbar is ${x.over} px wider than its box`); if (x.find !== null) ok('IM7', x.find >= 96, `390 tab ${t} sheet ${x.no}: the Find list is ${x.find} px wide`); }
+    }
     const refs = await pg.evaluate((t) => { const out = {}; document.querySelectorAll('#p-' + t + ' [data-rz-equipment]').forEach((el) => { const ref = el.getAttribute('data-rz-equipment'); const c = ref.split(':')[0]; if (!out[c] && el.getBoundingClientRect().width > 0) out[c] = ref; }); return out; }, t);
     for (const [cls, ref] of Object.entries(refs)) {
       if (seen.has(cls)) continue; seen.add(cls);
@@ -108,13 +115,20 @@ for (const width of [1440, 390]) {
           }
         });
         const fr = m.querySelector('.hmi-frame');
-        return { id: m.id || m.className, bad, cut, frame: fr ? Math.round(fr.getBoundingClientRect().width) : null };
+        /* IM7: the sheet toolbar needs no sideways scroll, and its Find list is wide enough to read */
+        const bar = m.querySelector('.hmi-bar'), fd = bar && bar.querySelector('.hmi-find');
+        const tb = bar ? { over: bar.scrollWidth - bar.clientWidth, find: fd ? Math.round(fd.getBoundingClientRect().width) : null } : null;
+        return { id: m.id || m.className, bad, cut, tb, frame: fr ? Math.round(fr.getBoundingClientRect().width) : null };
       });
       if (r.none) { ok('IM1', false, `${width} ${ref}: Open equipment HMI opened no dialog`); await pg.keyboard.press('Escape'); await wait(200); continue; }
       done++;
       ok('IM1', r.bad.length === 0, `${width} ${ref} (${r.id}): dialog covered at ${r.bad.join(', ')}`);
       ok('IM4', r.cut.length === 0, `${width} ${ref} (${r.id}): control cut off and not scrollable: ${r.cut.join('; ')}`);
       if (r.frame !== null && width === 390) ok('IM5', r.frame >= 300, `${width} ${ref} (${r.id}): the drawing is ${r.frame} px wide`);
+      if (r.tb && width === 390) {
+        ok('IM7', r.tb.over <= 1, `${width} ${ref} (${r.id}): the sheet toolbar is ${r.tb.over} px wider than its box (a button sits off screen)`);
+        if (r.tb.find !== null) ok('IM7', r.tb.find >= 96, `${width} ${ref} (${r.id}): the Find list is ${r.tb.find} px wide`);
+      }
       if (cls === 'sld-mv-sub') {
         /* IM6: the results panel folds and unfolds; its toggle stays reachable in both states */
         const fold = async () => pg.evaluate(() => { const b = document.getElementById('sldResultsToggle'), body = document.getElementById('sldResultsBody'); if (!b) return null; b.click(); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { w: Math.round(r.width), hit: e === b || b.contains(e), body: Math.round(body.getBoundingClientRect().height), exp: b.getAttribute('aria-expanded') }; });
