@@ -378,6 +378,10 @@ try {
   for (const [width, height] of [[1180, 900], [768, 900], [390, 844]]) {
     await fresh.setViewport({ width, height, deviceScaleFactor: 1 });
     await new Promise((accept) => setTimeout(accept, 80));
+    /* the relayout after a resize can lag 80 ms on a loaded machine (seen once in 21 runs: 4 px at 1180);
+       a lasting overflow still fails below */
+    await fresh.waitForFunction(() => document.documentElement.scrollWidth - document.documentElement.clientWidth <= 2,
+      { timeout: 1500 }).catch(() => {});
     const responsive = await fresh.evaluate(() => ({
       columns: getComputedStyle(document.querySelector('.fire-scope-strip')).gridTemplateColumns,
       layoutColumns: getComputedStyle(document.querySelector('.layout-grid')).gridTemplateColumns,
@@ -401,7 +405,10 @@ try {
         return value;
       })(),
       mimic: (() => {
-        const scroller = document.querySelector('.main-svg');
+        /* v3.117.19: at 768 px and below the drawing pans in the renderer's viewport, not in the page panel */
+        const host = document.querySelector('.main-svg');
+        const inner = host && host.querySelector('.hmi-vp');
+        const scroller = host && host.scrollWidth > host.clientWidth + 1 ? host : (inner || host);
         if (!scroller) return null;
         scroller.scrollLeft = scroller.scrollWidth;
         return {

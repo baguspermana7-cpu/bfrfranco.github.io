@@ -14,6 +14,7 @@
  *       stroked shape inside a foreign .hmi-node (tank shells, pump casings, valve bodies, instrument bubbles) is sampled
  *       every 1 user unit along its outline. C3 measures the filled body box only, so a tank outline over a tag escaped it.
  *   C6  at 390 px the sheet's own toolbar lies inside the screen (it may scroll inside itself)
+ *   C7  at 390 px one box pans the drawing sideways (no nested scrollers) and the drawing frame lies inside the screen
  *   C4  the page itself never scrolls sideways at 1280 or 1440 px: the sheet's own floor width scrolls inside its panel
  *       (v3.62: the water P&ID panel, a grid item without min-width 0, widened the page by 368 px at 1280)
  *
@@ -154,6 +155,15 @@ for (const [page, hostSel] of PAGES) {
     return out; }, hostSel);
   if (c6.length) fail++;
   console.log(`${c6.length ? 'FAIL' : 'PASS'} C6 ${page}: sheet toolbar at 390 px ${c6.length ? c6.slice(0, 4).join('; ') : 'inside the screen'}`);
+  /* C7: on a phone ONE box pans the drawing sideways. A page floor width around a drawing that already pans inside its
+     own viewport made two nested scrollers: the first swipe moved one, the next the other. */
+  const c7 = await pg.evaluate((h) => { const svg = document.querySelector(h + ' svg.hmi-svg'); if (!svg) return ['no drawing'];
+    const sc = []; for (let p = svg.parentElement; p && p !== document.documentElement; p = p.parentElement) { if (p.scrollWidth - p.clientWidth > 1 && /auto|scroll/.test(getComputedStyle(p).overflowX)) sc.push((p.id ? '#' + p.id : '.' + String(p.className).split(' ')[0]) + ' ' + p.clientWidth + '/' + p.scrollWidth); }
+    const out = []; if (sc.length > 1) out.push(sc.length + ' nested sideways scrollers: ' + sc.join(', '));
+    const fr = svg.closest('.hmi-frame').getBoundingClientRect(), W = document.documentElement.clientWidth; if (fr.left < -1 || fr.right > W + 1) out.push('drawing frame spans x ' + Math.round(fr.left) + '..' + Math.round(fr.right) + ' on a ' + W + ' px screen');
+    return out; }, hostSel);
+  if (c7.length) fail++;
+  console.log(`${c7.length ? 'FAIL' : 'PASS'} C7 ${page}: drawing pan at 390 px ${c7.length ? c7.join('; ') : 'one scroller, frame inside the screen'}`);
   if (errs.length) { fail++; console.log(`FAIL ${page}: page error ${errs[0].slice(0, 160)}`); }
   await pg.close();
 }

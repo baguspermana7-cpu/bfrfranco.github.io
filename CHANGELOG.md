@@ -11,6 +11,32 @@ release sections rather than semver.
 
 ---
 
+## v3.117.19 — 2026-11-30 — Conventional: one box pans the drawing on a phone
+
+**A sideways swipe on a fuel, fire, water or chiller plant drawing always moves the drawing**
+
+### Fixed
+- `fire-system.html`, `water-system.html`, `chiller-plant.html`, `fuel-system.html`: on a phone the drawing sat in
+  two nested sideways scrollers, the page panel (floor width 1,120 to 1,400 px) and the drawing's own viewport. The
+  first swipe moved one, the next the other, and the drawing frame ran up to 1,040 px past the screen (fire:
+  x 29 to 1,429 on a 390 px screen). Up to 768 px the floor width now sits on the drawing itself: the frame is as
+  wide as the screen and the drawing pans inside it, in one box. The drawing is as wide as before, so no label got
+  smaller. Zoom, Fit and Whole work as before. Desktop is unchanged.
+
+### Added
+- `tools/test-conv-sheet-text-clear.mjs` law C7: at 390 px at most one box around the drawing scrolls sideways and
+  the drawing frame lies inside the screen. Red on v3.117.16: fire, water, fuel (two scrollers) and chiller plant
+  (frame x 19 to 1,139).
+
+### Changed
+- `tools/test-fire-system-runtime-authority.mjs`, `tools/test-operator-cockpit-regressions.mjs`: the pan checks read
+  the box that scrolls now (the drawing viewport on a phone, the page panel above 768 px). The claims are the same:
+  the box lies inside the screen and its right edge can be reached. The fire test also waits up to 1.5 s for the
+  page width to settle after a resize; a lasting overflow still fails.
+- `tools/test-conv-cooling-water-ui.mjs`: the loop dialog check waits for the frame in which the page moves focus
+  to Close. It read focus too early and failed 5 of 8 runs on an unchanged page; with the focus call removed it
+  still fails.
+
 ## v3.117.18 — 2026-11-30 — DC AI: the sequence of operations reads as part of the inspector
 
 **Heading, label and numbers of the block match the panel they sit in**

@@ -1267,3 +1267,17 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   one line, the level bar sits under its value.
 - **Still open from C30:** no pan cue on the phone drawings.
 
+## C32. One pan box on a phone (2026-11-30, v3.117.19)
+
+- **Why:** C30 recorded that the phone drawings are cut at the right inside two nested scrollers. A map of the
+  scrollers at 390 px showed the page panel (352 px view, 1,420 px content on fire) around the renderer's viewport
+  (1,398 px view, 1,813 px content). The renderer already pans and keeps 11 px labels; the page floor width was a
+  second, older answer to the same problem.
+- **Law:** at 390 px at most one box around the drawing scrolls sideways, and the drawing frame lies inside the
+  screen (C7, every Conventional drawing page).
+- **Design:** one CSS rule per page up to 768 px: the host loses its floor width and the drawing takes it
+  (`max(floor, --hmi-min-w, --hmi-phone-w)`). Drawing widths are unchanged: fire 1,813, water 1,632, fuel 1,261,
+  chiller plant 1,118 px at 390. Zoom, Fit, Whole and pan were probed at 390 on the four pages: 0 page errors.
+- **Not built:** a separate pan cue. The frame now ends at the screen edge with the drawing visibly cut inside
+  it, and the toolbar row above scrolls the same way.
+

@@ -194,6 +194,9 @@ try {
   await chiller.focus('[data-hall="C"]');
   await chiller.keyboard.press('1');
   await chiller.waitForSelector('#loopModal[aria-hidden="false"]');
+  /* the page focuses Close one animation frame after it opens the dialog; the read below still fails when focus
+     never arrives */
+  await chiller.waitForFunction(() => document.activeElement?.id === 'mClose', { timeout: 2000 }).catch(() => {});
   const modalOpen = await chiller.evaluate(() => {
     const modal = document.getElementById('loopModal');
     const rect = modal.getBoundingClientRect();

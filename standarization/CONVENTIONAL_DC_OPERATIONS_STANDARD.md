@@ -681,6 +681,9 @@ or a state colour.
   toolbar row.
 - Status row under the bar (v3.117.11, law C9): the telemetry label slot does not shrink; a long state banner wraps
   beside it. No item of the row paints over the next one at 390 px.
+- Drawing pan on a phone (v3.117.19, law C7): up to 768 px a sheet host has no floor width. The floor sits on the
+  drawing (`#<host> .hmi-vp > svg.hmi-svg { min-width: max(<floor>, var(--hmi-min-w), var(--hmi-phone-w)) }`), so
+  the frame fits the screen and the renderer's viewport is the only sideways scroller.
 - Drawing toolbars (v3.117.13, law C6 in `tools/test-conv-sheet-text-clear.mjs`): a sheet host may keep a floor
   width so the drawing stays readable and scrolls, but its `.vfx-bar` and `.hmi-bar` are limited to the screen
   width. At 600 px and below each bar is one row that scrolls inside itself. A new drawing page with a floor width

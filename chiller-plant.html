@@ -242,6 +242,9 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
    (fuel has done this since PRD-COCKPIT-QUIET); on a phone each bar is one row that scrolls inside itself */
 @media (max-width: 1279px) { #chw-sheet-host .vfx-bar, #chw-sheet-host .hmi-bar { max-width: calc(100vw - 40px); flex-wrap: wrap; box-sizing: border-box; } }
 @media (max-width: 600px) { #chw-sheet-host .vfx-bar, #chw-sheet-host .hmi-bar { flex-wrap: nowrap; overflow-x: auto; } #chw-sheet-host .vfx-bar > *, #chw-sheet-host .hmi-bar > * { flex: 0 0 auto; } }
+/* v3.117.19: on a phone the drawing pans in ONE box, the renderer's own viewport; the page floor width
+   made a second scroller around it. The drawing keeps that floor width, so no label gets smaller */
+@media (max-width: 768px) { .chw-sheet-host { min-width: 0 !important; } #chw-sheet-host .hmi-vp > svg.hmi-svg { min-width: max(1118px, var(--hmi-min-w, 0px), var(--hmi-phone-w, 0px)) !important; } }
 @media (max-width:1024px){
   /* Status strip is rendered DOM, not SVG — keep it inside the pid-panel scroll
      so the chips don't wrap into the SVG and force a second horizontal scrollbar. */
@@ -580,7 +583,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261130-8f03558c" defer></script>
+    <script src="js/rz-version.js?v=20261130-c716e197" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for the

@@ -401,7 +401,10 @@ try {
   await page.goto(`${origin}/chiller-plant.html`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
   await page.waitForSelector('#pidSvg', { timeout: 10_000 });
   const mobileChillerPan = await page.evaluate(() => {
-    const panel = document.querySelector('.pid-panel');
+    /* v3.117.19: on a phone the drawing pans in the renderer's viewport, not in the page panel */
+    const host = document.querySelector('.pid-panel');
+    const inner = host && host.querySelector('.hmi-vp');
+    const panel = host && host.scrollWidth > host.clientWidth + 1 ? host : (inner || host);
     if (!panel) return null;
     panel.scrollLeft = 500;
     return {
