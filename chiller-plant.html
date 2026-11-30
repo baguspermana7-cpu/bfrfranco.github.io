@@ -238,6 +238,10 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
   .chw-sheet-host{min-width:1120px}
   .chw-sheet-host svg.hmi-svg{touch-action:pan-x pan-y}
 }
+/* v3.117.13: the sheet's bars stay inside the screen while the drawing keeps its floor width and scrolls
+   (fuel has done this since PRD-COCKPIT-QUIET); on a phone each bar is one row that scrolls inside itself */
+@media (max-width: 1279px) { #chw-sheet-host .vfx-bar, #chw-sheet-host .hmi-bar { max-width: calc(100vw - 40px); flex-wrap: wrap; box-sizing: border-box; } }
+@media (max-width: 600px) { #chw-sheet-host .vfx-bar, #chw-sheet-host .hmi-bar { flex-wrap: nowrap; overflow-x: auto; } #chw-sheet-host .vfx-bar > *, #chw-sheet-host .hmi-bar > * { flex: 0 0 auto; } }
 @media (max-width:1024px){
   /* Status strip is rendered DOM, not SVG — keep it inside the pid-panel scroll
      so the chips don't wrap into the SVG and force a second horizontal scrollbar. */
@@ -576,7 +580,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261129-9a7267d3" defer></script>
+    <script src="js/rz-version.js?v=20261129-a54e4c02" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for the

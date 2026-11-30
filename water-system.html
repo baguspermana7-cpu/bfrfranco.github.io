@@ -263,6 +263,10 @@
 
         /* WT-M-101 — the sheet never renders below its 1260-unit width; the panel scrolls (the renderer frame clips) */
         .water-sheet-host { min-width: 1260px; } .water-sheet-host svg.hmi-svg { touch-action: pan-x pan-y; }
+/* v3.117.13: the sheet's bars stay inside the screen while the drawing keeps its floor width and scrolls
+   (fuel has done this since PRD-COCKPIT-QUIET); on a phone each bar is one row that scrolls inside itself */
+@media (max-width: 1279px) { #water-sheet-host .vfx-bar, #water-sheet-host .hmi-bar { max-width: calc(100vw - 60px); flex-wrap: wrap; box-sizing: border-box; } }
+@media (max-width: 600px) { #water-sheet-host .vfx-bar, #water-sheet-host .hmi-bar { flex-wrap: nowrap; overflow-x: auto; } #water-sheet-host .vfx-bar > *, #water-sheet-host .hmi-bar > * { flex: 0 0 auto; } }
         /* the P&ID panel is a grid item: without min-width 0 the sheet's 1260 px floor widened the whole page (368 px
            of horizontal scroll at 1280 px); the panel now holds its column and its .diagram-wrap scrolls instead */
         .panel[data-rz-doc-section="ws-pid"] { min-width: 0; }
@@ -467,7 +471,7 @@
 /* PRD-COCKPIT-QUIET R5: the P&ID subtitle is the title's tooltip (kept for screen readers) */
 .ws-sub-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
-    <script src="js/rz-version.js?v=20261129-9a7267d3" defer></script>
+    <script src="js/rz-version.js?v=20261129-a54e4c02" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">

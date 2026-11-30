@@ -351,6 +351,10 @@
             .fire-sheet-host { min-width: 1400px; }
             .fire-sheet-host svg.hmi-svg { touch-action: pan-x pan-y; }
         }
+/* v3.117.13: the sheet's bars stay inside the screen while the drawing keeps its floor width and scrolls
+   (fuel has done this since PRD-COCKPIT-QUIET); on a phone each bar is one row that scrolls inside itself */
+@media (max-width: 1279px) { #fire-sheet-host .vfx-bar, #fire-sheet-host .hmi-bar { max-width: calc(100vw - 60px); flex-wrap: wrap; box-sizing: border-box; } }
+@media (max-width: 600px) { #fire-sheet-host .vfx-bar, #fire-sheet-host .hmi-bar { flex-wrap: nowrap; overflow-x: auto; } #fire-sheet-host .vfx-bar > *, #fire-sheet-host .hmi-bar > * { flex: 0 0 auto; } }
         .main-svg { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .layout-grid {
             grid-template-columns: minmax(0,1fr) minmax(320px,360px) !important;
@@ -448,7 +452,7 @@
 #basis-tag, .kbd-hint { color:#9aa3af !important; }
 #cookieAccept { background:#E8B563 !important; color:#16181d !important; }
 </style>
-    <script src="js/rz-version.js?v=20261129-9a7267d3" defer></script>
+    <script src="js/rz-version.js?v=20261129-a54e4c02" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">

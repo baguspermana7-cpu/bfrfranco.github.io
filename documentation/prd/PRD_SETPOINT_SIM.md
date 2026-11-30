@@ -1242,3 +1242,17 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   truncates; the state banner is the part that wraps.
 - **P10 note:** the rack-inlet what-if cannot show a valve beyond 100 %: the engine holds `crah_valve_open_pct` at
   99.5 % for 20 to 27 °C and moves `chws_c` instead (14 to 21 °C). Recorded in C16; nothing to build.
+
+## C30. Drawing toolbar on a phone (2026-11-30, v3.117.13)
+
+- **Why:** a screenshot pass at 390 px showed the drawing toolbar of the fire, water and chiller plant pages cut at
+  the right. The bar took the drawing's floor width (fire: x 30 to 1,428 on a 390 px screen), so the operator could
+  not reach zoom, Fit, Whole or Shade without scrolling the whole host sideways.
+- **Law:** at 390 x 844 the sheet toolbar lies inside the screen; a control past the edge is allowed only when the
+  bar scrolls inside itself (C6, every Conventional drawing page; fewer than 3 controls found fails the check).
+- **Design:** two CSS rules per page. Under 1,280 px the bars are `max-width: calc(100vw - page padding)`. At
+  600 px and below each bar is one row with `overflow-x: auto`. The drawing keeps its floor width. Fuel already
+  worked this way.
+- **Open, seen in the same pass:** on a phone the drawings are cut at the right with no cue that they pan (content
+  1,260 to 1,813 px in a 332 to 368 px view; fire and water nest two scrollers). The fuel tank table clips its
+  SERVICE column (338 of 440 px). Next candidates.

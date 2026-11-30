@@ -679,6 +679,10 @@ or a state colour.
   toolbar row.
 - Status row under the bar (v3.117.11, law C9): the telemetry label slot does not shrink; a long state banner wraps
   beside it. No item of the row paints over the next one at 390 px.
+- Drawing toolbars (v3.117.13, law C6 in `tools/test-conv-sheet-text-clear.mjs`): a sheet host may keep a floor
+  width so the drawing stays readable and scrolls, but its `.vfx-bar` and `.hmi-bar` are limited to the screen
+  width. At 600 px and below each bar is one row that scrolls inside itself. A new drawing page with a floor width
+  carries the same two rules.
 - Gate: `tools/test-conv-shell.mjs` (in `tools/run-conv-release-gates.sh` through the family filter).
 
 ### 2026-11-20 — LV distribution contract (E-S-102, PRD-CONV-EQUIPMENT-TRUTH E5)

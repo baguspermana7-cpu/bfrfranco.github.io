@@ -13,6 +13,7 @@
  *   C5  no visible sheet text is struck by the drawn outline of an equipment symbol it does not belong to: every
  *       stroked shape inside a foreign .hmi-node (tank shells, pump casings, valve bodies, instrument bubbles) is sampled
  *       every 1 user unit along its outline. C3 measures the filled body box only, so a tank outline over a tag escaped it.
+ *   C6  at 390 px the sheet's own toolbar lies inside the screen (it may scroll inside itself)
  *   C4  the page itself never scrolls sideways at 1280 or 1440 px: the sheet's own floor width scrolls inside its panel
  *       (v3.62: the water P&ID panel, a grid item without min-width 0, widened the page by 368 px at 1280)
  *
@@ -139,6 +140,20 @@ for (const [page, hostSel] of PAGES) {
   }
   if (over.length) fail++;
   console.log(`${over.length ? 'FAIL' : 'PASS'} C4 ${page}: page horizontal overflow ${over.length ? over.join(', ') : 'none at 1440 / 1280'}`);
+  /* C6 (v3.117.13): on a phone the sheet's own toolbar is reachable at rest. The sheet keeps a floor width and scrolls
+     sideways; a toolbar as wide as that floor put Find / Fit / Whole about 1,000 px off screen (fire, water, chiller). */
+  await pg.setViewport({ width: 390, height: 844 }); await pg.reload({ waitUntil: 'networkidle0', timeout: 90000 });
+  await pg.waitForFunction((h) => { const b = document.querySelector(h + ' .hmi-bar'); return b && b.getBoundingClientRect().width > 0; }, { timeout: 20000 }, hostSel).catch(() => {});
+  await new Promise((res) => setTimeout(res, 1500));
+  const c6 = await pg.evaluate((h) => { const bar = document.querySelector(h + ' .hmi-bar'); if (!bar) return ['no toolbar'];
+    const W = document.documentElement.clientWidth, br = bar.getBoundingClientRect(), out = [];
+    const ctl = [...bar.querySelectorAll('button, select, input')].filter((c) => { const r = c.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+    if (ctl.length < 3) out.push('only ' + ctl.length + ' controls seen');
+    if (br.left < -1 || br.right > W + 1) out.push('toolbar spans x ' + Math.round(br.left) + '..' + Math.round(br.right) + ' on a ' + W + ' px screen');
+    else for (const c of ctl) { const r = c.getBoundingClientRect(); if ((r.left < -1 || r.right > W + 1) && !(bar.scrollWidth > bar.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(bar).overflowX))) out.push('"' + (c.textContent.trim().slice(0, 12) || c.tagName) + '" at x ' + Math.round(r.left) + ' with no scrolling toolbar'); }
+    return out; }, hostSel);
+  if (c6.length) fail++;
+  console.log(`${c6.length ? 'FAIL' : 'PASS'} C6 ${page}: sheet toolbar at 390 px ${c6.length ? c6.slice(0, 4).join('; ') : 'inside the screen'}`);
   if (errs.length) { fail++; console.log(`FAIL ${page}: page error ${errs[0].slice(0, 160)}`); }
   await pg.close();
 }

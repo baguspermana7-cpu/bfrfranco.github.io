@@ -11,6 +11,23 @@ release sections rather than semver.
 
 ---
 
+## v3.117.13 — 2026-11-30 — Conventional: the drawing toolbar stays on the screen on a phone
+
+**Find, zoom, Fit, Whole and Shade are reachable at 390 px on the fire, water and chiller plant drawings**
+
+### Fixed
+- `fire-system.html`, `water-system.html`, `chiller-plant.html`: the drawing host keeps a floor width (1,260 px and
+  up) so the P&ID stays readable and scrolls. The toolbars above the drawing took the same width, so on a phone most
+  of their buttons sat up to 1,000 px to the right of the screen (fire: the toolbar spanned x 30 to 1,428 on a
+  390 px screen). The bars are now limited to the screen width while the drawing keeps its floor width. At 600 px
+  and below each bar is one row that scrolls inside itself. The fuel page has worked this way since
+  PRD-COCKPIT-QUIET; desktop is unchanged.
+
+### Added
+- `tools/test-conv-sheet-text-clear.mjs` law C6: at 390 x 844, on every Conventional drawing page, the sheet
+  toolbar lies inside the screen; a control past the edge is allowed only when the bar scrolls inside itself. Red on
+  v3.117.12: fire (30..1428), water (30..1288), chiller plant (20..1138).
+
 ## v3.117.12 — 2026-11-30 — DC AI: an equipment dialog opens on top of the inspector
 
 **"Open equipment HMI" in the inspector shows the dialog it opens, on a phone too**
