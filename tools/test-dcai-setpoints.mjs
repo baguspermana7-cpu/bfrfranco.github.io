@@ -16,6 +16,8 @@
  *   D7  Reset: slider back on the registry SP, no SIMULATED value left, nothing stored.
  *   D6  Node: a weather bin is liquid free cooling exactly when TCS − 6 K ≥ its ambient (TCS 36/39/40/41/45 °C).
  *   D8  TCS 39 °C: the liquid-path COP sits on copMax 12 and shows ◆ with the ceiling note (a clamp is never hidden).
+ *   D11 the sequence block reads as part of the inspector: heading = the inspector's section heading size, Scenario
+ *       label 12.5 px or smaller, no number of five or more digits without a thousands separator in the note
  *   D10 (P7) the sequence block in the dry-cooler, CDU and fan-wall inspectors: Simulate walks every step; the ambient
  *       sweep's mode and cooling power = an independent DCAI_CALC.compute; trips end with the duty count restored
  *   D9  the cliff strip under the TCS what-if: one row per engine bin, now and SIMULATED = the engine, the design
@@ -238,6 +240,10 @@ async function browserLaws() {
           /* the path figure is drawn to scale: its smallest text as rendered (font size × svg scale) */
           figPx: (() => { const sv = box[0].querySelector('[data-seq-fig] svg'); if (!sv) return 0; const k = sv.getBoundingClientRect().width / sv.viewBox.baseVal.width;
             return Math.min(...[...sv.querySelectorAll('text')].map((t) => parseFloat(getComputedStyle(t).fontSize) * k)); })(),
+          /* D11 the block reads as part of the inspector: its heading is the inspector's section heading, its control
+             label is small, and a long number in its note is grouped */
+          h3: parseFloat(getComputedStyle(box[0].querySelector('h3')).fontSize), sec: (() => { const x = document.querySelector('aside.rz-inspector.open .rz-inspector-sec'); return x ? parseFloat(getComputedStyle(x).fontSize) : 10; })(),
+          lab: parseFloat(getComputedStyle(box[0].querySelector('.rz-cvm-seq-ctl label')).fontSize), raw: (box[0].querySelector('.rz-cvm-seq-note').textContent.match(/\d{5,}/) || [''])[0],
           past: (() => { const a = document.querySelector('aside.rz-inspector.open').getBoundingClientRect().right; return Math.max(0, ...[...box[0].querySelectorAll('td,th')].filter((t) => t.offsetParent).map((t) => t.getBoundingClientRect().right - Math.min(a, innerWidth))); })() };
       }, cls);
       if (r.err) { bad(`D10 ${tag} ${cls}: ${r.err}`); continue; }
@@ -245,6 +251,9 @@ async function browserLaws() {
       if (r.sx > 1) bad(`D10 ${tag} ${cls}: page scrolls sideways by ${r.sx} px`);
       if (!(r.figPx >= 9.5)) bad(`D10 ${tag} ${cls}: the sequence path's smallest text renders at ${r.figPx.toFixed(1)} px (a figure scaled down to fit)`);
       if (r.over > 1 || r.past > 1) bad(`D10 ${tag} ${cls}: step table overflows its frame by ${r.over} px, a cell ends ${r.past.toFixed(0)} px past the inspector`);
+      if (Math.abs(r.h3 - r.sec) > 0.6) bad(`D11 ${tag} ${cls}: the sequence heading is ${r.h3} px, the inspector's section headings are ${r.sec} px`);
+      if (r.lab > 12.5) bad(`D11 ${tag} ${cls}: the Scenario label is ${r.lab} px in an inspector whose text is 11 to 12 px`);
+      if (r.raw) bad(`D11 ${tag} ${cls}: the note prints ${r.raw} with no thousands separator`);
       if (cls === 'dry-cooler') {
         const amb = [24, 30, 34, 35, 38], want = amb.map((a) => { const m = JSON.parse(JSON.stringify(DE.model)); m.thermal.designAmbientDbC = a; const R = DE.compute(m), g = R.design.planes.p04_free_cooling_margin_k;
           return { mode: g < 0 ? 'mechanical' : g < 1 ? 'edge' : 'normal', kwe: Math.round(R.design.electrical.cooling_kwe).toLocaleString('en-US') }; });

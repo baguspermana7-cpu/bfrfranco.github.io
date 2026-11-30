@@ -11,6 +11,26 @@ release sections rather than semver.
 
 ---
 
+## v3.117.18 — 2026-11-30 — DC AI: the sequence of operations reads as part of the inspector
+
+**Heading, label and numbers of the block match the panel they sit in**
+
+### Fixed
+- `js/datahall-ai/sp-inspector.js`: in the equipment inspector the Sequence of operations heading was the page's
+  h3 (18.7 px) among 10 px section headings, and the Scenario label was 16 px. Both now take the inspector's type.
+- `js/conv/sequence-view.js`: the note under the heading printed `592712.1 kWth` and `1000 kWth each`. A count of
+  a thousand or more is now grouped (`592,712 kWth`, `1,000 kWth each`), as the step table already did. This also
+  applies to the Conventional equipment modal.
+
+### Added
+- `tools/test-dcai-setpoints.mjs` law D11: the block's heading equals the inspector's section heading size, the
+  Scenario label is 12.5 px or smaller, and the note has no ungrouped number of five or more digits. Red on
+  v3.117.16: 36 findings.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: a block placed in the inspector takes the inspector's type.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L13. (v3.117.17 was not released.)
+
 ## v3.117.16 — 2026-11-30 — DC AI: the drawing toolbar on a phone
 
 **Find is readable and every zoom button is on screen at 390 px, in dialogs and on tabs**

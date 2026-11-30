@@ -444,6 +444,10 @@ compares across the hall.
   the Find list 15 to 68 px wide and put Shade off screen. The spacer `.hmi-sp` is the row break (`order: 2`,
   `flex: 0 0 100%`). The MV single-line results toggle is turned a quarter turn there, because the panel sits under
   the drawing. Gate: `tools/test-dcai-inspector-under-modal.mjs` IM7 (no sideways scroll, Find at least 96 px).
+* **A block placed in the inspector takes the inspector's type (v3.117.18).** A block built for another surface
+  (the sequence of operations from `js/conv/sequence-view.js`) is restyled where it is attached: its heading is the
+  inspector's section heading (`.rz-inspector-sec`, 10 px caps), its control label is 11.5 px. A count of a thousand
+  or more in its note is grouped (592,712 kWth). Gate: `tools/test-dcai-setpoints.mjs` D11.
 * Overlap must be measured with **`getBoundingClientRect()`**, never `getBBox()`. getBBox ignores
   `transform`, so it reads a rotated label at its unrotated position — it reported 34 collisions
   where the reader sees 2.

@@ -45,6 +45,8 @@
   function css() { if (!doc || doc.getElementById('rz-cvm-seq-css')) return; var st = doc.createElement('style'); st.id = 'rz-cvm-seq-css'; st.textContent = CSS; doc.head.appendChild(st); }
   function short(label) { return String(label).split(' — ')[0]; }
   function n(v) { return typeof v === 'number' ? (Math.round(v) === v ? String(v) : v.toFixed(1)) : '—'; }
+  /* a count of a thousand or more is grouped (592,712 kWth), as the step table already prints it */
+  function grp(v) { return typeof v === 'number' && Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : n(v); }
   function reduced() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function phone() { return !!(root.matchMedia && root.matchMedia('(max-width: 600px)').matches); }
 
@@ -165,7 +167,7 @@
     var P = S.quantities, sc = S.scenarios[0];
     return '<section class="rz-cvm-sec rz-cvm-seq" data-rz-cvm-seq="' + esc(classKey) + '"' + (narrow ? ' data-seq-narrow' : '') + '><h3>Sequence of operations</h3>' +
       '<p class="rz-cvm-seq-note">' + esc('Structure: ' + S.basis.ref + ' (' + S.basis.evidenceClass + '). Thresholds from this plant\'s limits registry and engine. Plant now: load ' +
-        n(P.load) + ' ' + P.unitLabel + ', ' + P.running + ' of ' + P.total + ' ' + P.noun + ' running, ' + n(P.unit) + ' ' + P.unitLabel + ' each' + (P.unitBasis ? ' (' + P.unitBasis + ')' : P.unitPer ? ' (' + P.unitPer + ' halls)' : '') + (P.source === 'utility' ? '; on the utility, every set on standby' : '') + '.') + '</p>' +
+        grp(P.load) + ' ' + P.unitLabel + ', ' + grp(P.running) + ' of ' + grp(P.total) + ' ' + P.noun + ' running, ' + grp(P.unit) + ' ' + P.unitLabel + ' each' + (P.unitBasis ? ' (' + P.unitBasis + ')' : P.unitPer ? ' (' + P.unitPer + ' halls)' : '') + (P.source === 'utility' ? '; on the utility, every set on standby' : '') + '.') + '</p>' +
       '<div class="rz-cvm-seq-ctl"><label>Scenario <select data-seq-scn>' + S.scenarios.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.label) + '</option>'; }).join('') + '</select></label>' +
       '<button type="button" data-seq-sim>Simulate</button><button type="button" data-seq-reset>Reset</button></div>' +
       '<div data-seq-body>' + scenarioBody(S, sc, classKey, narrow) + '</div>' + modeList(S) + '</section>';

@@ -65,7 +65,11 @@
     '.rz-inspector-sp .rz-cvm-seq-t th[scope="row"]{flex:1 0 100%;white-space:normal;font-weight:600}' +
     '.rz-inspector-sp .rz-cvm-seq-t td::before{content:attr(data-l) " ";color:#94a3b8;font-family:IBM Plex Sans,sans-serif;font-size:10.5px}' +
     '.rz-inspector-sp .rz-cvm-seq-t caption{display:block}' +
-    '.rz-inspector-sp .rz-cvm-seq-fig{max-width:100%!important;overflow-x:auto}';
+    '.rz-inspector-sp .rz-cvm-seq-fig{max-width:100%!important;overflow-x:auto}' +
+    /* v3.117.18: the block reads as part of the inspector, so its heading is the inspector's section heading
+       (.rz-inspector-sec) and its control label is the inspector's small text, not the page's h3 and 16 px */
+    '.rz-inspector-sp .rz-cvm-seq > h3{margin:10px 0 2px;font:600 10px/1.3 IBM Plex Sans,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8}' +
+    '.rz-inspector-sp .rz-cvm-seq-ctl label{display:grid;gap:4px;font-size:11.5px;color:#94a3b8;flex:1 1 100%}';
   function style(doc) {
     if (doc.getElementById('rz-inspector-sp-css')) return;
     var st = doc.createElement('style'); st.id = 'rz-inspector-sp-css'; st.textContent = CSS; doc.head.appendChild(st);
