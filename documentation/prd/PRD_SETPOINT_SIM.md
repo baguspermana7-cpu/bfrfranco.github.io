@@ -1256,3 +1256,14 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
 - **Open, seen in the same pass:** on a phone the drawings are cut at the right with no cue that they pan (content
   1,260 to 1,813 px in a 332 to 368 px view; fire and water nest two scrollers). The fuel tank table clips its
   SERVICE column (338 of 440 px). Next candidates.
+
+## C31. Fuel tank table on a phone (2026-11-30, v3.117.15)
+
+- **Why:** C30 recorded that the Tank Inventory table clipped Serves at 390 px. Cause: a page-wide phone rule turns
+  every table into a block that scrolls inside itself; this table has four columns of 440 px in a 338 px panel.
+- **Law:** every tank-table cell ends inside the table (F7; 1440 and 390; normal and utility loss; fewer than 8
+  cells fails the check).
+- **Design:** one CSS rule up to 768 px. The table is `display: table` again, Serves wraps, tag and numbers stay on
+  one line, the level bar sits under its value.
+- **Still open from C30:** no pan cue on the phone drawings.
+

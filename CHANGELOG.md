@@ -11,6 +11,20 @@ release sections rather than semver.
 
 ---
 
+## v3.117.15 — 2026-11-30 — Fuel: the tank inventory table fits a phone
+
+**Tag, level, volume and Serves are all readable at 390 px without scrolling the table**
+
+### Fixed
+- `fuel-system.html`: on a phone the Tank Inventory table became a block that scrolled inside itself with no cue,
+  so the Serves column was hidden (its cells ended at x 466 while the table ended at 364). Up to 768 px the table
+  is now a real table again: Serves wraps, the level bar sits under its value, and the table fills its panel.
+  Desktop is unchanged.
+
+### Added
+- `tools/test-conv-fuel-truth.mjs` law F7: at 1440 and 390, in normal and utility loss, every tank-table cell ends
+  inside the table. Red on v3.117.14: 10 cells cut at 390 in both states.
+
 ## v3.117.14 — 2026-11-30 — DC AI: equipment dialogs on a phone
 
 **The MV single-line dialog shows its header, its drawing and its results at 390 px**

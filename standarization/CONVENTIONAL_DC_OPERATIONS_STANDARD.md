@@ -170,6 +170,8 @@ vendor-curve substitute for the 40 MW study.
   **Tank level marks (v3.117.10, law F6).** A level mark on a tank is drawn at the level it names: its position
   comes from the same engine value as its label (`top = 100 − value %`), never from typed markup. Marks are drawn above
   the liquid fill, so a mark below the surface stays readable.
+- Tank inventory table (v3.117.15, law F7): on a phone the table stays a table and fits its panel; no column sits
+  behind an inner scroll. Serves wraps; the level bar goes under its value.
 
 ### Water
 

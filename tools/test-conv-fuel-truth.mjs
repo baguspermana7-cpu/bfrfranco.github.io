@@ -29,6 +29,7 @@
  *   F5  at 1440 and 390 (NORMAL and UTILITY LOSS): no FU-M-101 label, hall-bar, genset-row or tank-table text under
  *       11 px, no two sheet labels overlap, no pipe through a label, no horizontal page scroll, 0 page errors; the
  *       genset modal's internal drawing passes the same text laws
+ *   F7  at 1440 and 390: every tank-table cell ends inside the table (no column hidden behind an inner scroll)
  *
  * Planted defects (each must turn its law red): --plant=count6 (engine draws 6 sets per hall), run-normal (sets run in
  * NORMAL), overload (one set's share = the whole hall), tiny-tank (day tank 2 min of rated burn), stuck-xv (fill valves
@@ -199,7 +200,10 @@ function htmlTextLaws() {
       const px = parseFloat(getComputedStyle(el).fontSize); if (px < 11 - 0.01) small.push('"' + t.textContent.trim().slice(0, 20) + '" ' + px.toFixed(2) + ' px');
     }
   }
-  return { n, small, scroll: document.documentElement.scrollWidth - window.innerWidth };
+  /* F7: no tank-table cell ends past the table's own right edge (the phone table scrolled inside itself and hid Serves) */
+  const tt = document.querySelector('.tank-table'), cut = [];
+  if (tt) { const edge = tt.getBoundingClientRect().left + tt.clientWidth; for (const c of tt.querySelectorAll('th, td')) { const b = c.getBoundingClientRect(); if (b.width > 0 && b.right > edge + 1) cut.push('"' + c.textContent.trim().slice(0, 16) + '" ends ' + Math.round(b.right) + ', table ends ' + Math.round(edge)); } }
+  return { n, small, cut, cells: tt ? tt.querySelectorAll('td').length : 0, scroll: document.documentElement.scrollWidth - window.innerWidth };
 }
 /* P1: the reader sees words and numbers, never an engine call or key; P4: no view-bar legend item past the visible edge of
    the scroll strip it sits in (it wraps, or its own strip scrolls); P2: the day-tank basis is one short line + an info control
@@ -248,6 +252,8 @@ async function f5(pg, where) {
   const h = await pg.evaluate(htmlTextLaws);
   if (h.small.length) fail('F5', `${where} page text under 11 px: ${h.small.length} — ${h.small.slice(0, 4).join('; ')}`);
   if (h.scroll > 0) fail('F5', `${where}: page scrolls sideways by ${h.scroll} px`);
+  if (h.cells < 8) fail('F7', `${where}: tank table has ${h.cells} cells`);
+  if (h.cut.length) fail('F7', `${where} tank table cut: ${h.cut.length} — ${h.cut.slice(0, 3).join('; ')}`);
   console.log(`${where}: F5 sheet ${s.n} labels min ${s.minPx.toFixed(2)} px · page ${h.n} texts · overflow ${h.scroll}`);
 }
 
