@@ -448,6 +448,20 @@ compares across the hall.
   (the sequence of operations from `js/conv/sequence-view.js`) is restyled where it is attached: its heading is the
   inspector's section heading (`.rz-inspector-sec`, 10 px caps), its control label is 11.5 px. A count of a thousand
   or more in its note is grouped (592,712 kWth). Gate: `tools/test-dcai-setpoints.mjs` D11.
+* **The declutter pass leaves live regions alone (v3.117.20).** `declutter()` in `js/datahall-ai/hmi-v2.js` moves
+  captions and eyebrows into the heading's tooltip. A line inside an `aria-live` region is state, not explanation,
+  and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
+  `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
+  text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **Data before filters on a phone (v3.117.20).** A filter form of more than a few fields folds away at 480 px or
+  narrower (`<details>`, closed at start, summary `Filters N in use`), so the first record is on the first screen.
+  Wider than a phone the fold is open and has no summary. "On the first screen" is proven by a hit test, not by a y
+  value: a panel that scrolls inside itself can clip a row that is inside the window. A closed `<details>` keeps
+  non-zero rects for its content; use `checkVisibility()`. A table caption in a sideways scroll box keeps the box's
+  width and stays put while the columns scroll (`container-type: inline-size` on `.rz-ops-table-wrap`, caption
+  `position: sticky; left: 0; max-width: 100cqw`): a caption as wide as its 920 px table showed 356 px of its
+  sentence. Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF1 to AF8.
+  PRD: `documentation/prd/datahall-ai/PRD_BMS_OPERATOR_HMI.md` §5.
 * Overlap must be measured with **`getBoundingClientRect()`**, never `getBBox()`. getBBox ignores
   `transform`, so it reads a rotated label at its unrotated position — it reported 34 collisions
   where the reader sees 2.

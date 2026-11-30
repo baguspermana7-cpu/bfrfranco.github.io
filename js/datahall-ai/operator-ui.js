@@ -262,6 +262,7 @@
     } catch (error) {
       renderAlarmError(error);
     }
+    syncAlarmFold();
   }
 
   function rowActivation(event) {
@@ -306,8 +307,28 @@
     }
   }
 
+  /* v3.117.20: on a phone the alarm filters fold away so the records are on the first screen; the fold's summary
+     says how many filters are in use. Wider than a phone the fold is always open (its summary is not shown). */
+  function syncAlarmFold() {
+    var fold = byId('alarmFilterFold'), form = byId('alarmFilterForm');
+    if (!fold || !form || !form.querySelectorAll) { return; }
+    var used = 0, fields = form.querySelectorAll('.rz-ops-field input, .rz-ops-field select');
+    for (var i = 0; i < fields.length; i++) { if (String(fields[i].value || '').trim()) { used++; } }
+    var out = fold.querySelector('[data-fold-count]');
+    if (out) { out.textContent = used + ' in use'; }
+  }
+  function wireAlarmFold() {
+    var fold = byId('alarmFilterFold');
+    if (!fold || typeof window.matchMedia !== 'function') { return; }
+    var phone = window.matchMedia('(max-width: 480px)');
+    fold.open = !phone.matches;
+    var onChange = function (e) { if (!e.matches) { fold.open = true; } };
+    if (phone.addEventListener) { phone.addEventListener('change', onChange); }
+  }
+
   function wireAlarms() {
     if (!alarmApi || !byId('alarmFilterForm')) { return; }
+    wireAlarmFold();
     byId('alarmFilterForm').addEventListener('submit', function (event) { event.preventDefault(); runAlarmQuery(); });
     byId('alarmFilterForm').addEventListener('reset', function () {
       setTimeout(function () { firstOutOnly = false; byId('alarmFirstOut').setAttribute('aria-pressed', 'false'); runAlarmQuery(); }, 0);

@@ -477,8 +477,9 @@ const run = { epms: {}, dcai: {} };
     ok(w && w.halls.every(Boolean), `E4 DC AI overview: hall blocks on a conductor ${w ? w.halls.filter(Boolean).length : 0} of 8`);
   }
   if (want('E5')) {
-    const s = await pd.evaluate(() => { const e = document.getElementById('electricalPathSummary'); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), txt: e.textContent.trim().length, clip: e.scrollWidth > e.clientWidth + 1 }; });
-    ok(s && s.w >= 240 && s.txt > 20 && !s.clip, `E5 DC AI@1440x900 energized-path summary ${s ? s.w : '?'} px wide, ${s ? s.txt : '?'} chars, clipped ${s && s.clip} (want >= 240 px, text, not clipped)`);
+    const s = await pd.evaluate(() => { const e = document.getElementById('electricalPathSummary'); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), txt: e.innerText.trim().length, served: /\d+\/\d+ racks served/.test(e.innerText), clip: e.scrollWidth > e.clientWidth + 1 }; });
+    /* innerText, not textContent: a line hidden by the declutter pass left a 72 px empty box and still counted as text */
+    ok(s && s.w >= 240 && s.txt > 20 && s.served && !s.clip, `E5 DC AI@1440x900 energized-path summary ${s ? s.w : '?'} px wide, ${s ? s.txt : '?'} visible chars, racks-served line shown ${s && s.served}, clipped ${s && s.clip} (want >= 240 px, visible text, not clipped)`);
   }
   if (want('E2')) run.dcai.dark = await pd.evaluate(strokesOf, DC_OV, POWER);
   if (want('E19')) { const v = await pd.evaluate(voltsOf, DC_OV); ok(v && v.n === 3 && v.bad.length === 0, `E19 DC AI overview: ${v ? v.n : '?'} bus voltages (want 3: HV, MVB-A, MVB-B) ${v ? JSON.stringify(v.bad.length ? v.bad : v.list) : ''}`);  ok(v && v.dead.length === 0, `E19 DC AI overview, normal 2N operation: a fed bus reads dead: ${v ? JSON.stringify(v.dead) : '?'}`); }

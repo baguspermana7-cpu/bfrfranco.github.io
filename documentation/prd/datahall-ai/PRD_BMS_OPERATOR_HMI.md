@@ -81,3 +81,36 @@ Changes behind it: payload context memoised per (tick, scenarios, replay); eleme
 change; zoom / pan move the drawn sheet by a GPU transform and commit the viewBox (sharp text, LOD, shading) 180 ms after
 the view settles; shading dropped while moving. Remaining p95 cost: the re-raster at each settle and the per-second repaint
 of a 2,458-element SVG — next step is a level of detail that skips rack slots and name text below zoom 1.6.
+
+## 5. Amendment A1 — alarm history on a phone (v3.117.20, 2026-11-30)
+
+**Measured on v3.117.18 at 390 x 844 (screenshot read):** the Alarms tab stacked 14 filters one per row. The result
+summary started at y 1,055 and the first alarm record lay below that; the first screen showed no data. On the Fire tab
+the four point-list filters had four different widths (their content width).
+
+**Decisions**
+1. The alarm filter form sits in a native `<details id="alarmFilterFold">`. On a phone (480 px or narrower) it starts
+   closed; its summary reads `Filters N in use`, where N counts the filter fields with a value. Wider than a phone it is
+   always open and the summary is not shown (desktop unchanged). Native `<details>` gives keyboard and find-in-page
+   behaviour without script; the script only sets the start state and the count.
+2. The six result counts sit two to a row on a phone.
+3. Fire point-list filters each fill their row. Two to a row was measured and rejected: a selected zone or type name
+   needs up to 326 px, a half row is 174 px.
+4. A table caption keeps the width of its scroll box and stays in place while the columns scroll under it. Measured:
+   the alarm and fire captions were 920 px wide (the table's width) in a 356 px box, centred, so the phone showed the
+   middle 356 px of the sentence. Box widths are unchanged by the rule (356 / 731 / 1,226 px before and after).
+5. Not done: filters two to a row on the alarm form (Lifecycle needs 259 px), and reordering fields (visual order must
+   equal tab order).
+
+**Laws (gate `tools/test-dcai-alarm-filters-phone.mjs`, red on v3.117.18: 5 findings)**
+- AF1 390, fresh load: the fold is closed; the result summary starts inside the first screen; the summary is 44 px tall.
+- AF2 a tap on the summary opens all 14 filters; a second tap hides them.
+- AF3 the summary count follows the filters: one severity filter gives 1 and changes the result count; Reset gives 0
+  and the first count back.
+- AF4 1440: fold open, summary not shown, 14 filters visible.
+- AF5 390 Fire: the four point-list filters have one width.
+- AF6 no page error. AF7 the first alarm record is hit-testable on the first screen; no summary count is cut off
+  (red when the two-column rule is removed: the record sits at y 768 under the hall rail).
+- AF8 390, Alarms and Fire: every visible table caption lies inside its scroll box, at rest and with the table
+  scrolled 300 px sideways (red before the rule: 2 captions).
+

@@ -11,6 +11,35 @@ release sections rather than semver.
 
 ---
 
+## v3.117.20 — 2026-11-30 — DC AI: alarm history on the first phone screen
+
+**Filters fold away on a phone; two lines that were hidden come back**
+
+### Fixed
+- `datahallAI.html`, `css/datahall-ai-operator.css`, `js/datahall-ai/operator-ui.js`: at 390 px the Alarms tab
+  stacked 14 filters and the first alarm record lay below y 1,055. The filter form now sits in a fold
+  (`Filters N in use`), closed at start on a phone, and the six result counts sit two to a row: the first record
+  is at y 615. Wider than 480 px nothing changes.
+- `css/datahall-ai-operator.css`: the four Fire point-list filters had four widths on a phone; each fills its row.
+- `css/datahall-ai-operator.css`: a table caption was as wide as its 920 px table inside a 356 px scroll box, so a
+  phone showed the middle of the sentence. A caption now keeps the box's width and stays put while the columns
+  scroll.
+- `js/datahall-ai/hmi-v2.js`: on the Electrical tab the energized-path summary was a 72 px empty box at every
+  width. The declutter pass had hidden its two lines (scenario health, `3520/3520 racks served`). The pass now
+  leaves `aria-live` regions alone.
+
+### Added
+- `tools/test-dcai-alarm-filters-phone.mjs` (laws AF1 to AF8, 20 checks; in `tools/ship-gate.sh`). Red on
+  v3.117.18: 5 findings; AF8 red 2 before the caption rule; AF7 red by mutation.
+
+### Changed
+- `tools/test-electrical-bms.mjs` E5 reads `innerText` and requires the racks-served line; with `textContent` the
+  hidden lines counted as text. Red before the fix: 0 visible characters.
+
+### Docs
+- `documentation/prd/datahall-ai/PRD_BMS_OPERATOR_HMI.md` §5 Amendment A1. `standarization/DATAHALL_AI_STANDARD.md`:
+  data before filters on a phone; the declutter pass and live regions. `UIUX_AUDIT_LEDGER.md`: DCAI-L14, DCAI-L15.
+
 ## v3.117.19 — 2026-11-30 — Conventional: one box pans the drawing on a phone
 
 **A sideways swipe on a fuel, fire, water or chiller plant drawing always moves the drawing**

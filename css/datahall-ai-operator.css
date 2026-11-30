@@ -186,9 +186,18 @@
 
 .rz-ops-table-wrap {
   border: 1px solid var(--rz-ops-line);
+  container-type: inline-size;
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+}
+
+/* a caption is as wide as its table: in a narrow scroll box it keeps the box's width and stays put while the
+   columns scroll under it */
+.rz-ops-table-wrap caption {
+  left: 0;
+  max-width: 100cqw;
+  position: sticky;
 }
 
 .rz-ops-table {
@@ -547,6 +556,9 @@
   }
 }
 
+/* v3.117.20: wider than a phone the alarm filter fold is always open and has no summary */
+@media (min-width: 481px) { #alarmFilterFold > summary { display: none; } }
+
 @media (max-width: 480px) {
   .rz-ops-field,
   .rz-ops-field--wide { grid-column: 1 / -1; }
@@ -556,6 +568,19 @@
   .rz-ops-select { font-size: 16px; min-height: 44px; }
   .rz-ops-button { min-height: 44px; }
   .rz-ops-actions .rz-ops-button { flex: 1 1 calc(50% - var(--rz-ops-space-1)); }
+  /* v3.117.20: the fire point-list filters took their content width (four different widths); each fills its row.
+     Two to a row was measured and rejected: a selected zone or type name needs up to 326 px. */
+  .rz-ops-toolbar__group > .rz-ops-field { flex: 1 1 100%; }
+  /* v3.117.20: 14 stacked filters put the first alarm record 1,000 px down. The filters fold away on a phone;
+     the fold's summary carries the number of filters in use. */
+  #alarmFilterFold > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 var(--rz-ops-space-2); margin-bottom: var(--rz-ops-space-2); border: 1px solid var(--rz-ops-line-strong); border-radius: 3px; background: var(--rz-ops-surface-raised); color: var(--rz-ops-text); font: 600 12px/1.2 "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  #alarmFilterFold > summary::-webkit-details-marker { display: none; }
+  #alarmFilterFold > summary::after { content: "+"; margin-left: auto; font-size: 16px; }
+  #alarmFilterFold[open] > summary::after { content: "\2212"; }
+  #alarmFilterFold > summary:focus-visible { outline: 2px solid var(--rz-ops-text); outline-offset: 2px; }
+  #alarmFilterFold [data-fold-count] { color: var(--rz-ops-muted); }
+  /* six short counts in one column pushed the table to y 700: two to a row (a later rule sets one column) */
+  #alarmSummary.rz-ops-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rz-ops-summary { grid-template-columns: 1fr; }
   .rz-ops-detail dl { grid-template-columns: 1fr; }
   .rz-ops-detail dd { margin-bottom: 6px; }

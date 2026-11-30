@@ -961,13 +961,16 @@
     var legal = $('details.legal-disclaimer-wrap'), mn = $('.mn');
     if (legal && mn) { mn.appendChild(legal); var pill = legal.querySelector('summary [aria-label="Data mode"]'); if (pill) pill.hidden = true; }
     // captions and eyebrows above a view become the heading's tooltip; the view keeps its title only
+    // a live region carries state (racks served, scenario health), not explanation: it stays on the sheet
+    var live = function (e) { return !!e.closest('[aria-live]'); };
     $$('.mn .rz-ops-caption, .mn .dh-primary-q').forEach(function (c) {
+      if (live(c)) return;
       var box = c.closest('.bx, .rz-ops-section, .rz-ops-section__head') || c.parentNode;
       var h = box && box.querySelector('h3');
       if (h && !h.getAttribute('title')) { h.setAttribute('title', c.textContent.replace(/\s+/g, ' ').trim()); h.classList.add('dh2-has-tip'); }
       c.hidden = true;
     });
-    $$('.mn .rz-ops-eyebrow').forEach(function (e) { e.hidden = true; });
+    $$('.mn .rz-ops-eyebrow').forEach(function (e) { if (!live(e)) e.hidden = true; });
   }
   function boot() {
     shell(); sidebar(); declutter();
