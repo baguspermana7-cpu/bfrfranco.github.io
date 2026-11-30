@@ -11,6 +11,28 @@ release sections rather than semver.
 
 ---
 
+## v3.117.14 — 2026-11-30 — DC AI: equipment dialogs on a phone
+
+**The MV single-line dialog shows its header, its drawing and its results at 390 px**
+
+### Fixed
+- `css/datahall-ai-operator.css`: at 390 px the MV single-line dialog was painted under the cockpit bar, so its
+  title, zoom buttons and close button were not visible. The dialog starts under the bar now.
+- Same dialog: the results panel kept 220 px beside the drawing and left the drawing 140 px wide. On a phone the
+  panel sits under the drawing.
+- Same dialog, every width: folding the results panel hid the button that unfolds it. The folded panel keeps the
+  button. `datahallAI.html` gives the button a name and its open or folded state for a screen reader.
+- Dialog drawing toolbars on a phone: a toolbar longer than its frame was cut off (Shade in the CDU dialog, four
+  buttons in the MV dialog). The toolbar scrolls inside itself; the Find box gives way first, so the buttons stay in
+  view.
+
+### Changed
+- `tools/test-dcai-inspector-under-modal.mjs`: the hit test lifts `inert` for the measurement. The page behind a
+  dialog is inert and `elementFromPoint` skips inert content, so the v3.117.12 gate could not see the cockpit bar
+  over a dialog. It also tests the close button and the top centre. New laws: IM4 no control cut off by an ancestor
+  that does not scroll, IM5 a drawing of 300 px or more at 390, IM6 the results panel folds and unfolds. Red on
+  v3.117.13: 8 findings. 192 checks green.
+
 ## v3.117.13 — 2026-11-30 — Conventional: the drawing toolbar stays on the screen on a phone
 
 **Find, zoom, Fit, Whole and Shade are reachable at 390 px on the fire, water and chiller plant drawings**

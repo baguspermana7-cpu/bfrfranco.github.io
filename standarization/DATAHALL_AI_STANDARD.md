@@ -434,6 +434,11 @@ compares across the hall.
   under an equipment dialog but must never cover it: `css/datahall-ai-operator.css` lowers it to 140 while a
   `.dh-modal-host.show` or a visible `.hmi-modal-back` exists. A new dialog host needs the same rule.
   `tools/test-dcai-inspector-under-modal.mjs` hit-tests every dialog opened from the inspector at 1440 and 390.
+* **A dialog is clear of the cockpit bar, and a hit test must lift `inert` (v3.117.14).** The cockpit bar is
+  z-index 1000. A dialog with a lower z-index must start under the bar (48 px) on every width. The page behind a
+  dialog is `inert`, and `elementFromPoint` skips inert content: remove the attribute for the measurement and put
+  it back, or the test cannot see the bar. On a phone a dialog is one column: a side panel goes under the drawing,
+  a toolbar scrolls inside itself, and a panel that folds keeps its own toggle in view.
 * Overlap must be measured with **`getBoundingClientRect()`**, never `getBBox()`. getBBox ignores
   `transform`, so it reads a rotated label at its unrotated position — it reported 34 collisions
   where the reader sees 2.

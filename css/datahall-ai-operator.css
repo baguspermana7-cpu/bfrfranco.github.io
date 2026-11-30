@@ -809,3 +809,32 @@
    is back on top when the dialog closes. */
 body:has(.dh-modal-host.show) aside.rz-inspector,
 body:has(.hmi-modal-back:not([hidden])) aside.rz-inspector { z-index: 140; }
+
+/* The folded results panel of the MV single-line dialog keeps its toggle (v3.117.14). Folded, the panel was 0 px wide
+   with the toggle inside it, so it could not be opened again. */
+#sldMimic .sld-results-panel.collapsed { width: 32px; min-width: 32px; overflow: hidden; border-left: 1px solid rgba(245, 158, 11, .2); }
+#sldMimic .sld-results-panel.collapsed .sld-results-hdr { justify-content: center; padding: 6px 4px; border-bottom: 0; }
+#sldMimic .sld-results-panel.collapsed .sld-results-hdr span,
+#sldMimic .sld-results-panel.collapsed .sld-results-body { display: none; }
+#sldMimic .sld-results-toggle { min-width: 22px; min-height: 22px; }
+
+/* Equipment dialogs on a phone (v3.117.14).
+   1. The MV single-line dialog is a full-screen z-index 300 backdrop and the cockpit bar is z-index 1000: at 390 px
+      the bar was painted over the dialog's title, zoom buttons and close button. The dialog starts under the bar,
+      like the other dialogs of this page.
+   2. Its results panel kept 220 px beside the drawing, which left the drawing 140 px. The panel goes under the drawing.
+   3. A sheet toolbar is one row on a phone; a row longer than its frame scrolls inside itself (Shade was cut off).
+      The Find box still gives way first, so the zoom buttons stay in view. */
+@media (max-width: 600px) {
+  #sldMimic.sld-mimic-overlay { padding-top: 48px; align-items: stretch; }
+  #sldMimic .sld-mimic-panel { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); }
+  #sldMimic .sld-mimic-hdr h4 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sldMimic .sld-mimic-close, #sldMimic .sld-zoom-controls { flex: none; }
+  #sldMimic .sld-mimic-content { flex-direction: column; }
+  #sldMimic .sld-mimic-body { flex: 1 1 auto; min-height: 0; }
+  #sldMimic .sld-results-panel { width: auto; min-width: 0; flex: none; max-height: 34vh; border-left: 0; border-top: 1px solid rgba(245, 158, 11, .2); }
+  #sldMimic .sld-results-panel.collapsed { width: auto; min-width: 0; border-left: 0; }
+  #sldMimic .sld-results-panel.collapsed .sld-results-hdr { justify-content: space-between; padding: 6px 10px; }
+  #sldMimic .sld-results-panel.collapsed .sld-results-hdr span { display: inline; }
+  .dh-modal-host .hmi-bar, .hmi-modal .hmi-bar { overflow-x: auto; scrollbar-width: thin; }
+}
