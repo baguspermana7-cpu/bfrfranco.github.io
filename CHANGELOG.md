@@ -11,6 +11,26 @@ release sections rather than semver.
 
 ---
 
+## v3.117.26 — 2026-12-01 — DC AI: light theme text meets 4.5:1
+
+**Two light theme colours were just under the contrast limit on every tab**
+
+### Fixed
+- `datahallAI.html` (light theme tokens): `--p` `#64748b` on the panel surface `#f1f5f9` was 4.34:1 (the
+  Maintenance count in the alarm bar on all 10 tabs, the battery kWh line, one hall KPI) and `--c` `#0e7490` on
+  `#e2e8f0` was 4.35:1 (the Electrical scenario line, the Apply filters button). The limit is 4.5:1. `--p` is now
+  `#566579` and `--c` is `#0c6d88`: 4.79:1 or more on all four light surfaces. The dark theme is unchanged.
+
+### Added
+- `tools/test-dcai-light-contrast.mjs` (laws LC1, LC2; 22 checks; in `tools/ship-gate.sh`): light theme, 1440 and
+  390 px, the first screen of each of the 10 tabs, no HTML text on a solid surface under 4.5:1 (3:1 for large
+  text). Red on v3.117.24: 20 of 22 checks. Not measured: text below the first screen, text over a picture, a
+  gradient or a see-through surface, and text inside drawings.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: light theme tokens and the contrast gate. `UIUX_AUDIT_LEDGER.md`:
+  DCAI-L18.
+
 ## v3.117.25 — 2026-12-01 — Conventional: no label under 10 px on a phone
 
 **The smallest labels on the nine Conventional pages are 10 px on a phone (they were 8.6 to 9.9 px)**

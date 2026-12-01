@@ -453,6 +453,11 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **Light theme text meets 4.5:1 (v3.117.26).** The light theme tokens in `datahallAI.html`
+  (`[data-theme="light"]{…}`) are chosen against the darkest light surface they sit on (`--bg3` `#e2e8f0`), not
+  against white: `--p` `#566579` (4.82:1) and `--c` `#0c6d88` (4.79:1). A new light token is checked on all four
+  surfaces (`#ffffff`, `#f8fafc`, `#f1f5f9`, `#e2e8f0`) before use. Gate: `tools/test-dcai-light-contrast.mjs`
+  LC1 (computed colour against the nearest solid background, first screen of every tab at 1440 and 390 px).
 * **Chips over a picture are laid out in groups (v3.117.24).** A chip placed alone in percent takes no account of
   its neighbour's size, so a narrow picture puts one chip under the next. The DC Dashboard photo has three groups
   (`.dc-col--l`, `.dc-col--r`, `.dc-row` in `#dcCallouts`); at 600 px or narrower the right column hangs from the
