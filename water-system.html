@@ -267,9 +267,13 @@
    (fuel has done this since PRD-COCKPIT-QUIET); on a phone each bar is one row that scrolls inside itself */
 @media (max-width: 1279px) { #water-sheet-host .vfx-bar, #water-sheet-host .hmi-bar { max-width: calc(100vw - 60px); flex-wrap: wrap; box-sizing: border-box; } }
 @media (max-width: 600px) { #water-sheet-host .vfx-bar, #water-sheet-host .hmi-bar { flex-wrap: nowrap; overflow-x: auto; } #water-sheet-host .vfx-bar > *, #water-sheet-host .hmi-bar > * { flex: 0 0 auto; } }
-/* v3.117.19: on a phone the drawing pans in ONE box, the renderer's own viewport; the page floor width
-   made a second scroller around it. The drawing keeps that floor width, so no label gets smaller */
-@media (max-width: 768px) { .water-sheet-host { min-width: 0 !important; } #water-sheet-host .hmi-vp > svg.hmi-svg { min-width: max(1258px, var(--hmi-min-w, 0px), var(--hmi-phone-w, 0px)) !important; } }
+/* v3.117.21: at EVERY width the drawing pans in ONE box, the renderer's own viewport. The page floor width made a
+   second scroller around it on a phone (v3.117.19) and cut the frame and its Fit / zoom buttons where the page panel
+   is narrower than the floor (water at 1440, chiller and fuel at 1280). The drawing keeps the floor width */
+/* v3.117.21: the 320 px side column sits beside the drawing only when both fit (1258 + 320 + gutters = 1664 px).
+   Below that it goes under the drawing, so WT-M-101 is whole at rest on a 1440 px desktop (text-budget law T3) */
+@media (max-width: 1679px) { .layout { grid-template-columns: 1fr; } }
+.water-sheet-host { min-width: 0 !important; } #water-sheet-host .hmi-vp > svg.hmi-svg { min-width: max(1258px, var(--hmi-min-w, 0px), var(--hmi-phone-w, 0px)) !important; }
         /* the P&ID panel is a grid item: without min-width 0 the sheet's 1260 px floor widened the whole page (368 px
            of horizontal scroll at 1280 px); the panel now holds its column and its .diagram-wrap scrolls instead */
         .panel[data-rz-doc-section="ws-pid"] { min-width: 0; }
@@ -474,7 +478,7 @@
 /* PRD-COCKPIT-QUIET R5: the P&ID subtitle is the title's tooltip (kept for screen readers) */
 .ws-sub-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
-    <script src="js/rz-version.js?v=20261130-b348cb99" defer></script>
+    <script src="js/rz-version.js?v=20261130-38a63016" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">

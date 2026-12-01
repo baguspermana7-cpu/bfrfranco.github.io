@@ -1281,3 +1281,16 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
 - **Not built:** a separate pan cue. The frame now ends at the screen edge with the drawing visibly cut inside
   it, and the toolbar row above scrolls the same way.
 
+## C33. One pan box at every width (2026-11-30, v3.117.21)
+
+- **Why:** a survey of the drawing frame against the boxes around it at 1,440 / 1,280 / 1,024 / 900 px found the
+  frame cut by a scrolling page panel wherever the panel is narrower than the drawing floor: water 226 px at 1,440
+  and 386 px at 1,280, chiller plant 177 px at 1,280, fuel 44 px at 1,280 and 300 px at 1,024, fire 429 px at
+  1,024. The cut part held the Fit, Whole, zoom and Shade buttons.
+- **Law:** at 1,440 / 1,280 / 1,024 px no box around the drawing frame cuts it or scrolls sideways (C8, every
+  Conventional drawing page). C7 keeps the phone claim.
+- **Design:** the C32 rule loses its 768 px limit. Water and fuel hold their floor at every width; fire and chiller
+  plant hold it where they did before (up to 1,279 and 1,280 px). Drawing widths are unchanged at every measured
+  width (fire 1,360 at 1,440; chiller plant 1,032 at 1,440 and 1,118 at 1,280; water 1,258).
+- **Not changed:** fire at 1,280 px pans 60 px inside its frame (renderer minimum 1,260 px); that was so before.
+

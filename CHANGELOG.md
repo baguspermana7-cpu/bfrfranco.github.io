@@ -11,6 +11,25 @@ release sections rather than semver.
 
 ---
 
+## v3.117.21 — 2026-12-01 — Conventional: the drawing frame fits its panel on desktop and tablet
+
+**Fit, Whole, zoom and Shade are always on screen on the water, chiller plant, fuel and fire drawings**
+
+### Fixed
+- `water-system.html`, `chiller-plant.html`, `fuel-system.html`, `fire-system.html`: where the page panel is
+  narrower than the drawing, the drawing frame ran past the panel and the panel scrolled sideways. The right end of
+  the toolbar (Fit, Whole, zoom, Shade) was outside the panel: water lost 226 px at 1,440 px and 386 px at
+  1,280 px, chiller plant 177 px at 1,280 px, fuel 300 px and fire 429 px at 1,024 px. The frame is now as wide
+  as its panel and the drawing pans inside it, the rule v3.117.19 set for phones. The drawing is as wide as before
+  at every width.
+
+### Added
+- `tools/test-conv-sheet-text-clear.mjs` law C8: at 1,440 / 1,280 / 1,024 px no box around the drawing frame cuts
+  it or scrolls sideways. Red on v3.117.19: water, chiller plant, fuel and fire.
+- `water-system.html`: below 1,680 px the 320 px side column sits under the drawing, so WT-M-101 is whole at rest on a
+  1,440 px desktop (pan 0; it was cut by 226 px). `tools/test-conv-text-budget.mjs` law T3 was blind to that cut
+  while the page panel scrolled; it is red on the frame-only fix and green now.
+
 ## v3.117.20 — 2026-11-30 — DC AI: alarm history on the first phone screen
 
 **Filters fold away on a phone; two lines that were hidden come back**

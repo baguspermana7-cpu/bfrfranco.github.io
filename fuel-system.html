@@ -365,9 +365,10 @@
         .fuel-pop p { margin: 0 0 6px; } .fuel-pop p:last-child { margin: 0; }
         /* the view bar wraps inside the visible strip of the scrolling drawing (the sheet itself keeps >= 11 px text and
            scrolls sideways on a phone) */
-/* v3.117.19: on a phone the drawing pans in ONE box, the renderer's own viewport; the page floor width
-   made a second scroller around it. The drawing keeps that floor width, so no label gets smaller */
-@media (max-width: 768px) { .fuel-sheet-host { min-width: 0 !important; } #fuel-sheet-host .hmi-vp > svg.hmi-svg { min-width: max(1258px, var(--hmi-min-w, 0px), var(--hmi-phone-w, 0px)) !important; } }
+/* v3.117.21: at EVERY width the drawing pans in ONE box, the renderer's own viewport. The page floor width made a
+   second scroller around it on a phone (v3.117.19) and cut the frame and its Fit / zoom buttons where the page panel
+   is narrower than the floor (water at 1440, chiller and fuel at 1280). The drawing keeps the floor width */
+.fuel-sheet-host { min-width: 0 !important; } #fuel-sheet-host .hmi-vp > svg.hmi-svg { min-width: max(1258px, var(--hmi-min-w, 0px), var(--hmi-phone-w, 0px)) !important; }
         .pid-wrap { container-type: inline-size; }
         #fuel-sheet-host .vfx-bar, #fuel-sheet-host .hmi-bar { max-width: 100cqw; flex-wrap: wrap; box-sizing: border-box; }
         /* PRD-COCKPIT-QUIET: on a phone each bar is ONE row that scrolls sideways (every control still reachable), so the
@@ -707,7 +708,7 @@
     <script src="js/datahall-ai/alarm-query.js?v=20260920-4d06f77a" defer></script>
     <script src="js/conv-alarm-events.js?v=20260920-05aca3f2" defer></script>
     <script src="js/conv-alarm-workspace.js?v=20260920-a6e2efa0" defer></script>
-    <script src="js/rz-version.js?v=20261130-b348cb99" defer></script>
+    <script src="js/rz-version.js?v=20261130-38a63016" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">

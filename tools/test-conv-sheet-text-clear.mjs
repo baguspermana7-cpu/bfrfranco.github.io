@@ -15,6 +15,7 @@
  *       every 1 user unit along its outline. C3 measures the filled body box only, so a tank outline over a tag escaped it.
  *   C6  at 390 px the sheet's own toolbar lies inside the screen (it may scroll inside itself)
  *   C7  at 390 px one box pans the drawing sideways (no nested scrollers) and the drawing frame lies inside the screen
+ *   C8  at 1440 / 1280 / 1024 px no box around the drawing frame cuts it or scrolls sideways (the drawing pans in its own viewport)
  *   C4  the page itself never scrolls sideways at 1280 or 1440 px: the sheet's own floor width scrolls inside its panel
  *       (v3.62: the water P&ID panel, a grid item without min-width 0, widened the page by 368 px at 1280)
  *
@@ -164,6 +165,25 @@ for (const [page, hostSel] of PAGES) {
     return out; }, hostSel);
   if (c7.length) fail++;
   console.log(`${c7.length ? 'FAIL' : 'PASS'} C7 ${page}: drawing pan at 390 px ${c7.length ? c7.join('; ') : 'one scroller, frame inside the screen'}`);
+  /* C8: at desktop and tablet widths the drawing frame is never cut by a box around it. A floor width on the page
+     host pushed the frame (and its Fit / Whole / zoom buttons) past a scrolling page panel: water lost 226 px at 1440. */
+  const c8 = [];
+  for (const w of [1440, 1280, 1024]) {
+    await pg.setViewport({ width: w, height: 900 }); await pg.reload({ waitUntil: 'networkidle0', timeout: 90000 });
+    await pg.waitForFunction((h) => { const f = document.querySelector(h + ' .hmi-frame'); return f && f.getBoundingClientRect().width > 0; }, { timeout: 20000 }, hostSel).catch(() => {});
+    await new Promise((res) => setTimeout(res, 1200));
+    const o = await pg.evaluate((h) => { const f = document.querySelector(h + ' .hmi-frame'); if (!f) return 'no drawing frame';
+      const r = f.getBoundingClientRect(); let clip = document.documentElement.clientWidth, who = 'screen'; const sc = [];
+      for (let p = f.parentElement; p && p !== document.documentElement; p = p.parentElement) { const st = getComputedStyle(p); if (st.overflowX === 'visible') continue;
+        const nm = p.id ? '#' + p.id : '.' + String(p.className).split(' ')[0];
+        if (p.scrollWidth - p.clientWidth > 1 && /auto|scroll/.test(st.overflowX)) sc.push(nm + ' ' + p.clientWidth + '/' + p.scrollWidth);
+        const x = p.getBoundingClientRect().right; if (x < clip) { clip = x; who = nm; } }
+      const out = []; if (r.right > clip + 1) out.push('frame x ' + Math.round(r.left) + '..' + Math.round(r.right) + ' cut at ' + Math.round(clip) + ' by ' + who);
+      if (sc.length) out.push('page box scrolls sideways: ' + sc.join(', ')); return out.join(', '); }, hostSel);
+    if (o) c8.push(w + ' px: ' + o);
+  }
+  if (c8.length) fail++;
+  console.log(`${c8.length ? 'FAIL' : 'PASS'} C8 ${page}: drawing frame at 1440 / 1280 / 1024 ${c8.length ? c8.join(' | ') : 'inside every box around it'}`);
   if (errs.length) { fail++; console.log(`FAIL ${page}: page error ${errs[0].slice(0, 160)}`); }
   await pg.close();
 }

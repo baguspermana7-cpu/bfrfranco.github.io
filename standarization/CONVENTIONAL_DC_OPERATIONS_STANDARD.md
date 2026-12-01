@@ -684,6 +684,9 @@ or a state colour.
 - Drawing pan on a phone (v3.117.19, law C7): up to 768 px a sheet host has no floor width. The floor sits on the
   drawing (`#<host> .hmi-vp > svg.hmi-svg { min-width: max(<floor>, var(--hmi-min-w), var(--hmi-phone-w)) }`), so
   the frame fits the screen and the renderer's viewport is the only sideways scroller.
+- Drawing pan at every width (v3.117.21, law C8): the same rule holds above 768 px. No box around the drawing
+  frame cuts it or scrolls sideways at 1,440 / 1,280 / 1,024 px; the drawing pans in `.hmi-vp` and the toolbar stays
+  whole. A page that sets a floor width sets it on `svg.hmi-svg` inside `.hmi-vp`, never on the sheet host.
 - Drawing toolbars (v3.117.13, law C6 in `tools/test-conv-sheet-text-clear.mjs`): a sheet host may keep a floor
   width so the drawing stays readable and scrolls, but its `.vfx-bar` and `.hmi-bar` are limited to the screen
   width. At 600 px and below each bar is one row that scrolls inside itself. A new drawing page with a floor width
