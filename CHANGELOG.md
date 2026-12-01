@@ -11,6 +11,23 @@ release sections rather than semver.
 
 ---
 
+## v3.117.23 — 2026-12-01 — Drawings on a phone show that they pan
+
+**A thin rail above each drawing shows how much of it is on screen and where**
+
+### Added
+- `js/rz-hmi-sheet.js`, `css/rz-hmi.css`: a 3 px pan rail above the drawing viewport on screens up to 768 px wide
+  (or with a coarse pointer). The thumb is the share of the drawing on screen (water 20 %, chiller plant 31 %) and
+  follows the pan. A phone hides its scrollbar, so the cut right edge was the only sign that a drawing pans. The rail
+  is in the shared renderer: the Conventional and the DC AI sheets both have it. No rail at desktop widths.
+- `tools/test-conv-sheet-text-clear.mjs` law C9: at 390 px a drawing that pans has one rail above it, the thumb
+  share equals view / drawing within 1 %, and the thumb reaches both rail ends at the pan ends. C8 now also fails if
+  a rail shows at 1,440 / 1,280 / 1,024 px. Red on v3.117.21: fire, chiller plant, water, fuel and EPMS.
+
+### Fixed
+- Record: the v3.117.21 entry says the drawing is as wide as before at every width. The water drawing at 1,440 px is
+  1,364 px wide since that release (1,258 px before, cut by 226 px).
+
 ## v3.117.22 — 2026-12-01 — DC AI: the hall totals line reads in full on a phone
 
 **A value no longer ends in "…" where there is no tooltip**

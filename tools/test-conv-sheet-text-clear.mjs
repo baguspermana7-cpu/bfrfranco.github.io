@@ -16,6 +16,8 @@
  *   C6  at 390 px the sheet's own toolbar lies inside the screen (it may scroll inside itself)
  *   C7  at 390 px one box pans the drawing sideways (no nested scrollers) and the drawing frame lies inside the screen
  *   C8  at 1440 / 1280 / 1024 px no box around the drawing frame cuts it or scrolls sideways (the drawing pans in its own viewport)
+ *   C9  at 390 px a drawing that pans shows one pan rail: thumb share = view / drawing, thumb at the rail ends at the pan ends;
+ *       no rail at 1440 / 1280 / 1024 px (the desktop scrollbar is the cue there)
  *   C4  the page itself never scrolls sideways at 1280 or 1440 px: the sheet's own floor width scrolls inside its panel
  *       (v3.62: the water P&ID panel, a grid item without min-width 0, widened the page by 368 px at 1280)
  *
@@ -165,6 +167,25 @@ for (const [page, hostSel] of PAGES) {
     return out; }, hostSel);
   if (c7.length) fail++;
   console.log(`${c7.length ? 'FAIL' : 'PASS'} C7 ${page}: drawing pan at 390 px ${c7.length ? c7.join('; ') : 'one scroller, frame inside the screen'}`);
+  /* C9: a phone hides its scrollbars, so a drawing cut at the right edge gave no sign that it pans. The frame carries a
+     thin rail above the viewport: the thumb is the share of the drawing on screen and moves with the pan. */
+  const c9 = await pg.evaluate(async (h) => { const fr = document.querySelector(h + ' .hmi-frame'), vp = fr && fr.querySelector('.hmi-vp'); if (!vp) return ['no drawing'];
+    const pan = vp.scrollWidth - vp.clientWidth; if (pan <= 2) return ['the drawing does not pan at 390 px, the check is void'];
+    const rail = fr.querySelector('.hmi-pan'), th = rail && rail.firstElementChild; if (!rail || !th || !rail.getBoundingClientRect().height) return ['no pan rail under a drawing that pans ' + pan + ' px'];
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), out = [];
+    const f = fr.getBoundingClientRect(), share = vp.clientWidth / vp.scrollWidth;
+    vp.scrollLeft = 0; await frames(); let a = rail.getBoundingClientRect(), b = th.getBoundingClientRect();
+    if (a.left < f.left - 1 || a.right > f.right + 1) out.push('rail x ' + Math.round(a.left) + '..' + Math.round(a.right) + ' leaves the frame ' + Math.round(f.left) + '..' + Math.round(f.right));
+    if (Math.abs(b.width / a.width - share) > 0.01) out.push('thumb is ' + (b.width / a.width * 100).toFixed(1) + ' % of the rail, the view is ' + (share * 100).toFixed(1) + ' % of the drawing');
+    if (Math.abs(b.left - a.left) > 1) out.push('at the pan start the thumb starts ' + (b.left - a.left).toFixed(1) + ' px into the rail');
+    vp.scrollLeft = pan; await frames(); a = rail.getBoundingClientRect(); b = th.getBoundingClientRect();
+    if (Math.abs(b.right - a.right) > 1) out.push('at the pan end the thumb ends ' + (a.right - b.right).toFixed(1) + ' px short of the rail end');
+    const v0 = vp.getBoundingClientRect(); if (a.bottom > v0.top + 1) out.push('the rail is not above the drawing (rail bottom ' + Math.round(a.bottom) + ', drawing top ' + Math.round(v0.top) + ')');
+    if (getComputedStyle(rail).pointerEvents !== 'none') out.push('the rail takes pointer events');
+    if (rail.getAttribute('aria-hidden') !== 'true') out.push('the rail is not aria-hidden');
+    vp.scrollLeft = 0; await frames(); return out; }, hostSel);
+  if (c9.length) fail++;
+  console.log(`${c9.length ? 'FAIL' : 'PASS'} C9 ${page}: pan rail at 390 px ${c9.length ? c9.join('; ') : 'thumb share and both ends match the pan'}`);
   /* C8: at desktop and tablet widths the drawing frame is never cut by a box around it. A floor width on the page
      host pushed the frame (and its Fit / Whole / zoom buttons) past a scrolling page panel: water lost 226 px at 1440. */
   const c8 = [];
@@ -179,7 +200,9 @@ for (const [page, hostSel] of PAGES) {
         if (p.scrollWidth - p.clientWidth > 1 && /auto|scroll/.test(st.overflowX)) sc.push(nm + ' ' + p.clientWidth + '/' + p.scrollWidth);
         const x = p.getBoundingClientRect().right; if (x < clip) { clip = x; who = nm; } }
       const out = []; if (r.right > clip + 1) out.push('frame x ' + Math.round(r.left) + '..' + Math.round(r.right) + ' cut at ' + Math.round(clip) + ' by ' + who);
-      if (sc.length) out.push('page box scrolls sideways: ' + sc.join(', ')); return out.join(', '); }, hostSel);
+      if (sc.length) out.push('page box scrolls sideways: ' + sc.join(', '));
+      const rail = f.querySelector('.hmi-pan'); if (rail && rail.getBoundingClientRect().height > 0) out.push('C9 pan rail shown beside a desktop scrollbar');
+      return out.join(', '); }, hostSel);
     if (o) c8.push(w + ' px: ' + o);
   }
   if (c8.length) fail++;

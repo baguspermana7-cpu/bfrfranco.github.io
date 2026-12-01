@@ -687,6 +687,11 @@ or a state colour.
 - Drawing pan at every width (v3.117.21, law C8): the same rule holds above 768 px. No box around the drawing
   frame cuts it or scrolls sideways at 1,440 / 1,280 / 1,024 px; the drawing pans in `.hmi-vp` and the toolbar stays
   whole. A page that sets a floor width sets it on `svg.hmi-svg` inside `.hmi-vp`, never on the sheet host.
+- Pan rail (v3.117.23, law C9): at 768 px and below, or with a coarse pointer, a drawing that pans shows a 3 px
+  rail above its viewport. Thumb width = the share of the drawing on screen; it moves with the pan. The rail is in
+  the shared renderer (`js/rz-hmi-sheet.js`, `css/rz-hmi.css`), so every sheet on both cockpits has it; a page adds
+  nothing. No rail at desktop widths, where the scrollbar shows. The water page puts its side column under the
+  drawing below 1,680 px (v3.117.21), so WT-M-101 is 1,364 px wide and whole at 1,440 px.
 - Drawing toolbars (v3.117.13, law C6 in `tools/test-conv-sheet-text-clear.mjs`): a sheet host may keep a floor
   width so the drawing stays readable and scrolls, but its `.vfx-bar` and `.hmi-bar` are limited to the screen
   width. At 600 px and below each bar is one row that scrolls inside itself. A new drawing page with a floor width

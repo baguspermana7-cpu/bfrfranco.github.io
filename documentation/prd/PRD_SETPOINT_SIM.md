@@ -1294,3 +1294,23 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   width (fire 1,360 at 1,440; chiller plant 1,032 at 1,440 and 1,118 at 1,280; water 1,258).
 - **Not changed:** fire at 1,280 px pans 60 px inside its frame (renderer minimum 1,260 px); that was so before.
 
+
+
+## C34. Pan rail on a phone drawing (2026-12-01, v3.117.23)
+
+- **Why:** open since C30. On a phone the drawing is 1,118 to 1,813 px wide in a 332 to 352 px view and the phone
+  hides its scrollbar, so the cut right edge is the only sign that the drawing pans.
+- **Laws (C9, every Conventional drawing page, 390 px):**
+  - a drawing that pans shows one rail inside its frame;
+  - thumb width / rail width = view width / drawing width, within 1 %;
+  - at pan 0 the thumb starts at the rail start, at full pan it ends at the rail end, within 1 px;
+  - the rail takes no pointer events and is `aria-hidden` (the viewport itself scrolls and is the control);
+  - at 1,440 / 1,280 / 1,024 px no rail shows (C8 extended): the desktop scrollbar is the cue there.
+- **Design:** one implementation in the shared renderer (`js/rz-hmi-sheet.js` + `css/rz-hmi.css`), so the DC AI
+  sheets get the same rail. A 3 px strip above the viewport (a phone drawing is taller than the screen; a rail under it would start off
+  screen), in the frame flow, so it covers no drawing content.
+  Track = frame line colour, thumb = info colour. Shown only when the viewport pans and the screen is at most 768 px
+  wide or the pointer is coarse. Updated on scroll and on resize, one write per frame. No animation.
+- **Not done:** no vertical rail (the viewport does not pan down); the zoom minimap (`.hmi-mini`) is unchanged.
+- **Correction to C33:** the water drawing at 1,440 px is 1,364 px wide since v3.117.21 (it was 1,258 px, cut by
+  226 px); C33 and the v3.117.21 changelog said widths were unchanged at every width.

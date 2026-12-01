@@ -275,6 +275,9 @@
       '<button type="button" class="hmi-btn" data-z="all" aria-label="Whole sheet on screen" title="Whole sheet on screen">Whole</button>' +
       '<button type="button" class="hmi-btn" data-z="in" aria-label="Zoom in" title="Zoom in">+</button>' +
       '<button type="button" class="hmi-btn hmi-btn-shade" data-shade-btn aria-pressed="' + (shadeMode() === 'deep' ? 'true' : 'false') + '" aria-label="Shaded drawing (off = flat ISA-101 line work)" title="Shaded drawing (off = flat ISA-101 line work)">Shade</button></div>' +
+      /* pan rail (C9): a phone hides its scrollbar, so this strip shows the share of the drawing on screen.
+         Above the viewport: a phone drawing is taller than the screen, a rail under it would start off screen */
+      '<div class="hmi-pan" aria-hidden="true"><i></i></div>' +
       '<div class="hmi-vp" style="--hmi-min-w:' + Math.round(W * (sheet.minScale || 0.9)) + 'px">' +
       '<svg class="hmi-svg lod-1" xmlns="' + NS + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(sheet.no + ' ' + sheet.title) + '" id="' + esc(sheet.svgId || ('hmi-' + sheet.id)) + '"' +
         ' data-rz-authored-basis="' + esc('HMI sheet ' + sheet.no + ': counts, ratings and design temperatures come from the DC AI engine snapshot (' + (sheet.basis || 'engine') + ') through js/datahall-ai/hmi-sheets.js; live values and states from the equipment payload (hmi-payloads.js)') + '">' +
@@ -283,6 +286,16 @@
       '<div class="hmi-mini" aria-hidden="true"><svg viewBox="0 0 ' + W + ' ' + H + '"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" stroke="currentColor" stroke-width="4"/><rect class="vp" x="0" y="0" width="' + W + '" height="' + H + '"/></svg></div>';
     host.appendChild(frame);
     var svg = frame.querySelector('svg.hmi-svg'), vpRect = frame.querySelector('.hmi-mini .vp');
+    var panVp = frame.querySelector('.hmi-vp'), panThumb = frame.querySelector('.hmi-pan > i'), panQueued = 0;
+    function panCue() {
+      panQueued = 0; var sw = panVp.scrollWidth, cw = panVp.clientWidth, on = sw - cw > 2;
+      frame.classList.toggle('is-panned', on); if (!on || !sw) return;
+      panThumb.style.width = (cw / sw * 100).toFixed(3) + '%'; panThumb.style.left = (panVp.scrollLeft / sw * 100).toFixed(3) + '%';
+    }
+    function panSoon() { if (!panQueued) panQueued = requestAnimationFrame(panCue); }
+    panVp.addEventListener('scroll', panSoon, { passive: true });
+    if (typeof ResizeObserver === 'function') { var panRo = new ResizeObserver(panSoon); panRo.observe(panVp); panRo.observe(svg); }
+    panSoon();
 
     /* ── zoom / pan through the viewBox (fit-to-width at 1×) ───────────────────────────────── */
     /* PRD-ELECTRICAL-BMS R190: B is the drawn content (nodes, conductors, labels) plus a margin, measured once the sheet is

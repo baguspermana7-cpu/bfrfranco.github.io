@@ -130,6 +130,11 @@
 .hmi-mini svg { display: block; width: 100%; height: auto; }
 .hmi-mini .vp { fill: none; stroke: var(--hmi-info); stroke-width: 6; }
 .hmi-frame:not(.is-zoomed) .hmi-mini { display: none; }
+/* pan rail (C9): the share of the drawing on screen, for screens that hide their scrollbar. In the frame flow above
+   the viewport (seen with the first screen of the drawing), so it covers no drawing content. No transition: it follows the finger */
+.hmi-pan { display: none; position: relative; height: 3px; background: var(--hmi-frame); pointer-events: none; }
+.hmi-pan > i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--hmi-info); }
+@media (max-width: 768px), (pointer: coarse) { .hmi-frame.is-panned .hmi-pan { display: block; } }
 
 /* ── equipment modal (ISA-101 L3) ──────────────────────────────────────────────────────────────── */
 .hmi-modal-back { position: fixed; inset: 0; z-index: 8000; background: rgba(8, 9, 11, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
