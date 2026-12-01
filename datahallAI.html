@@ -761,7 +761,13 @@ body.dh-bod-open .rz-nav-burger{display:none!important}
 /* the callouts strip stays a dark canvas island in light mode — give it the
    dark-canvas token set locally instead of the light page tokens */
 [data-theme="light"] #dcCallouts{--g:#22c55e;--c:#06b6d4;--o:#f59e0b;--r:#f87171;--p:#94a3b8;--pk:#ec4899;--b:#60a5fa;--t1:#e2e5ea;--t2:#9aa3af;--t3:#9aa3af}
-#dcCallouts div > div{color:#9aa3af}
+#dcCallouts .dc-chip > div:first-child{color:#9aa3af}
+#dcCallouts .dc-col{position:absolute;top:3%;min-height:calc(39% + 46px);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:4px}
+#dcCallouts .dc-col--l{left:2%}
+#dcCallouts .dc-col--r{left:75%}
+#dcCallouts .dc-row{position:absolute;left:0;right:0;top:82%}
+#dcCallouts .dc-chip--b{position:absolute;top:0}
+@media (max-width:600px){#dcCallouts .dc-col--r{left:auto;right:2%;align-items:stretch}#dcCallouts .dc-row{left:2%;right:2%;display:flex;justify-content:space-between;gap:4px}#dcCallouts .dc-chip--b{position:static}#dcCallouts .dc-chip{padding:6px 8px!important}}
 :root:not([data-theme="dark"]) [style*="color:#50c8ff"]{color:#0369a1 !important}
 [data-theme="dark"] #cookieAccept{background:#E8B563 !important;color:#16181d !important}
 [data-theme="dark"] #rzModalForm > div{color:#94a3b8 !important}
@@ -776,7 +782,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261201-fee052f3" defer></script>
+</style>    <script src="js/rz-version.js?v=20261201-cf74f1bb" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -8983,18 +8989,21 @@ const callouts=[
 {x:'75%',y:'16%',l:'NVL72',v:(DHE?DHE.racksFacility:'—')+' dom',c:'var(--pk)',id:'dcDom',b:'compute.racks_facility'},
 {x:'75%',y:'29%',l:'Outdoor',v:'32°C',c:'var(--o)',id:'dcOut',d:'simulated outdoor weather readout jittered around the design ambient (design.planes.p00_ambient_db_c); never a field reading'},
 {x:'75%',y:'42%',l:'Humidity',v:'75%',c:'var(--c)',id:'dcRH',d:'simulated outdoor humidity readout; never a field reading'},
-{x:'2%',y:'82%',l:'Seismic',v:'Zone 4',c:'var(--r)'},
+{x:'2%',y:'82%',l:'Seismic',v:'Zone 4',c:'var(--t2)'},
 {x:'30%',y:'82%',l:'Wind',v:'12m/s',c:'var(--b)',id:'dcWind',d:'simulated wind readout; never a field reading'},
 {x:'55%',y:'82%',l:'Floor',v:'3.5t/m²',c:'var(--t2)',d:'floor live-load rating is a page-authored structural specification, not an engine quantity'},
 {x:'75%',y:'82%',l:'Uptime',v:'99.99%',c:'var(--g)',d:'availability target is a page-authored design target, not an engine quantity'}
 ];
-let ch='';
-callouts.forEach(c=>{
-ch+=`<div style="position:absolute;left:${c.x};top:${c.y};background:rgba(9,10,12,.9);border:1px solid ${c.c};border-radius:6px;padding:6px 10px;">
+/* v3.117.24: three groups (left column, right column, bottom row) so no chip can run under another at any width;
+   the desktop positions are the old ones (columns from 3 % to 42 %, row at 82 % with the old left offsets). */
+const chip=c=>{const row=c.y==='82%';
+return `<div data-chip="${c.l}" class="dc-chip${row?' dc-chip--b':''}" style="${row?'left:'+c.x+';':''}background:rgba(9,10,12,.9);border:1px solid ${c.c};border-radius:6px;padding:6px 10px;">
 <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">${c.l}</div>
-<div style="font-family:'JetBrains Mono';font-size:16px;font-weight:700;color:${c.c}${c.b?';cursor:pointer':''}" ${c.id?'id="'+c.id+'"':''} ${c.b?'data-basis-param="'+c.b+'" tabindex="0" role="button"':''} ${c.d?'data-rz-authored-basis="'+c.d+'"':''}>${nz(c.v)}</div>
-</div>`;
-});
+<div style="font-family:'JetBrains Mono';font-size:16px;font-weight:700;white-space:nowrap;color:${c.c}${c.b?';cursor:pointer':''}" ${c.id?'id="'+c.id+'"':''} ${c.b?'data-basis-param="'+c.b+'" tabindex="0" role="button"':''} ${c.d?'data-rz-authored-basis="'+c.d+'"':''}>${nz(c.v)}</div>
+</div>`;};
+const grp=(cls,f)=>'<div class="'+cls+'">'+callouts.filter(f).map(chip).join('')+'</div>';
+const ch=grp('dc-col dc-col--l',c=>c.y!=='82%'&&c.x==='2%')+grp('dc-col dc-col--r',c=>c.y!=='82%'&&c.x==='75%')+grp('dc-row',c=>c.y==='82%');
+
 callEl.innerHTML=ch;
 }
 // Dashboard KPI Updates

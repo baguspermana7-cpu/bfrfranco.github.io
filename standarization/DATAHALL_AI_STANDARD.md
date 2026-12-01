@@ -453,6 +453,12 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **Chips over a picture are laid out in groups (v3.117.24).** A chip placed alone in percent takes no account of
+  its neighbour's size, so a narrow picture puts one chip under the next. The DC Dashboard photo has three groups
+  (`.dc-col--l`, `.dc-col--r`, `.dc-row` in `#dcCallouts`); at 600 px or narrower the right column hangs from the
+  right edge and the bottom row spreads its four chips. A chip's value never wraps (`white-space: nowrap`). Red is
+  a state colour: a chip that carries no state (Seismic zone, a site fact) is neutral. Gate:
+  `tools/test-dcai-dash-callouts.mjs` DK1 to DK4 (pairwise rect overlap, inside the photo, value inside its chip).
 * **A value is never cut on a phone (v3.117.22).** A tooltip does not exist on a touch screen, so "one line, full
   text in the tooltip" hides the value there. At 600 px or narrower a line that carries numbers wraps
   (`.dh-sum` beside the view switch: `IT … kW · Liquid … kWth (… %) · Air … kWth`, three lines at 390 px); an

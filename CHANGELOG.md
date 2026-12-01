@@ -11,6 +11,27 @@ release sections rather than semver.
 
 ---
 
+## v3.117.24 — 2026-12-01 — DC AI: dashboard photo chips never overlap; red is state only
+
+**On a phone four chips ran under their neighbours; Seismic was drawn alarm red**
+
+### Fixed
+- `datahallAI.html` (DC Dashboard photo): the 12 chips were placed one by one in percent. At 390 px Floor ran
+  15 px under Uptime (`3.5t/m` then a box), the two columns overlapped 7 px per chip, `3520 dom` broke over two
+  lines, and at 360 px GPUs left the photo. The chips now sit in three groups (left column, right column, bottom
+  row): a group lays its chips out, so one chip cannot cover another at any width. At desktop widths the positions
+  are the old ones (within 2 px).
+- `datahallAI.html`: the Seismic chip (`Zone 4`, a site fact) had a red border and a red value beside the alarm
+  banner. Red is a state colour; the chip is neutral now.
+
+### Added
+- `tools/test-dcai-dash-callouts.mjs` (laws DK1 to DK4, 24 checks at 1440, 768, 390 and 360 px; in
+  `tools/ship-gate.sh`). Red on v3.117.23: 7 findings.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: chips over a picture are laid out in groups; red is state only.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L17.
+
 ## v3.117.23 — 2026-12-01 — Drawings on a phone show that they pan
 
 **A thin rail above each drawing shows how much of it is on screen and where**
