@@ -112,6 +112,17 @@ for (const W of [1440, 390]) {
   } else {
     ok('VR4', r.n === r.pairs && r.pairs === (r.g ? r.g.rows / 2 : 10), `390: ${r.n} printed readings over ${r.pairs} pairs (want one per pair)`);
     ok('VR4', r.ov === 0, `390: ${r.ov} overlapping printed readings`);
+    /* VR4b (v3.117.22): a phone has no tooltip, so the hall totals line may not be cut: IT, Liquid and Air are all
+       readable, nothing is clipped, and the line does not run under the view switch. Red on b5232bf18: "Liquid 53…". */
+    const q = await pg.evaluate(() => {
+      const e = document.querySelector('#p-hall .dh-sum'), g = document.querySelector('#p-hall .dh-proj [role=group]'); if (!e || !g) return { err: 'no .dh-sum or view switch' };
+      const a = e.getBoundingClientRect(), b = g.getBoundingClientRect();
+      return { cutX: e.scrollWidth - e.clientWidth, cutY: e.scrollHeight - e.clientHeight, text: e.innerText.replace(/\s+/g, ' ').trim(), under: a.right > b.left + 1 && a.left < b.right - 1 && a.bottom > b.top + 1 && a.top < b.bottom - 1, right: Math.round(a.right), h: Math.round(a.height) };
+    });
+    ok('VR4b', !q.err && q.cutX <= 1 && q.cutY <= 1, `390: hall totals line cut by ${q.cutX} px across, ${q.cutY} px down ${q.err || ''}`);
+    ok('VR4b', !q.err && /IT [\d,]+ kW · Liquid [\d,]+ kWth.* · Air [\d,]+ kWth/.test(q.text), `390: hall totals read "${q.text}"`);
+    ok('VR4b', !q.err && !q.under && q.right <= 390, `390: hall totals line under the view switch (${q.under}) or past the screen (right ${q.right})`);
+    ok('VR4b', !q.err && q.h <= 56, `390: hall totals line is ${q.h} px tall, want <= 56`);
   }
   if (W === 1440) ok('VR1', r.ov === 0, `1440: ${r.ov} overlapping printed readings`);
   if (SHOTS) await pg.screenshot({ path: `${SHOTS}/vr-${W}-hall.png` });

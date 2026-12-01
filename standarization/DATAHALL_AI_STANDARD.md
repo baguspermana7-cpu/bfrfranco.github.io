@@ -453,6 +453,15 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **A value is never cut on a phone (v3.117.22).** A tooltip does not exist on a touch screen, so "one line, full
+  text in the tooltip" hides the value there. At 600 px or narrower a line that carries numbers wraps
+  (`.dh-sum` beside the view switch: `IT … kW · Liquid … kWth (… %) · Air … kWth`, three lines at 390 px); an
+  ellipsis is allowed only where the full value is also on the sheet. Gate: `tools/test-dcai-visible-at-rest.mjs`
+  VR4b (`scrollWidth` against `clientWidth`, the three names in `innerText`, no overlap with the switch).
+* **A gate polls for a state (v3.117.22).** After it plants a value a gate reads the page until the expected state
+  arrives, with an upper limit (8 s in `tools/test-dcai-station-alarms.mjs`), and then asserts as before. A fixed
+  wait (900 ms) failed three gate runs on an unchanged tree under load. The poll must stay able to fail: prove it
+  red with a planted wrong value.
 * **Data before filters on a phone (v3.117.20).** A filter form of more than a few fields folds away at 480 px or
   narrower (`<details>`, closed at start, summary `Filters N in use`), so the first record is on the first screen.
   Wider than a phone the fold is open and has no summary. "On the first screen" is proven by a hit test, not by a y

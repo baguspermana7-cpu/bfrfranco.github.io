@@ -50,8 +50,9 @@
       '.dh-sum{min-width:0;color:var(--t2);font:500 12px/1.3 "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.dh-sum b{color:var(--t1);font-weight:600}',
       '#p-hall[data-dh-view="drawing"] .dh-sum{visibility:hidden}',
-      /* a phone: summary (one line, full text in its tooltip) and the view switch share row one, the lens bar is row two */
-      '@media (max-width:600px){.dh-proj{flex-wrap:wrap;gap:6px}.dh-sum{flex:1 1 0;order:1}.dh-proj [role=group]{order:2;margin-left:auto}}',
+      /* a phone: summary and the view switch share row one, the lens bar is row two. A phone has no tooltip, so the
+         summary wraps in full beside the switch (v3.117.22; one line cut it at "Liquid 53…") */
+      '@media (max-width:600px){.dh-proj{flex-wrap:wrap;gap:6px}.dh-sum{flex:1 1 0;order:1;white-space:normal;overflow:visible;font-size:11px}.dh-proj [role=group]{order:2;margin-left:auto}}',
       '.dh-proj [role=group]{display:inline-flex;border:1px solid var(--bd);border-radius:4px;overflow:hidden}',
       '.dh-proj button{appearance:none;margin:0;min-width:48px;height:26px;padding:0 12px;border:0;background:transparent;color:var(--t2);font:600 11px/26px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}',
       '.dh-proj button+button{border-left:1px solid var(--bd)}',

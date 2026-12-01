@@ -11,6 +11,29 @@ release sections rather than semver.
 
 ---
 
+## v3.117.22 — 2026-12-01 — DC AI: the hall totals line reads in full on a phone
+
+**A value no longer ends in "…" where there is no tooltip**
+
+### Fixed
+- `js/datahall-ai/hall-iso.js`: at 390 px the totals line over the Data Hall floor was one line beside the view
+  switch and was cut at `Liquid 53…` (235 px of text hidden). Its full text was only in the tooltip, which a phone
+  does not have. At 600 px or narrower the line now wraps beside the switch (11 px, three lines at 390 px):
+  `IT 67,382 kW · Liquid 53,108 kWth (85 %) · Air 17,755 kWth`. Wider than 600 px nothing changes.
+
+### Changed
+- `tools/test-dcai-visible-at-rest.mjs`: new law VR4b (4 checks, 33 in all): at 390 px the totals line is not cut,
+  names IT, Liquid and Air, does not run under the view switch, and is at most 56 px tall. Red on v3.117.21: cut by
+  235 px.
+- `tools/test-dcai-station-alarms.mjs`: after a planted reading the gate waited a fixed 900 ms; under gate load the
+  page was sometimes later and the gate failed on an unchanged tree (three gate runs). It now polls for the
+  expected state, at most 8 s. The assertions are unchanged; red by mutation (a normal reading planted where a warm
+  one is expected: 3 SA2 failures).
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: a value is never cut on a phone; a gate polls for a state, it does not
+  wait a fixed time. `UIUX_AUDIT_LEDGER.md`: DCAI-L16.
+
 ## v3.117.21 — 2026-12-01 — Conventional: the drawing frame fits its panel on desktop and tablet
 
 **Fit, Whole, zoom and Shade are always on screen on the water, chiller plant, fuel and fire drawings**

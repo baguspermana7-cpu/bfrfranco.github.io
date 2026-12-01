@@ -75,14 +75,18 @@ const read = (pg) => pg.evaluate((tag) => {
   return { flags: flags.map((f) => ({ sev: f.getAttribute('data-sev'), point: f.getAttribute('data-alarm-point'), text: f.textContent, btn: f.tagName === 'BUTTON' })),
     al, stState: st && st.getAttribute('data-state') };
 }, TAG);
+/* the page reacts to a planted reading on its own clock: under gate load 900 ms was sometimes too short and the
+   assertions read the state before the change (3 gate runs). Poll for the expected state, at most 8 s; the
+   assertions below are unchanged and still fail when the state never arrives. */
+const settle = async (pg, want) => { let r; for (let i = 0; i < 40; i++) { await wait(200); r = await read(pg); if (want(r)) break; } return r; };
 
 const pg = await open(1440);
 await lensTo(pg, 'thermal');
 let r = await read(pg);
 ok('SA2', r.flags.length === 0 && r.al.length === 0, `at rest ${TAG} already flagged/alarmed: ${JSON.stringify(r)}`);
 
-await pin(pg, '28.4'); await wait(900);
-r = await read(pg);
+await pin(pg, '28.4');
+r = await settle(pg, (x) => x.stState === 'warn' && x.flags.length === 1 && x.al.length === 1);
 ok('SA2', r.stState === 'warn', `planted 28.4: station state ${r.stState}, want warn`);
 ok('SA2', r.flags.length === 1 && r.flags[0].sev === 'warn' && r.flags[0].btn, `planted 28.4: ${r.flags.length} flag(s) naming ${TAG} ${JSON.stringify(r.flags)}, want 1 warn button`);
 ok('SA2', r.al.length === 1 && r.al[0].point === 'INLET' && r.al[0].severity === 'high' && /28\.4/.test(r.al[0].message), `planted 28.4: alarm records ${JSON.stringify(r.al)}`);
@@ -96,16 +100,16 @@ if (r.flags.length === 1) {
   await pg.evaluate(() => { const b = document.querySelector('#tabs [data-t="hall"]'); if (b) b.click(); }); await wait(1500);
 }
 
-await pin(pg, '31.0'); await wait(900);
-r = await read(pg);
+await pin(pg, '31.0');
+r = await settle(pg, (x) => x.stState === 'alarm' && x.flags.length === 1 && x.flags[0].sev === 'alarm' && x.al.length === 1 && x.al[0].severity === 'critical');
 ok('SA2b', r.stState === 'alarm' && r.flags.length === 1 && r.flags[0].sev === 'alarm' && r.al.length === 1 && r.al[0].severity === 'critical', `planted 31.0: ${JSON.stringify(r)}`);
 
-await pin(pg, '25.6'); await wait(900);
-r = await read(pg);
+await pin(pg, '25.6');
+r = await settle(pg, (x) => x.stState === 'ok' && x.flags.length === 0 && x.al.length === 0);
 ok('SA2c', r.stState === 'ok' && r.flags.length === 0 && r.al.length === 0, `back to 25.6: ${JSON.stringify(r)}`);
 
-await pin(pg, '\u2014'); await wait(900);
-r = await read(pg);
+await pin(pg, '\u2014');
+r = await settle(pg, (x) => x.stState === 'stale' && x.flags.length === 0 && x.al.length === 0);
 ok('SA3', r.stState === 'stale' && r.flags.length === 0 && r.al.length === 0, `no sample: ${JSON.stringify(r)}`);
 await pin(pg, null);
 
