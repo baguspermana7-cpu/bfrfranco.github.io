@@ -31,7 +31,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
 <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6"><!-- P23: the instrument register this page declares -->
-    <script src="js/rz-version.js?v=20261201-869263b8" defer></script>
+    <script src="js/rz-version.js?v=20261201-2d1090c3" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script type="application/ld+json">
@@ -94,6 +94,8 @@
         /* control bar */
         .bm-controls{ position:sticky; top:0; z-index:30; background:var(--bm-panel); border-bottom:1px solid var(--bm-border); padding:.7rem 0; }
         .bm-controls .bm-wrap{ display:flex; flex-wrap:wrap; gap:1.2rem; align-items:center; }
+        /* v3.117.27: on a phone the control block wraps to 295 px; pinned, it covered 41 % of the screen (law CF5) */
+        @media (max-width: 768px){ .bm-controls{ position:static; } }
         .ctl-group{ display:flex; flex-direction:column; gap:.35rem; }
         .ctl-label{ font-family:var(--bm-mono); font-size:.56rem; letter-spacing:.12em; text-transform:uppercase; color:var(--bm-muted); }
         .seg{ display:flex; flex-wrap:wrap; gap:4px; }

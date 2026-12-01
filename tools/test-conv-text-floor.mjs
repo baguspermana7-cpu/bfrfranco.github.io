@@ -5,6 +5,10 @@
 //   CF4  each page at rest, 390: 0 visible HTML text elements under 10 px (a phone is held further from a 9 px label
 //        than a desk monitor shows it; 10 px is the smallest label of the cockpit design language)
 //   CF2  each page, 390: the document does not scroll sideways
+//   CF6  each page, 1440 and 390, scrolled down: the cockpit bar (.cv-bar) is still at the top of the screen
+//        (a body as tall as the screen ends the bar's sticky range: it scrolled away on ict and on the phone landing)
+//   CF5  each page, 390, scrolled 1,500 px down: sticky and fixed bars cover at most 25 % of the screen height
+//        (a control block that stays pinned left 59 % of a phone screen for the readings it controls)
 //   CF3  the scan saw text on every page (a scan of nothing proves nothing); 0 page errors
 import http from 'http';
 import fs from 'fs';
@@ -82,6 +86,24 @@ for (const [page, root] of PAGES) {
     else ok('CF1', list.length === 0, `${page} ${width}: text under ${FLOOR} px: ${list.join(' | ')}`);
     if (width === 390) ok('CF2', r.scroll <= 1, `${page} 390: document scrolls sideways by ${r.scroll} px`);
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${page}-${width}.png` });
+    { const b6 = await pg.evaluate(async () => { const bar = document.querySelector('.cv-bar'); if (!bar) return null;
+        const max = document.documentElement.scrollHeight - innerHeight; if (max < 120) return { skip: 1 };
+        window.scrollTo(0, Math.min(900, max)); await new Promise((r) => setTimeout(r, 300));
+        const o = { top: Math.round(bar.getBoundingClientRect().top), y: Math.round(scrollY) }; window.scrollTo(0, 0); return o; });
+      if (b6 && !b6.skip) ok('CF6', Math.abs(b6.top) <= 1, `${page} ${width}: the cockpit bar is at y ${b6.top} after scrolling ${b6.y} px`); }
+    if (width === 390) {
+      await pg.evaluate(() => window.scrollTo(0, Math.min(1500, document.documentElement.scrollHeight - innerHeight))); await wait(500);
+      const c = await pg.evaluate(() => { let top = 0, bot = 0; const who = [];
+        for (const e of document.body.querySelectorAll('*')) { const cs = getComputedStyle(e); if (cs.position !== 'sticky' && cs.position !== 'fixed') continue;
+          if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0 || cs.pointerEvents === 'none') continue;
+          const r = e.getBoundingClientRect(); if (r.width < 200 || r.height < 20 || r.bottom <= 0 || r.top >= innerHeight) continue;
+          if (cs.position === 'sticky' && Math.abs(r.top - (parseFloat(cs.top) || 0)) > 2 && Math.abs(innerHeight - r.bottom - (parseFloat(cs.bottom) || 0)) > 2) continue;   // not pinned right now
+          who.push((e.id ? '#' + e.id : '.' + String(e.className).split(' ')[0]) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom));
+          if (r.top < innerHeight / 2) top = Math.max(top, Math.min(r.bottom, innerHeight)); else bot = Math.max(bot, innerHeight - Math.max(r.top, 0)); }
+        return { pct: Math.round((top + bot) / innerHeight * 100), who, y: Math.round(scrollY) }; });
+      ok('CF5', c.pct <= 25, `${page} 390: pinned bars cover ${c.pct} % of the screen at scroll ${c.y}: ${c.who.join(' | ')}`);
+      if (process.argv.includes('--cover')) console.log(`  cover ${page}: ${c.pct} % · ${c.who.join(' | ')}`);
+    }
     ok('CF3', r.seen > 20, `${page} ${width}: only ${r.seen} text elements seen`);
     ok('CF3', pg.errors.length === 0, `${page} ${width}: page errors: ${pg.errors.slice(0, 2).join(' / ')}`);
     await pg.close();

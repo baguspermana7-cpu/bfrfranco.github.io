@@ -11,6 +11,22 @@ release sections rather than semver.
 
 ---
 
+## v3.117.27 — 2026-12-01 — Conventional: the top bar stays, the mini CDU controls let go of the phone screen
+
+**On a phone the mini CDU no longer loses 41 % of the screen to pinned controls; the ICT and landing top bar stays in view**
+
+### Fixed
+- `cdu-mini-bms.html`: at 768 px and below the control block (CDU type, scenario, simulation) scrolls with the page.
+  Pinned, it wrapped to 295 px and with the top bar covered 343 of 844 px of a phone screen.
+- `ict.html` (every width) and `dc-conventional.html` (phone): the cockpit bar scrolled away after one screen because
+  the body was exactly as tall as the screen. The body now grows with its content and the bar stays at the top, as
+  on the other seven Conventional pages.
+
+### Added
+- `tools/test-conv-text-floor.mjs` laws CF5 (at 390 px pinned bars cover at most 25 % of the screen) and CF6 (the
+  cockpit bar is at the top after scrolling, 1,440 and 390 px). Red before: CF5 on the mini CDU (41 %), CF6 on ICT
+  at both widths and on the landing at 390 px.
+
 ## v3.117.26 — 2026-12-01 — DC AI: light theme text meets 4.5:1
 
 **Two light theme colours were just under the contrast limit on every tab**

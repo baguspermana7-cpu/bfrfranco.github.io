@@ -687,6 +687,10 @@ or a state colour.
 - Drawing pan at every width (v3.117.21, law C8): the same rule holds above 768 px. No box around the drawing
   frame cuts it or scrolls sideways at 1,440 / 1,280 / 1,024 px; the drawing pans in `.hmi-vp` and the toolbar stays
   whole. A page that sets a floor width sets it on `svg.hmi-svg` inside `.hmi-vp`, never on the sheet host.
+- Pinned bars (v3.117.27, laws CF5 and CF6 in `tools/test-conv-text-floor.mjs`): the 48 px cockpit bar is the only
+  bar pinned on a phone; any other sticky block is in the page flow at 768 px and below (pinned bars cover at most
+  25 % of a 390 px screen). A cockpit page never gives `body` a fixed `height: 100 %` where the page scrolls: use
+  `min-height`, or the sticky bar ends with the first screen.
 - Phone text floor (v3.117.25, law CF4 in `tools/test-conv-text-floor.mjs`): at 600 px and below no HTML label on a
   Conventional page is under 10 px; the desk floor stays 8.5 px (CF1). A new label class under 10 px joins the
   page's one phone rule (`/* phone text floor (CF4) */`). The rule names only classes that are under the floor: a

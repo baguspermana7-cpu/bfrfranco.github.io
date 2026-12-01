@@ -1330,3 +1330,19 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
 - **Not done:** an 11 px or 12 px phone floor (it would change the label scale on every page: a policy for the
   owner, not a defect).
 
+## C36. Pinned bars on a phone (2026-12-01, v3.117.27)
+
+- **Why:** a 390 px scan of what stays pinned while a Conventional page scrolls found two defects.
+  - Mini CDU: the control block (`.bm-controls`: CDU type, scenario, simulation) is sticky and wraps to 295 px on a
+    phone. With the 48 px cockpit bar it covered 343 of 844 px (41 %) of the screen over the readings it controls.
+  - ICT at every width and the Conventional landing on a phone: the body is exactly as tall as the screen
+    (`height: 100 %`), so the sticky range of the cockpit bar ends after one screen and the bar scrolls away (bar at
+    y −48 at 1,440 and y −104 at 390 after 900 px). On the other seven pages the bar stays.
+- **Laws (`tools/test-conv-text-floor.mjs`):**
+  - CF5: at 390 px, scrolled 1,500 px, pinned sticky and fixed bars cover at most 25 % of the screen height.
+  - CF6: at 1,440 and 390 px, after scrolling, the cockpit bar is at y 0 (pages that do not scroll are skipped).
+- **Design:** mini CDU: the control block is in the page flow at 768 px and below. ICT: `html` keeps 100 %, `body`
+  gets `min-height: 100 %`. Landing: inside its existing 1,024 px rule (where the page starts to scroll) the body is
+  `height: auto; min-height: 100 %`. Document height and the ICT rail geometry are unchanged (2,075 px; rail 450 px).
+- **Not done:** the mini CDU control block stays pinned on a desktop (one row there).
+
