@@ -4,6 +4,7 @@
         4.5:1 (3:1 for large text, >= 18.66 px or >= 14 px bold). Text over a picture, a gradient or a see-through
         surface, and text inside svg/canvas, is not measured here.
    LC2  0 page errors
+   --theme=dark runs the same law on the dark theme. Red on 607837230: --p #64748b on #15171a = 3.77 (20 of 22).
    Red on f8e1a4938: --p #64748b on #f1f5f9 = 4.34 (Maintenance count on every tab, battery kWh, a KPI) and
    --c #0e7490 on #e2e8f0 = 4.35 (Electrical scenario line, Apply filters). */
 import fs from 'fs';
@@ -15,6 +16,8 @@ import { isSupabaseModule, signedInStorage, signedInSupabaseBody } from './lib/s
 import { enterAuthorizedAuditState } from './lib/cockpit-audit-state.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+/* --theme=dark measures the default (dark) theme with the same law (v3.117.28, DCAI-L19) */
+const THEME = (process.argv.find((a) => a.startsWith('--theme=')) || '=light').split('=')[1];
 const SHOTS = (process.argv.find((a) => a.startsWith('--shots=')) || '').split('=')[1];
 const MIME = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.html': 'text/html' };
 const srv = http.createServer((q, r) => {
@@ -40,15 +43,15 @@ async function open(width) {
   });
   const phone = width < 500;
   await pg.setViewport({ width, height: phone ? 844 : 900, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
-  await pg.evaluateOnNewDocument((entries) => {
+  await pg.evaluateOnNewDocument((theme, entries) => {
     try {
       if (sessionStorage.getItem('__dcaiFlagSeeded')) return;
       sessionStorage.setItem('__dcaiFlagSeeded', '1');
       localStorage.clear();
-      localStorage.setItem('theme', 'light'); localStorage.setItem('rz_cookie_consent', 'declined');
+      localStorage.setItem('theme', theme); localStorage.setItem('rz_cookie_consent', 'declined');
       entries.forEach(([k, v]) => localStorage.setItem(k, v));
     } catch (x) { /* no storage */ }
-  }, signedInStorage({ email: 'educator@resistancezero.com', tier: 'pro', role: 'educator' }));
+  }, THEME, signedInStorage({ email: 'educator@resistancezero.com', tier: 'pro', role: 'educator' }));
   await pg.goto(ORIGIN + 'datahallAI.html', { waitUntil: 'networkidle2', timeout: 90000 });
   await pg.waitForNavigation({ waitUntil: 'networkidle2', timeout: 8000 }).catch(() => {});
   await wait(800);
@@ -80,11 +83,11 @@ for (const W of [1440, 390]) {
       });
       return Object.entries(out).map(([k, v]) => k + ' x' + v.length + ' e.g. ' + v.slice(0, 2).join(' | ')).slice(0, 12);
     });
-    ok('LC1', r.length === 0, `${W} ${t}: text under 4.5:1 (3:1 large) on a solid surface: ${r.join(' ; ')}`);
+    ok('LC1', r.length === 0, `${THEME} ${W} ${t}: text under 4.5:1 (3:1 large) on a solid surface: ${r.join(' ; ')}`);
   }
   ok('LC2', pg.errors.length === 0, `${W}: page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
   await pg.close();
 }
 await browser.close(); srv.close();
-if (fails.length) { console.log(`DC AI LIGHT CONTRAST — ${checks - fails.length}/${checks}, ${fails.length} FAILED`); fails.forEach((f) => console.log('  ✗ ' + f)); process.exit(1); }
-console.log(`PASS DC AI light theme contrast — ${checks} checks (LC1-LC2)`);
+if (fails.length) { console.log(`DC AI ${THEME.toUpperCase()} CONTRAST — ${checks - fails.length}/${checks}, ${fails.length} FAILED`); fails.forEach((f) => console.log('  ✗ ' + f)); process.exit(1); }
+console.log(`PASS DC AI ${THEME} theme contrast — ${checks} checks (LC1-LC2)`);

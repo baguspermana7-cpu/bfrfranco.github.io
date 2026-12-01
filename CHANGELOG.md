@@ -11,6 +11,26 @@ release sections rather than semver.
 
 ---
 
+## v3.117.28 — 2026-12-01 — DC AI: dark theme grey text meets 4.5:1
+
+**The Maintenance count and two more grey values were 3.77:1 in the default theme**
+
+### Fixed
+- `datahallAI.html` (dark theme tokens): `--p` `#64748b` on the panel surface `#15171a` was 3.77:1. It is the
+  colour of the Maintenance count in the alarm bar on all 10 tabs, the battery kWh line on the dashboard and one
+  hall KPI. The limit is 4.5:1. `--p` is now `#7b8ba1`: 4.75:1 or more on all four dark surfaces. The light theme
+  keeps its v3.117.26 values.
+
+### Changed
+- `tools/test-dcai-light-contrast.mjs` takes `--theme=dark` and runs the same law (LC1, LC2; 22 checks) on the
+  dark theme; `tools/ship-gate.sh` runs both themes. Red on v3.117.27 in dark: 20 of 22 checks.
+- Correction to the v3.117.26 note: the gate measures all rendered text of each tab, not only the first screen.
+  Not measured: closed folds, dialogs, inspectors, text over a picture, a gradient or a see-through surface, and
+  text inside drawings.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: the contrast rule covers both themes. `UIUX_AUDIT_LEDGER.md`: DCAI-L19.
+
 ## v3.117.27 — 2026-12-01 — Conventional: the top bar stays, the mini CDU controls let go of the phone screen
 
 **On a phone the mini CDU no longer loses 41 % of the screen to pinned controls; the ICT and landing top bar stays in view**
