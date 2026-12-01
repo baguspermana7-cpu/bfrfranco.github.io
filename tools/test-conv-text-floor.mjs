@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Conventional text floor: no visible HTML text on a Conventional cockpit page renders under 8.5 px, the same
 // floor the drawings and the DC AI page hold. SVG labels have their own gates; this covers the HTML around them.
-//   CF1  each page at rest, 1440 and 390: 0 visible HTML text elements with computed font-size < 8.5 px
+//   CF1  each page at rest, 1440: 0 visible HTML text elements with computed font-size < 8.5 px
+//   CF4  each page at rest, 390: 0 visible HTML text elements under 10 px (a phone is held further from a 9 px label
+//        than a desk monitor shows it; 10 px is the smallest label of the cockpit design language)
 //   CF2  each page, 390: the document does not scroll sideways
 //   CF3  the scan saw text on every page (a scan of nothing proves nothing); 0 page errors
 import http from 'http';
@@ -55,7 +57,7 @@ async function open(width) {
   await wait(1500);
   return pg;
 }
-const FLOOR = 8.5;
+const FLOOR = 8.5, PHONE_FLOOR = 10;
 const PAGES = [['dc-conventional.html', 'dc-conventional'], ['datahall.html', 'datahall'], ['chiller-plant.html', 'chiller-plant'],
   ['water-system.html', 'water-system'], ['fire-system.html', 'fire-system'], ['fuel-system.html', 'fuel-system'],
   ['ict.html', 'ict'], ['EPMS_Telemetry.html', 'epms'], ['cdu-mini-bms.html', 'cdu-mini-bms']];
@@ -74,9 +76,10 @@ for (const [page, root] of PAGES) {
         if (px < floor) { const k = (e.tagName.toLowerCase() + '.' + String(e.className || '').trim().split(/\s+/).join('.')) + ' ' + px + 'px'; small[k] = (small[k] || 0) + 1; }
       }
       return { seen, small, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-    }, FLOOR);
+    }, width === 390 ? PHONE_FLOOR : FLOOR);
     const list = Object.entries(r.small).map(([k, n]) => k + ' x' + n);
-    ok('CF1', list.length === 0, `${page} ${width}: text under ${FLOOR} px: ${list.join(' | ')}`);
+    if (width === 390) ok('CF4', list.length === 0, `${page} 390: text under ${PHONE_FLOOR} px: ${list.join(' | ')}`);
+    else ok('CF1', list.length === 0, `${page} ${width}: text under ${FLOOR} px: ${list.join(' | ')}`);
     if (width === 390) ok('CF2', r.scroll <= 1, `${page} 390: document scrolls sideways by ${r.scroll} px`);
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${page}-${width}.png` });
     ok('CF3', r.seen > 20, `${page} ${width}: only ${r.seen} text elements seen`);
@@ -86,4 +89,4 @@ for (const [page, root] of PAGES) {
 }
 await browser.close(); srv.close();
 if (fails.length) { console.log(`CONV TEXT FLOOR: FAIL (${fails.length} of ${checks})`); fails.forEach((f) => console.log('  ' + f)); process.exit(1); }
-console.log(`Conventional text floor: OK (${checks} checks, ${PAGES.length} pages x 2 widths, floor ${FLOOR} px)`);
+console.log(`Conventional text floor: OK (${checks} checks, ${PAGES.length} pages x 2 widths, floor ${FLOOR} px, ${PHONE_FLOOR} px at 390)`);

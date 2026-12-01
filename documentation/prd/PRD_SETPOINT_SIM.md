@@ -1314,3 +1314,19 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
 - **Not done:** no vertical rail (the viewport does not pan down); the zoom minimap (`.hmi-mini`) is unchanged.
 - **Correction to C33:** the water drawing at 1,440 px is 1,364 px wide since v3.117.21 (it was 1,258 px, cut by
   226 px); C33 and the v3.117.21 changelog said widths were unchanged at every width.
+
+## C35. Phone text floor on the Conventional cockpits (2026-12-01, v3.117.25)
+
+- **Why:** a 390 px scan of the nine Conventional pages found HTML labels at 8.6 to 9.9 px: interlock rows on fire
+  (9 px), instrument tags, keys and ranges on the mini CDU (8.6 to 9.9 px), status-strip labels on EPMS and ICT
+  (9 px), pump and scope tags on water (9 px), containment tags and table heads on fuel (9.4 to 9.9 px). The house
+  floor of 8.5 px (CF1) is set for a desk monitor; a phone shows the same CSS pixel smaller to the eye.
+- **Law (CF4, `tools/test-conv-text-floor.mjs`):** at 390 px, at rest, no visible HTML text on a Conventional page
+  is under 10 px. CF1 keeps 8.5 px at 1,440 px. CF2 (no sideways scroll at 390) must still hold after the change.
+- **Design:** one phone rule per page (`max-width: 600px`) that lifts the named label classes to 10 px. No layout
+  change is intended; a label that no longer fits wraps or the row grows. SVG drawing text is out of scope (the
+  sheet laws own it). 10 px, not 11: 10 px is the smallest label size the cockpit design language already uses, so
+  no second label scale appears.
+- **Not done:** an 11 px or 12 px phone floor (it would change the label scale on every page: a policy for the
+  owner, not a defect).
+

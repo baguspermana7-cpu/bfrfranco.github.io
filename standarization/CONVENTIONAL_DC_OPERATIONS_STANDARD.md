@@ -687,6 +687,10 @@ or a state colour.
 - Drawing pan at every width (v3.117.21, law C8): the same rule holds above 768 px. No box around the drawing
   frame cuts it or scrolls sideways at 1,440 / 1,280 / 1,024 px; the drawing pans in `.hmi-vp` and the toolbar stays
   whole. A page that sets a floor width sets it on `svg.hmi-svg` inside `.hmi-vp`, never on the sheet host.
+- Phone text floor (v3.117.25, law CF4 in `tools/test-conv-text-floor.mjs`): at 600 px and below no HTML label on a
+  Conventional page is under 10 px; the desk floor stays 8.5 px (CF1). A new label class under 10 px joins the
+  page's one phone rule (`/* phone text floor (CF4) */`). The rule names only classes that are under the floor: a
+  broad selector (`th`, `.mode-chip`) lowered 11 to 12.8 px text on the fuel page and failed its law F5 (11 px). Drawing text inside an SVG is owned by the sheet laws.
 - Pan rail (v3.117.23, law C9): at 768 px and below, or with a coarse pointer, a drawing that pans shows a 3 px
   rail above its viewport. Thumb width = the share of the drawing on screen; it moves with the pan. The rail is in
   the shared renderer (`js/rz-hmi-sheet.js`, `css/rz-hmi.css`), so every sheet on both cockpits has it; a page adds

@@ -708,7 +708,7 @@
     <script src="js/datahall-ai/alarm-query.js?v=20260920-4d06f77a" defer></script>
     <script src="js/conv-alarm-events.js?v=20260920-05aca3f2" defer></script>
     <script src="js/conv-alarm-workspace.js?v=20260920-a6e2efa0" defer></script>
-    <script src="js/rz-version.js?v=20261201-cf74f1bb" defer></script>
+    <script src="js/rz-version.js?v=20261201-e99011b7" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -725,6 +725,9 @@
   input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   select, textarea { font-size: 16px !important; }
 }
+/* v3.117.25 phone text floor (CF4): no label under 10 px on a phone.
+   This page already holds 11 px for its phone text (fuel truth law F5), so its small labels go to 11 px */
+@media (max-width: 600px) { .ust-mark, .tank-table th, .pump-head .mode-chip, .conditioning-state, .conditioning-node, .conditioning-node small, .conditioning-foot span, .conditioning-foot strong, .containment-tag, .containment-value, .containment-action, .containment-action strong, .kbd { font-size: 11px !important; } }
 </style>
 <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
 <script src="js/rz-provenance.js?v=20261111-6f1cd061" defer></script>

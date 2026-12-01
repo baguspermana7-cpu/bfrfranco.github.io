@@ -11,6 +11,23 @@ release sections rather than semver.
 
 ---
 
+## v3.117.25 — 2026-12-01 — Conventional: no label under 10 px on a phone
+
+**The smallest labels on the nine Conventional pages are 10 px on a phone (they were 8.6 to 9.9 px)**
+
+### Changed
+- `fire-system.html` (interlock rows, authority line), `cdu-mini-bms.html` (instrument tags, keys, units, state and
+  range lines), `fuel-system.html` (containment rows, conditioning path, tank marks, table heads, key hints),
+  `water-system.html` (pump state lines, scope tags, alarm chips), `EPMS_Telemetry.html` and `ict.html` (status-strip
+  labels), `dc-conventional.html` (callout labels), `datahall.html` (PASS pill): one rule per page lifts these labels
+  to 10 px at 600 px and below (11 px on the fuel page, which already holds 11 px for its phone text, law F5).
+  `chiller-plant.html`: one 9.92 px label is 10 px. Desktop sizes are unchanged. No label became smaller.
+
+### Added
+- `tools/test-conv-text-floor.mjs` law CF4: at 390 px no visible HTML text on a Conventional page is under 10 px.
+  CF1 keeps the 8.5 px floor at 1,440 px. Red before the change on all nine pages, green after
+  with no sideways scroll (CF2).
+
 ## v3.117.24 — 2026-12-01 — DC AI: dashboard photo chips never overlap; red is state only
 
 **On a phone four chips ran under their neighbours; Seismic was drawn alarm red**
