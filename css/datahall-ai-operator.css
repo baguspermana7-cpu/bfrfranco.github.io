@@ -557,7 +557,18 @@
 }
 
 /* v3.117.20: wider than a phone the alarm filter fold is always open and has no summary */
-@media (min-width: 481px) { #alarmFilterFold > summary { display: none; } }
+@media (min-width: 801px) { #alarmFilterFold > summary { display: none; } }
+/* v3.117.37: the fold reaches 800 px. From 481 to 800 px two columns of filters put the first record at y 1,019. */
+@media (max-width: 800px) {
+  /* v3.117.20: 14 stacked filters put the first alarm record 1,000 px down. The filters fold away on a phone;
+     the fold's summary carries the number of filters in use. */
+  #alarmFilterFold > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 var(--rz-ops-space-2); margin-bottom: var(--rz-ops-space-2); border: 1px solid var(--rz-ops-line-strong); border-radius: 3px; background: var(--rz-ops-surface-raised); color: var(--rz-ops-text); font: 600 12px/1.2 "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  #alarmFilterFold > summary::-webkit-details-marker { display: none; }
+  #alarmFilterFold > summary::after { content: "+"; margin-left: auto; font-size: 16px; }
+  #alarmFilterFold[open] > summary::after { content: "\2212"; }
+  #alarmFilterFold > summary:focus-visible { outline: 2px solid var(--rz-ops-text); outline-offset: 2px; }
+  #alarmFilterFold [data-fold-count] { color: var(--rz-ops-muted); }
+}
 
 @media (max-width: 480px) {
   .rz-ops-field,
@@ -571,14 +582,6 @@
   /* v3.117.20: the fire point-list filters took their content width (four different widths); each fills its row.
      Two to a row was measured and rejected: a selected zone or type name needs up to 326 px. */
   .rz-ops-toolbar__group > .rz-ops-field { flex: 1 1 100%; }
-  /* v3.117.20: 14 stacked filters put the first alarm record 1,000 px down. The filters fold away on a phone;
-     the fold's summary carries the number of filters in use. */
-  #alarmFilterFold > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 var(--rz-ops-space-2); margin-bottom: var(--rz-ops-space-2); border: 1px solid var(--rz-ops-line-strong); border-radius: 3px; background: var(--rz-ops-surface-raised); color: var(--rz-ops-text); font: 600 12px/1.2 "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; list-style: none; }
-  #alarmFilterFold > summary::-webkit-details-marker { display: none; }
-  #alarmFilterFold > summary::after { content: "+"; margin-left: auto; font-size: 16px; }
-  #alarmFilterFold[open] > summary::after { content: "\2212"; }
-  #alarmFilterFold > summary:focus-visible { outline: 2px solid var(--rz-ops-text); outline-offset: 2px; }
-  #alarmFilterFold [data-fold-count] { color: var(--rz-ops-muted); }
   /* six short counts in one column pushed the table to y 700: two to a row (a later rule sets one column) */
   #alarmSummary.rz-ops-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rz-ops-summary { grid-template-columns: 1fr; }

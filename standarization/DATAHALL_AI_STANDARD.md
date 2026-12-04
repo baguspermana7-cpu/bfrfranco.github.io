@@ -453,6 +453,10 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **Records before filters up to 800 px; the active tab is in the strip (v3.117.37).** The alarm filter fold is
+  closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
+  script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
+  move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
 * **A dialog is titled with the item that opened it (v3.117.35).** A rack opens "Rack R<row>-<position> — typical
   GB300 NVL72 rack" on the whole elevation, never a part's dialog. A drawing that is one typical unit says
   "typical" in the title. Gate: `tools/test-dcai-dialog-contrast.mjs` DX5.

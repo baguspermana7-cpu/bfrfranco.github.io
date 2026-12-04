@@ -11,6 +11,27 @@ release sections rather than semver.
 
 ---
 
+## v3.117.37 — 2026-12-05 — DC AI Alarms on an upright tablet: records on the first screen; the active tab is in the strip
+
+**From 481 to 800 px the 14 filters filled the first screen and the first alarm record sat at y 1,019**
+
+### Fixed
+- `css/datahall-ai-operator.css` + `js/datahall-ai/operator-ui.js`: the alarm filter fold (v3.117.20, phones only)
+  now reaches 800 px. On a fresh load at 600 and 768 px the fold is closed, its summary says how many filters are
+  in use, and the first record is on the first screen. Above 800 px the filters stay open as before.
+- `datahallAI.html` (tab strip): a tab opened by a link or a script (the hall's alarm count, the fire banner) was
+  active but off the strip on a phone or tablet. The active tab is now centred in the strip (the strip scrolls
+  sideways only; the page does not move).
+
+### Changed
+- `tools/test-dcai-alarm-filters-phone.mjs`: laws AF9 (600 and 768 px: fold closed, 44 px summary, first record
+  on the first screen, opened fold shows 14 filters) and AF10 (390, 600, 768 px: the active tab is whole inside
+  the strip). 31 checks. Red before the fix: 4 AF9 findings and 3 AF10 findings.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: the fold breakpoint and the tab strip rule.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L24.
+
 ## v3.117.36 — 2026-12-04 — Cockpit bar: the main button keeps its word under keyboard focus
 
 **Reached by Tab on a phone-width bar or on a touch device, the main button of the cockpit bar showed an icon and no word**

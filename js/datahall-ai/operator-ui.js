@@ -308,7 +308,7 @@
   }
 
   /* v3.117.20: on a phone the alarm filters fold away so the records are on the first screen; the fold's summary
-     says how many filters are in use. Wider than a phone the fold is always open (its summary is not shown). */
+     says how many filters are in use. Wider than 800 px the fold is always open (its summary is not shown). */
   function syncAlarmFold() {
     var fold = byId('alarmFilterFold'), form = byId('alarmFilterForm');
     if (!fold || !form || !form.querySelectorAll) { return; }
@@ -320,7 +320,7 @@
   function wireAlarmFold() {
     var fold = byId('alarmFilterFold');
     if (!fold || typeof window.matchMedia !== 'function') { return; }
-    var phone = window.matchMedia('(max-width: 480px)');
+    var phone = window.matchMedia('(max-width: 800px)');   /* v3.117.37: was 480; an upright tablet folds too */
     fold.open = !phone.matches;
     var onChange = function (e) { if (!e.matches) { fold.open = true; } };
     if (phone.addEventListener) { phone.addEventListener('change', onChange); }

@@ -11,6 +11,11 @@
 //   AF7  390: the first alarm record is on the first screen above any fixed bottom bar; no summary count is cut off
 //   AF8  390, Alarms and Fire: a table caption stays whole inside its scroll box, at rest and with the table scrolled
 //        sideways (a caption as wide as its 920 px table showed 356 px of its sentence)
+//   AF9  600 and 768 (tablet upright): the fold is closed on a fresh load, its summary is a 44 px target, the first
+//        alarm record is on the first screen, and the opened fold shows all 14 filters (v3.117.37: two columns of
+//        filters put the first record at y 1,019 on a 900 px screen)
+//   AF10 390 and 768: a tab opened by a link or a script (not by a tap on a tab the user scrolled to) shows its
+//        own tab whole in the tab strip (v3.117.37: Alarms was active and off the strip)
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -72,6 +77,7 @@ const caps = () => [...document.querySelectorAll('.rz-ops-table-wrap caption')].
   w.scrollLeft = 0; const rest = m(); w.scrollLeft = 300; const moved = w.scrollLeft > 0; const scrolled = m(); w.scrollLeft = 0;
   return { t: c.textContent.trim().slice(0, 32), rest, scrolled, moved };
 });
+const TABIN = () => { const b = document.querySelector('#tabs button.on'), n = document.getElementById('tabs'); if (!b || !n) return false; const q = b.getBoundingClientRect(), r = n.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= Math.min(r.right, innerWidth) + 1; };
 const goto = async (pg, t) => { await pg.evaluate((t) => { document.querySelector('#tabs [data-t="' + t + '"]').click(); window.scrollTo(0, 0); }, t); await wait(2200); };
 {
   const pg = await open(390);
@@ -81,6 +87,7 @@ const goto = async (pg, t) => { await pg.evaluate((t) => { document.querySelecto
   ok('AF1', r.top !== null && r.top < 600, `390: the result summary starts at y ${r.top} (first screen is 844 px)`);
   ok('AF1', r.sumH >= 44, `390: the fold summary is ${r.sumH} px tall (touch target 44)`);
   ok('AF3', /\b0\b/.test(r.sum), `390: fold summary with no filter in use reads "${r.sum}"`);
+  ok('AF10', await pg.evaluate(TABIN), `390: the active tab is not whole inside the tab strip`);
   /* AF7: the first record is on the first screen, clear of whatever is fixed at the bottom */
   /* "on screen" is a hit test: the panel scrolls inside itself above the hall rail, so a row can sit inside the
      window and still be clipped */
@@ -121,6 +128,21 @@ const goto = async (pg, t) => { await pg.evaluate((t) => { document.querySelecto
   ok('AF5', w.every((x) => x > 0 && Math.abs(x - w[0]) <= 1), `390 Fire: point-list filter widths ${w.join(', ')} px`);
   if (SHOTS) await pg.screenshot({ path: `${SHOTS}/fire-390.png` });
   ok('AF6', pg.errors.length === 0, `390: page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
+  await pg.close();
+}
+for (const W of [600, 768]) {
+  const pg = await open(W);
+  await goto(pg, 'alarms');
+  const r = await pg.evaluate(() => { const f = document.getElementById('alarmFilterFold'), tr = document.querySelector('#alarmResultsBody tr'), q = tr ? tr.getBoundingClientRect() : null;
+    const hit = q ? document.elementFromPoint(Math.min(q.left + 40, innerWidth - 10), q.top + Math.min(q.height, 40) - 4) : null;
+    return { open: f ? f.open : null, sumH: f ? Math.round(f.querySelector('summary').getBoundingClientRect().height) : -1, top: q ? Math.round(q.top) : null, hit: !!hit && tr.contains(hit), h: innerHeight }; });
+  ok('AF9', r.open === false && r.sumH >= 44, `${W}: fold open=${r.open}, summary ${r.sumH} px tall on a fresh load`);
+  ok('AF9', r.hit, `${W}: the first alarm record is at y ${r.top} of a ${r.h} px screen`);
+  ok('AF10', await pg.evaluate(TABIN), `${W}: the active tab is not whole inside the tab strip`);
+  if (SHOTS) await pg.screenshot({ path: `${SHOTS}/alarms-folded-${W}.png` });
+  await pg.click('#alarmFilterFold > summary').catch(() => {}); await wait(300);
+  const o = await pg.evaluate(vis); ok('AF9', o === N, `${W}: opened fold shows ${o} of ${N} filters`);
+  ok('AF6', pg.errors.length === 0, `${W}: page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
   await pg.close();
 }
 {

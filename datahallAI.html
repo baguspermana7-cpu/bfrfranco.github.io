@@ -782,7 +782,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261204-7411712e" defer></script>
+</style>    <script src="js/rz-version.js?v=20261204-fcf1fa9c" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -880,9 +880,9 @@ body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:no
     <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6">
     <!-- v2.11.0 — the one navigation language shared with the Conventional hub (owner comment 18) -->
     <link rel="stylesheet" href="css/rz-cockpit-nav.css?v=20260920-8e948f05">
-    <link rel="stylesheet" href="css/datahall-ai-operator.css?v=20261130-478b7106">
+    <link rel="stylesheet" href="css/datahall-ai-operator.css?v=20261204-465f6ec7">
     <link rel="stylesheet" href="css/rz-design-studio.css?v=20260920-972eff8b">
-    <script src="js/datahall-ai/operator-ui.js?v=20261130-4f459f97" defer></script>
+    <script src="js/datahall-ai/operator-ui.js?v=20261204-5a468510" defer></script>
     <script src="js/datahall-ai/equipment-inspector.js?v=20261126-526a1577" defer></script>
     <!-- PRD-SETPOINT-SIM P7: the DC AI sequences of operations in the inspector (diagram engine, twin, view) -->
     <script src="js/rz-diagram.js?v=20261109-b50004b8" defer></script>
@@ -1973,7 +1973,7 @@ function RZ_ALM(P,pt){var st=P&&P.state?P.state(pt):null;return (st&&['online','
 function bp(key,extra){var o={basis:'design.planes.'+key};if(extra)for(var k in extra)o[k]=extra[k];if(o.also){o.params=o.also.map(function(f){return window.DH_BASIS[f]||(f.indexOf('.')>0?f:'design.planes.'+f)});delete o.also}return o}
 
 setInterval(()=>{$('clk').textContent=new Date().toLocaleTimeString('en-GB')},1000);
-$('tabs').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');document.querySelectorAll('.pn').forEach(p=>p.classList.remove('on'));const t=e.target.dataset.t;const el=$('p-'+t);
+$('tabs').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');{/* v3.117.37: a tab opened by a link or a script is centred in the strip (horizontal only; the page does not jump) */const _n=$('tabs'),_r=_n.getBoundingClientRect(),_b=e.target.getBoundingClientRect();if(_n.scrollWidth>_n.clientWidth+1)_n.scrollLeft+=_b.left-_r.left-(_r.width-_b.width)/2;}document.querySelectorAll('.pn').forEach(p=>p.classList.remove('on'));const t=e.target.dataset.t;const el=$('p-'+t);
 /* Mark the panel active BEFORE painting it: the lazy builders and the panel-local tickers both test
    .pn.on, and the browser cannot paint until this handler returns, so nothing flashes. */
 if(el)el.classList.add('on');
