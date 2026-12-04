@@ -219,6 +219,11 @@ Owner, 2026-11-18: "This button combo is looking a bit flat. We don't need the l
   (`Get my design`), alarm slot empty at its width (alarms live in its Alarms & Events tab); `hmi-v2.js` keeps only the
   page's own tools (provenance banner, Ask, Replay, Docs) in a row under the bar, sticky at 48 px above 1480 px; the
   module tabs stick under it. The light-theme account letter is `#155e75` inside the bar (`css/rz-dh-shell.css`).
+- The CTA always shows a word (law C4b, v3.117.36). The win label exists only where it can be reached by hover on a
+  wide bar; at 768 px or narrower and on a device without hover it is removed, so there the rest label stays under
+  keyboard focus. Rule for any label swap: a state that hides one label must show the other in the same media
+  condition. The gate reaches the button by real Tab presses, at 1440, at 390 and in a browser that reports
+  `hover: none`.
 
 ### 9a. State row and Details (2026-11-21, PRD-COCKPIT-QUIET Q1, owner R182)
 

@@ -1423,3 +1423,20 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   render, on scroll (capture, since scroll does not bubble) and on resize. The mark is an arrow on a 30 px fade,
   ink colour, `pointer-events: none`; only opacity changes (0.16 s).
 - **Proof:** red on v3.117.31, 3 of 32; green after, 32 checks; shots at rest and in the middle looked at.
+
+## C41. The cockpit bar button under keyboard focus (2026-12-04, v3.117.36)
+
+- **Why:** a keyboard survey of the nine live cockpits (45 Tab stops each) flagged the main button. A close shot
+  under focus showed a button with an icon and no word. Two other flags from the same survey were false: the
+  landing subsystem links show an amber bar on focus, and small click targets all keep the 24 px spacing of
+  WCAG 2.5.8 (213 small targets, 0 too close). Those were not changed.
+- **Cause:** the button holds two labels. Hover or keyboard focus fades the first out and the second in. At 768 px
+  or narrower, and under `(hover: none)`, the second label is `display: none`, yet the focus rule still faded the
+  first one out.
+- **Law C4b (`tools/test-conv-shell.mjs`):** under keyboard focus exactly one of the two labels is readable
+  (displayed, opacity above 0.95, wider than 2 px), on every page with the button, at 1440, at 390 and in a browser
+  that reports `hover: none`.
+- **Design:** two CSS rules in `css/conv-shell.css`, each inside the media block that removes the second label. No
+  script, no markup change. The hover-capable wide bar keeps the label swap the owner asked for (2026-11-18).
+- **Proof:** red on the old CSS, `ict.html 390` and `ict.html 1440 no-hover`, both "rest label readable false, win
+  label readable false"; green after; three close shots looked at.

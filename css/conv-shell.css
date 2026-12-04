@@ -223,12 +223,14 @@
   .cv-bar .cv-slot--cta { width: auto; }
   .cv-bar .cv-cta__face { padding: 0 10px; }
   .cv-bar .cv-cta__win, .cv-bar .cv-cta__icon { display: none; }
+  .cv-bar .cv-cta:focus-visible .cv-cta__rest, .cv-bar .cv-cta:hover .cv-cta__rest { opacity: 1; transform: none; }   /* no win label here: the rest label stays */
   .cv-bar .cv-title { font-size: 13px; }
   .cv-bar .cv-title small, .cv-bar .cv-title .sub, .cv-bar .cv-title .brand-sub, .cv-bar .cv-scope { display: none; }
   .cv-bar .rz-user-email { display: none; }
 }
 @media (hover: none) {
   .cv-bar .cv-cta__win { display: none; }
+  .cv-bar .cv-cta:focus-visible .cv-cta__rest { opacity: 1; transform: none; }   /* a keyboard on a touch device: the word stays on the button */
 }
 @media print { .cv-bar, .cv-more__panel { display: none !important; } }
 [data-cv-toolrow][hidden] { display: none !important; }

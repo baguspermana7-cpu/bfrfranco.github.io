@@ -11,6 +11,18 @@ release sections rather than semver.
 
 ---
 
+## v3.117.36 — 2026-12-04 — Cockpit bar: the main button keeps its word under keyboard focus
+
+**Reached by Tab on a phone-width bar or on a touch device, the main button of the cockpit bar showed an icon and no word**
+
+- Cause: `css/conv-shell.css` removes the second label ("Answer in seconds") at 768 px or narrower and on a device
+  without hover, but the keyboard focus rule still faded the first label ("Get the answer") out.
+- Fix: in those two conditions the first label stays. A wide bar with hover is unchanged (the second label shows).
+- Pages: the nine Conventional cockpits and the DC AI Data Hall (same bar).
+- `tools/test-conv-shell.mjs`: law C4b, at 1440, at 390 and in a browser that reports `hover: none`; the button is
+  reached by real Tab presses. Red on v3.117.34 (ict.html): 2 of 65. Green: 0 failed.
+- Docs: SITE_CHROME_STANDARD §9, PRD_SETPOINT_SIM §C41, UI/UX ledger CONV-KB1.
+
 ## v3.117.35 — 2026-12-04 — DC AI: a rack opens its own dialog
 
 **"Open equipment HMI" on rack R01-22 opened a dialog titled "DLC Manifold" with the manifold selected**

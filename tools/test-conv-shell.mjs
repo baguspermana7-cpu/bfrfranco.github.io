@@ -22,6 +22,8 @@
  *      conic-gradient and a RUNNING animation, the bloom is blurred <= 12 px at opacity <= .55, the win label is the
  *      visible one, the send icon runs its loop, the button box (x, width, height) and every other slot unchanged;
  *      pressed = no outer shadow, no ring; reduced motion = no running animation on the button, win label still shown;
+ *   C4b under keyboard focus exactly one of the two CTA labels is readable: at 1440, at 390 (the win label is removed
+ *      there) and in a second browser that reports hover: none; the button is reached by real Tab presses
  *      away from it = nothing running
  *   C5 the CTA still acts (Ask panel opens; dc-conventional: the Design Studio opens); Alarm history opens its
  *      workspace; Back / Portfolio hrefs are the ones the old bars had
@@ -79,7 +81,8 @@ const srv = http.createServer((q, r) => {
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const O = `http://127.0.0.1:${srv.address().port}/`;
-const browser = await puppeteer.launch({ args: ['--no-sandbox', '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'] });
+const hoverBrowser = await puppeteer.launch({ args: ['--no-sandbox', '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'] });
+let browser = hoverBrowser;
 
 async function open(file, { width, signedIn, reduce = false, theme = 'dark', audit = true }) {
   const page = await browser.newPage();
@@ -101,7 +104,7 @@ async function open(file, { width, signedIn, reduce = false, theme = 'dark', aud
   await page.setViewport({ width, height: width > 800 ? 900 : 844, deviceScaleFactor: 1 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }]);   /* hover/pointer come from the launch flags (puppeteer cannot emulate them) */
   await page.goto(O + file, { waitUntil: 'load', timeout: 60000 });
-  if (!(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches))) throw new Error('hover / pointer emulation failed: the hover laws would measure nothing');
+  if (browser === hoverBrowser && !(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches))) throw new Error('hover / pointer emulation failed: the hover laws would measure nothing');
   /* the cockpits are tier-gated: clear the gate the way every cockpit gate does (tools/lib/cockpit-audit-state.mjs) */
   if (audit) { try { await enterAuthorizedAuditState(page, PAGES[file].identity || file.replace(/\.html$/, '')); } catch (e) { /* not a gated identity (EPMS_Telemetry) */ } }
   /* auth.js, rz-ask.js and conv-alarm-workspace.js fill their slots after load */
@@ -439,6 +442,32 @@ function contrastScan() {
   return bad;
 }
 
+/* C4b (v3.117.36): the CTA under keyboard focus still reads. The win label is removed (display: none) on a narrow bar
+   and on a device without hover, yet the focus rule faded the rest label out: the button showed an icon and no word. */
+const touchBrowser = await puppeteer.launch({ args: ['--no-sandbox'] });   /* headless Chrome without the hover flags reports hover: none */
+for (const file of pages) {
+  for (const [width, noHover] of [[1440, false], [390, false], [1440, true]]) {
+    browser = noHover ? touchBrowser : hoverBrowser;
+    const { page } = await open(file, { width, signedIn: true });
+    browser = hoverBrowser;
+    if (noHover) ok(await page.evaluate(() => matchMedia('(hover: none)').matches), 'C4b', `${file}: the page does not report hover: none`);
+    const cta = await page.$('.cv-bar .cv-cta:not([disabled])');
+    if (cta && await cta.boundingBox()) {
+      /* reach it the way a keyboard user does: a scripted focus() after one Tab did not always count as keyboard focus */
+      for (let i = 0; i < 40 && !(await page.evaluate((b) => document.activeElement === b, cta)); i++) await page.keyboard.press('Tab');
+      await new Promise((r) => setTimeout(r, 450));
+      const r = await page.evaluate((b) => { const rd = (q) => { const e = b.querySelector(q), c = getComputedStyle(e), bx = e.getBoundingClientRect(); return c.display !== 'none' && +c.opacity > 0.95 && bx.width > 2 && bx.height > 2; };
+        const ae = document.activeElement; return { fv: b.matches(':focus-visible'), rest: rd('.cv-cta__rest'), win: rd('.cv-cta__win'), ae: ae ? ae.tagName + '#' + ae.id + '.' + String(ae.className).slice(0, 30) : 'none', dis: b.disabled }; }, cta);
+      const at = `${file} ${width}${noHover ? ' no-hover' : ''}`;
+      ok(r.fv, 'C4b', `${at}: the CTA did not take keyboard focus (focus is on ${r.ae}, disabled ${r.dis})`);
+      ok(r.rest !== r.win, 'C4b', `${at}: under keyboard focus rest label readable ${r.rest}, win label readable ${r.win} (want exactly one)`);
+      if (SHOTS && file === 'ict.html') { const bx = await cta.boundingBox(); await page.screenshot({ path: `${SHOTS}/cta-focus-${width}${noHover ? '-nohover' : ''}.png`, clip: { x: Math.max(0, bx.x - 16), y: Math.max(0, bx.y - 10), width: bx.width + 32, height: bx.height + 20 } }); }
+    }
+    await page.close();
+  }
+}
+
+await touchBrowser.close();
 await browser.close();
 srv.close();
 console.log(`test-conv-shell: ${passes} passed, ${fails.length} failed (${pages.length} pages, 1440 + 390)`);
