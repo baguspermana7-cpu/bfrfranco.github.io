@@ -84,7 +84,7 @@
         --panel-2: rgba(255, 255, 255, 0.03);
         --text-main: #e2e8f0;
         --text-dim: #94a3b8;
-        --text-mute: #64748b;
+        --text-mute: #8090a6;   /* v3.117.29: #64748b was 3.26 to 3.97:1 on this page's five surfaces; 4.78:1 or more now (law CC1) */
         --line: #2a2d34;
         --line-soft: #1f2126;
 
@@ -678,7 +678,7 @@
     <!-- BMS Shell (v1.23.0+) — shared dark-operations console components.
          Loaded for cross-page consistency; body does NOT carry rz-bms-shell
          class. Spec: standarization/BMS_SHELL.md ; conv/review/14 §8. -->
-    <link rel="stylesheet" href="css/rz-bms-shell.css?v=20261031-32feec14">
+    <link rel="stylesheet" href="css/rz-bms-shell.css?v=20261203-6d4a45f8">
     <script src="js/rz-bms-shell.js?v=20260920-1c0de861" defer></script>
     <!-- v1.43.21 — semantic line model + inspector + data-quality. Network link
          rows carry data-rz-line metadata (additive — displayed table unchanged).
@@ -689,7 +689,7 @@
     <script src="js/conv/net-modal.js?v=20261118-34973a6a" defer></script>
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261111-6f1cd061" defer></script>
-    <script src="js/rz-version.js?v=20261201-77420eff" defer></script>
+    <script src="js/rz-version.js?v=20261203-858e93d5" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
@@ -760,7 +760,7 @@
              ICT page must answer "Can operations still see and control the facility?", not just
              "is the IT network online?". Calm by default; only alarm states use red. -->
         <div id="ict-ops-strip" data-cv="detail" role="status" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;background:rgba(14,15,18,0.7);border-bottom:1px solid #2a2d33;font-family:'JetBrains Mono','IBM Plex Sans',sans-serif;font-size:12px;color:#cbd5e1;font-variant-numeric:tabular-nums;">
-            <span style="color:#64748b;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">ICT Ops</span>
+            <span style="color:var(--text-mute);font-weight:700;letter-spacing:.06em;text-transform:uppercase;">ICT Ops</span>
             <span>WAN <b data-ict-ops-state aria-describedby="rz-prov-ict-strip" style="color:#94a3b8;">UNAVAILABLE</b></span>
             <span>BMS Fabric <b data-ict-ops-state aria-describedby="rz-prov-ict-strip" style="color:#94a3b8;">UNAVAILABLE</b></span>
             <span>Cameras <b data-ict-ops-state aria-describedby="rz-prov-ict-strip" style="color:#94a3b8;">UNAVAILABLE</b></span>
@@ -772,7 +772,7 @@
         <!-- v1.24.2 doc-14 §8: BMS/OT-specific gateway health (EPMS / Chiller / Fire / Access-CCTV / Historian).
              Operator's first read for facility-control reachability. -->
         <div id="ict-otgw" data-cv="detail" aria-label="BMS / OT gateway health" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 14px;background:rgba(14,15,18,0.55);border-bottom:1px solid #2a2d33;font-family:'JetBrains Mono','IBM Plex Sans',sans-serif;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8;">
-            <span style="font-weight:700;color:#64748b;">OT Gateways:</span>
+            <span style="font-weight:700;color:var(--text-mute);">OT Gateways:</span>
             <span data-ict-gateway="EPMS" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:2px;background:transparent;border:1px solid #475569;color:#94a3b8;font-weight:700;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>EPMS · Unavailable</span>
             <span data-ict-gateway="Chiller" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:2px;background:transparent;border:1px solid #475569;color:#94a3b8;font-weight:700;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>Chiller · Unavailable</span>
             <span data-ict-gateway="Fire Panel" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:2px;background:transparent;border:1px solid #475569;color:#94a3b8;font-weight:700;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>Fire Panel · Unavailable</span>

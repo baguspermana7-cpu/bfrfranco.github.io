@@ -1346,3 +1346,29 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   `height: auto; min-height: 100 %`. Document height and the ICT rail geometry are unchanged (2,075 px; rail 450 px).
 - **Not done:** the mini CDU control block stays pinned on a desktop (one row there).
 
+## C37. Text contrast on the Conventional pages (2026-12-04, v3.117.29)
+
+- **Why:** an axe colour-contrast scan of the nine Conventional pages (signed in, 1,440 px) found 33 text elements
+  under WCAG AA. No gate covered it: `audit-a11y.mjs` judges 13 site pages, none of them a cockpit.
+  - ICT: 32 elements. The page token `--text-mute #64748b` gives 3.26 to 3.97:1 on the five surfaces it is used on
+    (`#222427`, `#1b1d20`, `#181a1e`, `#141619`, `#0f1113`): capacity card labels, table headers, status bar labels,
+    alarm times, nav title, inspector subtitle, calc note.
+  - Chiller plant: 1 element. The empty-inspector line uses `--rz-bms-text-muted #66758a`: 3.71:1 on `#181a1e`.
+- **Law (`tools/test-conv-contrast.mjs`, new):**
+  - CC1: 0 text elements under AA (4.5:1, 3:1 large) on each page, in each theme the page has.
+  - CC2: the rule judged more than 20 elements per page; 0 page errors.
+  - CC3: the theme shown is the theme asked for. A page with no light theme is judged once and named in the result.
+- **Design:** ICT `--text-mute` becomes `#8090a6` (4.78:1 on the lightest of the five surfaces, 5.82:1 on the
+  darkest); two inline `#64748b` labels read the token. `.rz-bms-inspector-empty` reads `--rz-bms-text-dim`
+  (only the chiller page mounts this inspector). The shared `--rz-bms-text-muted` token is not changed.
+- **Landing photo callouts (found by the same scan at 390 px):** in the light theme the six chips over the site photo
+  kept their dark background while label and value took the light theme's dark ink: labels 2.00:1, state values
+  2.98:1, IT Load "30.00 MW" 1.06:1 (not readable). axe skips text over an image at 1,440 px, so law CC4 computes it:
+  label and value against the chip background composited over a white and over a black photo pixel, worst case at
+  least 4.5:1, both themes. Design: in the light theme the chip is `rgba(255,255,255,0.97)` (0.94 gave 4.44:1 for the
+  state green over a black pixel).
+- **Finding, no action:** seven of the nine pages have no light theme (0 `[data-theme="light"]` rules): data hall,
+  chiller, water, fire, fuel, ICT, EPMS. The landing and the mini CDU have one and pass in both.
+- **Checked, no action:** coloured left edges on ICT cards, the water pump unit, the EPMS status box and the mini
+  CDU alarm bar all sit on an element with a state class; ANTI_VIBECODE §A10 exempts a state rail.
+

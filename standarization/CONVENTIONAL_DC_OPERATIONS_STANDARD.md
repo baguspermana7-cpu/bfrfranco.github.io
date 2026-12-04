@@ -687,6 +687,10 @@ or a state colour.
 - Drawing pan at every width (v3.117.21, law C8): the same rule holds above 768 px. No box around the drawing
   frame cuts it or scrolls sideways at 1,440 / 1,280 / 1,024 px; the drawing pans in `.hmi-vp` and the toolbar stays
   whole. A page that sets a floor width sets it on `svg.hmi-svg` inside `.hmi-vp`, never on the sheet host.
+- Text contrast (v3.117.29, laws CC1 to CC3 in `tools/test-conv-contrast.mjs`): every text element on a Conventional
+  page meets WCAG AA (4.5:1, 3:1 large) at rest, in each theme the page has. A muted text token is chosen against
+  the lightest surface it is used on. Seven pages are dark only; the gate names them.
+  A chip over a photo follows the theme with its text (law CC4): never a fixed dark chip with themed ink.
 - Pinned bars (v3.117.27, laws CF5 and CF6 in `tools/test-conv-text-floor.mjs`): the 48 px cockpit bar is the only
   bar pinned on a phone; any other sticky block is in the page flow at 768 px and below (pinned bars cover at most
   25 % of a 390 px screen). A cockpit page never gives `body` a fixed `height: 100 %` where the page scrolls: use

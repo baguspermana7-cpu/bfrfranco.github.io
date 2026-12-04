@@ -11,6 +11,22 @@ release sections rather than semver.
 
 ---
 
+## v3.117.29 — 2026-12-04 — Conventional: grey labels and photo chips meet 4.5:1
+
+**33 grey labels on the ICT and chiller pages were under the WCAG AA contrast floor, and the landing photo chips were unreadable in the light theme; a new gate holds all nine pages**
+
+### Fixed
+- `ict.html`: the muted text token was 3.26 to 3.97:1 on the page's five surfaces (capacity card labels, table
+  headers, status bar labels, alarm times and others, 32 elements at rest). It is `#8090a6` now: 4.78:1 or more.
+- `css/rz-bms-shell.css`: the empty-inspector line on the chiller plant page was 3.71:1; it reads the dim token now.
+- `dc-conventional.html`, light theme: the six chips over the site photo stayed dark while their text turned dark.
+  "30.00 MW" was 1.06:1 (not readable), labels 2.00:1. The chip is white in the light theme now.
+
+### Added
+- `tools/test-conv-contrast.mjs` (laws CC1 to CC3, in the ship gate): the axe colour-contrast rule on the nine
+  Conventional pages, signed in, 1,440 px, in each theme a page has. Red before on ICT (32) and chiller plant (1).
+  Law CC4 computes the photo chips, which axe cannot judge over an image (red before: 12 texts in the light theme).
+
 ## v3.117.28 — 2026-12-01 — DC AI: dark theme grey text meets 4.5:1
 
 **The Maintenance count and two more grey values were 3.77:1 in the default theme**
