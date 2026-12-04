@@ -29,6 +29,7 @@
  *      workspace; Back / Portfolio hrefs are the ones the old bars had
  *   C6 390: no sideways scroll, nothing of the bar outside the viewport, Back + title + CTA + Login visible, More
  *      lists every secondary action the page has and each works, every bar / menu target >= 44 px high
+ *   C6b 390: the bar title is shown whole (no word cut by the two-line clamp: three titles ended in "&…")
  *   C7 every bar label >= 4.5 : 1 against what is painted behind it, at rest and hovered (transitions off)
  *   C8 no page error; Tab order through the bar = visual order
  *   C9 390: in the status row under the bar no item paints over the next one
@@ -341,6 +342,9 @@ for (const file of pages) {
 for (const file of pages) {
   const want = PAGES[file];
   const { page, errors } = await open(file, { width: 390, signedIn: true });
+  { const t = await page.evaluate(() => { const e = document.querySelector('.cv-bar .cv-title'); if (!e) return null;
+      return { text: e.innerText.trim().replace(/\s+/g, ' '), x: e.scrollWidth - e.clientWidth, y: e.scrollHeight - e.clientHeight }; });
+    ok(t && t.x <= 1 && t.y <= 2, 'C6b', `${file} 390: the bar title is cut ("${t && t.text}", ${t && t.x} px sideways, ${t && t.y} px down)`); }
   const m = await page.evaluate(() => {
     const bar = document.querySelector('.cv-bar');
     const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none'; };

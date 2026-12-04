@@ -1440,3 +1440,16 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   script, no markup change. The hover-capable wide bar keeps the label swap the owner asked for (2026-11-18).
 - **Proof:** red on the old CSS, `ict.html 390` and `ict.html 1440 no-hover`, both "rest label readable false, win
   label readable false"; green after; three close shots looked at.
+
+## C42. The cockpit bar title on a phone (2026-12-05, v3.117.38)
+
+**Finding (survey of clipped text on the nine live cockpits at 390 and 1440 px).** Three bars cut their title with an
+ellipsis: fuel ("Fuel System — Diesel &…"), fire ("Fire Protection & Suppression…") and water ("Water Treatment &…").
+The local gate found the same on the DC AI Data Hall ("AI Data Hall Operations DH-01…").
+
+**Rule.** At 768 px or narrower the title is the system name alone. Words after it sit in a `cv-title__tail` span,
+which the bar CSS removes at that width together with a subtitle and a chip inside the title. The wide bar keeps the
+full title.
+
+**Law C6b** (`tools/test-conv-shell.mjs`): at 390, signed in, the title element has at most 1 px of hidden width and
+2 px of hidden height. Red before: fire +14 px, fuel +27 px, DC AI +31 px. Green: 624 passed, 0 failed on 10 pages.

@@ -11,6 +11,20 @@ release sections rather than semver.
 
 ---
 
+## v3.117.38 — 2026-12-05 — Cockpit bar: a phone title is shown whole
+
+**On a phone four cockpit bars cut their title mid-phrase: "Fuel System — Diesel &…", "Fire Protection & Suppression…", "Water Treatment &…", "AI Data Hall Operations DH-01…"**
+
+- Cause: the title has about 90 px on a 390 px bar and is clamped to two lines; the long titles did not fit.
+- Fix: at 768 px or narrower the title is the system name alone ("Fuel System", "Fire Protection", "Water Treatment",
+  "AI Data Hall Operations"). The rest of the title is in a `cv-title__tail` span that `css/conv-shell.css` removes at
+  that width, as it already does for a subtitle; the chip inside the DC AI title is removed there too. A wide bar is
+  unchanged.
+- Pages: `fuel-system.html`, `fire-system.html`, `water-system.html`; the DC AI Data Hall through the shared bar CSS.
+- `tools/test-conv-shell.mjs`: law C6b, at 390 the title has no hidden overflow. Red before: 3 of 624 (fire, fuel,
+  DC AI; the water title was cut on live with a longer account slot). Green: 624 passed, 0 failed (10 pages).
+- Docs: SITE_CHROME_STANDARD §9, PRD_SETPOINT_SIM §C42, UI/UX ledger CONV-KB2.
+
 ## v3.117.37 — 2026-12-05 — DC AI Alarms on an upright tablet: records on the first screen; the active tab is in the strip
 
 **From 481 to 800 px the 14 filters filled the first screen and the first alarm record sat at y 1,019**

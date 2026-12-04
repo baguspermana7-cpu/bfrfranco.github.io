@@ -224,6 +224,9 @@ Owner, 2026-11-18: "This button combo is looking a bit flat. We don't need the l
   keyboard focus. Rule for any label swap: a state that hides one label must show the other in the same media
   condition. The gate reaches the button by real Tab presses, at 1440, at 390 and in a browser that reports
   `hover: none`.
+- A phone title is the system name alone (law C6b, v3.117.38). At 768 px or narrower the bar removes
+  `.cv-title__tail`, a subtitle (`small`, `.sub`, `.brand-sub`) and a `.chip` inside the title. A title that the
+  two-line clamp would cut is a defect: put the words after the system name in a `cv-title__tail` span.
 
 ### 9a. State row and Details (2026-11-21, PRD-COCKPIT-QUIET Q1, owner R182)
 
