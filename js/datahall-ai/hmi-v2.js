@@ -523,7 +523,8 @@
       if (String(type) === 'ct') { drawRackPower('tray', { id: arguments[1] }); return; }
       if (String(type) === 'ns') { drawRackPower('nvswitch-tray', { id: arguments[1] }); return; }
       var RCLS = { manifold: 'rack-manifold', busbar: 'rack-busbar', leak: 'rack-leak', backplane: 'rack-busbar' };
-      if (RCLS[String(type)]) { drawRackPower('dh-r-101', { focusCls: RCLS[String(type)] }); return; }   // the rack elevation with the opened item selected (was text cards)
+      if (RCLS[String(type)]) { drawRackPower('dh-r-101', { focusCls: RCLS[String(type)] }); return; }
+      if (String(type) === 'unit') { drawRackPower('dh-r-101', {}); return; }   // a rack: the whole elevation, no part selected (v3.117.35)   // the rack elevation with the opened item selected (was text cards)
       // compute / switch tray block diagrams still draw in the legacy svg: bring it back, drop the shelf sheet
       var svg0 = doc.getElementById('rackModalSvg'), h = svg0 && svg0.parentNode.querySelector('.hmi-host[data-hmi-sheet="rack-l3"]');
       if (svg0) svg0.removeAttribute('data-dh2-retired'); if (h) h.remove(); if (pageSheets['rack-l3']) { pageSheets['rack-l3'].destroy(); pageSheets['rack-l3'] = null; }

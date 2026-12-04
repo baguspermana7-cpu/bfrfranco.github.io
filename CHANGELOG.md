@@ -11,6 +11,27 @@ release sections rather than semver.
 
 ---
 
+## v3.117.35 — 2026-12-04 — DC AI: a rack opens its own dialog
+
+**"Open equipment HMI" on rack R01-22 opened a dialog titled "DLC Manifold" with the manifold selected**
+
+### Fixed
+- `js/datahall-ai/hmi-payloads.js` (`rack-unit`): the rack's dialog was routed to the manifold dialog of the rack
+  elevation. It now opens as the rack: route `rack('unit', 'R<row>-<position>')`.
+- `datahallAI.html` (`openRackModal`): the title for a rack is "Rack R01-22 — typical GB300 NVL72 rack". The
+  drawing is the typical rack elevation (sheet DH-R-101), the same one the Rack Architecture tab shows, so the
+  title says "typical".
+- `js/datahall-ai/hmi-v2.js`: a rack shows the whole elevation with no part selected. The manifold, bus bar and
+  leak sensor dialogs are unchanged.
+
+### Changed
+- `tools/test-dcai-dialog-contrast.mjs`: law DX5 (the dialog opened for a rack names that rack in its title), at
+  1440 and 390 px. Red before the fix: 2 findings ("DLC Manifold").
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: a dialog is titled with the item that opened it.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L23.
+
 ## v3.117.34 — 2026-12-04 — DC AI: a dialog on a phone opens on the item, not beside it
 
 **At 390 px four rack dialogs opened with the chosen item on the right edge and an empty gap in view**

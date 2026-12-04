@@ -453,6 +453,9 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **A dialog is titled with the item that opened it (v3.117.35).** A rack opens "Rack R<row>-<position> — typical
+  GB300 NVL72 rack" on the whole elevation, never a part's dialog. A drawing that is one typical unit says
+  "typical" in the title. Gate: `tools/test-dcai-dialog-contrast.mjs` DX5.
 * **A dialog opens on its item (v3.117.34).** When a dialog selects one item of a drawing, that item is scrolled
   to the centre of the drawing's box (`scrollIntoView` with `inline: 'center'`), never `nearest`: on a phone
   `nearest` stops with the item on the box edge. Gate: `tools/test-dcai-dialog-contrast.mjs` DX4 at 390 px.

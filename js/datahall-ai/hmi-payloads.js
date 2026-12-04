@@ -590,7 +590,7 @@
     b.dep('upstream', 'fire-zone:' + hp + '-Z0' + Math.min(8, 5 + Math.floor((row - 1) / zPer)), 'Fire zone');
     b.dep('downstream', 'rack-manifold:1', 'Rack liquid manifold');
     b.trend('gpu_util', 'GPU utilisation', '%', { value: 92 }, 5, { digits: 0 });
-    b.tier2('rack', ['manifold', String(pos)]);
+    b.tier2('rack', ['unit', 'R' + m[1] + '-' + m[2]]);   /* v3.117.35: the rack's own dialog (it opened titled "DLC Manifold") */
   });
   def('rack-manifold', { kind: 'engine', label: 'Rack manifold', system: 'cooling', tier2: 'rack' }, function (b, ctx) {
     b.title = 'Rack liquid manifold — GB300 NVL72 rack';
