@@ -694,6 +694,9 @@ or a state colour.
 - ICT network drawing (v3.117.31, laws IT1 to IT4 in `tools/test-conv-ict-text-clear.mjs`): a word on the drawing is
   placed by search, never by a fixed offset. A link label sits beside its own link, 3 px or more from every link,
   device box and other word; a zone title slides to a clear place on the zone edge. Holds in every failure scenario.
+- ICT network drawing wider than its frame (v3.117.33, law IT5): the drawing is never shrunk to fit a phone. The
+  frame (`.arch-frame`) marks each edge that hides more of the drawing with an arrow on a short fade, and marks
+  nothing when the drawing fits. Any new drawing that scrolls sideways inside a frame follows the same rule.
 - Side rail rows (v3.117.31, law CF7 in `tools/test-conv-text-floor.mjs`): in a label and value row (`.stat-row`)
   the value starts at least 6 px after the label, and a value that wraps is set flush right. The label does not
   shrink; the value does.

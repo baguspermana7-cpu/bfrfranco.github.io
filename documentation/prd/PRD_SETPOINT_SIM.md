@@ -1409,3 +1409,17 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
   When no place is clear the old position is kept and the gate reports it. Routing of links is unchanged.
 - **Proof:** red on the old page, 30 of 146; green after, 146 checks on 36 drawings; shots of the IT and WAN
   drawings looked at.
+
+## C40. The ICT network drawing on a phone (2026-12-04, v3.117.33)
+
+- **Why:** own look at the v3.117.31 live shot at 390 px. The drawing keeps its 1,180 px width so its words stay
+  readable; the frame is 338 px wide and scrolls sideways. Nothing on the screen said so: a reader saw one device
+  per layer and a line that ran off the edge.
+- **Measured first:** the sideways position holds across the live refresh (set to 400 px, read 400 px after 2, 8
+  and 20 s; the frame element is the same node). So the position needed no work; the missing part was the sign.
+- **Law IT5 (`tools/test-conv-ict-text-clear.mjs`):** at 390 the frame marks the right edge at rest, both edges in
+  the middle and the left edge at the end; at 1440, where the drawing fits, no edge is marked; 0 page errors.
+- **Design:** `.arch-frame` wraps `.arch-wrap`; `archEdges()` sets `more-l` / `more-r` from `scrollLeft` after each
+  render, on scroll (capture, since scroll does not bubble) and on resize. The mark is an arrow on a 30 px fade,
+  ink colour, `pointer-events: none`; only opacity changes (0.16 s).
+- **Proof:** red on v3.117.31, 3 of 32; green after, 32 checks; shots at rest and in the middle looked at.

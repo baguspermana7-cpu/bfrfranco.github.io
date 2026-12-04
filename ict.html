@@ -270,6 +270,14 @@
        drillable into the inspector. Muted by default (doc-08 "too much neon"): normal links slate, the
        selected path cyan, warning amber, critical red; packet animation only on the selected edge. */
     .arch-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; background: rgba(11,12,14,.42); border: 1px solid var(--line-soft); }
+    /* v3.117.33: a drawing wider than its frame marks the edge that hides more of it (a phone shows 338 of 1,180 px) */
+    .arch-frame { position: relative; }
+    .arch-frame::before, .arch-frame::after { content: '\2039'; position: absolute; top: 1px; bottom: 1px; width: 30px; z-index: 1; display: flex; align-items: center;
+        justify-content: flex-start; padding: 0 5px; box-sizing: border-box; font: 700 22px/1 'JetBrains Mono', monospace; color: var(--text-main);
+        background: linear-gradient(90deg, rgba(16,18,21,.96) 35%, rgba(16,18,21,0)); pointer-events: none; opacity: 0; transition: opacity .16s ease-out; }
+    .arch-frame::before { left: 1px; }
+    .arch-frame::after { content: '\203A'; right: 1px; justify-content: flex-end; background: linear-gradient(270deg, rgba(16,18,21,.96) 35%, rgba(16,18,21,0)); }
+    .arch-frame.more-l::before, .arch-frame.more-r::after { opacity: 1; }
     svg.ict-arch { display: block; width: 100%; min-width: 1180px; font-family: 'JetBrains Mono', monospace; }
     svg.ict-arch .band { fill: rgba(255,255,255,.015); stroke: var(--line-soft); stroke-width: 1; }
     svg.ict-arch .band-lbl { fill: var(--text-mute); font-size: 10px; letter-spacing: .6px; text-transform: uppercase; font-weight: 700; }
@@ -689,7 +697,7 @@
     <script src="js/conv/net-modal.js?v=20261118-34973a6a" defer></script>
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261111-6f1cd061" defer></script>
-    <script src="js/rz-version.js?v=20261204-185b99b7" defer></script>
+    <script src="js/rz-version.js?v=20261204-9bbc3fb7" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
@@ -1653,8 +1661,19 @@
                 + '<span class="ph-meta" data-explain="conv-ict-arch">campus schematic</span></div>'
                 + '<div class="panel-body"><div class="arch-toolbar" data-cockpit-l0><label for="arch-scenario">Scenario</label><select id="arch-scenario">' + opts + '</select>'
                 + '<span class="legend"><span><i></i>up</span><span><i class="stby"></i>standby</span><span><i class="warn"></i>warning</span><span><i class="bad"></i>fault</span><span><i class="sel"></i>selected</span></span></div>'
-                + '<div class="arch-wrap">' + svg + '</div>' + note + renderCapacityNote(key) + '</div></div>';
+                + '<div class="arch-frame"><div class="arch-wrap">' + svg + '</div></div>' + note + renderCapacityNote(key) + '</div></div>';
         }
+        // which edge of an overflowing drawing hides more of it (marks drawn by .arch-frame::before / ::after)
+        function archEdges() {
+            var ws = document.querySelectorAll('.arch-frame > .arch-wrap');
+            for (var i = 0; i < ws.length; i++) {
+                var w = ws[i], over = w.scrollWidth - w.clientWidth;
+                w.parentNode.classList.toggle('more-l', over > 1 && w.scrollLeft > 1);
+                w.parentNode.classList.toggle('more-r', over > 1 && w.scrollLeft < over - 1);
+            }
+        }
+        document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('arch-wrap')) archEdges(); }, true);
+        window.addEventListener('resize', archEdges);
         function archDownstream(m, id) {
             var seen = {}, stack = [id];
             while (stack.length) {
@@ -1880,6 +1899,7 @@
             document.getElementById('canvas').innerHTML = html;
             if (window.RZExplain && window.RZExplain.attachExplicit) window.RZExplain.attachExplicit(document.getElementById('canvas'));
             bindArchitecture(key);
+            archEdges();
             ptDefineAliases();
             ptBind(document.getElementById('canvas'));
 

@@ -11,6 +11,18 @@ release sections rather than semver.
 
 ---
 
+## v3.117.33 — 2026-12-04 — Conventional ICT: the network drawing shows which way it continues on a phone
+
+**On a phone the ICT network drawing showed 338 of its 1,180 px and gave no sign that the rest exists**
+
+- `ict.html`: the drawing sits in a frame (`.arch-frame`). When the drawing is wider than the frame, the edge that
+  hides more of it carries an arrow on a short fade: right at rest, both in the middle, left at the end. A drawing
+  that fits carries no mark. The sideways position already held across the live refresh (measured: 400 px stays
+  400 px over 20 s); that is unchanged.
+- `tools/test-conv-ict-text-clear.mjs`: law IT5 (390 at rest, middle and end; 1440 fits, no mark). Red on
+  v3.117.31: 3 of 32. Green: 32 checks.
+- Docs: PRD_SETPOINT_SIM §C40, Conventional standard (ICT network drawing), UI/UX ledger CONV-IT2.
+
 ## v3.117.32 — 2026-12-04 — DC AI: inspector and dialog text meets 4.5:1
 
 **The contrast gate measured the tabs at rest; what a click opens was never measured**

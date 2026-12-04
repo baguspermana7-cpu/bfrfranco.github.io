@@ -6,6 +6,8 @@
 //   IT2  no two words overlap, and no word sits under or over a device box
 //   IT3  every word is inside the drawing
 //   IT4  the scan saw at least one link label on 5 of the 6 segments and every layer title; 0 page errors
+//   IT5  a drawing wider than its frame says so: the frame shades the edge that hides more of the drawing (right at
+//        rest on a phone, both in the middle, left at the end) and shades nothing when the whole drawing fits
 //   --scenarios also runs every failure scenario of each segment (the same laws)
 import http from 'http';
 import fs from 'fs';
@@ -92,6 +94,21 @@ for (const seg of SEGS) {
     if (SHOTS) { const el = await pg.$('svg.ict-arch'); await el.screenshot({ path: `${SHOTS}/ict-${seg}${scn && scn !== 'normal' ? '-' + scn : ''}.png` }); }
   }
 }
+{ const edge = async (p, x) => p.evaluate(async (x) => { const w = document.querySelector('.arch-wrap'), f = w && w.closest('.arch-frame'); if (!w) return null;
+    w.scrollLeft = x === 'end' ? w.scrollWidth : x === 'mid' ? (w.scrollWidth - w.clientWidth) / 2 : 0; await new Promise((r) => setTimeout(r, 250));
+    const op = (ps) => f ? +getComputedStyle(f, ps).opacity : 0, wd = (ps) => f ? parseFloat(getComputedStyle(f, ps).width) || 0 : 0;
+    return { over: w.scrollWidth - w.clientWidth, l: op('::before') === 1 && wd('::before') >= 16, r: op('::after') === 1 && wd('::after') >= 16 }; }, x);
+  const ph = await open(390);
+  const a = await edge(ph, 0), m = await edge(ph, 'mid'), e = await edge(ph, 'end');
+  ok('IT5', !!a && a.over > 100, `390: the drawing does not overflow its frame (${a && a.over} px), nothing to test`);
+  ok('IT5', !!a && a.r && !a.l, `390 at rest: right edge shaded ${a && a.r}, left edge shaded ${a && a.l}; expected right only`);
+  ok('IT5', !!m && m.r && m.l, `390 in the middle: right ${m && m.r}, left ${m && m.l}; expected both`);
+  ok('IT5', !!e && !e.r && e.l, `390 at the end: right ${e && e.r}, left ${e && e.l}; expected left only`);
+  if (SHOTS) { await edge(ph, 0); await ph.evaluate(() => document.querySelector('.arch-wrap').scrollIntoView({ block: 'center' })); await wait(300); await ph.screenshot({ path: `${SHOTS}/ict-390-rest.png` }); await edge(ph, 'mid'); await ph.screenshot({ path: `${SHOTS}/ict-390-mid.png` }); }
+  ok('IT5', ph.errors.length === 0, `390: page errors: ${ph.errors.slice(0, 2).join(' / ')}`);
+  await ph.close();
+  const d = await edge(pg, 0);
+  ok('IT5', !!d && (d.over > 1 || (!d.l && !d.r)), `1440: the drawing fits (${d && d.over} px over) but an edge is shaded (left ${d && d.l}, right ${d && d.r})`); }
 ok('IT4', linkSegs >= 5, `only ${linkSegs} segments showed a link label`);
 ok('IT4', pg.errors.length === 0, `page errors: ${pg.errors.slice(0, 2).join(' / ')}`);
 await pg.close(); await browser.close(); srv.close();
