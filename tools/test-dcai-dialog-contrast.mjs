@@ -5,6 +5,9 @@
         tabs: no HTML text under 4.5:1 (3:1 for large text) against the surface behind it
    DX2  the panel (dialog) that the inspector offers for that class: the same limit
    DX3  the run is not empty: at least 20 classes, 15 panels and 2000 texts measured, 0 page errors
+   DX4  a dialog that opens on one item of a drawing wider than its box shows that item in the middle half of
+        the box, or the drawing is at its scroll limit on that side (v3.117.34)
+   DX1 to DX4 run at 1440 px and at 390 px.
    A see-through surface is composited over what lies behind it. Not measured: text over a picture or a
    gradient, and text inside drawings (svg, canvas).
    Run: node tools/test-dcai-dialog-contrast.mjs [--theme=dark|light] [--shots=<dir>]                      */
@@ -94,7 +97,9 @@ const measure = (pg, sel) => pg.evaluate((sel) => {
   return { n, skipped, bad: Object.entries(bad).map(([k, v]) => k + ' x' + v.length + ' e.g. ' + v[0]) };
 }, sel);
 
-const pg = await open(1440);
+let CLASSES = 0, PANELS = 0, TEXTS = 0;
+for (const W of [1440, 390]) {
+const pg = await open(W);
 const tabs = await pg.evaluate(() => [...document.querySelectorAll('#tabs [data-t]')].map((b) => b.getAttribute('data-t')));
 const seen = new Set(), panels = new Set(); let texts = 0;
 for (const t of tabs) {
@@ -110,7 +115,7 @@ for (const t of tabs) {
       await pg.evaluate((k) => { const b = document.querySelector('.rz-inspector-tab[data-tab="' + k + '"]'); if (b) b.click(); }, k); await wait(150);
       const r = await measure(pg, 'aside.rz-inspector'); texts += r.n; r.bad.forEach((x) => bad.push(k + ': ' + x));
     }
-    ok('DX1', bad.length === 0, `inspector of ${ref} (tab ${t}): ${bad.slice(0, 3).join(' | ')}`);
+    ok('DX1', bad.length === 0, `${W}px inspector of ${ref} (tab ${t}): ${bad.slice(0, 3).join(' | ')}`);
     await pg.evaluate(() => { const b = document.querySelector('.rz-inspector-tab[data-tab="live"]'); if (b) b.click(); });
     const btn = await pg.$('.rz-inspector [data-rz-open-hmi]');
     if (btn) {
@@ -119,17 +124,25 @@ for (const t of tabs) {
       if (top) {
         panels.add(cls);
         const r = await measure(pg, top); texts += r.n;
-        ok('DX2', r.bad.length === 0, `panel ${top} of ${ref}: ${r.bad.slice(0, 3).join(' | ')}`);
-        if (SHOTS) await pg.screenshot({ path: `${SHOTS}/dx-${THEME}-${cls}.png` });
+        ok('DX2', r.bad.length === 0, `${W}px panel ${top} of ${ref}: ${r.bad.slice(0, 3).join(' | ')}`);
+        const f = await pg.evaluate((sel) => { const top = document.querySelector(sel), g = top && top.querySelector('svg [data-selected]'); if (!g) return null;
+          let p = g.parentElement; while (p && p !== top && !(p.scrollWidth > p.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(p).overflowX))) p = p.parentElement;
+          if (!p || p === top) return null;
+          const b = p.getBoundingClientRect(), q = g.getBoundingClientRect(), c = (q.left + q.right) / 2 - b.left, max = p.scrollWidth - p.clientWidth;
+          return { c: Math.round(c), w: Math.round(b.width), sl: Math.round(p.scrollLeft), max, good: Math.abs(c - b.width / 2) <= b.width * 0.25 || (p.scrollLeft <= 1 && c < b.width / 2) || (p.scrollLeft >= max - 1 && c > b.width / 2) }; }, top);
+        if (f) ok('DX4', f.good, `${W}px panel ${top} of ${ref}: the opened item sits at ${f.c} px of a ${f.w} px box (scroll ${f.sl} of ${f.max})`);
+        if (SHOTS) await pg.screenshot({ path: `${SHOTS}/dx-${THEME}-${W}-${cls}.png` });
         await pg.keyboard.press('Escape'); await wait(250);
       }
     }
     await pg.keyboard.press('Escape'); await wait(150);
   }
 }
-ok('DX3', seen.size >= 20 && panels.size >= 15 && texts >= 2000, `only ${seen.size} classes, ${panels.size} panels and ${texts} texts measured (want >= 20, 15, 2000)`);
-ok('DX3', pg.errors.length === 0, `page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
+ok('DX3', seen.size >= 20 && panels.size >= 15 && texts >= 2000, `${W}px: only ${seen.size} classes, ${panels.size} panels and ${texts} texts measured (want >= 20, 15, 2000)`);
+ok('DX3', pg.errors.length === 0, `${W}px page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
 await pg.close();
+CLASSES += seen.size; PANELS += panels.size; TEXTS += texts;
+}
 await browser.close(); srv.close();
 if (fails.length) { console.log(`DC AI ${THEME.toUpperCase()} DIALOG CONTRAST — ${checks - fails.length}/${checks}, ${fails.length} FAILED`); fails.forEach((f) => console.log('  FAIL ' + f)); process.exit(1); }
-console.log(`PASS DC AI ${THEME} theme inspector and dialog contrast — ${checks} checks (DX1-DX3; ${seen.size} classes, ${panels.size} panels, ${texts} texts)`);
+console.log(`PASS DC AI ${THEME} theme inspector and dialog contrast — ${checks} checks (DX1-DX4 at 1440 and 390 px; ${CLASSES} classes, ${PANELS} panels, ${TEXTS} texts)`);

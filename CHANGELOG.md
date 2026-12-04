@@ -11,6 +11,27 @@ release sections rather than semver.
 
 ---
 
+## v3.117.34 — 2026-12-04 — DC AI: a dialog on a phone opens on the item, not beside it
+
+**At 390 px four rack dialogs opened with the chosen item on the right edge and an empty gap in view**
+
+### Fixed
+- `js/datahall-ai/hmi-v2.js`: a dialog that opens on one item of a drawing brought it into view with
+  `inline: 'nearest'`. On a phone the drawing is wider than its box, so the item stopped 4 to 15 px from the
+  right edge and the box showed the gap between two racks. The item is now centred (`inline: 'center'`) in the
+  three places that select an item: rack drawings, the SLD mimic and a sheet on top of a text dialog. A drawing
+  that fits its box does not move.
+
+### Changed
+- `tools/test-dcai-dialog-contrast.mjs`: runs at 1440 and 390 px (was 1440 only) and has law DX4: the opened
+  item sits in the middle half of the box, or the drawing is at its scroll limit on that side. 125 checks per
+  theme (60 class visits, 52 dialogs, 9,366 texts). Red on v3.117.32: 4 DX4 findings (rack unit, bus bar,
+  manifold, leak sensor). Contrast at 390 px: 0 findings, so DCAI-L21's open item "390 px" is closed.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: an opened item is centred in a pannable drawing.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L22.
+
 ## v3.117.33 — 2026-12-04 — Conventional ICT: the network drawing shows which way it continues on a phone
 
 **On a phone the ICT network drawing showed 338 of its 1,180 px and gave no sign that the rest exists**

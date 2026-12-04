@@ -763,7 +763,7 @@
     if (o && o.focus) setTimeout(function () {   // the opened item, selected and brought into view on the drawing it belongs to
       var gs = api.svg.querySelectorAll('.hmi-node[data-rz-equipment="' + o.focus + '"]');
       for (var i = 0; i < gs.length; i++) gs[i].setAttribute('data-selected', '');
-      if (gs[0] && gs[0].scrollIntoView) gs[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (gs[0] && gs[0].scrollIntoView) gs[0].scrollIntoView({ block: 'nearest', inline: 'center' });
     }, 60);
   }
   /* SLD mimic: the feed one-line replaces the legacy four-panel mimic in its body (retired, not deleted); states from the
@@ -779,7 +779,7 @@
     host.innerHTML = ''; var api = pageSheets['rack-l3'] = win.RZHmiSheet.render(host, sheet, sheetOpts());
     if (o && o.focusCls) setTimeout(function () {
       var g = api.svg.querySelector('.hmi-node[data-rz-equipment^="' + o.focusCls + ':"]');
-      if (g) { g.setAttribute('data-selected', ''); if (g.scrollIntoView) g.scrollIntoView({ block: 'center', inline: 'nearest' }); }
+      if (g) { g.setAttribute('data-selected', ''); if (g.scrollIntoView) g.scrollIntoView({ block: 'center', inline: 'center' }); }
     }, 60);
   }
   function drawMimic(type, dh) {
@@ -794,7 +794,7 @@
     var api = pageSheets['sld-l3'] = win.RZHmiSheet.render(host, sheet, sheetOpts({ sheet: 'dh-e-1' + ((Number(dh) || 1) < 10 ? '0' : '') + (Number(dh) || 1) }));   // the mimic reads its own hall
     if (sheet.focusId) setTimeout(function () {
       var g = api.svg.querySelector('.hmi-node[data-node="' + sheet.focusId + '"]');   // the feed sheet is legible at fit: select, do not zoom
-      if (g) { g.setAttribute('data-selected', ''); if (g.scrollIntoView) g.scrollIntoView({ block: 'center', inline: 'nearest' }); }
+      if (g) { g.setAttribute('data-selected', ''); if (g.scrollIntoView) g.scrollIntoView({ block: 'center', inline: 'center' }); }
     }, 60);
   }
   function wrapOpener(name, after) {
