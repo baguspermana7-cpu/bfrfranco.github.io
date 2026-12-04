@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Conventional text contrast: the nine Conventional cockpit pages at rest, signed in, 1440 px, dark and light.
+// Conventional text contrast: the nine Conventional cockpit pages at rest, signed in, 1440 px and 390 px, dark and light.
 //   CC1  0 text elements under WCAG AA (4.5:1, 3:1 large) by the axe-core colour-contrast rule
 //   CC2  the rule judged text on every page (passes + violations > 20), 0 page errors
 //   CC4  landing photo callouts (axe cannot judge text over an image): label and value against the chip's own
@@ -65,10 +65,10 @@ const PAGES = [['dc-conventional.html', 'dc-conventional'], ['datahall.html', 'd
 let judged = 0; const darkOnly = [];
 for (const [page, root] of PAGES) {
   PAGE = page; ROOTID = root;
-  for (const theme of ['dark', 'light']) {
-    THEME = theme;
-    const pg = await open(1440);
-    if (theme === 'light' && await pg.evaluate(() => document.documentElement.getAttribute('data-theme') !== 'light')) { darkOnly.push(page); await pg.close(); continue; }   // no light theme: the dark run judged it
+  for (const width of [1440, 390]) for (const tm of ['dark', 'light']) {
+    THEME = tm; const theme = tm + ' ' + width;
+    const pg = await open(width);
+    if (tm === 'light' && await pg.evaluate(() => document.documentElement.getAttribute('data-theme') !== 'light')) { if (width === 1440) darkOnly.push(page); await pg.close(); continue; }   // no light theme: the dark run judged it
     await pg.evaluate(AXE);
     const r = await pg.evaluate(async () => {
       const res = await axe.run(document, { runOnly: ['color-contrast'], resultTypes: ['violations', 'passes'] });
@@ -86,7 +86,7 @@ for (const [page, root] of PAGES) {
     ok('CC1', r.bad === 0, `${page} ${theme}: ${r.bad} text element(s) under AA: ${r.list.slice(0, LIST ? 40 : 4).join(' | ')}`);
     ok('CC2', r.pass + r.bad > 20, `${page} ${theme}: the rule judged only ${r.pass + r.bad} elements`);
     ok('CC2', pg.errors.length === 0, `${page} ${theme}: page errors: ${pg.errors.slice(0, 2).join(' / ')}`);
-    ok('CC3', r.shown === theme || r.shown === '', `${page}: asked for ${theme}, shown ${r.shown}`);
+    ok('CC3', r.shown === tm || r.shown === '', `${page}: asked for ${theme}, shown ${r.shown}`);
     if (page === 'dc-conventional.html') {
       const c4 = await pg.evaluate(() => {
         const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1]; };
@@ -105,10 +105,10 @@ for (const [page, root] of PAGES) {
       ok('CC4', c4.seen >= 6, `${page} ${theme}: only ${c4.seen} callout texts seen`);
       ok('CC4', c4.out.length === 0, `${page} ${theme}: callout text under 4.5:1 on its chip: ${c4.out.join(' | ')}`);
     }
-    if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${page}-${theme}.png` });
+    if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${page}-${tm}-${width}.png` });
     await pg.close();
   }
 }
 await browser.close(); srv.close();
 if (fails.length) { console.log(`CONV TEXT CONTRAST: FAIL (${fails.length} of ${checks})`); fails.forEach((f) => console.log('  ' + f)); process.exit(1); }
-console.log(`Conventional text contrast: OK (${checks} checks, ${PAGES.length} pages, ${judged} text elements judged; dark only: ${darkOnly.length ? darkOnly.join(', ') : 'none'})`);
+console.log(`Conventional text contrast: OK (${checks} checks, ${PAGES.length} pages x 2 widths, ${judged} text elements judged; dark only: ${darkOnly.length ? darkOnly.join(', ') : 'none'})`);

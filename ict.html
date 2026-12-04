@@ -689,7 +689,7 @@
     <script src="js/conv/net-modal.js?v=20261118-34973a6a" defer></script>
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261111-6f1cd061" defer></script>
-    <script src="js/rz-version.js?v=20261204-1796aaef" defer></script>
+    <script src="js/rz-version.js?v=20261204-723dd40d" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
@@ -1515,6 +1515,48 @@
             if (Math.abs(top.x - bot.x) < 1) return 'M' + top.x + ' ' + y1 + ' V' + y2;
             return 'M' + top.x + ' ' + y1 + ' V' + mid + ' H' + bot.x + ' V' + y2;
         }
+        /* A word on the drawing is placed by search, not by formula: its box must be clear of every link line,
+           device box and word already placed. Links are orthogonal, so a path is a list of H and V runs. */
+        function archRuns(d) {
+            var out = [], re = /([MHV])\s*(-?[\d.]+)(?:\s+(-?[\d.]+))?/g, t, x = 0, y = 0;
+            while ((t = re.exec(d))) {
+                var nx = x, ny = y;
+                if (t[1] === 'M') { x = +t[2]; y = +t[3]; continue; }
+                if (t[1] === 'H') nx = +t[2]; else ny = +t[2];
+                out.push([Math.min(x, nx), Math.min(y, ny), Math.max(x, nx), Math.max(y, ny)]);
+                x = nx; y = ny;
+            }
+            return out;
+        }
+        function archBoxClear(b, runs, boxes, H) {
+            if (b[0] < 6 || b[1] < 2 || b[0] + b[2] > ARCH_W - 6 || b[1] + b[3] > H - 2) return false;
+            for (var i = 0; i < runs.length; i++) {
+                var r = runs[i];
+                if (r[0] < b[0] + b[2] + 3 && r[2] > b[0] - 3 && r[1] < b[1] + b[3] + 2 && r[3] > b[1] - 2) return false;
+            }
+            for (var j = 0; j < boxes.length; j++) {
+                var o = boxes[j];
+                if (o[0] < b[0] + b[2] + 3 && o[0] + o[2] > b[0] - 3 && o[1] < b[1] + b[3] + 1 && o[1] + o[3] > b[1] - 1) return false;
+            }
+            return true;
+        }
+        /* candidates beside the link's own runs, longest run first: above or below a level run, right or left of a riser */
+        function archPlaceLinkLabel(own, w, runs, boxes, H) {
+            var order = own.slice().sort(function (a, b) { return (b[2] - b[0] + b[3] - b[1]) - (a[2] - a[0] + a[3] - a[1]); });
+            var fr = [0.5, 0.3, 0.7, 0.15, 0.85, 0.04, 0.96];
+            for (var k = 0; k < order.length; k++) {
+                var r = order[k], level = r[1] === r[3], len = level ? r[2] - r[0] : r[3] - r[1];
+                for (var f = 0; f < fr.length; f++) {
+                    var c = level ? [[r[0] + len * fr[f] - w / 2, r[1] - 16], [r[0] + len * fr[f] - w / 2, r[1] + 5]]
+                                  : [[r[0] + 7, r[1] + len * fr[f] - 6], [r[0] - 7 - w, r[1] + len * fr[f] - 6]];
+                    for (var q = 0; q < c.length; q++) {
+                        var b = [Math.round(c[q][0]), Math.round(c[q][1]), w, 12];
+                        if (archBoxClear(b, runs, boxes, H)) return b;
+                    }
+                }
+            }
+            return null;
+        }
         function esc(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
         /* Each node carries its network symbol (rz-eng-symbols network set: neutral geometry, no vendor
            icons) in place of a bare status dot; colour still follows the node state. */
@@ -1540,13 +1582,26 @@
                 svg += '<rect class="band" x="4" y="' + y + '" width="' + (ARCH_W - 8) + '" height="' + ARCH_BAND + '"/>'
                     + '<text class="band-lbl" x="14" y="' + (y + 18) + '">' + esc(ARCH_LAYERS[L]) + '</text>';
             }
+            var runsOf = [], runs = [], boxes = [], ei, ri;
+            for (ei = 0; ei < m.edges.length; ei++) { runsOf[ei] = archRuns(archEdgePath(m.edges[ei], m)); for (ri = 0; ri < runsOf[ei].length; ri++) runs.push(runsOf[ei][ri]); }
+            for (ei = 0; ei < m.nodes.length; ei++) boxes.push([m.nodes[ei].x - m.nodes[ei].w / 2, m.nodes[ei].y - NODE_H / 2, m.nodes[ei].w, NODE_H]);
+            for (ei = 0; ei < 4; ei++) boxes.push([14, ARCH_TOP + ARCH_BAND * ei + 8, ARCH_LAYERS[ei].length * 6.8, 13]);
             for (var z = 0; z < m.zones.length; z++) {
                 var zn = m.zones[z], A = m.byId[zn.from], B = m.byId[zn.to];
                 if (!A || !B) continue;
                 var zx1 = Math.min(A.x - A.w / 2, B.x - B.w / 2) - 10, zx2 = Math.max(A.x + A.w / 2, B.x + B.w / 2) + 10;
                 var zy1 = Math.min(A.y, B.y) - NODE_H / 2 - 22, zy2 = Math.max(A.y, B.y) + NODE_H / 2 + 8;
                 svg += '<rect class="zone" x="' + zx1 + '" y="' + zy1 + '" width="' + (zx2 - zx1) + '" height="' + (zy2 - zy1) + '" rx="4"/>'
-                    + '<text class="zone-lbl" x="' + (zx1 + 8) + '" y="' + (zy1 - 5) + '">' + esc(zn.label) + '</text>';
+                    ;
+                /* the zone title slides along the zone's top edge to the first clear place */
+                var zw = Math.ceil(zn.label.length * 6.6), zb = null;
+                for (var zx = zx1 + 8; !zb && zx + zw <= Math.max(zx2 - 4, zx1 + 8 + zw); zx += 12) {
+                    for (var zr = 0, zrows = [zy1 - 15, zy1 + 3, zy2 - 15, zy2 + 3, zy1 - 28]; !zb && zr < zrows.length; zr++)
+                        if (archBoxClear([zx, zrows[zr], zw, 12], runs, boxes, H)) zb = [zx, zrows[zr], zw, 12];
+                }
+                if (!zb) zb = [zx1 + 8, zy1 - 15, zw, 12];
+                boxes.push(zb);
+                svg += '<text class="zone-lbl" x="' + zb[0] + '" y="' + (zb[1] + 10) + '">' + esc(zn.label) + '</text>';
             }
             for (var e = 0; e < m.edges.length; e++) {
                 var ed = m.edges[e], d = archEdgePath(ed, m), lk = ed.link !== null && seg.links ? seg.links[ed.link] : null;
@@ -1574,7 +1629,9 @@
                     else { mx = bot.x - bot.w / 2 + 2; my = bot.y - NODE_H / 2 - 5; }
                     var flow = lk[7] !== 'up' ? 'stby' : (lk[3] < 1 ? Math.round(lk[3] * 1000) + ' Mbps' : lk[3].toFixed(1) + ' Gbps');
                     var capTxt = lk[2] < 1 ? Math.round(lk[2] * 1000) + 'M' : lk[2] + 'G';
-                    svg += '<text class="edge-lbl" data-edge-lbl="' + e + '" x="' + mx + '" y="' + my + '">' + esc(capTxt + ' · ' + flow) + '</text>';
+                    var lblTxt = capTxt + ' · ' + flow, lb = archPlaceLinkLabel(runsOf[e], Math.ceil(lblTxt.length * 6.1), runs, boxes, H);
+                    if (lb) { mx = lb[0]; my = lb[1] + 10; boxes.push(lb); }
+                    svg += '<text class="edge-lbl" data-edge-lbl="' + e + '" x="' + mx + '" y="' + my + '">' + esc(lblTxt) + '</text>';
                 }
             }
             for (var n = 0; n < m.nodes.length; n++) {

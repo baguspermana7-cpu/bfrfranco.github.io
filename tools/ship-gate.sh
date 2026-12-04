@@ -418,7 +418,8 @@ gate "Calculator registry — data/calculators.json pages, fields and result sel
 gate "Calculator basis (P10) — 40 headline results on 6 calculators hooked, registry = fresh render at defaults, inputs measured, drawer by keyboard" node tools/test-calc-parameter-registry.mjs
 gate "Conventional basis titles (all pages) — a hover title that names an evidence class (ASSUMED, DERIVED ...) names the class its parameter record carries; chiller-plant specific power was ASSUMED, registry DERIVED" node tools/test-basis-title-evidence.mjs
 gate "Conventional text floor (9 pages, 1440 and 390) — no visible HTML text under 8.5 px, no sideways scroll on a phone; dashboard callout labels, fire status spans and CDU tile text were 8 px" node tools/test-conv-text-floor.mjs
-gate "Conventional text contrast (9 pages, 1440, each theme a page has) — axe colour-contrast: 0 text under AA; ICT had 32 muted labels at 3.3 to 4.0:1; landing photo chips computed (CC4)" node tools/test-conv-contrast.mjs
+gate "Conventional text contrast (9 pages, 1440 and 390, each theme a page has) — axe colour-contrast: 0 text under AA; ICT had 32 muted labels at 3.3 to 4.0:1; landing photo chips computed (CC4)" node tools/test-conv-contrast.mjs
+gate "Conventional ICT — drawing words clear of links" node tools/test-conv-ict-text-clear.mjs --scenarios
 gate "Ask about this page (P21) — answers only from registry records + manual sections, every citation resolves, 20 hits / 10 honest misses / held-out, gated values withheld, text-only render, 15 pages" node tools/test-explain-ask.mjs
 gate "Embedded compute — hidden-iframe loop: fixture 2x, queue of one, refusals, timeout, real calculator, ?embed flag (F2)" node tools/test-embed-compute.mjs
 gate "Article embeds (P20A) — 9 calculators compact, every shown input moves its result, auto-height no inner scroll, P02 open link, cross-origin parent refused, 8 s fallback, 3 articles CLS <= 0.02 both themes" node tools/test-embed-article.mjs

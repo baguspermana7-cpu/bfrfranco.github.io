@@ -11,6 +11,33 @@ release sections rather than semver.
 
 ---
 
+## v3.117.31 — 2026-12-04 — Conventional: ICT link labels clear of the links; landing side rail rows
+
+**On the ICT network drawing 15 words sat on a link line or on each other; on the landing, six side rail rows had 0 px between label and value**
+
+### Fixed
+- `ict.html`, network architecture drawing: a link label was placed by a formula that did not know where the other
+  links run. In the default state 15 words were cut by a link or overlapped (IT fabric 7, BMS 2, security 2,
+  management 2, WAN 2 overlapping labels); the zone title "CAMPUS IT / DATA FABRIC" sat on two links. A word is now
+  placed by search: beside its own link, in the first place clear of every link, device box and word already
+  placed; the zone title slides along the zone edge to a clear place.
+- `dc-conventional.html`, side rail: Study, Scenario, IT design, Grid factor and Autonomy had 0 px between the label
+  and a value that wrapped to two lines (Cabinet kW 3 px), and the wrapped value was set flush left. A row keeps 8 px
+  between the two now, a wrapped value is set flush right, and the rail is 212 px wide (was 180 px) so the scenario
+  and IT design values need at most two lines.
+
+### Changed
+- New ship gate `tools/test-conv-ict-text-clear.mjs` (laws IT1 to IT4, 146 checks): all 6 segments in every failure
+  scenario (36 drawings): no link through a word, no word on a word or on a device box, every word inside the
+  drawing. Red before the fix (30 of 146).
+- `tools/test-conv-text-floor.mjs`: law CF7 (side rail rows at 1,440 px: value starts at least 6 px after the label;
+  a wrapped value is flush right). Red before the fix on the six rows above. 88 checks.
+- `tools/test-conv-contrast.mjs`: every law runs at 390 px as well as 1,440 px (96 checks, 3,233 text elements
+  judged). The phone width was clean on first run; no page change was needed.
+
+Standards: `CONVENTIONAL_DC_OPERATIONS_STANDARD.md` (side rail rows; text contrast widths), `UIUX_AUDIT_LEDGER.md`
+CONV-SR1 and CONV-IT1, `PRD_SETPOINT_SIM.md` §C38 and §C39.
+
 ## v3.117.30 — 2026-12-04 — DC AI Data Hall: tablet widths show the floor on the first screen
 
 **From 601 to 1100 px the KPI tiles stacked nine high, the totals line was cut and the floor sat 11 to 14 px off**

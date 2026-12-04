@@ -1372,3 +1372,40 @@ RZSpBlock.bind(host, { recompute })  → wires sliders (input → recompute → 
 - **Checked, no action:** coloured left edges on ICT cards, the water pump unit, the EPMS status box and the mini
   CDU alarm bar all sit on an element with a state class; ANTI_VIBECODE §A10 exempts a state rail.
 
+## C38. Side rail rows on the landing; contrast at the phone width (2026-12-04, v3.117.31)
+
+- **Why:** the live shots of v3.117.29 showed the landing side rail with values touching their labels. Measured at
+  1,440 px: 6 of 34 rows had less than 6 px between label and value (Study, Scenario, IT design, Grid factor,
+  Autonomy 0 px; Cabinet kW 3 px). The row is a flex line with no gap and the rail is 180 px wide, so a long value
+  wrapped, took the whole free width and was set flush left against the label.
+- **Law:**
+  - CF7 (`tools/test-conv-text-floor.mjs`): on each page at 1,440 px, in every `.stat-row` the value starts at least
+    6 px after the label, and a value taller than one line is set flush right.
+  - CC1 to CC4 (`tools/test-conv-contrast.mjs`) hold at 390 px as well as 1,440 px.
+- **Design:** `.stat-row` gets `gap: 8px`; `.stat-label` does not shrink (at most 55 % of the row); `.stat-value`
+  may shrink, wraps anywhere and is flush right; `.stats-panel` is 212 px wide (was 180 px). The phone layout
+  (full-width rail) is unchanged.
+- **Proof:** CF7 red on the old page with the six rows named; green after (88 checks). Contrast gate at two widths:
+  96 checks, 3,233 text elements judged, 0 under AA.
+
+## C39. Words on the ICT network drawing (2026-12-04, v3.117.31)
+
+- **Why:** the v3.117.29 shots of `ict.html` showed link labels struck through by links. Measured on the six
+  segments in the default state: 15 findings (IT fabric: zone title on 2 links, "100G · 25.6 Gbps" on 4 links and
+  more; BMS: zone title on 2 links; security: 2 labels cut; management: zone title and 1 label cut; WAN: 2 pairs of
+  labels on each other). Cause: `renderArchitecture` put a link label at a fixed offset from one end of the link
+  and the zone title at the zone's top left corner; neither asked where the other links run. No gate read the
+  drawing as rendered (`test-ict-operator-architecture.mjs` reads the source text).
+- **Law (`tools/test-conv-ict-text-clear.mjs`, new, in `ship-gate.sh`):**
+  - IT1: no link line runs through a link label, a zone title or a layer title (each link sampled every 2 px).
+  - IT2: no two words overlap; no word on a device box.
+  - IT3: every word is inside the drawing.
+  - IT4: 4 layer titles per drawing, link labels on at least 5 segments, 0 page errors.
+  - Scope: 6 segments x every failure scenario = 36 drawings.
+- **Design:** links are orthogonal, so each path is read as level runs and risers (`archRuns`). A link label takes
+  the first clear box beside one of its own runs, longest run first, above or below a level run, right or left of
+  a riser (`archPlaceLinkLabel`); clear means 3 px from every run, device box, layer title and word already placed
+  (`archBoxClear`). The zone title tries the zone's top edge, then inside the top, the bottom, below the bottom.
+  When no place is clear the old position is kept and the gate reports it. Routing of links is unchanged.
+- **Proof:** red on the old page, 30 of 146; green after, 146 checks on 36 drawings; shots of the IT and WAN
+  drawings looked at.

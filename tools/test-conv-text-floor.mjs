@@ -9,6 +9,8 @@
 //        (a body as tall as the screen ends the bar's sticky range: it scrolled away on ict and on the phone landing)
 //   CF5  each page, 390, scrolled 1,500 px down: sticky and fixed bars cover at most 25 % of the screen height
 //        (a control block that stays pinned left 59 % of a phone screen for the readings it controls)
+//   CF7  each page, 1440: in a label and value row of the side rail (.stat-row) the value starts at least 6 px after
+//        the label, and a value that wraps to a second line is set flush right (a wrapped study id ran into its label)
 //   CF3  the scan saw text on every page (a scan of nothing proves nothing); 0 page errors
 import http from 'http';
 import fs from 'fs';
@@ -91,6 +93,15 @@ for (const [page, root] of PAGES) {
         window.scrollTo(0, Math.min(900, max)); await new Promise((r) => setTimeout(r, 300));
         const o = { top: Math.round(bar.getBoundingClientRect().top), y: Math.round(scrollY) }; window.scrollTo(0, 0); return o; });
       if (b6 && !b6.skip) ok('CF6', Math.abs(b6.top) <= 1, `${page} ${width}: the cockpit bar is at y ${b6.top} after scrolling ${b6.y} px`); }
+    if (width === 1440) {
+      const rows = await pg.evaluate(() => { const bad = []; let n = 0;
+        for (const row of document.querySelectorAll('.stat-row')) { const l = row.querySelector('.stat-label'), v = row.querySelector('.stat-value'); if (!l || !v) continue;
+          const lr = l.getBoundingClientRect(), vr = v.getBoundingClientRect(); if (lr.width < 2 || vr.width < 2) continue; n++;
+          const gap = Math.round(vr.left - lr.right), cs = getComputedStyle(v), wrapped = vr.height > parseFloat(cs.fontSize) * 1.9;
+          if (gap < 6) bad.push(l.textContent.trim() + ': gap ' + gap + ' px'); else if (wrapped && cs.textAlign !== 'right' && cs.textAlign !== 'end') bad.push(l.textContent.trim() + ': wrapped value is set ' + cs.textAlign); }
+        return { n, bad }; });
+      if (rows.n) ok('CF7', rows.bad.length === 0, `${page} 1440: side rail rows (${rows.n}): ${rows.bad.join(' | ')}`);
+    }
     if (width === 390) {
       await pg.evaluate(() => window.scrollTo(0, Math.min(1500, document.documentElement.scrollHeight - innerHeight))); await wait(500);
       const c = await pg.evaluate(() => { let top = 0, bot = 0; const who = [];

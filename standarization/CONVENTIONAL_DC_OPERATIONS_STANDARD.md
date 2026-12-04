@@ -690,6 +690,13 @@ or a state colour.
 - Text contrast (v3.117.29, laws CC1 to CC3 in `tools/test-conv-contrast.mjs`): every text element on a Conventional
   page meets WCAG AA (4.5:1, 3:1 large) at rest, in each theme the page has. A muted text token is chosen against
   the lightest surface it is used on. Seven pages are dark only; the gate names them.
+  Since v3.117.31 the gate judges 1,440 px and 390 px.
+- ICT network drawing (v3.117.31, laws IT1 to IT4 in `tools/test-conv-ict-text-clear.mjs`): a word on the drawing is
+  placed by search, never by a fixed offset. A link label sits beside its own link, 3 px or more from every link,
+  device box and other word; a zone title slides to a clear place on the zone edge. Holds in every failure scenario.
+- Side rail rows (v3.117.31, law CF7 in `tools/test-conv-text-floor.mjs`): in a label and value row (`.stat-row`)
+  the value starts at least 6 px after the label, and a value that wraps is set flush right. The label does not
+  shrink; the value does.
   A chip over a photo follows the theme with its text (law CC4): never a fixed dark chip with themed ink.
 - Pinned bars (v3.117.27, laws CF5 and CF6 in `tools/test-conv-text-floor.mjs`): the 48 px cockpit bar is the only
   bar pinned on a phone; any other sticky block is in the page flow at 768 px and below (pinned bars cover at most
