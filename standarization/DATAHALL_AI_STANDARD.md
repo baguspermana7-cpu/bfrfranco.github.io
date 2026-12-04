@@ -453,6 +453,12 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **What a click opens meets 4.5:1 too (v3.117.32).** A dialog title is ink (`--t1`), never an equipment family
+  colour: colour means state only. The shared inspector is see-through (`rgba(15,23,42,0.97)`), so its text is
+  chosen against the surface composited over a light page as well (`#161e30`). The light `--g` is `#14743a`,
+  checked on tinted surfaces (`#d6ece3`, `#e7eaee`) and the four light surfaces. Gate:
+  `tools/test-dcai-dialog-contrast.mjs` (`--theme=dark` and `--theme=light`): inspector of every equipment class
+  on its six tabs, then its dialog.
 * **Tablet widths (601 to 1100 px) keep the floor on the first screen (v3.117.30).** The hall bar wraps instead of
   cutting the totals line; the KPI tiles are a grid of two rows from 601 to 800 px; a hidden floor tag is held to
   its column width (`visibility:hidden` still makes scrollable overflow, and scroll snap then moves the floor);

@@ -11,6 +11,34 @@ release sections rather than semver.
 
 ---
 
+## v3.117.32 — 2026-12-04 — DC AI: inspector and dialog text meets 4.5:1
+
+**The contrast gate measured the tabs at rest; what a click opens was never measured**
+
+### Fixed
+- `js/rz-inspector.js` (shared inspector, DC AI and six Conventional cockpits): the source line and the
+  "No active alarms" line were `#64748b` on the inspector surface, 3.76:1 in the dark theme and 3.50:1 in the
+  light theme (the inspector is see-through, so a light page lightens it). Now `#8494ab`: 5.79:1 and 5.39:1.
+- `css/rz-hmi.css` `.hmi-m-sec` (section heads "Points", "Alarms" in the sheet dialog): 4.19:1 dark, 4.08:1 light.
+  The rule now reads `--hmi-text-2`: 6.80:1 and 6.45:1. The `--hmi-text-3` token is unchanged.
+- `datahallAI.html`: the titles of ten equipment dialogs were cyan, amber, green or grey by equipment family.
+  In the light theme they were 2.81:1 to 3.68:1. A title is now ink (`--t1`) in both themes; colour stays for
+  state only.
+- `datahallAI.html` (light theme tokens): `--g` `#15803d` was 4.05:1 to 4.16:1 on tinted light surfaces (the
+  ENERGIZED badge, ten ONLINE values in the SLD results). `--g` is now `#14743a`: 4.73:1 or more on the five
+  light surfaces. The dark theme is unchanged.
+
+### Added
+- `tools/test-dcai-dialog-contrast.mjs` (laws DX1 to DX3; 58 checks per theme; in `tools/ship-gate.sh` for both
+  themes): opens the inspector for one unit of each of 30 equipment classes on all six of its tabs, then the
+  dialog it offers (26 dialogs), and measures 4,711 texts. A see-through surface is composited over what lies
+  behind it. Red on v3.117.30: 33 of 58 checks in dark, 47 of 58 in light. Not measured: text over a picture or
+  a gradient, text inside drawings, and widths other than 1440 px.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: dialog titles are ink; the contrast rule covers what a click opens.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L21.
+
 ## v3.117.31 — 2026-12-04 — Conventional: ICT link labels clear of the links; landing side rail rows
 
 **On the ICT network drawing 15 words sat on a link line or on each other; on the landing, six side rail rows had 0 px between label and value**
