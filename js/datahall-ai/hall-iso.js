@@ -53,6 +53,9 @@
       /* a phone: summary and the view switch share row one, the lens bar is row two. A phone has no tooltip, so the
          summary wraps in full beside the switch (v3.117.22; one line cut it at "Liquid 53…") */
       '@media (max-width:600px){.dh-proj{flex-wrap:wrap;gap:6px}.dh-sum{flex:1 1 0;order:1;white-space:normal;overflow:visible;font-size:11px}.dh-proj [role=group]{order:2;margin-left:auto}}',
+      /* between a phone and a wide desktop (v3.117.30): the totals line wraps or takes its own row instead of being cut,
+         and the two button groups keep their width (their labels were clipped at 601 to 801 px) */
+      '@media (min-width:601px){.dh-proj{flex-wrap:wrap;row-gap:6px}.dh-sum{flex:1 1 240px;white-space:normal;overflow:visible}.dh-proj [role=toolbar],.dh-proj [role=group]{flex:none}}',
       '.dh-proj [role=group]{display:inline-flex;border:1px solid var(--bd);border-radius:4px;overflow:hidden}',
       '.dh-proj button{appearance:none;margin:0;min-width:48px;height:26px;padding:0 12px;border:0;background:transparent;color:var(--t2);font:600 11px/26px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}',
       '.dh-proj button+button{border-left:1px solid var(--bd)}',
@@ -124,7 +127,9 @@
       '.dh-hallops{width:150px;max-width:150px}.dh-hallchip{padding:4px 6px;border:1px solid var(--bd);border-radius:2px;background:var(--bg2);white-space:normal}.dh-hallchip b{color:var(--t1);font-weight:600}',
       '#hIsoWrap .dh-hallops[hidden]{display:none}',
       '@media (max-width:600px){.dh-hallops{flex-direction:row;flex-wrap:wrap;margin-top:0;width:auto;max-width:none}}',
-      '@media (max-width:600px){#p-hall[data-dh-view] > .kpi{display:flex;flex-direction:row;flex-wrap:nowrap;grid-template-columns:none;overflow-x:auto;gap:6px;scrollbar-width:thin}#p-hall[data-dh-view] > .kpi > .k{flex:0 0 104px}}'
+      '@media (max-width:600px){#p-hall[data-dh-view] > .kpi{display:flex;flex-direction:row;flex-wrap:nowrap;grid-template-columns:none;overflow-x:auto;gap:6px;scrollbar-width:thin}#p-hall[data-dh-view] > .kpi > .k{flex:0 0 104px}}',
+      /* 601 to 800 px (v3.117.30): the page rule stacked the nine tiles one per row (536 px); a grid keeps them in two rows */
+      '@media (min-width:601px) and (max-width:800px){#p-hall[data-dh-view] > .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px}}'
     ].join('\n');
     doc.head.appendChild(st);
   }

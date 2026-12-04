@@ -11,6 +11,29 @@ release sections rather than semver.
 
 ---
 
+## v3.117.30 — 2026-12-04 — DC AI Data Hall: tablet widths show the floor on the first screen
+
+**From 601 to 1100 px the KPI tiles stacked nine high, the totals line was cut and the floor sat 11 to 14 px off**
+
+### Fixed
+- `js/datahall-ai/hall-iso.js` (601 to 800 px): the nine KPI tiles stacked in one column (a page rule for 800 px
+  and under) and pushed the floor below the first screen. They are now a grid of two rows.
+- `js/datahall-ai/hall-iso.js` (601 px and wider): the hall bar wraps. The totals line is no longer cut with an
+  ellipsis (a tablet has no tooltip to show the rest) and the lens and view buttons are no longer clipped.
+- `js/conv/floor-plan.js` `fitTags()` (runs only with `opts.tagFit`, which only the DC AI hall sets): a hidden
+  pair tag wider than its column still made the floor scrollable, and scroll snap moved the floor 11 to 14 px
+  left. A hidden tag is now held to its column width. A tag that only crosses the floor edge is moved inside
+  instead of hidden. The edge is measured against the floor canvas, which moves with the scroll.
+
+### Changed
+- `tools/test-dcai-visible-at-rest.mjs`: law VR10 at 680, 768, 900 and 1100 px (totals line whole and names Air,
+  no bar button cut, KPI tiles in two rows or fewer, floor top in the first half of the screen, floor not
+  scrolled, no page side-scroll). 57 checks. Red on v3.117.28: 14 findings.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`: tablet rule for the hall bar, KPI tiles and hidden tags.
+  `UIUX_AUDIT_LEDGER.md`: DCAI-L20.
+
 ## v3.117.29 — 2026-12-04 — Conventional: grey labels and photo chips meet 4.5:1
 
 **33 grey labels on the ICT and chiller pages were under the WCAG AA contrast floor, and the landing photo chips were unreadable in the light theme; a new gate holds all nine pages**

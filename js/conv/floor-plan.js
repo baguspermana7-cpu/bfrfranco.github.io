@@ -324,16 +324,25 @@
        default unchanged (every tag shown) */
     function fitTags() {
       if (!opts.tagFit) return;
-      var shown = [], box = root.getBoundingClientRect();
+      /* the edge is the drawing's own box: the stage box does not move when the drawing is scrolled inside it, so a tag
+         14 px past the drawing passed as inside (v3.117.30) */
+      var shown = [], box = (canvas || root).getBoundingClientRect();
+      /* a hidden tag still has a box: wider than its column it widened the scroll box and the snap moved the floor
+         sideways (12 px at 768 px, v3.117.30). A hidden tag is held to its column; a shown one is free again. */
+      var hold = function (t, on) { [].forEach.call(t.querySelectorAll('.zone-head,.zone-foot'), function (c) { c.style.maxWidth = on ? '100%' : ''; c.style.overflow = on ? 'hidden' : ''; }); };
+      var nudge = function (t, dx) { [].forEach.call(t.querySelectorAll('.zone-head,.zone-foot'), function (c) { c.style.transform = dx ? 'translateX(' + dx + 'px)' : ''; }); };
       for (var z = 0; z < zoneEls.length; z++) {
         var t = zoneEls[z]; if (!t) continue;
-        t.style.visibility = '';
+        t.style.visibility = ''; hold(t, false); nudge(t, 0);
         var r = null;   /* the ink of the tag (head + value), not the column-wide box the top view gives it */
         [].forEach.call(t.querySelectorAll('.zone-head,.zone-foot'), function (c) { var q = c.getBoundingClientRect(); if (!q.width) return;
           r = r ? { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: Math.min(r.top, q.top), bottom: Math.max(r.bottom, q.bottom) } : q; });
         if (!r) continue;
-        if (r.left < box.left || r.right > box.right) { t.style.visibility = 'hidden'; continue; }   /* cut by the stage edge */
-        if (shown.some(function (q) { return r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1; })) { t.style.visibility = 'hidden'; continue; }
+        /* a tag past the drawing's edge moves in by the overhang; it is hidden below only if it then meets a shown tag */
+        var dx = r.left < box.left ? Math.ceil(box.left - r.left) : (r.right > box.right ? -Math.ceil(r.right - box.right) : 0);
+        if (dx) { nudge(t, dx); r = { left: r.left + dx, right: r.right + dx, top: r.top, bottom: r.bottom }; }
+        if (r.left < box.left || r.right > box.right) { t.style.visibility = 'hidden'; nudge(t, 0); hold(t, true); continue; }   /* wider than the drawing */
+        if (shown.some(function (q) { return r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1; })) { t.style.visibility = 'hidden'; nudge(t, 0); hold(t, true); continue; }
         shown.push(r);
       }
     }

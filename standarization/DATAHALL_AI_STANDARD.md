@@ -453,6 +453,11 @@ compares across the hall.
   and stays on the sheet: the pass had hidden both lines of `#electricalPathSummary` (scenario health and
   `3520/3520 racks served`), which left a 72 px empty box on the Electrical tab at every width. A test for shown
   text reads `innerText`, never `textContent` (hidden text counts there). Gate: `tools/test-electrical-bms.mjs` E5.
+* **Tablet widths (601 to 1100 px) keep the floor on the first screen (v3.117.30).** The hall bar wraps instead of
+  cutting the totals line; the KPI tiles are a grid of two rows from 601 to 800 px; a hidden floor tag is held to
+  its column width (`visibility:hidden` still makes scrollable overflow, and scroll snap then moves the floor);
+  an edge check measures against `.fp-canvas`, not a box that stays still while the content scrolls. Gate:
+  `tools/test-dcai-visible-at-rest.mjs` VR10 at 680, 768, 900 and 1100 px.
 * **Dark theme text meets 4.5:1 too (v3.117.28).** The dark `--p` (the grey of maintenance and neutral values) is
   `#7b8ba1`, chosen against the lightest dark surface (`--bg3` `#1d1f24`, 4.75:1). A dark token used for text is
   checked on all four dark surfaces (`#0b0c0e`, `#0f1012`, `#15171a`, `#1d1f24`). Gate:

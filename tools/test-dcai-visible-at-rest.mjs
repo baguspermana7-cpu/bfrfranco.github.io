@@ -172,6 +172,33 @@ for (const W of [1440, 390]) {
   ok('VR7', pg.errors.length === 0, `${W}: page errors ${pg.errors.slice(0, 2).join(' | ')}`);
   await pg.close();
 }
+/* VR10 (v3.117.30): between a phone and a desktop the hall bar and the KPI row hold too. At 680, 768, 900 and 1100 px
+   the totals line is not cut, no button of the bar is clipped or outside the bar, the nine KPI tiles take at most two
+   rows, and the floor starts in the upper half of the screen. Red on bcb4fed4a: at 768 the tiles were nine rows
+   (536 px, floor at y 796 of 900), the totals line was cut by 79 px, "Thermal" and "Drawing" were clipped, and the
+   floor sat 12 px to the left in its box (a hidden row tag made the box 27 px wider, the snap moved it). */
+for (const W of [680, 768, 900, 1100]) {
+  const pg = await open(W);
+  await pg.evaluate(() => window.scrollTo(0, 0)); await wait(600);
+  const q = await pg.evaluate(() => {
+    const bar = document.querySelector('#p-hall .dh-proj'), sum = bar && bar.querySelector('.dh-sum'), k = document.querySelector('#p-hall .kpi'), f = document.getElementById('hIso');
+    if (!bar || !sum || !k || !f) return { err: 'no bar, totals line, KPI row or floor' };
+    const b = bar.getBoundingClientRect();
+    const btn = [...bar.querySelectorAll('button')].filter((e) => e.checkVisibility() && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > b.right + 1 || e.getBoundingClientRect().left < b.left - 1)).map((e) => e.textContent.trim());
+    return { cutX: sum.scrollWidth - sum.clientWidth, cutY: sum.scrollHeight - sum.clientHeight, text: sum.innerText.replace(/\s+/g, ' ').trim(), btn,
+      rows: new Set([...k.children].filter((e) => e.checkVisibility()).map((e) => Math.round(e.getBoundingClientRect().top))).size, tiles: [...k.children].filter((e) => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1).length,
+      shift: (f.querySelector('.fp-scroll') || {}).scrollLeft, over: ((sc) => (sc ? sc.scrollWidth - sc.clientWidth : -1))(f.querySelector('.fp-scroll')),
+      floor: Math.round(f.getBoundingClientRect().top), vh: innerHeight, sx: document.documentElement.scrollWidth - innerWidth };
+  });
+  ok('VR10', !q.err && q.cutX <= 1 && q.cutY <= 1 && /Air [\d,]+ kWth/.test(q.text), `${W}: hall totals line cut by ${q.cutX} px across, ${q.cutY} px down ("${q.text}") ${q.err || ''}`);
+  ok('VR10', !q.err && q.btn.length === 0, `${W}: bar buttons clipped or outside the bar: ${(q.btn || []).join(', ')}`);
+  ok('VR10', !q.err && q.rows <= 2 && q.tiles === 0, `${W}: KPI tiles in ${q.rows} rows (want <= 2), ${q.tiles} tiles wider than their box`);
+  ok('VR10', !q.err && q.floor <= q.vh / 2, `${W}: the floor starts at y ${q.floor} of ${q.vh} (want the upper half)`);
+  ok('VR10', !q.err && q.shift === 0 && q.over >= 0 && q.over <= 1, `${W}: the floor is shifted ${q.shift} px sideways in its box (its content is ${q.over} px wider than the box; a hidden row tag may not widen it)`);
+  ok('VR10', !q.err && q.sx <= 0, `${W}: page scrolls sideways by ${q.sx} px`);
+  if (SHOTS) await pg.screenshot({ path: `${SHOTS}/vr-${W}-hall.png` });
+  await pg.close();
+}
 await browser.close(); srv.close();
 if (fails.length) { console.log(`DC AI VISIBLE AT REST — ${checks - fails.length}/${checks}, ${fails.length} FAILED`); fails.forEach((f) => console.log('  ✗ ' + f)); process.exit(1); }
 console.log(`PASS DC AI visible at rest — ${checks} checks (VR1-VR9)`);
