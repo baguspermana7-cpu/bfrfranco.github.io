@@ -29,6 +29,8 @@
  *      workspace; Back / Portfolio hrefs are the ones the old bars had
  *   C6 390: no sideways scroll, nothing of the bar outside the viewport, Back + title + CTA + Login visible, More
  *      lists every secondary action the page has and each works, every bar / menu target >= 44 px high
+ *   C6c 820 (upright tablet): the bar title is shown whole, no two slots overlap and none leaves the screen (the
+ *      bar kept its desktop slot widths down to 769 px: eight titles ended in "…" beside 200 px of empty bar)
  *   C6b 390: the bar title is shown whole (no word cut by the two-line clamp: three titles ended in "&…")
  *   C7 every bar label >= 4.5 : 1 against what is painted behind it, at rest and hovered (transitions off)
  *   C8 no page error; Tab order through the bar = visual order
@@ -341,6 +343,16 @@ for (const file of pages) {
 /* ---------------------------------------------------------------- 390: C6 (signed in) */
 for (const file of pages) {
   const want = PAGES[file];
+  { const { page: tp } = await open(file, { width: 820, signedIn: true });   /* an upright tablet: between the two widths the other laws use */
+    const t = await tp.evaluate(() => { const e = document.querySelector('.cv-bar .cv-title'); const de = document.documentElement;
+      const slots = [...document.querySelectorAll('.cv-bar .cv-slot')].map((x) => ({ n: x.className.replace('cv-slot', '').trim(), r: x.getBoundingClientRect() })).filter((x) => x.r.width > 1).sort((p, q) => p.r.left - q.r.left);
+      const lap = []; for (let k = 1; k < slots.length; k++) if (slots[k].r.left < slots[k - 1].r.right - 1) lap.push(slots[k - 1].n + ' / ' + slots[k].n);
+      return { text: e ? e.innerText.trim().replace(/\s+/g, ' ') : '', x: e ? e.scrollWidth - e.clientWidth : 0, y: e ? e.scrollHeight - e.clientHeight : 0, doc: de.scrollWidth - de.clientWidth, lap,
+        out: slots.filter((x) => x.r.right > innerWidth + 1).map((x) => x.n) }; });
+    ok(t.x <= 1 && t.y <= 2, 'C6c', `${file} 820: the bar title is cut ("${t.text}", ${t.x} px sideways, ${t.y} px down)`);
+    ok(!t.lap.length && !t.out.length, 'C6c', `${file} 820: bar slots overlap (${t.lap.join(', ')}) or leave the screen (${t.out.join(', ')})`);
+    if (SHOTS) await tp.screenshot({ path: `${SHOTS}/e7a-820-${file.replace('.html', '')}.png`, clip: { x: 0, y: 0, width: 820, height: 60 } });
+    await tp.close(); }
   const { page, errors } = await open(file, { width: 390, signedIn: true });
   { const t = await page.evaluate(() => { const e = document.querySelector('.cv-bar .cv-title'); if (!e) return null;
       return { text: e.innerText.trim().replace(/\s+/g, ' '), x: e.scrollWidth - e.clientWidth, y: e.scrollHeight - e.clientHeight }; });

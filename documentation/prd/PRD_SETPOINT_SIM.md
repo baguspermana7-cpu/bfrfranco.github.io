@@ -1453,3 +1453,19 @@ full title.
 
 **Law C6b** (`tools/test-conv-shell.mjs`): at 390, signed in, the title element has at most 1 px of hidden width and
 2 px of hidden height. Red before: fire +14 px, fuel +27 px, DC AI +31 px. Green: 624 passed, 0 failed on 10 pages.
+
+## C43. The cockpits on an upright tablet (2026-12-05, v3.118.1)
+
+**Finding (survey of the nine live cockpits at 820 and 1024 px, widths no gate covered).**
+- Bar: at 820 px eight titles were cut to about 96 px ("ICT Network…") while the bar held about 200 px of empty slots.
+- EPMS: the page scrolled 82 px sideways. The bottom status bar had 500 px for nine items; three values broke over two
+  lines and the clock left the screen.
+- Text of 9 px was seen at 820 px on six pages; it is above the 8.5 px desk floor (law CF1), so it is not a finding.
+
+**Rule.** The fixed slot widths of the bar are a desktop rule (above 1100 px). Below that the slots fit their content
+and the title takes the rest. A bottom status bar never wraps a value and never widens the page: it scrolls inside
+itself.
+
+**Laws.** C6c (`tools/test-conv-shell.mjs`, 820 px): title whole, no two slots overlap, none off screen; red before 9
+of 644. CF2 at 820 px and CF8 (`tools/test-conv-text-floor.mjs`): no sideways scroll, a status value on one line; red
+before 2 of 141.

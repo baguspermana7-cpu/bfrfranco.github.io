@@ -364,6 +364,11 @@
     .status-led.warning { background: var(--st-warn); box-shadow: 0 0 6px var(--st-warn); }
     .status-led.error { background: var(--st-bad); box-shadow: 0 0 6px var(--st-bad); animation: blink 0.5s infinite; }
     .status-spacer { flex: 1; }
+    /* nine items had 500 px on an upright tablet: values broke in two and the clock left the screen. Items keep their
+       width and one line; the bar scrolls sideways inside itself when it must */
+    .status-bar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    .status-box, .status-clock { flex: 0 0 auto; }
+    .status-value { white-space: nowrap; }
     .status-clock {
         font-family: 'JetBrains Mono', monospace;
         font-feature-settings: "zero" 1;
@@ -455,7 +460,7 @@
     font-variant-numeric: tabular-nums slashed-zero;
 }
 </style>
-    <script src="js/rz-version.js?v=20261205-9d864412" defer></script>
+    <script src="js/rz-version.js?v=20261205-e13540d9" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.24.0: bring EPMS onto the engine + BMS Shell. conv-engine.js loads
@@ -567,6 +572,8 @@
 #epms-lv-svg [data-role="name"], #epms-lv-svg [data-role="line"], #epms-lv-svg [data-role="legend"], #epms-lv-svg [data-role="label"], #epms-lv-svg .hmi-brk-tag, #epms-lv-svg [data-role="inst"], #epms-lv-svg .hmi-key text { font-size: 9.5px; }
 /* one sidebar width on both views (it once shrank to whatever the wider drawing left over) */
 @media (min-width: 769px) { #epmsSidebar { flex: 0 0 240px; width: 240px; } }
+/* the status bar starts where that sidebar ends (it kept the old 320 px offset: 80 px of dead bar) */
+@media (min-width: 769px) { .status-bar { left: 240px; } }
 .epms-lv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .epms-lv-head .epms-sld-msg { flex: 1 1 320px; }
 .epms-hall { display: inline-flex; flex: 0 0 auto; }
@@ -598,7 +605,7 @@ body:not([data-epms-view="sld"]) .epms-sld-only { display: none !important; }
 /* v3.117.25 phone text floor (CF4): no label under 10 px on a phone */
 @media (max-width: 600px) { .status-label { font-size: 10px !important; } }
 </style>
-<link rel="stylesheet" href="css/conv-shell.css?v=20261204-9d6b66a2">
+<link rel="stylesheet" href="css/conv-shell.css?v=20261205-a0b2c00e">
 </head>
 <body data-rz-basis-authority="unavailable" data-rz-data-mode="simulated">
     <a href="#main-content" class="skip-link">Skip to main content</a>

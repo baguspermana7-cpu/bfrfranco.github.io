@@ -210,6 +210,11 @@
 @media (max-width: 1100px) {
   .cv-bar .cv-slot--portfolio, .cv-bar .cv-slot--prd, .cv-bar .cv-slot--manual, .cv-bar .cv-slot--alarm { display: none; }
   .cv-bar .cv-slot--more { display: flex; }
+  /* a tablet bar: the fixed desktop slot widths left 200 px of empty bar beside a title cut to "ICT Network…".
+     The slots take the width of what they hold and an empty slot takes none; the title gets the rest. */
+  .cv-bar .cv-slot--cta, .cv-bar .cv-slot--login { width: auto; }
+  .cv-bar .cv-slot--theme:empty, .cv-bar .cv-slot--clock { display: none; }   /* the clock gives its 112 px to the title, as on a phone */
+  .cv-bar .rz-user-email, .cv-bar .cv-title .chip { display: none; }
 }
 @media (max-width: 768px) {
   .cv-bar { --cv-gap: 4px; }

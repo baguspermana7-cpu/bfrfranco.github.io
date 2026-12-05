@@ -4,7 +4,9 @@
 //   CF1  each page at rest, 1440: 0 visible HTML text elements with computed font-size < 8.5 px
 //   CF4  each page at rest, 390: 0 visible HTML text elements under 10 px (a phone is held further from a 9 px label
 //        than a desk monitor shows it; 10 px is the smallest label of the cockpit design language)
-//   CF2  each page, 390: the document does not scroll sideways
+//   CF2  each page, 390 and 820 (upright tablet): the document does not scroll sideways
+//   CF8  each page, 820: a value in the bottom status bar (.status-value) stays on one line (the EPMS bar had 500 px
+//        for nine items: "43,500 kW" broke in two and the clock left the screen)
 //   CF6  each page, 1440 and 390, scrolled down: the cockpit bar (.cv-bar) is still at the top of the screen
 //        (a body as tall as the screen ends the bar's sticky range: it scrolled away on ict and on the phone landing)
 //   CF5  each page, 390, scrolled 1,500 px down: sticky and fixed bars cover at most 25 % of the screen height
@@ -69,7 +71,7 @@ const PAGES = [['dc-conventional.html', 'dc-conventional'], ['datahall.html', 'd
   ['ict.html', 'ict'], ['EPMS_Telemetry.html', 'epms'], ['cdu-mini-bms.html', 'cdu-mini-bms']];
 for (const [page, root] of PAGES) {
   PAGE = page; ROOTID = root;
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 390, 820]) {
     const pg = await open(width);
     const r = await pg.evaluate((floor) => {
       const vis = (e) => { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false; const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
@@ -81,12 +83,14 @@ for (const [page, root] of PAGES) {
         const px = parseFloat(getComputedStyle(e).fontSize);
         if (px < floor) { const k = (e.tagName.toLowerCase() + '.' + String(e.className || '').trim().split(/\s+/).join('.')) + ' ' + px + 'px'; small[k] = (small[k] || 0) + 1; }
       }
-      return { seen, small, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      const wrapped = [...document.querySelectorAll('.status-bar .status-value')].filter((e) => vis(e) && e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.9).map((e) => e.id + ' "' + e.textContent.trim() + '"');
+      return { seen, small, wrapped, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     }, width === 390 ? PHONE_FLOOR : FLOOR);
     const list = Object.entries(r.small).map(([k, n]) => k + ' x' + n);
     if (width === 390) ok('CF4', list.length === 0, `${page} 390: text under ${PHONE_FLOOR} px: ${list.join(' | ')}`);
     else ok('CF1', list.length === 0, `${page} ${width}: text under ${FLOOR} px: ${list.join(' | ')}`);
-    if (width === 390) ok('CF2', r.scroll <= 1, `${page} 390: document scrolls sideways by ${r.scroll} px`);
+    if (width !== 1440) ok('CF2', r.scroll <= 1, `${page} ${width}: document scrolls sideways by ${r.scroll} px`);
+    if (width === 820) ok('CF8', r.wrapped.length === 0, `${page} 820: status values broken over two lines: ${r.wrapped.join(' | ')}`);
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${page}-${width}.png` });
     { const b6 = await pg.evaluate(async () => { const bar = document.querySelector('.cv-bar'); if (!bar) return null;
         const max = document.documentElement.scrollHeight - innerHeight; if (max < 120) return { skip: 1 };
@@ -122,4 +126,4 @@ for (const [page, root] of PAGES) {
 }
 await browser.close(); srv.close();
 if (fails.length) { console.log(`CONV TEXT FLOOR: FAIL (${fails.length} of ${checks})`); fails.forEach((f) => console.log('  ' + f)); process.exit(1); }
-console.log(`Conventional text floor: OK (${checks} checks, ${PAGES.length} pages x 2 widths, floor ${FLOOR} px, ${PHONE_FLOOR} px at 390)`);
+console.log(`Conventional text floor: OK (${checks} checks, ${PAGES.length} pages x 3 widths, floor ${FLOOR} px, ${PHONE_FLOOR} px at 390)`);

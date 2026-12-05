@@ -227,6 +227,9 @@ Owner, 2026-11-18: "This button combo is looking a bit flat. We don't need the l
 - A phone title is the system name alone (law C6b, v3.117.38). At 768 px or narrower the bar removes
   `.cv-title__tail`, a subtitle (`small`, `.sub`, `.brand-sub`) and a `.chip` inside the title. A title that the
   two-line clamp would cut is a defect: put the words after the system name in a `cv-title__tail` span.
+- A tablet bar gives the title the room (law C6c, v3.118.1). At 1100 px or narrower the CTA and account slots are
+  as wide as their content, an empty theme slot takes no width, and the clock, the account e-mail and a `.chip`
+  inside the title are not shown. The fixed slot widths and law C2 (same x on every page) apply above 1100 px only.
 
 ### 9a. State row and Details (2026-11-21, PRD-COCKPIT-QUIET Q1, owner R182)
 

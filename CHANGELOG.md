@@ -11,6 +11,25 @@ release sections rather than semver.
 
 ---
 
+## v3.118.1 — 2026-12-05 — Cockpits on an upright tablet: the bar title is whole, EPMS no longer scrolls sideways
+
+**At 820 px wide eight cockpit bars cut their title ("ICT Network…", "Conventiona…") beside about 200 px of empty bar, and the EPMS page scrolled 82 px sideways**
+
+- Cause, bar: between 769 and 1100 px the bar kept its desktop slot widths (236 px for the main button, 104 px for the
+  account, 112 px for a clock, also when a slot was empty). The title got about 96 px.
+- Fix, bar (`css/conv-shell.css`, 1100 px or narrower): the main button and account slots take the width of what they
+  hold, an empty theme slot takes none, the clock and the account e-mail are not shown (as on a phone), and a chip
+  inside the title is not shown. The title gets the rest. The 1440 px bar is unchanged.
+- Cause, EPMS: the bottom status bar had 500 px for nine items. "43,500 kW", "50.00 Hz" and "17 / 21" broke over two
+  lines and the clock was pushed 82 px past the screen edge.
+- Fix, EPMS (`EPMS_Telemetry.html`): status items keep their width and one line, the bar scrolls sideways inside itself
+  when it must, and it starts where the 240 px sidebar ends (it kept an old 320 px offset).
+- `tools/test-conv-shell.mjs`: law C6c at 820 px (title whole, no slot overlap, none off screen). Red before: 9 of 644
+  (eight cockpits and the DC AI Data Hall). Green: 644 passed, 0 failed.
+- `tools/test-conv-text-floor.mjs`: a third width, 820 px; law CF2 there (no sideways scroll) and law CF8 (a status
+  value stays on one line). Red before: 2 of 141, both EPMS. Green: 141 checks.
+- Docs: SITE_CHROME_STANDARD §9, PRD_SETPOINT_SIM §C43, UI/UX ledger CONV-TB1.
+
 ## v3.118.0 — 2026-12-05 — DC AI: the walkway along the rack row ends is 1.12 m (engine 1.10.0)
 
 **Owner, 2026-12-05: "kmu yg putuskan" (you decide) on the open question of Amendment 9: 1 m or 1.12 m. Decision: 1.12 m**
