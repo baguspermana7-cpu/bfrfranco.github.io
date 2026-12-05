@@ -1,0 +1,229 @@
+#!/usr/bin/env node
+/**
+ * test-fin-fairvalue.mjs — gate of fin-fairvalue.js (PRD-FIN-FAIR-VALUE §9). Node, no network.
+ *   V1  Black-Scholes reproduces the owner video: 738.82 / 739 / 14.2 % / 29 d / 4.2 % -> 12.95; 22 d -> 11.13;
+ *       12.96 inverts to 14.21 %
+ *   V2  put-call parity and greeks against finite differences on seeded inputs
+ *   V3  DCF, residual income, DDM and EPV equal their closed forms
+ *   V4  round trip: the growth / ROE implied by a model's own value is the growth / ROE put in
+ *   V5  Merton: both equations hold to 1e-8; more debt = smaller distance to default
+ *   V6  class rules: a bank is not put through DCF, EPV or Merton; a buyback-shrunk book is not put through
+ *       residual income; a missing input is named
+ *   V8  every DATA value has a source and a date; every output carries the disclaimer; no advice word
+ *   V9  ETF look-through: hand value, coverage floor, uncovered holdings counted at 1.00
+ *   V10 the daily rank is deterministic, caps a sector at 3, keeps yesterday's names to rank 15, and never lists
+ *       an ineligible ticker
+ *   V13 scoreboard arithmetic on a hand fixture; a list younger than the horizon is left out, not counted as 0
+ * Run: node tools/test-fin-fairvalue.mjs   (exit 1 on any failure)
+ */
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+
+const require = createRequire(import.meta.url);
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+let F;
+try { F = require(resolve(ROOT, 'fin-fairvalue.js')); } catch (e) { console.log('FIN FAIR VALUE: FAIL — fin-fairvalue.js does not load: ' + e.message); process.exit(1); }
+
+let pass = 0; const fails = [];
+const ok = (id, c, m) => { if (c) pass++; else fails.push(id + ' ' + m); };
+const near = (id, got, want, tol, m) => ok(id, typeof got === 'number' && Math.abs(got - want) <= tol, `${m}: got ${got}, want ${want} ± ${tol}`);
+let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const M = F.models;
+
+/* ── V1 ── */
+near('V1', M.options.bsCall(738.82, 739, 0.142, 29 / 365, 0.042), 12.95, 0.01, 'video call price');
+near('V1', M.options.bsCall(738.82, 739, 0.142, 22 / 365, 0.042), 11.13, 0.01, 'video, one week less');
+near('V1', M.options.impliedVol(12.96, 738.82, 739, 29 / 365, 0.042, 'call'), 0.1421, 0.0002, 'video price inverted');
+ok('V1', M.options.impliedVol(0.0001, 100, 300, 0.1, 0.03, 'call') === null || M.options.impliedVol(0.0001, 100, 300, 0.1, 0.03, 'call') > 0, 'a far strike does not throw');
+
+/* ── V2 ── */
+for (let i = 0; i < 200; i++) {
+  const S = 20 + rnd() * 500, K = S * (0.6 + rnd() * 0.8), s = 0.08 + rnd() * 0.7, T = 0.02 + rnd() * 2, r = rnd() * 0.08;
+  const c = M.options.bsCall(S, K, s, T, r), p = M.options.bsPut(S, K, s, T, r);
+  ok('V2', Math.abs(c - p - (S - K * Math.exp(-r * T))) < 1e-8 * Math.max(1, S), `parity at S ${S.toFixed(2)} K ${K.toFixed(2)}: ${c - p - (S - K * Math.exp(-r * T))}`);
+  if (i < 40) {
+    const g = M.options.greeks(S, K, s, T, r, 'call'), h = S * 1e-4;
+    const dFd = (M.options.bsCall(S + h, K, s, T, r) - M.options.bsCall(S - h, K, s, T, r)) / (2 * h);
+    const vFd = (M.options.bsCall(S, K, s + 1e-5, T, r) - M.options.bsCall(S, K, s - 1e-5, T, r)) / 2e-5;
+    ok('V2', Math.abs(g.delta - dFd) < 1e-4, `delta ${g.delta} vs ${dFd}`);
+    ok('V2', Math.abs(g.vega - vFd) < 1e-3 * Math.max(1, vFd), `vega ${g.vega} vs ${vFd}`);
+  }
+}
+
+/* ── V3 closed forms ── */
+// growth equal to the terminal growth in every year = Gordon on next year's cash flow
+near('V3', M.valuation.dcf3({ fcf0: 100, g1: 0.03, gT: 0.03, k: 0.09 }), 100 * 1.03 / (0.09 - 0.03), 1e-6, 'DCF with one growth rate');
+ok('V3', M.valuation.dcf3({ fcf0: 100, g1: 0.05, gT: 0.09, k: 0.09 }) === null, 'DCF refuses terminal growth >= discount rate');
+// ROE equal to the cost of equity = book value, whatever the payout
+near('V3', M.valuation.residualIncome({ bvps: 50, roe: 0.10, ke: 0.10, payout: 0.4, years: 10 }), 50, 1e-9, 'residual income at ROE = ke');
+ok('V3', M.valuation.residualIncome({ bvps: 50, roe: 0.20, ke: 0.10, payout: 0.4, years: 10 }) > 50, 'ROE above ke is worth more than book');
+// one year of excess return, by hand: 50 + (0.20-0.10)*50/1.10
+near('V3', M.valuation.residualIncome({ bvps: 50, roe: 0.20, ke: 0.10, payout: 1, years: 1 }), 50 + 5 / 1.1, 1e-9, 'residual income, one year');
+near('V3', M.valuation.ddm2({ dps: 2, g1: 0.04, gT: 0.04, ke: 0.09 }), 2 * 1.04 / (0.09 - 0.04), 1e-6, 'DDM with one growth rate');
+near('V3', M.valuation.epv({ ebit: 200, tax: 0.25, k: 0.10, debt: 300, cash: 100, shares: 10 }), (200 * 0.75 / 0.10 - 300 + 100) / 10, 1e-9, 'EPV by hand');
+near('V3', M.valuation.equityPerShare(1500, 300, 100, 10), 130, 1e-9, 'EV to equity per share');
+
+/* ── V4 round trips ── */
+for (const g of [-0.10, 0, 0.05, 0.15]) {
+  const ev = M.valuation.dcf3({ fcf0: 80, g1: g, gT: 0.03, k: 0.095 }), px = M.valuation.equityPerShare(ev, 200, 50, 12);
+  near('V4', M.implied.growth({ price: px, fcf0: 80, gT: 0.03, k: 0.095, debt: 200, cash: 50, shares: 12 }), g, 1e-6, `implied growth of g ${g}`);
+}
+for (const roe of [0.06, 0.12, 0.25]) {
+  const v = M.valuation.residualIncome({ bvps: 40, roe, ke: 0.10, payout: 0.5, years: 10 });
+  near('V4', M.implied.roe({ price: v, bvps: 40, ke: 0.10, payout: 0.5, years: 10 }), roe, 1e-6, `implied ROE of ${roe}`);
+}
+ok('V4', M.implied.growth({ price: 1e9, fcf0: 80, gT: 0.03, k: 0.095, debt: 200, cash: 50, shares: 12 }) === null, 'a price no growth in range explains returns null');
+
+/* ── V5 Merton ── */
+{
+  const E = 2100, sE = 0.35, D = 750, r = 0.05, T = 1, m = M.credit.merton({ equity: E, sigmaE: sE, debt: D, r, T });
+  const N = M.options.normCdf, d1 = (Math.log(m.assets / D) + (r + m.sigmaA ** 2 / 2) * T) / (m.sigmaA * Math.sqrt(T)), d2 = d1 - m.sigmaA * Math.sqrt(T);
+  ok('V5', Math.abs(m.assets * N(d1) - D * Math.exp(-r * T) * N(d2) - E) / E < 1e-8, 'equity equation residual');
+  ok('V5', Math.abs(N(d1) * m.sigmaA * m.assets - sE * E) / (sE * E) < 1e-8, 'volatility equation residual');
+  ok('V5', m.sigmaA < sE && m.assets > E, `assets ${m.assets} > equity, asset sigma ${m.sigmaA} < equity sigma`);
+  const m2 = M.credit.merton({ equity: E, sigmaE: sE, debt: 3 * D, r, T });
+  ok('V5', m2.dd < m.dd, `three times the debt: DD ${m2.dd} < ${m.dd}`);
+  ok('V5', M.credit.merton({ equity: E, sigmaE: sE, debt: 0, r, T }) === null, 'no debt = no Merton result');
+}
+
+/* ── fixtures: statements in the gateway/job shape ── */
+const yrs = ['2023-12-31', '2024-12-31', '2025-12-31'];
+const ser = (a) => a.map((v, i) => ({ asOf: yrs[i], v }));
+const STEADY = { sym: 'STDY', currency: 'USD', annual: {
+  TotalRevenue: ser([1000, 1080, 1160]), EBIT: ser([200, 215, 232]), NetIncome: ser([140, 150, 162]), FreeCashFlow: ser([120, 130, 141]),
+  OperatingCashFlow: ser([170, 182, 196]), CapitalExpenditure: ser([-50, -52, -55]), StockholdersEquity: ser([800, 870, 940]),
+  TotalDebt: ser([300, 300, 300]), CashAndCashEquivalents: ser([100, 110, 120]), TotalAssets: ser([1600, 1700, 1800]),
+  TotalLiabilitiesNetMinorityInterest: ser([800, 830, 860]), CurrentAssets: ser([500, 520, 540]), CurrentLiabilities: ser([300, 310, 320]),
+  LongTermDebt: ser([250, 250, 250]), CashDividendsPaid: ser([-56, -60, -65]), OrdinarySharesNumber: ser([100, 100, 100]),
+  InterestExpense: ser([15, 15, 15]), TaxProvision: ser([45, 48, 52]), PretaxIncome: ser([185, 198, 214]), GrossProfit: ser([400, 432, 464]) } };
+const BANK = { sym: 'BNK', currency: 'USD', annual: {
+  TotalRevenue: ser([500, 520, 540]), NetIncome: ser([120, 126, 132]), FreeCashFlow: ser([900, -400, 700]), StockholdersEquity: ser([1000, 1060, 1120]),
+  TotalDebt: ser([50, 50, 50]), CashAndCashEquivalents: ser([400, 400, 400]), TotalAssets: ser([12000, 12500, 13000]),
+  TotalLiabilitiesNetMinorityInterest: ser([11000, 11440, 11880]), TotalDeposits: ser([9000, 9300, 9600]), NetInterestIncome: ser([350, 364, 378]),
+  CashDividendsPaid: ser([-48, -50, -53]), OrdinarySharesNumber: ser([200, 200, 200]), TaxProvision: ser([30, 32, 33]), PretaxIncome: ser([150, 158, 165]) } };
+const BUYBACK = JSON.parse(JSON.stringify(STEADY)); BUYBACK.sym = 'BYBK'; BUYBACK.annual.StockholdersEquity = ser([200, 160, 130]);
+const NOEBIT = JSON.parse(JSON.stringify(STEADY)); NOEBIT.sym = 'NOEB'; delete NOEBIT.annual.EBIT;
+
+/* ── V6 ── */
+const sS = M.statements.normalise(STEADY), sB = M.statements.normalise(BANK), sY = M.statements.normalise(BUYBACK), sN = M.statements.normalise(NOEBIT);
+ok('V6', sS.class === 'steady', `steady fixture class is ${sS.class}`);
+ok('V6', sB.class === 'bank', `bank fixture class is ${sB.class}`);
+ok('V6', sY.flags.includes('buyback_distorted'), `buyback fixture flags: ${sY.flags}`);
+near('V6', sS.latest.eps, 1.62, 1e-9, 'EPS from the statements'); near('V6', sS.latest.roe, 162 / 940, 1e-9, 'ROE from the statements');
+near('V6', sS.growth.fcf3, Math.pow(141 / 120, 1 / 2) - 1, 1e-9, 'FCF growth over the years given');
+const mkt = (px, sigma) => ({ price: px, sigma, beta: 1, rf: 0.05, erp: 0.0446 });
+const fvS = M.fairValue.run(sS, mkt(20, 0.25)), fvB = M.fairValue.run(sB, mkt(8, 0.25)), fvY = M.fairValue.run(sY, mkt(20, 0.25)), fvN = M.fairValue.run(sN, mkt(20, 0.25));
+const mod = (fv, id) => fv.models.find((m) => m.id === id);
+ok('V6', mod(fvS, 'dcf').fit && mod(fvS, 'ri').fit && mod(fvS, 'epv').fit, 'steady: DCF, residual income and EPV fit');
+ok('V6', !mod(fvB, 'dcf').fit && /bank/.test(mod(fvB, 'dcf').reason) && !mod(fvB, 'epv').fit && fvB.credit === null && /bank/.test(fvB.creditReason), 'bank: DCF, EPV and Merton are off with the reason');
+ok('V6', mod(fvB, 'ri').fit && mod(fvB, 'ri').weight >= 0.5, 'bank: residual income carries the weight');
+ok('V6', !mod(fvY, 'ri').fit && /buyback/.test(mod(fvY, 'ri').reason), 'shrunk book: residual income is off with the reason');
+ok('V6', !mod(fvN, 'epv').fit && mod(fvN, 'epv').missing.includes('EBIT'), 'missing EBIT is named');
+ok('V6', fvS.range.low <= fvS.range.base && fvS.range.base <= fvS.range.high, `range ordered: ${JSON.stringify(fvS.range)}`);
+ok('V6', Math.abs(fvS.models.filter((m) => m.fit).reduce((a, m) => a + m.weight, 0) - 1) < 1e-9, 'fitted weights sum to 1');
+near('V6', fvS.gapSigma, Math.log(fvS.range.base / 20) / 0.25, 1e-9, 'gap in sigma');
+ok('V6', ['below range', 'inside range', 'above range', 'near the range edge'].includes(fvS.label), `label "${fvS.label}"`);
+ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.implied.actualGrowth === 'number', 'implied and actual growth both present');
+
+/* ── V6b: findings of the first full run (2026-12-05, 503 names) ── */
+{
+  // a low-beta payer: the high case must not explode when the discount rate nears the terminal growth
+  const lowBeta = M.fairValue.run(sS, { price: 20, sigma: 0.2, beta: 0.4, rf: 0.05, erp: 0.0446 });
+  ok('V6b', lowBeta.models.filter((m) => m.fit).every((m) => m.high <= 2.5 * m.base), `high case within 2.5 × base: ${lowBeta.models.filter((m) => m.fit).map((m) => m.id + ' ' + (m.high / m.base).toFixed(1)).join(', ')}`);
+  // profit but no free cash flow (REIT, utility) is capital-heavy, not loss-making
+  const CAPEX = JSON.parse(JSON.stringify(STEADY)); CAPEX.sym = 'CPX'; CAPEX.annual.FreeCashFlow = ser([-40, -60, -30]);
+  const sC = M.statements.normalise(CAPEX), fvC = M.fairValue.run(sC, mkt(20, 0.25));
+  ok('V6b', sC.class === 'capital_heavy', `profit with negative free cash flow is class ${sC.class}`);
+  ok('V6b', !mod(fvC, 'dcf').fit && mod(fvC, 'ri').fit && mod(fvC, 'ddm').fit, 'capital-heavy: DCF off, residual income and dividends on');
+  const LOSS = JSON.parse(JSON.stringify(STEADY)); LOSS.annual.NetIncome = ser([-10, -20, -5]);
+  ok('V6b', M.statements.normalise(LOSS).class === 'loss_making', 'a net loss is loss-making');
+  // a cash-flow jump on flat sales is not a growth rate (ZTS in the first run: 25 % a year carried for five years, 3.9 × price)
+  const JUMP = JSON.parse(JSON.stringify(STEADY)); JUMP.annual.FreeCashFlow = ser([40, 90, 141]);
+  const g1 = mod(M.fairValue.run(M.statements.normalise(JUMP), mkt(20, 0.25)), 'dcf').inputs.g1, rev3 = Math.pow(1160 / 1000, 1 / 2) - 1;
+  ok('V6b', g1 <= rev3 + 0.03 + 1e-12, `explicit growth ${(g1 * 100).toFixed(1)} % is held to sales growth + 3 points (${((rev3 + 0.03) * 100).toFixed(1)} %)`);
+  // steady growth is not a cycle
+  const GROW = JSON.parse(JSON.stringify(STEADY)); GROW.annual.EBIT = ser([100, 300, 900]);
+  const DIP = JSON.parse(JSON.stringify(STEADY)); DIP.annual.EBIT = ser([900, 100, 600]);
+  ok('V6b', M.statements.normalise(GROW).class === 'steady' && M.statements.normalise(DIP).class === 'cyclical', 'a grower is steady, a down year with a wide spread is cyclical');
+}
+
+/* ── V8 ── */
+{
+  const src = F.data.sources, need = [];
+  (function walk(o, p) { for (const k of Object.keys(o)) { if (k === 'sources') continue; const q = p ? p + '.' + k : k; if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) walk(o[k], q); else need.push(q); } })(F.data, '');
+  const covered = (path) => Object.keys(src).some((s) => path === s || path.startsWith(s + '.'));
+  const bare = need.filter((p) => !covered(p));
+  ok('V8', bare.length === 0, `DATA values without a source: ${bare.slice(0, 6).join(', ')}`);
+  ok('V8', Object.values(src).every((s) => s.source && s.asOf), 'every source has source + asOf');
+  ok('V8', fvS.disclaimer === F.DISCLAIMER && F.DISCLAIMER.length > 40, 'fair value carries the disclaimer');
+  const text = readFileSync(resolve(ROOT, 'fin-fairvalue.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  const words = (text.match(/'[^'\n]*'|"[^"\n]*"/g) || []).filter((s) => /\b(buy|sell|pick|recommend\w*|target price)\b/i.test(s));
+  ok('V8', words.length === 0, `advice words in strings: ${words.slice(0, 3).join(' ')}`);
+}
+
+/* ── V9 ETF ── */
+{
+  const h = [{ sym: 'A', weight: 50 }, { sym: 'B', weight: 30 }, { sym: 'C', weight: 20 }];
+  const fv = { A: { vp: 1.2, vpLow: 1.0, vpHigh: 1.4, impliedGap: -0.06 }, B: { vp: 0.8, vpLow: 0.7, vpHigh: 0.9, impliedGap: 0.12 } };
+  const e = M.etf.lookThrough(h, fv);
+  near('V9', e.vp, 0.5 * 1.2 + 0.3 * 0.8 + 0.2 * 1.0, 1e-9, 'look-through V/P, uncovered at 1.00');
+  near('V9', e.coverage, 0.8, 1e-9, 'coverage by weight'); near('V9', e.shareFarAbove, 0.3, 1e-9, 'weight priced far above the trend');
+  ok('V9', M.etf.lookThrough(h, { A: fv.A }).status === 'not enough coverage', 'coverage under 60 % is refused');
+  near('V9', M.etf.lookThrough(h, { A: fv.A, B: { vp: 900 }, C: { vp: 1.1 } }).vp, 0.5 * 1.2 + 0.3 * 1.0 + 0.2 * 1.1, 1e-9, 'a holding valued over 4 × its price counts as uncovered');
+  ok('V9', M.etf.lookThrough([], fv).status === 'not valued: no equity holdings', 'no holdings = not valued');
+}
+
+/* ── V10 daily rank ── */
+{
+  const row = (sym, sector, screening, vp, gap, extra) => Object.assign({ sym, sector, kind: 'stock', screening, price: 100, mcap: 5e10, dollarVol: 5e8, priceDays: 400,
+    statementAgeMonths: 4, fiscalYears: 4, fair: { vp, gapSigma: gap, dispersion: 0.4, impliedGap: -0.02, fittedModels: 3, confidence: 0.7, dd: 6, bank: false, f: 6, m: -2.5 } }, extra || {});
+  const U = [];
+  for (let i = 0; i < 8; i++) U.push(row('T' + i, 'Tech', 90 - i, 1.3, 1.0));
+  for (let i = 0; i < 8; i++) U.push(row('E' + i, 'Energy', 70 - i, 1.2, 0.8));
+  for (let i = 0; i < 8; i++) U.push(row('H' + i, 'Health', 60 - i, 1.1, 0.5));
+  for (let i = 0; i < 8; i++) U.push(row('S' + i, 'Staples', 50 - i, 1.0, 0.2));
+  U.push(row('STALE', 'Util', 99, 1.5, 2, { statementAgeMonths: 20 }));
+  U.push(row('TINY', 'Util', 99, 1.5, 2, { mcap: 5e8 }));
+  U.push(row('WEAK', 'Util', 99, 1.5, 2, { fair: { vp: 1.5, gapSigma: 2, dispersion: 0.4, impliedGap: 0, fittedModels: 3, confidence: 0.7, dd: 1.2, bank: false, f: 6, m: -2.5 } }));
+  U.push(row('WIDE', 'Util', 99, 1.5, 2, { fair: { vp: 1.5, gapSigma: 2, dispersion: 1.2, impliedGap: 0, fittedModels: 3, confidence: 0.7, dd: 6, bank: false, f: 6, m: -2.5 } }));
+  U.push(row('BIGV', 'Util', 99, 9, 2));
+  U.push(row('BANKF', 'Util', 10, 0.9, 0, { fair: { vp: 0.9, gapSigma: 0, dispersion: 0.4, impliedGap: 0, fittedModels: 2, confidence: 0.7, dd: null, bank: true, f: 2, m: null } }));
+  const a = M.daily.rank(U, { date: '2026-12-07', kind: 'stock' }), b = M.daily.rank(U.slice().reverse(), { date: '2026-12-07', kind: 'stock' });
+  ok('V10', JSON.stringify(a) === JSON.stringify(b), 'same universe in another order gives the same list');
+  ok('V10', a.rows.length === 10, `10 rows: ${a.rows.length}`);
+  const bySector = {}; a.rows.forEach((r) => { bySector[r.sector] = (bySector[r.sector] || 0) + 1; });
+  ok('V10', Math.max(...Object.values(bySector)) <= 3, `sector cap: ${JSON.stringify(bySector)}`);
+  ok('V10', !a.rows.some((r) => ['STALE', 'TINY', 'WEAK', 'WIDE', 'BIGV'].includes(r.sym)), 'no ineligible ticker in the list');
+  const why = Object.fromEntries(a.notRanked.map((r) => [r.sym, r.why]));
+  ok('V10', /statements/.test(why.STALE) && /market cap/.test(why.TINY) && /default/.test(why.WEAK), `reasons: ${JSON.stringify(why)}`);
+  ok('V10', /disagree/.test(why.WIDE) && /4 × price/.test(why.BIGV) && !why.BANKF, `models that disagree and a mismatched share count are not ranked; the F-score is not applied to a bank: ${why.WIDE} | ${why.BIGV} | ${why.BANKF}`);
+  ok('V10', a.rows.every((r) => r.score >= 0 && r.score <= 100 && Math.abs(r.score - (0.5 * r.screening + 0.5 * r.intrinsic)) < 0.051), 'score = half screening, half intrinsic');
+  ok('V10', a.rows.every((r, i) => r.rank === i + 1) && a.rows.every((r) => r.reasons.length >= 1 && r.reasons.length <= 3), 'ranks 1..10 and 1 to 3 reasons');
+  // hysteresis: yesterday's name that now sits at rank 12 stays; one at rank 20 leaves
+  const flat = a.ranked.map((r) => r.sym), keep = flat[11], drop = flat[19];
+  const c = M.daily.rank(U, { date: '2026-12-08', kind: 'stock', previous: [keep, drop] });
+  ok('V10', c.rows.some((r) => r.sym === keep) && !c.rows.some((r) => r.sym === drop), `hysteresis: ${keep} (rank 12) stays, ${drop} (rank 20) leaves`);
+  ok('V10', c.rows.find((r) => r.sym === keep).change === 'same' && c.rows.some((r) => r.change === 'new'), 'change markers set against yesterday');
+  ok('V10', a.rankVersion === F.data.dailyScore.rankVersion && a.disclaimer === F.DISCLAIMER, 'list carries its rank version and the disclaimer');
+}
+
+/* ── V13 scoreboard ── */
+{
+  const lists = [
+    { date: 'D1', rows: [{ sym: 'A', price: 100 }, { sym: 'B', price: 50 }] },
+    { date: 'D2', rows: [{ sym: 'A', price: 110 }, { sym: 'C', price: 20 }] },
+    { date: 'D3', rows: [{ sym: 'C', price: 22 }] }];
+  const px = { D1: { A: 100, B: 50, C: 20, SPY: 400 }, D2: { A: 110, B: 45, C: 20, SPY: 404 }, D3: { A: 121, B: 45, C: 22, SPY: 408.04 } };
+  const dates = ['D1', 'D2', 'D3'];
+  const s = M.daily.scoreboard(lists, px, dates, 'SPY', [1]);
+  // D1: A +10 %, B -10 % = 0 %, SPY +1 % -> -1 %; D2: A +10 %, C +10 % = +10 %, SPY +1 % -> +9 %; D3 has no next day
+  near('V13', s.horizons[1].meanExcess, (-0.01 + 0.09) / 2, 1e-9, 'mean excess return at 1 day');
+  ok('V13', s.horizons[1].n === 2, `2 lists counted at 1 day, the newest left out: ${s.horizons[1].n}`);
+  near('V13', s.horizons[1].hitRate, (1 / 2 + 2 / 2) / 2, 1e-9, 'hit rate');
+  near('V13', s.turnover, (1 + 1) / 2, 1e-9, 'names replaced per list');
+}
+
+if (fails.length) { console.log(`FIN FAIR VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }
+console.log(`FIN FAIR VALUE: OK (${pass} checks: options, valuation, implied, credit, class, provenance, ETF, daily rank, scoreboard)`);

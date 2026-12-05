@@ -230,3 +230,30 @@ gateway unreachable from this network" — some Indonesian ISPs DNS-block `*.wor
 A value that failed to load renders "—" with a short reason (rate-limited / gateway unreachable / source unavailable
 / needs API key); "0" only when the source returned 0. A missing price never fires a price alert. Known upstream
 limit: the gateway's `r2(x)||0` cannot tell a 0 % change from a missing one (worker change, not deployed here).
+
+## Fair value and the daily Top 10 (2026-12-05) — `fin-fairvalue.js`, gate `tools/test-fin-fairvalue.mjs`
+
+Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks and US equity ETFs.
+
+- **One file, three runtimes.** `fin-fairvalue.js` is UMD (`window.FINFairValue`, `require`, Worker). Pure functions,
+  no I/O. The seven-factor screening score stays in `fin-engine.js` and is used unchanged.
+- **Never one number.** `models.fairValue.run(statements, market)` returns a low / base / high per model, the
+  weight-median range, the dispersion between models, the gap in σ, and what the price implies (the model run
+  backwards). A model that does not fit is returned with `fit: false` and its reason; it is never dropped silently.
+- **Class from the statements' shape** (`models.statements.normalise`): `bank`, `insurer_fin`, `steady`, `cyclical`,
+  `capital_heavy`, `loss_making`, flag `buyback_distorted`. The fit weights per class are `DATA.fairValueFit`.
+- **Every `DATA` value has a `DATA.sources` entry.** Design defaults say ASSUMED in the source text. The daily
+  score is frozen per `DATA.dailyScore.rankVersion`; changing a weight or a threshold bumps it.
+- **No advice words.** The gate fails on "buy", "sell", "pick", "recommend…" or "target price" in any string of the
+  file, and every output carries `DISCLAIMER`.
+- **The nightly job is not a Worker.** `tools/run-fin-daily.mjs` runs in `.github/workflows/fin-daily.yml`
+  (22:30 UTC Monday–Friday) and commits `data/fin/`. A page reads `data/fin/latest.json` from its own origin; it
+  never calls Yahoo or an issuer. A stored list `data/fin/top10/<date>-<kind>.json` is never overwritten, and
+  `latest.json` shows the stored lists, so a second run cannot show a list that differs from the record.
+- **Sources of the job:** constituents, weights and sectors from the issuer's daily holdings files (SPY and the
+  eleven sector funds); prices and annual statements from Yahoo's public chart and fundamentals-timeseries
+  endpoints (short User-Agent: a long browser-like one is answered 429); the risk-free rate from `^TNX`.
+- **Run it by hand:** `node tools/run-fin-daily.mjs --dry` prints both lists and writes nothing;
+  `--limit 40 --out <dir>` for a quick trial.
+- **Gateway deploys** run from `.github/workflows/deploy-gateway.yml` on a change under `cf-worker/` once the
+  repository secret `CLOUDFLARE_API_TOKEN` exists.

@@ -1,0 +1,57 @@
+name: Finance daily Top 10
+
+# Computes the daily Top 10 (US stocks and equity ETFs) and stores it in data/fin/, served by GitHub Pages from the
+# site's own domain. No Cloudflare, no key, no login: public price, statement and holdings files only.
+# Job: tools/run-fin-daily.mjs · math: fin-fairvalue.js + fin-engine.js · spec: documentation/prd/PRD_FIN_FAIR_VALUE.md
+# A stored list (data/fin/top10/<date>-*.json) is never overwritten. Educational analysis, not investment advice.
+
+on:
+  schedule:
+    - cron: '30 22 * * 1-5'    # 22:30 UTC Monday-Friday: after the US close and the issuer's holdings files
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fin-daily.yml'
+      - 'tools/run-fin-daily.mjs'
+      - 'fin-fairvalue.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fin-daily
+  cancel-in-progress: false
+
+jobs:
+  top10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            tools
+            data/fin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gate the math before using it
+        run: node tools/test-fin-fairvalue.mjs
+      - name: Compute the lists
+        run: node tools/run-fin-daily.mjs
+      - name: Store the result
+        if: always()
+        run: |
+          git config user.name "rz-fin-daily"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/fin
+          if git diff --cached --quiet; then echo "nothing new to store"; exit 0; fi
+          git commit -q -m "data: finance daily lists $(date -u +%F)"
+          for i in 1 2 3 4; do
+            git push -q origin HEAD:main && exit 0
+            git pull -q --rebase origin main
+            sleep $((i * 5))
+          done
+          echo "push failed after 4 tries"; exit 1

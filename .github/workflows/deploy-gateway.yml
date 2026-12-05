@@ -1,0 +1,51 @@
+name: Deploy finance gateway
+
+# Deploys cf-worker/ to Cloudflare whenever it changes on main, so a gateway change no longer needs a manual deploy.
+# One-time owner setup: repository secret CLOUDFLARE_API_TOKEN (Cloudflare dashboard, API token with the
+# "Edit Cloudflare Workers" template) and, when wrangler.toml names no account, CLOUDFLARE_ACCOUNT_ID.
+# Without the secret the job says so and ends green; nothing is deployed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cf-worker/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-gateway
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check the secret
+        id: have
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN is not set: nothing deployed. Add it once under Settings > Secrets and variables > Actions."
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.have.outputs.ok == 'yes'
+        with:
+          fetch-depth: 1
+          sparse-checkout: cf-worker
+      - uses: actions/setup-node@v4
+        if: steps.have.outputs.ok == 'yes'
+        with:
+          node-version: 22
+      - name: Deploy
+        if: steps.have.outputs.ok == 'yes'
+        working-directory: cf-worker
+        run: npx --yes wrangler@4 deploy
