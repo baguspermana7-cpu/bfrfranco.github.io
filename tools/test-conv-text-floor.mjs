@@ -13,6 +13,9 @@
 //        (a control block that stays pinned left 59 % of a phone screen for the readings it controls)
 //   CF7  each page, 1440: in a label and value row of the side rail (.stat-row) the value starts at least 6 px after
 //        the label, and a value that wraps to a second line is set flush right (a wrapped study id ran into its label)
+//   CF9  each page on a landscape phone (844 x 390), scrolled 1,500 px down: sticky and fixed bars cover at most 25 % of
+//        the screen height (the CDU control block stayed pinned over 57 % and the water status bar over 29 %: both
+//        only went static under 768 px of width, and a turned phone is 844 px wide)
 //   CF3  the scan saw text on every page (a scan of nothing proves nothing); 0 page errors
 import http from 'http';
 import fs from 'fs';
@@ -47,8 +50,8 @@ async function open(width) {
     if (isSupabaseModule(r.url())) return r.respond({ status: 200, contentType: 'text/javascript', body: signedInSupabaseBody({ email: 'educator@resistancezero.com', tier: 'pro', educator: true }) });
     return r.url().startsWith(ORIGIN) || r.url().startsWith('data:') ? r.continue() : r.abort();
   });
-  const phone = width < 500;
-  await pg.setViewport({ width, height: phone ? 844 : 900, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
+  const land = width === 844, phone = width < 500 || land;   // 844 = a phone turned on its side: 844 x 390
+  await pg.setViewport({ width, height: land ? 390 : phone ? 844 : 900, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone });
   await pg.evaluateOnNewDocument((entries) => {
     try {
       if (sessionStorage.getItem('__dcaiFlagSeeded')) return;
@@ -71,7 +74,7 @@ const PAGES = [['dc-conventional.html', 'dc-conventional'], ['datahall.html', 'd
   ['ict.html', 'ict'], ['EPMS_Telemetry.html', 'epms'], ['cdu-mini-bms.html', 'cdu-mini-bms']];
 for (const [page, root] of PAGES) {
   PAGE = page; ROOTID = root;
-  for (const width of [1440, 390, 820]) {
+  for (const width of [1440, 390, 820, 844]) {
     const pg = await open(width);
     const r = await pg.evaluate((floor) => {
       const vis = (e) => { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false; const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
@@ -106,7 +109,7 @@ for (const [page, root] of PAGES) {
         return { n, bad }; });
       if (rows.n) ok('CF7', rows.bad.length === 0, `${page} 1440: side rail rows (${rows.n}): ${rows.bad.join(' | ')}`);
     }
-    if (width === 390) {
+    if (width === 390 || width === 844) {
       await pg.evaluate(() => window.scrollTo(0, Math.min(1500, document.documentElement.scrollHeight - innerHeight))); await wait(500);
       const c = await pg.evaluate(() => { let top = 0, bot = 0; const who = [];
         for (const e of document.body.querySelectorAll('*')) { const cs = getComputedStyle(e); if (cs.position !== 'sticky' && cs.position !== 'fixed') continue;
@@ -116,7 +119,7 @@ for (const [page, root] of PAGES) {
           who.push((e.id ? '#' + e.id : '.' + String(e.className).split(' ')[0]) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom));
           if (r.top < innerHeight / 2) top = Math.max(top, Math.min(r.bottom, innerHeight)); else bot = Math.max(bot, innerHeight - Math.max(r.top, 0)); }
         return { pct: Math.round((top + bot) / innerHeight * 100), who, y: Math.round(scrollY) }; });
-      ok('CF5', c.pct <= 25, `${page} 390: pinned bars cover ${c.pct} % of the screen at scroll ${c.y}: ${c.who.join(' | ')}`);
+      ok(width === 844 ? 'CF9' : 'CF5', c.pct <= 25, `${page} ${width === 844 ? '844 x 390' : '390'}: pinned bars cover ${c.pct} % of the screen at scroll ${c.y}: ${c.who.join(' | ')}`);
       if (process.argv.includes('--cover')) console.log(`  cover ${page}: ${c.pct} % · ${c.who.join(' | ')}`);
     }
     ok('CF3', r.seen > 20, `${page} ${width}: only ${r.seen} text elements seen`);
@@ -126,4 +129,4 @@ for (const [page, root] of PAGES) {
 }
 await browser.close(); srv.close();
 if (fails.length) { console.log(`CONV TEXT FLOOR: FAIL (${fails.length} of ${checks})`); fails.forEach((f) => console.log('  ' + f)); process.exit(1); }
-console.log(`Conventional text floor: OK (${checks} checks, ${PAGES.length} pages x 3 widths, floor ${FLOOR} px, ${PHONE_FLOOR} px at 390)`);
+console.log(`Conventional text floor: OK (${checks} checks, ${PAGES.length} pages x 4 screens, floor ${FLOOR} px, ${PHONE_FLOOR} px at 390)`);

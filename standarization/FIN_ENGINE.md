@@ -257,3 +257,7 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   `--limit 40 --out <dir>` for a quick trial.
 - **Gateway deploys** run from `.github/workflows/deploy-gateway.yml` on a change under `cf-worker/` once the
   repository secret `CLOUDFLARE_API_TOKEN` exists.
+- **Today page** (`Apps/finance-terminal/today.html`, gate `tools/test-fin-today.mjs`): reads `data/fin/latest.json` only; shows
+  the stored list, never a recomputed one. Four states on the list: loading, data, kept copy with its date (the last
+  good file is kept in `localStorage ft_today_snapshot_v1`), failed with one sentence and Retry. Suite tokens only.
+  The terminal links to it as its first tab.

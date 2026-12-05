@@ -272,6 +272,8 @@ gate "Conventional fire/fuel — operator consequences" node --test tools/test-c
 gate "rz-ops access — forged session / non-root sees the login, only tier=root sees the console, no injected markup, 390 px" node tools/test-rz-ops-access.mjs
 gate "rz-ops theme — embedded apps follow the console theme, AA contrast both themes, measured health, no violet (w5)" node tools/test-rz-ops-theme.mjs
 gate "Feature overrides + educator role from Supabase, never the visitor's localStorage (audit F2)" node tools/test-feature-overrides.mjs
+gate "FIN Fair Value (fin-fairvalue.js, PRD-FIN-FAIR-VALUE V1-V13) — the video's Black-Scholes numbers, DCF / residual income / DDM / EPV closed forms, implied growth and ROE round trips, Merton residuals, statement class, provenance + no advice word, ETF look-through, the daily rank (deterministic, sector cap, hysteresis, eligibility) and the scoreboard arithmetic" node tools/test-fin-fairvalue.mjs
+gate "Finance Today (Apps/finance-terminal/today.html) — the page shows the STORED list of data/fin/latest.json, ETF toggle, range bars placed by the numbers with a text twin, four states (failed + Retry, kept copy with its date, old list, fresh), 390/1440 x dark/light" node tools/test-fin-today.mjs
 gate "Finance Terminal — market data only through the gateway, no CORS proxy, no fake zero (v3.58.4)" node tools/test-finance-terminal-data.mjs
 gate "Conventional dashboard — complete authority and Design Studio" node tools/test-conv-dashboard-authority.mjs
 gate "Conventional Design Studio — document selection, scope, and export" node tools/test-conv-design-studio-browser.mjs

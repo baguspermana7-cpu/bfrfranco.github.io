@@ -703,7 +703,9 @@ or a state colour.
   A chip over a photo follows the theme with its text (law CC4): never a fixed dark chip with themed ink.
 - Pinned bars (v3.117.27, laws CF5 and CF6 in `tools/test-conv-text-floor.mjs`): the 48 px cockpit bar is the only
   bar pinned on a phone; any other sticky block is in the page flow at 768 px and below (pinned bars cover at most
-  25 % of a 390 px screen). A cockpit page never gives `body` a fixed `height: 100 %` where the page scrolls: use
+  25 % of a 390 px screen). The same holds for a short screen (v3.118.3, law CF9): at 500 px of height or less,
+  for example a phone on its side at 844 x 390 px, a sticky or fixed block is in the page flow, so a width-only
+  media query is not enough. A cockpit page never gives `body` a fixed `height: 100 %` where the page scrolls: use
   `min-height`, or the sticky bar ends with the first screen.
 - Phone text floor (v3.117.25, law CF4 in `tools/test-conv-text-floor.mjs`): at 600 px and below no HTML label on a
   Conventional page is under 10 px; the desk floor stays 8.5 px (CF1). A new label class under 10 px joins the

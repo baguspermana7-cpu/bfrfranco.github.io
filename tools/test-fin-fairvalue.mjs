@@ -190,6 +190,7 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   U.push(row('WIDE', 'Util', 99, 1.5, 2, { fair: { vp: 1.5, gapSigma: 2, dispersion: 1.2, impliedGap: 0, fittedModels: 3, confidence: 0.7, dd: 6, bank: false, f: 6, m: -2.5 } }));
   U.push(row('BIGV', 'Util', 99, 9, 2));
   U.push(row('BANKF', 'Util', 10, 0.9, 0, { fair: { vp: 0.9, gapSigma: 0, dispersion: 0.4, impliedGap: 0, fittedModels: 2, confidence: 0.7, dd: null, bank: true, f: 2, m: null } }));
+  U.push(row('LOSS', 'Util', 99, 1.5, 2, { fair: { vp: 1.5, gapSigma: 2, dispersion: 0.4, impliedGap: -0.45, fittedModels: 2, confidence: 0.7, dd: 6, bank: false, f: 5, m: null, class: 'loss_making' } }));
   const a = M.daily.rank(U, { date: '2026-12-07', kind: 'stock' }), b = M.daily.rank(U.slice().reverse(), { date: '2026-12-07', kind: 'stock' });
   ok('V10', JSON.stringify(a) === JSON.stringify(b), 'same universe in another order gives the same list');
   ok('V10', a.rows.length === 10, `10 rows: ${a.rows.length}`);
@@ -199,6 +200,8 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   const why = Object.fromEntries(a.notRanked.map((r) => [r.sym, r.why]));
   ok('V10', /statements/.test(why.STALE) && /market cap/.test(why.TINY) && /default/.test(why.WEAK), `reasons: ${JSON.stringify(why)}`);
   ok('V10', /disagree/.test(why.WIDE) && /4 × price/.test(why.BIGV) && !why.BANKF, `models that disagree and a mismatched share count are not ranked; the F-score is not applied to a bank: ${why.WIDE} | ${why.BIGV} | ${why.BANKF}`);
+  ok('V10', /net loss/.test(why.LOSS || ''), `a company whose latest year is a net loss is not ranked (KHC, first stored list): ${why.LOSS}`);
+  ok('V10', a.rows.every((r) => !/implies/.test(r.reasons.join(' ')) && r.reasons.some((x) => /needs growth .* (below|above) its recent trend|on its recent trend/.test(x))), `the expectations reason reads as a sentence: ${a.rows[0].reasons.join(' | ')}`);
   ok('V10', a.rows.every((r) => r.score >= 0 && r.score <= 100 && Math.abs(r.score - (0.5 * r.screening + 0.5 * r.intrinsic)) < 0.051), 'score = half screening, half intrinsic');
   ok('V10', a.rows.every((r, i) => r.rank === i + 1) && a.rows.every((r) => r.reasons.length >= 1 && r.reasons.length <= 3), 'ranks 1..10 and 1 to 3 reasons');
   // hysteresis: yesterday's name that now sits at rank 12 stays; one at rank 20 leaves

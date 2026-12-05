@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-rz-suite>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Today · Top 10 by score · Finance Terminal</title>
+<link rel="icon" type="image/png" href="../../assets/Favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
+<script>
+/* theme before first paint: the console's theme when embedded, else this page's own */
+(function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+/* Today — PRD-FIN-FAIR-VALUE §8.3. Suite tokens only (css/rz-finance-suite.css); one accent; 1 px hairlines; no lift, no blur. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;max-width:100vw;overflow-x:hidden}
+body{font-family:var(--fs-sans);background:var(--fs-bg0);color:var(--fs-t2);font-size:14px;line-height:1.45;min-height:100vh}
+.num{font-family:var(--fs-mono);font-variant-numeric:tabular-nums}
+a{color:var(--fs-acc2)}
+[data-theme="light"] a{color:var(--fs-acc)}
+.wrap{max-width:1320px;margin:0 auto;padding:16px 20px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-bottom:12px;border-bottom:1px solid var(--fs-bd)}
+.top h1{font-size:18px;font-weight:600;color:var(--fs-t1);margin:0}
+.top .meta{color:var(--fs-t3);font-size:12.5px}
+.top .links{margin-left:auto;display:flex;gap:14px;font-size:12.5px}
+.banner{margin-top:12px;padding:10px 12px;border:1px solid var(--fs-bd);background:var(--fs-bg2);border-radius:var(--fs-r);font-size:13px;color:var(--fs-t1)}
+.banner[hidden]{display:none}
+.banner button{margin-left:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:16px}
+.panel{background:var(--fs-bg2);border:1px solid var(--fs-bd);border-radius:var(--fs-r)}
+.panel > header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--fs-bd)}
+.panel h2{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--fs-t3);margin:0}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--fs-bd);border-radius:var(--fs-r);overflow:hidden}
+.seg button,.btn{font:inherit;font-size:12.5px;padding:6px 12px;min-height:32px;background:transparent;color:var(--fs-t3);border:0;cursor:pointer}
+.seg button + button{border-left:1px solid var(--fs-bd)}
+.seg button[aria-pressed="true"]{background:var(--fs-accbg);color:var(--fs-t1)}
+.btn{border:1px solid var(--fs-bd);border-radius:var(--fs-r);color:var(--fs-t1)}
+.seg button:hover,.btn:hover{color:var(--fs-t1);border-color:var(--fs-t4)}
+.seg button:active,.btn:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--fs-acc2);outline-offset:2px}
+
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:44px minmax(150px,1.1fr) 92px 84px minmax(180px,1.4fr) 64px;gap:4px 14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--fs-bd2)}
+.row:last-child{border-bottom:0}
+.head{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fs-t4);padding-top:8px;padding-bottom:8px}
+.rank{font-family:var(--fs-mono);color:var(--fs-t1);font-size:15px}
+.chg{display:block;font-size:10.5px;color:var(--fs-t4);font-family:var(--fs-sans)}
+.sym{font-weight:600;color:var(--fs-t1);font-size:14.5px}
+.name{display:block;color:var(--fs-t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score b{font-family:var(--fs-mono);font-weight:500;color:var(--fs-t1);font-size:15px}
+.split{display:flex;height:4px;margin-top:5px;background:var(--fs-bg0);border-radius:2px;overflow:hidden}
+.split i{display:block;height:100%}
+.split .a{background:var(--fs-t4)}
+.split .b{background:var(--fs-acc2)}
+[data-theme="light"] .split .b{background:var(--fs-acc)}
+.price{font-family:var(--fs-mono);color:var(--fs-t1);text-align:right}
+.gap{font-family:var(--fs-mono);text-align:right;color:var(--fs-t1)}
+.why{grid-column:2 / -1;color:var(--fs-t3);font-size:12.5px}
+.why .lab{color:var(--fs-t1)}
+/* range bar: the track is the fair range, the tick its base, the dot the price */
+.rb{position:relative;height:22px}
+.rb .axis{position:absolute;left:0;right:0;top:10px;height:1px;background:var(--fs-bd)}
+.rb .band{position:absolute;top:7px;height:7px;background:var(--fs-t4);opacity:.55;border-radius:1px}
+.rb .base{position:absolute;top:4px;width:1px;height:13px;background:var(--fs-t1)}
+.rb .px{position:absolute;top:5px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--fs-acc2);border:2px solid var(--fs-bg2)}
+[data-theme="light"] .rb .px{background:var(--fs-acc)}
+.rbt{display:flex;justify-content:space-between;font-family:var(--fs-mono);font-size:11px;color:var(--fs-t3)}
+.foot{padding:10px 14px;border-top:1px solid var(--fs-bd);color:var(--fs-t3);font-size:12.5px}
+.foot details{margin-top:6px}
+.foot summary{cursor:pointer;color:var(--fs-t1)}
+.foot ul{margin:8px 0 0;padding:0;list-style:none;columns:2;column-gap:24px}
+.foot li{break-inside:avoid;padding:2px 0}
+.facts{list-style:none;margin:0;padding:4px 14px 10px}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--fs-bd2);font-size:13px}
+.facts li:last-child{border-bottom:0}
+.facts span:first-child{color:var(--fs-t3)}
+.facts span:last-child{font-family:var(--fs-mono);color:var(--fs-t1);text-align:right}
+.note{padding:0 14px 12px;color:var(--fs-t3);font-size:12.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 14px;border-bottom:1px solid var(--fs-bd2);font-size:12px;color:var(--fs-t3)}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.legend .k1{width:18px;height:7px;background:var(--fs-t4);opacity:.55}
+.legend .k2{width:1px;height:12px;background:var(--fs-t1)}
+.legend .k3{width:9px;height:9px;border-radius:50%;background:var(--fs-acc2)}
+[data-theme="light"] .legend .k3{background:var(--fs-acc)}
+.disc{margin-top:16px;color:var(--fs-t3);font-size:12px;max-width:90ch}
+.skel{height:44px;margin:10px 14px;background:var(--fs-bg3);border-radius:2px}
+.side{display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:no-preference){.seg button,.btn{transition:color 120ms ease-out,border-color 120ms ease-out,transform 90ms ease-out}}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){
+  .wrap{padding:12px 12px 32px}
+  .top .links{margin-left:0;width:100%}
+  .head{display:none}
+  .row{grid-template-columns:34px minmax(0,1fr) auto;gap:6px 10px;padding:12px}
+  .row .score{grid-column:3;grid-row:1;text-align:right}
+  .row .score .split{width:64px;margin-left:auto}
+  .row .price{grid-column:2;grid-row:2;text-align:left;font-size:13px}
+  .row .gap{grid-column:3;grid-row:2;font-size:13px}
+  .row .range{grid-column:1 / -1;grid-row:3}
+  .why{grid-column:1 / -1;font-size:13px}
+  .foot ul{columns:1}
+  .seg button,.btn{min-height:44px;padding:8px 14px}
+  input,select{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Today</h1>
+    <span class="meta" id="meta" aria-live="polite">Loading the stored list…</span>
+    <span class="links"><a href="index.html">Finance Terminal</a></span>
+  </div>
+  <div class="banner" id="banner" role="status" hidden></div>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="h-list">
+      <header>
+        <h2 id="h-list">Top 10 by score</h2>
+        <div class="seg" role="group" aria-label="List">
+          <button type="button" id="b-stocks" aria-pressed="true">Stocks</button>
+          <button type="button" id="b-etfs" aria-pressed="false">ETFs</button>
+        </div>
+      </header>
+      <div class="legend" aria-hidden="true"><span><i class="k1"></i>fair range (low to high)</span><span><i class="k2"></i>base</span><span><i class="k3"></i>price</span></div>
+      <div class="row head" aria-hidden="true"><span>#</span><span>Ticker</span><span>Score</span><span style="text-align:right">Price</span><span>Fair range</span><span style="text-align:right">Gap</span></div>
+      <ol class="rows" id="rows"><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li></ol>
+      <div class="foot" id="foot" hidden></div>
+    </section>
+
+    <div class="side">
+      <section class="panel" aria-labelledby="h-ctx">
+        <header><h2 id="h-ctx">Market context</h2></header>
+        <ul class="facts" id="ctx"><li><span>Loading…</span><span></span></li></ul>
+      </section>
+      <section class="panel" aria-labelledby="h-rec">
+        <header><h2 id="h-rec">Measured record</h2></header>
+        <ul class="facts" id="rec"><li><span>Loading…</span><span></span></li></ul>
+        <p class="note" id="recnote"></p>
+      </section>
+      <section class="panel" aria-labelledby="h-how">
+        <header><h2 id="h-how">How the score is made</h2></header>
+        <p class="note" style="padding-top:10px">Half is the terminal's seven-factor screening score, unchanged. Half is four parts of 25: fair value against price, the growth the price needs against the growth in the statements, the gap measured in σ of the price, and how far the valuation models agree. A name is listed only when its statements are recent, at least two models fit, and the models do not disagree by more than the value itself.</p>
+      </section>
+    </div>
+  </div>
+  <p class="disc" id="disc"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SRC = '../../data/fin/latest.json', KEY = 'ft_today_snapshot_v1', $ = function (id) { return document.getElementById(id); };
+  var state = { data: null, kind: 'stocks', stale: null };
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function n(v, d) { return (typeof v === 'number' && isFinite(v)) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—'; }
+  function sig(v) { return (typeof v === 'number' && isFinite(v)) ? (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' σ' : '—'; }
+  function day(iso) { var d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function ageDays(iso) { return Math.floor((Date.now() - Date.parse(iso + 'T21:00:00Z')) / 86400000); }
+
+  function rangeBar(r) {
+    var wrap = el('div', 'range'), lo = r.fairLow, hi = r.fairHigh, base = r.fairBase, px = r.price;
+    if (!(lo > 0) || !(hi > 0) || !(px > 0)) { wrap.textContent = 'no range'; return wrap; }
+    var a = Math.min(lo, px) * 0.92, b = Math.max(hi, px) * 1.06, pos = function (v) { return Math.max(0, Math.min(100, (v - a) / (b - a) * 100)); };
+    var bar = el('div', 'rb'); bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', 'Fair range ' + n(lo, 2) + ' to ' + n(hi, 2) + ', base ' + n(base, 2) + ', price ' + n(px, 2));
+    bar.appendChild(el('i', 'axis'));
+    var band = el('i', 'band'); band.style.left = pos(lo) + '%'; band.style.width = Math.max(1, pos(hi) - pos(lo)) + '%'; bar.appendChild(band);
+    var t = el('i', 'base'); t.style.left = pos(base) + '%'; bar.appendChild(t);
+    var p = el('i', 'px'); p.style.left = pos(px) + '%'; bar.appendChild(p);
+    wrap.appendChild(bar);
+    var txt = el('div', 'rbt'); txt.appendChild(el('span', null, n(lo, lo < 100 ? 2 : 0))); txt.appendChild(el('span', null, 'base ' + n(base, base < 100 ? 2 : 0))); txt.appendChild(el('span', null, n(hi, hi < 100 ? 2 : 0)));
+    wrap.appendChild(txt);
+    return wrap;
+  }
+  var CHG = { 'new': 'new', up: '▲ up', down: '▼ down', same: 'same' };
+  var CLS = { steady: 'steady earner', cyclical: 'cyclical', bank: 'bank', insurer_fin: 'financial firm', capital_heavy: 'capital-heavy', loss_making: 'loss-making', 'equity ETF': 'equity ETF' };
+
+  function renderList() {
+    var d = state.data, list = d && d[state.kind], host = $('rows'); host.textContent = '';
+    $('b-stocks').setAttribute('aria-pressed', String(state.kind === 'stocks')); $('b-etfs').setAttribute('aria-pressed', String(state.kind === 'etfs'));
+    $('h-list').textContent = 'Top 10 ' + (state.kind === 'stocks' ? 'stocks' : 'equity ETFs') + ' by score';
+    if (!list || !list.rows || !list.rows.length) { var e = el('li', 'row'); e.appendChild(el('span', 'why', 'No ' + (state.kind === 'stocks' ? 'stock' : 'ETF') + ' passed the eligibility rules for this close.')); host.appendChild(e); $('foot').hidden = true; return; }
+    list.rows.forEach(function (r) {
+      var li = el('li', 'row');
+      var rk = el('span', 'rank', String(r.rank)); if (r.change && CHG[r.change]) rk.appendChild(el('span', 'chg', CHG[r.change])); li.appendChild(rk);
+      var id = el('span', 'id'); id.appendChild(el('span', 'sym', r.sym)); id.appendChild(el('span', 'name', (r.name && r.name !== r.sym ? r.name : '') + (r.sector ? (r.name && r.name !== r.sym ? ' · ' : '') + r.sector : ''))); li.appendChild(id);
+      var sc = el('span', 'score'); sc.appendChild(el('b', null, n(r.score, 1)));
+      var sp = el('span', 'split'); sp.title = 'screening ' + n(r.screening, 0) + ' · intrinsic ' + n(r.intrinsic, 1);
+      var a = el('i', 'a'), b = el('i', 'b'); a.style.width = (r.screening / 2) + '%'; b.style.width = (r.intrinsic / 2) + '%'; sp.appendChild(a); sp.appendChild(b); sc.appendChild(sp);
+      sc.setAttribute('aria-label', 'Score ' + n(r.score, 1) + ': screening ' + n(r.screening, 0) + ', intrinsic ' + n(r.intrinsic, 1)); li.appendChild(sc);
+      li.appendChild(el('span', 'price', n(r.price, 2)));
+      li.appendChild(rangeBar(r));
+      li.appendChild(el('span', 'gap', sig(r.gapSigma)));
+      var why = el('span', 'why'); if (r.label) { why.appendChild(el('span', 'lab', 'Price is ' + r.label)); why.appendChild(document.createTextNode(' · ')); }
+      why.appendChild(document.createTextNode((r.reasons || []).join(' · ') + (r['class'] && CLS[r['class']] ? ' · ' + CLS[r['class']] : '')));
+      li.appendChild(why); host.appendChild(li);
+    });
+    var foot = $('foot'); foot.textContent = ''; foot.hidden = false;
+    var nr = list.notRanked || [], by = {};
+    nr.forEach(function (x) { var k = x.why.replace(/^no fair value: .*/, 'no model fits the statements'); by[k] = (by[k] || 0) + 1; });
+    foot.appendChild(el('div', null, list.eligible + ' of ' + list.universeSize + ' eligible' + (list.left && list.left.length ? ' · left the list: ' + list.left.join(', ') : '') + ' · not ranked: ' + nr.length));
+    if (nr.length) {
+      var det = el('details'); det.appendChild(el('summary', null, 'Why ' + nr.length + ' are not ranked')); var ul = el('ul');
+      Object.keys(by).sort(function (p, q) { return by[q] - by[p]; }).forEach(function (k) { ul.appendChild(el('li', null, by[k] + ' · ' + k)); });
+      det.appendChild(ul); foot.appendChild(det);
+    }
+  }
+  function fact(host, k, v) { var li = el('li'); li.appendChild(el('span', null, k)); li.appendChild(el('span', null, v)); host.appendChild(li); }
+  function renderSide() {
+    var d = state.data, c = d.context || {}, ctx = $('ctx'), rec = $('rec'); ctx.textContent = ''; rec.textContent = '';
+    fact(ctx, 'SPY close', n(c.spy, 2) + '  ' + (c.spyChgPct >= 0 ? '+' : '−') + Math.abs(c.spyChgPct).toFixed(2) + ' %');
+    fact(ctx, '10-year yield', n(c.rf * 100, 2) + ' %');
+    fact(ctx, 'SPY volatility, 1 year', n(c.spySigma * 100, 1) + ' %');
+    fact(ctx, 'Equity risk premium', n(d.erp * 100, 2) + ' %');
+    fact(ctx, 'Universe', d.universe.stocks + ' stocks · ' + d.universe.etfs + ' ETFs');
+    fact(ctx, 'Membership', d.universe.membership || '—');
+    var R = d.record && d.record[state.kind], H = (R && R.horizons) || {};
+    fact(rec, 'Lists stored', R ? String(R.lists) : '0');
+    fact(rec, 'Since', R && R.since ? day(R.since) : '—');
+    [[1, '1 day'], [5, '5 days'], [21, '21 days'], [63, '63 days']].forEach(function (h) {
+      var x = H[h[0]]; fact(rec, 'vs SPY after ' + h[1], x && x.n ? ((x.meanExcess >= 0 ? '+' : '−') + Math.abs(x.meanExcess * 100).toFixed(2) + ' % · hit ' + Math.round(x.hitRate * 100) + ' % · n ' + x.n) : 'not yet measurable');
+    });
+    fact(rec, 'Names replaced per list', R && R.turnover != null ? n(R.turnover, 1) : '—');
+    $('recnote').textContent = (!R || R.lists < 250) ? 'Measured on the stored lists only, never backtested. ' + (R ? R.lists : 0) + ' list' + (R && R.lists === 1 ? '' : 's') + ' so far: too few to conclude.' : 'Measured on the stored lists only, never backtested.';
+    $('disc').textContent = d.disclaimer + ' Sources: ' + d.source + '.';
+  }
+  function render() {
+    var d = state.data, age = ageDays(d.date), b = $('banner');
+    $('meta').textContent = 'List of the close of ' + day(d.date) + ' · computed ' + new Date(d.generatedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC · ' + d.universe.stocks + ' stocks, ' + d.universe.etfs + ' ETFs';
+    if (state.stale) { b.hidden = false; b.textContent = state.stale + ' Showing the copy kept in this browser, close of ' + day(d.date) + '. '; var rb = el('button', 'btn', 'Retry'); rb.type = 'button'; rb.onclick = load; b.appendChild(rb); }
+    else if (age > 4) { b.hidden = false; b.textContent = 'This list is ' + age + ' days old: the nightly run has not stored a newer one.'; }
+    else b.hidden = true;
+    renderList(); renderSide();
+  }
+  function fail(msg) {
+    var snap = null; try { snap = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { snap = null; }
+    if (snap && snap.date && snap.stocks) { state.data = snap; state.stale = msg; render(); return; }
+    $('meta').textContent = 'No list to show';
+    var b = $('banner'); b.hidden = false; b.textContent = msg + ' '; var rb = el('button', 'btn', 'Retry'); rb.type = 'button'; rb.onclick = load; b.appendChild(rb);
+    $('rows').textContent = ''; $('ctx').textContent = ''; $('rec').textContent = '';
+  }
+  function load() {
+    var ctl = ('AbortController' in window) ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    fetch(SRC + '?d=' + new Date().toISOString().slice(0, 13), ctl ? { signal: ctl.signal } : undefined)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        clearTimeout(timer); if (!d || !d.date || !d.stocks || !d.stocks.rows) throw new Error('unexpected file');
+        state.data = d; state.stale = null; render();
+        try { localStorage.setItem(KEY, JSON.stringify({ date: d.date, generatedAt: d.generatedAt, erp: d.erp, source: d.source, universe: d.universe, context: d.context, stocks: d.stocks, etfs: d.etfs, record: d.record, disclaimer: d.disclaimer })); } catch (e) { /* storage full or blocked: the page still works */ }
+      })
+      .catch(function (e) { clearTimeout(timer); fail('The stored list could not be loaded (' + (e && e.name === 'AbortError' ? 'no answer in 8 s' : (e && e.message) || 'network error') + ').'); });
+  }
+  $('b-stocks').onclick = function () { state.kind = 'stocks'; if (state.data) { renderList(); renderSide(); } };
+  $('b-etfs').onclick = function () { state.kind = 'etfs'; if (state.data) { renderList(); renderSide(); } };
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    if (e.data && e.data.type === 'theme-sync' && (e.data.theme === 'light' || e.data.theme === 'dark')) document.documentElement.setAttribute('data-theme', e.data.theme);
+  });
+  load();
+})();
+</script>
+</body>
+</html>

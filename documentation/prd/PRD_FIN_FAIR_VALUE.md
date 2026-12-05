@@ -645,4 +645,6 @@ adapter); the SPY file has no sector, so sector = membership of the eleven secto
 peer set exists; GARCH and Beneish M are not built; `fin-fairvalue.js` is its own file, not a namespace of
 `fin-engine.js` (the browser loads it only on the pages that show a value).
 
-**Not done yet:** the Today page and the rest of §8 (next release), the record view, the method page, TTM statements.
+**v3.119.0:** the Today page (§8.3) is live as `Apps/finance-terminal/today.html`, first tab of the terminal, gate `tools/test-fin-today.mjs`; rank 1.1.0 leaves out a company whose latest year is a net loss.
+
+**Not done yet:** the rest of §8 (five destinations, stock and ETF pages, screener columns), the record view, the method page, TTM statements.

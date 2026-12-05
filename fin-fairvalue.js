@@ -39,7 +39,7 @@
     uncertainty: { dispersion: [0.3, 0.6, 1.0], sigma: [0.2, 0.35, 0.5] },
     credit: { longTermDebtShare: 0.5, minDistance: 2 },
     etf: { minCoverage: 0.6, farAboveGap: 0.10 },
-    dailyScore: { rankVersion: '1.0.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
+    dailyScore: { rankVersion: '1.1.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
     eligibility: { statementMonths: 15, fiscalYears: 3, priceDays: 250, mcap: 2e9, dollarVol: 1e7, confidence: 0.4, fittedModels: 2,
       beneishM: -1.78, piotroskiF: 4, etfAum: 5e8, maxVp: 4, maxDispersion: 1.0 },
@@ -361,6 +361,7 @@
     if (!(u.priceDays >= E.priceDays)) return 'price history under 250 days';
     if (!(u.mcap >= E.mcap)) return 'market cap under $2 bn';
     if (isNum(u.dollarVol) && u.dollarVol < E.dollarVol) return 'median daily dollar volume under $10 m';
+    if (f.class === 'loss_making') return 'latest fiscal year is a net loss';
     if (f.vp > E.maxVp) return 'fair value over 4 × price: share count or statements do not match the listed share';
     if (isNum(f.dispersion) && f.dispersion > E.maxDispersion) return 'models disagree by more than 100 % of the base value';
     if (!(f.fittedModels >= E.fittedModels)) return 'fewer than 2 models fit the statements';
@@ -375,11 +376,10 @@
     return { value: p * lin(f.vp, S.value[0], S.value[1]), expectations: isNum(f.impliedGap) ? p * lin(f.impliedGap, S.expectations[0], S.expectations[1]) : p / 2,
       significance: isNum(f.gapSigma) ? p * lin(f.gapSigma, S.significance[0], S.significance[1]) : 0, agreement: p * lin(isNum(f.dispersion) ? f.dispersion : 1, S.agreement[0], S.agreement[1]) };
   }
-  function pct(v) { return (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + ' %'; }
   function reasonsFor(u, kind) {
     var f = u.fair, out = [];
     out.push('fair value ' + f.vp.toFixed(2) + ' × price' + (isNum(f.gapSigma) ? ' (' + (f.gapSigma >= 0 ? '+' : '') + f.gapSigma.toFixed(1) + ' σ)' : ''));
-    if (isNum(f.impliedGap)) out.push('price implies ' + pct(f.impliedGap).replace(' %', ' pt') + ' against the trend');
+    if (isNum(f.impliedGap)) out.push(Math.abs(f.impliedGap) < 0.005 ? 'price needs growth on its recent trend' : 'price needs growth ' + (Math.abs(f.impliedGap) * 100).toFixed(1) + ' pt ' + (f.impliedGap < 0 ? 'below' : 'above') + ' its recent trend');
     if (kind === 'etf' && isNum(f.coverage)) out.push('holdings covered ' + (f.coverage * 100).toFixed(0) + ' %');
     else if (isNum(f.f)) out.push('F-score ' + f.f + (isNum(f.fOf) ? ' of ' + f.fOf : ''));
     return out.slice(0, 3);

@@ -11,6 +11,29 @@ release sections rather than semver.
 
 ---
 
+## v3.119.0 — 2026-12-05 — Finance: a daily Top 10 of US stocks and ETFs by fair value, computed every night without a deploy
+
+**The Finance Terminal showed ratios and no value, its valuation math was used by no screen, and every data change needed a manual Cloudflare deploy.** Owner, 2026-12-05: "tambahkan logika algo ini untuk fair price, compare dengan laporan keuangan", "selalu akan kasih Top 10 setiap hari", "ETF, US stocks aja", "bolak balik ini harus di deploy Cloudflare, sempurnakan agar auto".
+
+- **Today** (`Apps/finance-terminal/today.html`, first tab of the terminal): the Top 10 stocks and the Top 10 equity ETFs by score for the last close. Each row shows the score split into screening and intrinsic, the price, the fair range as a bar (low to high, base, price) with its numbers, the gap in σ, and the reasons in words. Below the list: how many names were not ranked and why. Beside it: market context and the measured record against SPY, which starts empty and says so.
+- **Fair value from the statements** (`fin-fairvalue.js` 1.0.0): three-stage DCF, residual income, dividend discount and earnings power value, each as low / base / high; the growth and ROE the price implies (the model run backwards, the idea of the Black-Scholes video); Merton distance to default; a statement class that switches models off with a stated reason (a bank is not valued on free cash flow). Never one number.
+- **Every night, no deploy** (`tools/run-fin-daily.mjs`, `.github/workflows/fin-daily.yml`): 503 S&P 500 constituents and 18 equity ETFs from public price, statement and holdings files in about 15 s; the result is stored in `data/fin/` and served from this domain. A stored list is never overwritten. The gateway deploys itself on change once the repository secret exists (`.github/workflows/deploy-gateway.yml`).
+- **Rank 1.1.0:** a company whose latest fiscal year is a net loss is not ranked; the expectations reason reads "price needs growth 10.7 pt below its recent trend".
+- Educational analysis, not investment advice: the disclaimer is on the page and in every stored list, and the gate fails on an advice word.
+- Gates: `tools/test-fin-fairvalue.mjs` (354 checks; red first, then red again on the six defects the first full run exposed) and `tools/test-fin-today.mjs` (52 checks in a browser, 390 and 1440, both themes, four states), both in `tools/ship-gate.sh`. Spec: `documentation/prd/PRD_FIN_FAIR_VALUE.md`; standard: `standarization/FIN_ENGINE.md`.
+
+## v3.118.3 — 2026-12-05 — A phone turned on its side: the CDU controls and the water status bar no longer stay pinned
+
+**On a landscape phone (844 x 390 px) the Mini CDU control block stayed pinned over 57 % of the screen and the water status bar over 29 %**
+
+- Cause: both blocks left their pinned position only at 768 px of width or less. A phone on its side is 844 px wide
+  and 390 px tall, so the desktop rule applied to a screen with a third of the height.
+- Fix (`cdu-mini-bms.html`, `water-system.html`): at 500 px of height or less the control block and the status bar are
+  in the page flow, as they already are on an upright phone. The 48 px cockpit bar is the only pinned bar (12 %).
+- `tools/test-conv-text-floor.mjs`: a fourth screen, 844 x 390 px, and law CF9 (pinned bars cover at most 25 % of it
+  after 1,500 px of scroll). Red before: 2 of 194. Green: 194 checks, 9 pages x 4 screens.
+- Docs: CONVENTIONAL_DC_OPERATIONS_STANDARD (pinned bars), PRD_SETPOINT_SIM §C44, UI/UX ledger CONV-PB2.
+
 ## v3.118.2 — 2026-12-05 — DC AI dashboard: the alarm count is the real count; a number carries no colour that is not a state
 
 **The dashboard's "Alarms" tile read a typed 0 in green while the status bar read Critical 1**

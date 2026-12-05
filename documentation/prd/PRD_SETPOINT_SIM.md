@@ -1469,3 +1469,16 @@ itself.
 **Laws.** C6c (`tools/test-conv-shell.mjs`, 820 px): title whole, no two slots overlap, none off screen; red before 9
 of 644. CF2 at 820 px and CF8 (`tools/test-conv-text-floor.mjs`): no sideways scroll, a status value on one line; red
 before 2 of 141.
+
+## C44. A phone turned on its side (2026-12-05, v3.118.3)
+
+**Finding (scan of the nine live cockpits at 844 x 390 px, a screen no gate covered).**
+- Mini CDU: the sticky control block (223 px) stayed pinned: 57 % of the screen.
+- Water: the fixed status bar wrapped to two rows (67 px); with the cockpit bar that is 29 %.
+- The other seven pages pin only the 48 px cockpit bar (12 %).
+
+**Rule.** A block leaves its pinned position by screen height as well as by width: at 500 px of height or less it is in
+the page flow. Only the cockpit bar stays pinned.
+
+**Law.** CF9 (`tools/test-conv-text-floor.mjs`, 844 x 390 px, scrolled 1,500 px): pinned bars cover at most 25 % of the
+screen height; red before 2 of 194.
