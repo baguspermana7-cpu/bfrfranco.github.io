@@ -11,6 +11,27 @@ release sections rather than semver.
 
 ---
 
+## v3.118.2 — 2026-12-05 — DC AI dashboard: the alarm count is the real count; a number carries no colour that is not a state
+
+**The dashboard's "Alarms" tile read a typed 0 in green while the status bar read Critical 1**
+
+### Fixed
+- `datahallAI.html` (DC Dashboard, Details strip): the "Alarms" tile now reads Critical + Warning from the same
+  alarm rules as the status bar, on load, on every hall alarm change and on the 4 s tick. It is red while a critical
+  alarm is active, amber with warnings only, green at 0. Before, a script wrote the text `0` once.
+- `datahallAI.html` (DC Dashboard and Data Hall KPI strips, 12 callouts on the site picture): values are drawn in
+  the text colour and callout borders in one grey. Cyan, amber, green, slate, pink and blue on PUE, IT Load, GPUs,
+  NVL72 and the others were not states (29 of 40 measured colours).
+
+### Added
+- `tools/test-dcai-dash-state-colour.mjs`: laws DS1 to DS4 (tile = bar count at rest and after a planted warm
+  point; tile state and hue; every callout and KPI value neutral in dark and light; 0 page errors). 11 checks.
+  Red before the fix: 6 findings. Wired in `tools/ship-gate.sh`.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-12-DASHBOARD-STATE-COLOUR.md`; `standarization/DATAHALL_AI_STANDARD.md`;
+  `UIUX_AUDIT_LEDGER.md` DCAI-L26.
+
 ## v3.118.1 — 2026-12-05 — Cockpits on an upright tablet: the bar title is whole, EPMS no longer scrolls sideways
 
 **At 820 px wide eight cockpit bars cut their title ("ICT Network…", "Conventiona…") beside about 200 px of empty bar, and the EPMS page scrolled 82 px sideways**

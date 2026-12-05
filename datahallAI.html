@@ -139,7 +139,9 @@ body>.rz-manual-link,.scroll-top-btn{display:none!important}
 .kpi{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:4px}
 .k{background:var(--bg2);border:1px solid var(--bd);border-radius:3px;padding:2px 5px;flex:1;min-width:70px}
 .k .kl{font-family:'JetBrains Mono';font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
-.k .kv{font-family:'JetBrains Mono';font-size:10px;font-weight:700;margin-top:0;line-height:1.2}
+.k .kv{font-family:'JetBrains Mono';font-size:10px;font-weight:700;margin-top:0;line-height:1.2;color:var(--t1)}
+/* Amendment 12: a number is neutral; the alarm count is the one number that is a state */
+#dkAlm[data-state="crit"]{color:var(--r)}#dkAlm[data-state="warn"]{color:var(--o)}#dkAlm[data-state="ok"]{color:var(--g)}
 .k .ks{font-size:9px;color:var(--t3)}
 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px;margin-bottom:4px}
 /* v1.20.5 Lever B (doc-18 "Detail/spec panels are collapsible"): the dense
@@ -782,7 +784,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261205-e13540d9" defer></script>
+</style>    <script src="js/rz-version.js?v=20261205-653f7f47" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -1098,14 +1100,14 @@ Requested model/calculation versions and the complete locked schema must validat
 <details class="ai-kpi-details" data-cockpit-details>
 <summary class="ai-kpi-sum">Details <span class="ai-kpi-sum-n">8 numbers &middot; basis</span></summary>
 <div class="ai-kpi-strip" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:6px">
-<div class="k" data-basis-param="pue.design_day" tabindex="0" role="button" aria-label="PUE — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">PUE</div><div class="kv" style="color:var(--c)" id="dkPue">&#8212;</div><div class="ks" id="dkPueSub">design day &#183; derived</div></div>
-<div class="k" data-basis-param="wue.l_per_kwh" tabindex="0" role="button" aria-label="WUE — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">WUE</div><div class="kv" style="color:var(--t2)" id="dkWue">&#8212;</div><div class="ks" id="dkWueSub">L/kWh IT</div></div>
-<div class="k" data-basis-param="pue.cue_it_kg_per_kwh" tabindex="0" role="button" aria-label="CUE_IT — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">CUE</div><div class="kv" style="color:var(--p)" id="dkCue">&#8212;</div><div class="ks" id="dkCueSub">kgCO&#8322;/kWh IT</div></div>
-<div class="k" data-basis-param="power.total_it_mw" tabindex="0" role="button" aria-label="IT Load — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">IT Load</div><div class="kv" style="color:var(--o)" id="dkIt">&#8212;</div><div class="ks" id="dkItSub">MW total IT</div></div>
-<div class="k" data-basis-param="compute.gpu_facility" tabindex="0" role="button" aria-label="GPUs — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">GPUs</div><div class="kv" style="color:var(--g)" id="dkGpu">&#8212;</div><div class="ks" id="dkGpuSub">Blackwell Ultra</div></div>
-<div class="k" data-basis-param="compute.racks_facility" tabindex="0" role="button" aria-label="NVL72 racks — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">NVL72</div><div class="kv" style="color:var(--pk)" id="dkDom">&#8212;</div><div class="ks" id="dkDomSub">NVL72 racks</div></div>
-<div class="k" tabindex="0" role="button" aria-label="Uptime — design intent, not a measurement" style="cursor:default" data-rz-authored-basis="Tier-IV design INTENT, not a measurement and not an engine quantity. A real availability figure comes from a logged outage record; this cockpit has no event source, so the number is authored on the page and declared here rather than dressed up as derived."><div class="kl" title="Design intent — no event log is bound to this cockpit">Uptime</div><div class="kv" style="color:var(--g)">99.99</div><div class="ks">% design intent</div></div>
-<div class="k" tabindex="0" role="button" aria-label="Active alarms — simulated state" style="cursor:default" data-rz-authored-basis="A simulated alarm count, not an engine quantity. The GB300 basis engine sizes plant; it does not model alarm state, and no SCADA or event source is bound to this page, so the NORMAL state is authored here and declared rather than implied."><div class="kl" title="Simulated state — no alarm engine is bound to this cockpit">Alarms</div><div class="kv" style="color:var(--g)" id="dkAlm">0</div><div class="ks">active &#183; simulated</div></div>
+<div class="k" data-basis-param="pue.design_day" tabindex="0" role="button" aria-label="PUE — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">PUE</div><div class="kv" id="dkPue">&#8212;</div><div class="ks" id="dkPueSub">design day &#183; derived</div></div>
+<div class="k" data-basis-param="wue.l_per_kwh" tabindex="0" role="button" aria-label="WUE — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">WUE</div><div class="kv" id="dkWue">&#8212;</div><div class="ks" id="dkWueSub">L/kWh IT</div></div>
+<div class="k" data-basis-param="pue.cue_it_kg_per_kwh" tabindex="0" role="button" aria-label="CUE_IT — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">CUE</div><div class="kv" id="dkCue">&#8212;</div><div class="ks" id="dkCueSub">kgCO&#8322;/kWh IT</div></div>
+<div class="k" data-basis-param="power.total_it_mw" tabindex="0" role="button" aria-label="IT Load — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">IT Load</div><div class="kv" id="dkIt">&#8212;</div><div class="ks" id="dkItSub">MW total IT</div></div>
+<div class="k" data-basis-param="compute.gpu_facility" tabindex="0" role="button" aria-label="GPUs — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">GPUs</div><div class="kv" id="dkGpu">&#8212;</div><div class="ks" id="dkGpuSub">Blackwell Ultra</div></div>
+<div class="k" data-basis-param="compute.racks_facility" tabindex="0" role="button" aria-label="NVL72 racks — click for basis" style="cursor:pointer"><div class="kl" title="Click for full basis drawer">NVL72</div><div class="kv" id="dkDom">&#8212;</div><div class="ks" id="dkDomSub">NVL72 racks</div></div>
+<div class="k" tabindex="0" role="button" aria-label="Uptime — design intent, not a measurement" style="cursor:default" data-rz-authored-basis="Tier-IV design INTENT, not a measurement and not an engine quantity. A real availability figure comes from a logged outage record; this cockpit has no event source, so the number is authored on the page and declared here rather than dressed up as derived."><div class="kl" title="Design intent — no event log is bound to this cockpit">Uptime</div><div class="kv">99.99</div><div class="ks">% design intent</div></div>
+<div class="k" tabindex="0" role="button" aria-label="Active alarms — simulated state" style="cursor:default" data-rz-authored-basis="Critical plus Warning from the page alarm rules: the same count as the status bar (doc-22 thresholds on engine quantities, the fire workstation state and the cooling scenario alarms). Simulated: no SCADA or event source is bound to this page."><div class="kl" title="Critical + Warning, the same count as the status bar. Simulated: no SCADA is bound to this cockpit">Alarms</div><div class="kv" id="dkAlm" data-state="ok">&#8212;</div><div class="ks">active &#183; simulated</div></div>
 </div>
 </details>
 <!-- Main Dashboard Area -->
@@ -1175,15 +1177,15 @@ Requested model/calculation versions and the complete locked schema must validat
 <button class="dh-btn active" data-dh="1">DH-1</button>
 </nav>
 <div class="kpi">
-<div class="k"><div class="kl" title="Power Usage Effectiveness — derived bottom-up: Facility kW ÷ IT kW. Basis on Electrical SLD.">PUE</div><div class="kv" style="color:var(--o)" id="kP" data-basis-param="pue.design_day" tabindex="0" role="button">&#8212;</div><div class="ks" id="kPband">Derived | basis ▾</div></div>
-<div class="k"><div class="kl" title="Total IT per hall — racks × rack kW plus fabric, OOB and storage (DCAI_CALC.snapshot.power.total_it_hall_kwe)">IT</div><div class="kv" style="color:var(--o)" id="kIT" data-basis-param="power.total_it_hall_kwe" tabindex="0" role="button">&#8212;</div><div class="ks">kW</div></div>
-<div class="k" data-rz-authored-basis="GPU utilisation is a simulated telemetry value jittered 88-98 % across the hall GPU count (compute.gpu_per_hall); never a field reading"><div class="kl" title="GPU utilisation — simulated across this hall's Blackwell Ultra GPUs (count: DCAI_CALC.snapshot.compute.gpu_per_hall)">GPU%</div><div class="kv" style="color:var(--g)" id="kG">&#8212;</div><div class="ks" id="kGpuHall">&#8212;</div></div>
-<div class="k"><div class="kl" title="NVLink5 health — simulated link health across the hall's NVLink domains (DCAI_CALC.snapshot.compute.nvlink_domain_tbs per rack)">NVLink</div><div class="kv" style="color:var(--g)" data-rz-authored-basis="simulated NVLink link-health percentage; never a field reading">100%</div><div class="ks" id="kNvlDom" data-basis-param="compute.racks_per_hall" tabindex="0" role="button">&#8212;</div></div>
-<div class="k"><div class="kl" title="TCS temperature differential — Return minus Supply, target ~10°C">&#916;T</div><div class="kv" style="color:var(--c)" id="kD" data-basis-param="design.planes.p08_tcs_return_c" data-basis-params="design.planes.p08_tcs_return_c design.planes.p07_tcs_supply_c" tabindex="0" role="button">&#8212;</div><div class="ks">&#176;C</div></div>
-<div class="k"><div class="kl" title="Direct Liquid Cooling — 85% of IT heat, engine-derived liquid load">DLC</div><div class="kv" style="color:var(--c)" id="kC" data-basis-param="heat.liquid_capture_ratio" tabindex="0" role="button">&#8212;</div><div class="ks" id="kCmw" data-basis-param="heat.liquid_hall_kwth" tabindex="0" role="button">&#8212;</div></div>
-<div class="k" data-rz-authored-basis="simulated year-to-date availability figure; never a field reading and not an engine quantity"><div class="kl" title="Facility uptime — simulated year-to-date availability percentage">Up</div><div class="kv" style="color:var(--g)">99.998</div><div class="ks">%</div></div>
-<div class="k" data-rz-authored-basis="simulated average watts per Blackwell Ultra GPU (980-1180 W jitter); never a field reading"><div class="kl" title="Average watts per GPU — simulated draw per Blackwell Ultra chip">W/GPU</div><div class="kv" style="color:var(--o)" id="kW">&#8212;</div><div class="ks">avg</div></div>
-<div class="k" data-rz-authored-basis="FP4 dense AI performance per GB300 NVL72 rack is the PUBLISHED NVIDIA figure (about 1.4 EFLOPS), a label not a derived quantity"><div class="kl" title="FP4 AI performance — PUBLISHED per NVL72 rack (NVIDIA GB300 NVL72 datasheet)">FP4</div><div class="kv" style="color:var(--p)">1.4</div><div class="ks">EF</div></div>
+<div class="k"><div class="kl" title="Power Usage Effectiveness — derived bottom-up: Facility kW ÷ IT kW. Basis on Electrical SLD.">PUE</div><div class="kv" id="kP" data-basis-param="pue.design_day" tabindex="0" role="button">&#8212;</div><div class="ks" id="kPband">Derived | basis ▾</div></div>
+<div class="k"><div class="kl" title="Total IT per hall — racks × rack kW plus fabric, OOB and storage (DCAI_CALC.snapshot.power.total_it_hall_kwe)">IT</div><div class="kv" id="kIT" data-basis-param="power.total_it_hall_kwe" tabindex="0" role="button">&#8212;</div><div class="ks">kW</div></div>
+<div class="k" data-rz-authored-basis="GPU utilisation is a simulated telemetry value jittered 88-98 % across the hall GPU count (compute.gpu_per_hall); never a field reading"><div class="kl" title="GPU utilisation — simulated across this hall's Blackwell Ultra GPUs (count: DCAI_CALC.snapshot.compute.gpu_per_hall)">GPU%</div><div class="kv" id="kG">&#8212;</div><div class="ks" id="kGpuHall">&#8212;</div></div>
+<div class="k"><div class="kl" title="NVLink5 health — simulated link health across the hall's NVLink domains (DCAI_CALC.snapshot.compute.nvlink_domain_tbs per rack)">NVLink</div><div class="kv" data-rz-authored-basis="simulated NVLink link-health percentage; never a field reading">100%</div><div class="ks" id="kNvlDom" data-basis-param="compute.racks_per_hall" tabindex="0" role="button">&#8212;</div></div>
+<div class="k"><div class="kl" title="TCS temperature differential — Return minus Supply, target ~10°C">&#916;T</div><div class="kv" id="kD" data-basis-param="design.planes.p08_tcs_return_c" data-basis-params="design.planes.p08_tcs_return_c design.planes.p07_tcs_supply_c" tabindex="0" role="button">&#8212;</div><div class="ks">&#176;C</div></div>
+<div class="k"><div class="kl" title="Direct Liquid Cooling — 85% of IT heat, engine-derived liquid load">DLC</div><div class="kv" id="kC" data-basis-param="heat.liquid_capture_ratio" tabindex="0" role="button">&#8212;</div><div class="ks" id="kCmw" data-basis-param="heat.liquid_hall_kwth" tabindex="0" role="button">&#8212;</div></div>
+<div class="k" data-rz-authored-basis="simulated year-to-date availability figure; never a field reading and not an engine quantity"><div class="kl" title="Facility uptime — simulated year-to-date availability percentage">Up</div><div class="kv">99.998</div><div class="ks">%</div></div>
+<div class="k" data-rz-authored-basis="simulated average watts per Blackwell Ultra GPU (980-1180 W jitter); never a field reading"><div class="kl" title="Average watts per GPU — simulated draw per Blackwell Ultra chip">W/GPU</div><div class="kv" id="kW">&#8212;</div><div class="ks">avg</div></div>
+<div class="k" data-rz-authored-basis="FP4 dense AI performance per GB300 NVL72 rack is the PUBLISHED NVIDIA figure (about 1.4 EFLOPS), a label not a derived quantity"><div class="kl" title="FP4 AI performance — PUBLISHED per NVL72 rack (NVIDIA GB300 NVL72 datasheet)">FP4</div><div class="kv">1.4</div><div class="ks">EF</div></div>
 </div>
 <svg id="hSvg" viewBox="0 0 1200 804" preserveAspectRatio="xMidYMid meet" style="width:100%;background:var(--bg2);border:1px solid var(--bd);border-radius:4px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Data hall plan at one scale: fan-wall galleries on both long walls, twenty rack rows, the service corridor and the CDU line">
 <defs>
@@ -8997,9 +8999,9 @@ const callouts=[
 /* v3.117.24: three groups (left column, right column, bottom row) so no chip can run under another at any width;
    the desktop positions are the old ones (columns from 3 % to 42 %, row at 82 % with the old left offsets). */
 const chip=c=>{const row=c.y==='82%';
-return `<div data-chip="${c.l}" class="dc-chip${row?' dc-chip--b':''}" style="${row?'left:'+c.x+';':''}background:rgba(9,10,12,.9);border:1px solid ${c.c};border-radius:6px;padding:6px 10px;">
+return `<div data-chip="${c.l}" class="dc-chip${row?' dc-chip--b':''}" style="${row?'left:'+c.x+';':''}background:rgba(9,10,12,.9);border:1px solid rgba(154,163,175,.45);border-radius:6px;padding:6px 10px;">
 <div style="font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">${c.l}</div>
-<div style="font-family:'JetBrains Mono';font-size:16px;font-weight:700;white-space:nowrap;color:${c.c}${c.b?';cursor:pointer':''}" ${c.id?'id="'+c.id+'"':''} ${c.b?'data-basis-param="'+c.b+'" tabindex="0" role="button"':''} ${c.d?'data-rz-authored-basis="'+c.d+'"':''}>${nz(c.v)}</div>
+<div style="font-family:'JetBrains Mono';font-size:16px;font-weight:700;white-space:nowrap;color:var(--t1)${c.b?';cursor:pointer':''}" ${c.id?'id="'+c.id+'"':''} ${c.b?'data-basis-param="'+c.b+'" tabindex="0" role="button"':''} ${c.d?'data-rz-authored-basis="'+c.d+'"':''}>${nz(c.v)}</div>
 </div>`;};
 const grp=(cls,f)=>'<div class="'+cls+'">'+callouts.filter(f).map(chip).join('')+'</div>';
 const ch=grp('dc-col dc-col--l',c=>c.y!=='82%'&&c.x==='2%')+grp('dc-col dc-col--r',c=>c.y!=='82%'&&c.x==='75%')+grp('dc-row',c=>c.y==='82%');
@@ -9038,7 +9040,6 @@ if(el('dkTcr')&&DHE)el('dkTcr').textContent=DHE.tcsReturn.toFixed(1)+'\u00B0C';
 /* --- SENSOR-CLASS JITTER (random allowed: people, weather) --- */
 if(el('dkPpl'))el('dkPpl').textContent=RZ_SIM('page41',0,8,0)+' Inside';
 if(el('dkEntry')){const now=new Date();el('dkEntry').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')}
-if(el('dkAlm'))el('dkAlm').textContent='0';  /* deterministic: alarm count is not a sensor jitter — must match engine state */
 if(el('dkCdu')&&DHE)el('dkCdu').textContent=String(DHE.cduInstalledFacility).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' inst \u00B7 '+DHE.cduRunning+'/'+DHE.cduInstalled+' per hall';
 /* --- DC IMAGE CALLOUTS (engine-bound) --- */
 if(el('dcPUE'))el('dcPUE').textContent=PUE;
@@ -12889,8 +12890,11 @@ function paintBMSHealth(){
   var clr=byId('bmsAlmCleared'); if(clr)clr.textContent=(a.maint)+' cleared';
 }
 paintBMSHealth();
+/* Amendment 12: the dashboard's Alarms tile is the status bar's count (Critical + Warning) and takes its state */
+function paintDashAlarms(){ var t=byId('dkAlm'); if(!t)return; var a=rules(); t.textContent=String(a.crit+a.warn); t.setAttribute('data-state',a.crit>0?'crit':a.warn>0?'warn':'ok'); }
+paintDashAlarms();
 /* A5b: a cooling-scenario change repaints every strip at once (hidden ones too: the next tab opens current) */
-document.addEventListener('rz-hall-alarms',function(){ for(var i=0;i<bars.length;i++)paint(bars[i]);
+document.addEventListener('rz-hall-alarms',function(){ for(var i=0;i<bars.length;i++)paint(bars[i]); paintDashAlarms();
   /* A5e: the summary line inside an open modal is repainted too, so its Stale count never outlives the replay */
   var ml=d.querySelectorAll('.dh-modal-alarmline'); for(var j=0;j<ml.length;j++){ var w=d.createElement('div'); w.innerHTML=modalAlarmLine(); ml[j].parentNode.replaceChild(w.firstChild,ml[j]); } });
 setInterval(function(){
@@ -12899,6 +12903,7 @@ setInterval(function(){
      already skips hidden panels via offsetParent; this call did not, so it rewrote them every 4 s
      on every other tab. window.rzPanelOn lives in the page's main script block. */
   if(!window.rzPanelOn||window.rzPanelOn('bms'))paintBMSHealth();
+  if(!window.rzPanelOn||window.rzPanelOn('dash'))paintDashAlarms();
 },4000);
 })();
 </script>

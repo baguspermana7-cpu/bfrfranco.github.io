@@ -457,6 +457,10 @@ compares across the hall.
   closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
   script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
   move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
+* **A number carries no colour that is not a state (v3.118.2).** On the DC Dashboard and the KPI strips a value is
+  drawn in the text colour and a callout border in one grey. The one coloured number is the alarm count, which
+  reads Critical + Warning from the status bar's own rules and takes `data-state` crit (red), warn (amber) or ok
+  (green). No count on the page is typed. Gate: `tools/test-dcai-dash-state-colour.mjs` DS1 to DS4.
 * **A dialog is titled with the item that opened it (v3.117.35).** A rack opens "Rack R<row>-<position> — typical
   GB300 NVL72 rack" on the whole elevation, never a part's dialog. A drawing that is one typical unit says
   "typical" in the title. Gate: `tools/test-dcai-dialog-contrast.mjs` DX5.
