@@ -457,6 +457,11 @@ compares across the hall.
   closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
   script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
   move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
+* **A state is an attribute and is bound (v3.119.1).** On the dashboard rails a status word is written by its
+  source (the fire workstation) and carries `data-state` ok, warn or crit; only `[data-state]` is coloured. No
+  status word is typed in the markup, and no colour class marks a state. Fire is critical at ALARM, ARMED,
+  DISCHARGED and LOCKOUT, on the rails and in the status bar alike. Words with no state model behind them (the
+  network words) are text in the text colour. Gate: `tools/test-dcai-dash-rails-state.mjs` RS1 to RS4.
 * **A number carries no colour that is not a state (v3.118.2).** On the DC Dashboard and the KPI strips a value is
   drawn in the text colour and a callout border in one grey. The one coloured number is the alarm count, which
   reads Critical + Warning from the status bar's own rules and takes `data-state` crit (red), warn (amber) or ok

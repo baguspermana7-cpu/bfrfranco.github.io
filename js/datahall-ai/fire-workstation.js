@@ -336,11 +336,16 @@
       sbSmoke: sm.smokeOk + ' OK' + (sm.smokeTotal - sm.smokeOk ? ' · ' + (sm.smokeTotal - sm.smokeOk) + ' iso' : ''), sbHeat: sm.heatOk + ' OK' + (sm.heatTotal - sm.heatOk ? ' · ' + (sm.heatTotal - sm.heatOk) + ' iso' : ''),
       sbVesda: sm.vesdaOk + ' OK' + (sm.vesdaTotal - sm.vesdaOk ? ' · ' + (sm.vesdaTotal - sm.vesdaOk) + ' iso' : ''), sbRope: sm.ropeOk + ' OK', sbDisabled: sm.disabled, sbMaint: sm.maint + ' isolated' };
     Object.keys(map).forEach(function (id) { setText(id, map[id]); });
-    var dis = $('sbDisabled'); if (dis) { dis.className = 'v ' + (sm.disabled > 0 ? 'vo' : 'vg'); }
-    var fire = $('sbFire'); if (fire) { fire.className = 'v ' + (/ALARM|DISCHARGED|LOCKOUT/.test(sm.fire) ? 'vr' : /PRE-ALARM/.test(sm.fire) ? 'vo' : 'vg'); }
-    var leak = $('sbLeak'); if (leak) { leak.className = 'v ' + (/WET/.test(sm.leak) ? 'vr' : 'vg'); }
-    var epo = $('sbEpo'); if (epo) { epo.className = 'v ' + (/ACTIVE/.test(sm.epo) ? 'vr' : 'vg'); }
-    var ia = $('sbInAlarm'); if (ia) { ia.className = 'v ' + (sm.inAlarm > 0 ? 'vr' : 'vg'); }
+    /* Amendment 13: a state is an attribute, not a colour class (.vr is the text colour since v1.20.2, so an alarm
+       was drawn like any number). Both rails take the same word and the same state. */
+    /* a confirmed fire stays critical through every later stage: ALARM, ARMED (suppression armed), DISCHARGED, LOCKOUT */
+    var fireSt = /^(ALARM|ARMED|DISCHARGED|LOCKOUT)/.test(sm.fire) ? 'crit' : sm.fire === 'NORMAL' ? 'ok' : 'warn';
+    var leakSt = /WET/.test(sm.leak) ? 'crit' : 'ok', epoSt = /ACTIVE/.test(sm.epo) ? 'crit' : 'ok';
+    var iso = function (ok, total) { return total - ok > 0 ? 'warn' : 'ok'; };
+    var st = { sbFire: fireSt, dkFire: fireSt, sbLeak: leakSt, dkLeak: leakSt, sbEpo: epoSt, dkEpo: epoSt, sbInAlarm: sm.inAlarm > 0 ? 'crit' : 'ok', sbDisabled: sm.disabled > 0 ? 'warn' : 'ok',
+      sbSmoke: iso(sm.smokeOk, sm.smokeTotal), sbHeat: iso(sm.heatOk, sm.heatTotal), sbVesda: iso(sm.vesdaOk, sm.vesdaTotal), sbRope: 'ok' };
+    setText('dkFire', map.sbFire); setText('dkLeak', map.sbLeak); setText('dkEpo', map.sbEpo);
+    Object.keys(st).forEach(function (id) { var e = $(id); if (e && e.getAttribute('data-state') !== st[id]) { e.setAttribute('data-state', st[id]); } });
   }
 
   /* ------------------------------------------------------------------ cause & effect run controls */

@@ -11,6 +11,29 @@ release sections rather than semver.
 
 ---
 
+## v3.119.1 — 2026-12-05 — DC AI dashboard rails: a fire shows as a fire on both rails; numbers carry no state colour
+
+**During a simulated suppression release the right rail still read "Normal / Armed / Clear", and the armed stage was green**
+
+### Fixed
+- `datahallAI.html` + `js/datahall-ai/fire-workstation.js` (DC Dashboard, right rail, Safety): Fire/VESDA, EPO and
+  Leak Detect were typed words. They are now written by the fire workstation with the same words as the left rail.
+- State is `data-state` (ok green, warn amber, crit red) on the fire rows of both rails. Before, an alarm on the
+  left rail got class `vr`, which has been the text colour since v1.20.2, so it was drawn like any number.
+- The fire word `ARMED Zxx` (suppression armed, after the confirmed fire) is critical on the rails and in the
+  status bar's Critical count. Before, the bar dropped the fire at that stage and the rail was green.
+- Rail values that are not a state (56 of 69: rack counts, kW, °C, a product name, the network words) and the 11
+  heading dots are drawn neutral. The Safety heading dot was red at rest.
+
+### Added
+- `tools/test-dcai-dash-rails-state.mjs`: laws RS1 to RS4 (right rail = left rail at rest; a release walked tick
+  by tick is critical at ARMED and DISCHARGED on both rails and in the bar; neutral values in dark and light; 0
+  page errors). 26 checks. Red before the fix: 13 findings. Wired in `tools/ship-gate.sh`.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-13-DASHBOARD-RAILS-STATE.md`; `standarization/DATAHALL_AI_STANDARD.md`;
+  `UIUX_AUDIT_LEDGER.md` DCAI-L26 closed, DCAI-L27.
+
 ## v3.119.0 — 2026-12-05 — Finance: a daily Top 10 of US stocks and ETFs by fair value, computed every night without a deploy
 
 **The Finance Terminal showed ratios and no value, its valuation math was used by no screen, and every data change needed a manual Cloudflare deploy.** Owner, 2026-12-05: "tambahkan logika algo ini untuk fair price, compare dengan laporan keuangan", "selalu akan kasih Top 10 setiap hari", "ETF, US stocks aja", "bolak balik ini harus di deploy Cloudflare, sempurnakan agar auto".
