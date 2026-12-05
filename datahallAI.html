@@ -782,7 +782,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261204-48ac98df" defer></script>
+</style>    <script src="js/rz-version.js?v=20261205-9d864412" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -800,12 +800,12 @@ body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:no
          byte-frozen by the ship gate and still proving its own 57 worked examples, but this
          page no longer loads it. The ?v= token IS the version pin the authority block checks
          (= DCAI_CALC.snapshot.meta.version); tools/test-dcai-engine-version-pin.mjs asserts it. -->
-    <script src="js/rz-engine-versions.js?v=20261126-86955311"></script>
-    <script src="js/dcai-model.js?v=1.9.0" data-datahall-model-authority></script>
-    <script src="js/dcai-engine.js?v=1.9.0" data-datahall-calc-authority></script>
+    <script src="js/rz-engine-versions.js?v=20261205-f377425a"></script>
+    <script src="js/dcai-model.js?v=1.10.0" data-datahall-model-authority></script>
+    <script src="js/dcai-engine.js?v=1.10.0" data-datahall-calc-authority></script>
     <!-- generated registry twin: the authority block validates the live snapshot against
          every id the registry publishes, so the allow-list is generated, never typed -->
-    <script src="js/dcai-parameters.js?v=1.9.0" data-datahall-registry></script>
+    <script src="js/dcai-parameters.js?v=1.10.0" data-datahall-registry></script>
     <script src="js/rz-evidence.js?v=20260920-3f7c72db"></script>
     <!-- v3.10.2 — the width budget, loaded BEFORE rz-svg-basis so a basis mark sits just past the
          end of its label instead of past a length*size*0.6 estimate of it. Synchronous and
@@ -892,7 +892,7 @@ body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:no
     <script src="js/datahall-ai/hall-interact.js?v=20261013-77877697" defer></script>
     <script src="js/conv/floor-plan-color.js?v=20261122-7138898a" defer></script>
     <script src="js/conv/floor-plan.js?v=20261204-39f4f2d6" defer></script>
-    <script src="js/datahall-ai/hall-iso.js?v=20261204-e66d1cff" defer></script>
+    <script src="js/datahall-ai/hall-iso.js?v=20261205-6d5be612" defer></script>
     <script src="js/datahall-ai/fire-workstation.js?v=20261116-0546e949" defer></script>
 <style id="rz-skiplink-v1">
 .skip-link{position:absolute;top:-50px;left:0;background:#1a1d23;color:#fff;padding:10px 20px;text-decoration:none;font-weight:600;font-size:.9rem;z-index:10000;border-radius:0 0 4px 0;transition:top .2s ease}
@@ -1820,7 +1820,7 @@ txRatingMVA:E.transformer_unit_mva,                   /* 2.5 */
        and the two stack checks that prove the plan closes across the width and along the length */
     fanWallGalleries:G.fan_wall_galleries, fanWallModules:G.fan_wall_modules_per_gallery, fanWallPitchM:rd(G.fan_wall_module_pitch_m,2), fanWallVelocityMs:G.fan_wall_face_velocity_ms,
     fanWallFaceM2:rd(G.fan_wall_face_m2,0), fanWallFaceAvailM2:rd(G.air_plant_face_available_m2,0),
-    cduLineDepthM:G.cdu_line_depth_m, widthStackM:rd(G.width_stack_m,1), lengthStackM:rd(G.length_stack_m,1),
+    cduLineDepthM:G.cdu_line_depth_m, rowEndAisleM:G.row_end_aisle_m, widthStackM:rd(G.width_stack_m,1), lengthStackM:rd(G.length_stack_m,1),
     /* ---- site (v3.21.9) — the campus that carries the plant: building plate, roof share, yards ---- */
     hallLevels:T.hall_levels, buildingLevels:T.building_levels, coreDepthM:T.core_depth_m, spineM:T.spine_m,
     elecHallM2:rd(T.electrical_m2_per_hall,0), elecWingM:T.electrical_wing_m, elecWingFits:T.electrical_wing_fits,
@@ -1924,7 +1924,7 @@ window.DH_BASIS={
 "upsRatingKW":"equipment.ups_frame_kw","upsRatingMW":"equipment.ups_frame_kw","upsFramesPerFeedHall":"distribution.ups_frames_per_hall_per_feed","upsFramesTotal":"equipment.ups_frames_total","upsLoadPct":"equipment.ups_loading_pct","upsLoadNormalPct":"equipment.ups_loading_normal_pct","batteryKWh":"equipment.battery_kwh",
 "unitSubsPerFeed":"equipment.unit_subs_per_feed_per_hall","unitSubNormalPct":"equipment.unit_sub_loading_normal_pct","unitSubContingencyPct":"equipment.unit_sub_loading_contingency_pct","txRatingMVA":"equipment.transformer_unit_mva","txPerFeedHall":"distribution.transformers_per_hall_per_feed","txTotal":"equipment.transformers","txLoadPct":"equipment.transformer_loading_pct","facilityKva":"equipment.facility_kva",
 "gensetKW":"equipment.generator_unit_kw","gensetMW":"equipment.generator_unit_kw","gensetFacN":"equipment.gensets_duty","gensetFacNplus1":"equipment.gensets_installed",
-"hallLengthM":"geometry.hall_length_m","crossAisleM":"geometry.cross_aisle_m","hallLevels":"site.hall_levels","buildingLevels":"site.building_levels","coreDepthM":"site.core_depth_m","spineM":"site.spine_m","elecHallM2":"site.electrical_m2_per_hall","elecWingM":"site.electrical_wing_m","plateLengthM":"site.plate_length_m","plateWidthM":"site.plate_width_m","footprintM2":"site.footprint_m2","roofUsableM2":"site.roof_usable_m2","dcRoof":"site.dry_coolers_roof","dcYard":"site.dry_coolers_yard","dcYardM2":"site.dry_cooler_yard_m2","gensetYardM2":"site.genset_yard_m2","chillerPlantM2":"site.chiller_plant_m2","mainTxYardM2":"site.main_tx_yard_m2","gisHallM2":"site.gis_hall_m2","fuelAutonomyH":"site.fuel_autonomy_h","fuelM3":"site.fuel_m3","fuelFarmM2":"site.fuel_farm_m2","plantOutsideM2":"site.plant_outside_m2","siteAreaM2":"site.site_area_m2","stpM2":"site.stp_m2","roadM":"site.road_m","setbackM":"site.setback_m","gensetYardW":"site.genset_yard_width_m","northBandM":"site.north_band_depth_m","southBandM":"site.south_band_depth_m","siteWidthM":"site.site_width_m","siteDepthM":"site.site_depth_m","roadsM2":"site.roads_m2","crossAisleM2":"geometry.cross_aisle_m2","fanWallVelocityMs":"geometry.fan_wall_face_velocity_ms","floorSpareM2":"geometry.floor_spare_m2","airPlantM2":"geometry.air_plant_m2","airFlowM3s":"geometry.air_flow_m3s_per_hall","fanWallGalleries":"geometry.fan_wall_galleries","fanWallModules":"geometry.fan_wall_modules_per_gallery","fanWallPitchM":"geometry.fan_wall_module_pitch_m","fanWallFaceM2":"geometry.fan_wall_face_m2","fanWallFaceAvailM2":"geometry.air_plant_face_available_m2","cduLineDepthM":"geometry.cdu_line_depth_m","widthStackM":"geometry.width_stack_m","lengthStackM":"geometry.length_stack_m","cduGalleryM2":"geometry.cdu_gallery_m2","rackFieldM2":"geometry.rack_field_m2","hallWidthM":"geometry.hall_width_m","hallHeightM":"geometry.hall_height_m","hallAreaM2":"geometry.hall_area_m2","hallVolM3":"geometry.hall_volume_m3","itDensityKwM2":"geometry.it_density_kw_per_m2",
+"hallLengthM":"geometry.hall_length_m","crossAisleM":"geometry.cross_aisle_m","hallLevels":"site.hall_levels","buildingLevels":"site.building_levels","coreDepthM":"site.core_depth_m","spineM":"site.spine_m","elecHallM2":"site.electrical_m2_per_hall","elecWingM":"site.electrical_wing_m","plateLengthM":"site.plate_length_m","plateWidthM":"site.plate_width_m","footprintM2":"site.footprint_m2","roofUsableM2":"site.roof_usable_m2","dcRoof":"site.dry_coolers_roof","dcYard":"site.dry_coolers_yard","dcYardM2":"site.dry_cooler_yard_m2","gensetYardM2":"site.genset_yard_m2","chillerPlantM2":"site.chiller_plant_m2","mainTxYardM2":"site.main_tx_yard_m2","gisHallM2":"site.gis_hall_m2","fuelAutonomyH":"site.fuel_autonomy_h","fuelM3":"site.fuel_m3","fuelFarmM2":"site.fuel_farm_m2","plantOutsideM2":"site.plant_outside_m2","siteAreaM2":"site.site_area_m2","stpM2":"site.stp_m2","roadM":"site.road_m","setbackM":"site.setback_m","gensetYardW":"site.genset_yard_width_m","northBandM":"site.north_band_depth_m","southBandM":"site.south_band_depth_m","siteWidthM":"site.site_width_m","siteDepthM":"site.site_depth_m","roadsM2":"site.roads_m2","crossAisleM2":"geometry.cross_aisle_m2","fanWallVelocityMs":"geometry.fan_wall_face_velocity_ms","floorSpareM2":"geometry.floor_spare_m2","airPlantM2":"geometry.air_plant_m2","airFlowM3s":"geometry.air_flow_m3s_per_hall","fanWallGalleries":"geometry.fan_wall_galleries","fanWallModules":"geometry.fan_wall_modules_per_gallery","fanWallPitchM":"geometry.fan_wall_module_pitch_m","fanWallFaceM2":"geometry.fan_wall_face_m2","fanWallFaceAvailM2":"geometry.air_plant_face_available_m2","cduLineDepthM":"geometry.cdu_line_depth_m","rowEndAisleM":"geometry.row_end_aisle_m","widthStackM":"geometry.width_stack_m","lengthStackM":"geometry.length_stack_m","cduGalleryM2":"geometry.cdu_gallery_m2","rackFieldM2":"geometry.rack_field_m2","hallWidthM":"geometry.hall_width_m","hallHeightM":"geometry.hall_height_m","hallAreaM2":"geometry.hall_area_m2","hallVolM3":"geometry.hall_volume_m3","itDensityKwM2":"geometry.it_density_kw_per_m2",
 "leavesPerHall":"network.leaves_per_hall","spinesPerHall":"network.spines_per_hall","coresPerHall":"network.cores_per_hall","switchesPerHall":"network.switches_per_hall",
 "leafRadix":"network.leaf_radix","gpuDownlinksPerHall":"network.gpu_downlinks_per_hall","leafSpineLinks":"network.leaf_spine_links_per_hall","spineCoreLinks":"network.spine_core_links_per_hall","switchesPerRackCheck":"network.switches_per_rack_check","computeTraysFacility":"compute.compute_trays_facility","switchesFacility":"power.fabric_switches_facility",
 "batteryPerHall":"equipment.battery_hall_kwh","gensetStandby":"equipment.gensets_standby",
@@ -2543,14 +2543,14 @@ function hall(h,y0,wing){
   for(var r=0;r<rows;r++){var p=Math.floor(r/2),west=r%2===0,xm=hx+p*2*pitch+(west?n('coldAisleM'):n('coldAisleM')+rackD+2*n('hotAisleM'));
     g+=R(xm,y0+gD,rackD,rowL,'rgba(148,163,184,.35)','rgba(148,163,184,.6)',.4);}
   for(var q=0;q<rows/2;q++){var hm=hx+q*2*pitch+n('coldAisleM')+rackD;g+=R(hm,y0+gD,2*n('hotAisleM'),rowL,'rgba(245,158,11,.22)');}
-  g+=R(hx+.4,y0+yC1+1,Lm-.8,1.9,'rgba(6,182,212,.18)','var(--c)',.7);
+  g+=R(hx+.4,y0+yC1+(n('rowEndAisleM')||1),Lm-.8,1.9,'rgba(6,182,212,.18)','var(--c)',.7);
   g+='</g>';
   /* labels outside the clickable group so the walker reads them as plain annotation */
   g+=tx(X(hx+Lm-1),Y(y0+(gD-1)/2)+3.5,'DATAHALL '+h+' · '+Lm+' × '+Wm+' m','var(--g)',10,'end',1,bo('hallLengthM',{also:['hallWidthM'],nomark:true}));
   /* Amendment 9: no service corridor — the row ends face the CDU line, so its label sits on the CDU band; the north
      gallery and the rows x racks labels left with the corridor (the 194 m plate has no room for them beside the hall name;
      the hall tooltip carries the rack count) */
-  var yLb=Y(y0+yC1+1+1.9*.72);
+  var yLb=Y(y0+yC1+(n('rowEndAisleM')||1)+1.9*.72);
   g+=tx(X(hx+1),yLb,'CDU LINE · '+(D.cduInstalled||'—')+' × '+((D.cduModel||'').replace(/\s*\(.*\)\s*$/,'')||'CDU'),'var(--c)',8.5,'start',0,bo('cduInstalled',{nomark:true}));
   g+=tx(X(hx+1),Y(y0+yS0+1+(gD-1)/2)+3,'FAN-WALL GALLERY · '+(n('fanWallModules')||'—')+' modules','var(--b)',8.5,'start',0,bo('fanWallModules',{nomark:true}));
   /* electrical wing — engine length; the room split inside it is page-authored */
@@ -3444,7 +3444,7 @@ hc.innerHTML=s;return;}
 
      fan-wall gallery N   airPlantDepth       the wall is the air plant; it blows into the cold aisles
      rack field           22 x 0.6 m = 13.2   20 rows, north-south, 3.1 m pitch = the full 62 m
-     CDU line             cduLineDepth 3.9    1 m aisle at the row ends (TCS headers overhead, leak rope,
+     CDU line             cduLineDepth 4.02   1.12 m aisle at the row ends (rowEndAisle, Amendment 11) (TCS headers overhead, leak rope,
                                               egress) + CHx1000 class + 1 m aisle (HTW primary, busway, trays)
      (no service corridor since Amendment 9: crossAisle 0, hall width = the width stack)
      fan-wall gallery S   airPlantDepth
@@ -3453,7 +3453,7 @@ hc.innerHTML=s;return;}
 const HY0b=194;                                             /* hall top; the header cards sit above */
 const X=m=>+(HX0+m*SC).toFixed(1), Y=m=>+(HY0b+m*SC).toFixed(1);
 const HX1=X(Lm),HY1=Y(Wm);
-/* Amendment 9: the sheet is as tall as the hall it draws (23.1 m wide hall, no service corridor) plus the dimension line */
+/* Amendment 9: the sheet is as tall as the hall it draws (23.22 m wide hall since Amendment 11, no service corridor) plus the dimension line */
 const VB_H=Math.ceil(HY1+64);const svg=$('hSvg');if(svg)svg.setAttribute('viewBox','0 0 '+VB_W+' '+VB_H);
 const gD=airPlantM2/(galN*Lm);                              /* gallery depth, derived: 3 m */
 const rowLm=perRow*rackWM;                                  /* 13.2 m */
@@ -3557,19 +3557,19 @@ lq+=L(X(.4),hS,X(Lm-.4),hS,'var(--c)',3,' stroke-dasharray="10 6"').replace('/>'
 lq+=L(X(.4),hR,X(Lm-.4),hR,'var(--o)',3,' stroke-dasharray="10 6"').replace('/>','>'+anim('0;-32',flowDur)+'</line>');
 lq+='</g>';s+=lq;
 s+=`<g class="hp-ly hp-ly-overhead"><g class="cable-click" data-rz-equipment="cable-tray:dh01" tabindex="0" role="button" data-tip="Overhead spine over the CDU line's south aisle: busway feeders (A and B) and fiber/copper trays to every row">`;
-[['var(--o)',2.98],['var(--g)',3.1],['var(--b)',3.22]].forEach(([c,yy])=>{s+=L(X(.6),Y(yC1+yy),X(Lm-.6),Y(yC1+yy),c,2,' stroke-opacity=".4"');});
+[['var(--o)',2.98],['var(--g)',3.1],['var(--b)',3.22]].forEach(([c,yy])=>{yy+=(bn('rowEndAisleM')||1)-1;s+=L(X(.6),Y(yC1+yy),X(Lm-.6),Y(yC1+yy),c,2,' stroke-opacity=".4"');});
 s+='</g></g>';
 
 /* PRD-DCAI-HALL-DEPTH Amendment 2 P1: THE placement of a unit body, shared by this Drawing and the 2D / 3D floor
    (window.__hallIsoGeo.m.place). Drawing allotments of the unit class, not engine quantities: a fan-wall module is a
    1.0 m body on the hall face of its gallery, 0.86 of the module pitch wide; a CDU is a 0.9 x 1.9 m cabinet, 1.0 m into
    the CDU line, 0.95 m apart, grouped under the containment pair it serves. */
-const HALL_PLACE={fanFill:.86,fanD:1.0,cduW:.9,cduD:1.9,cduOff:1.0,cduPitch:.95};
+const HALL_PLACE={fanFill:.86,fanD:1.0,cduW:.9,cduD:1.9,cduOff:(bn('rowEndAisleM')||1.0),cduPitch:.95};const cduSh=HALL_PLACE.cduOff-1; /* Amendment 11: the row-end aisle is an engine leaf; everything behind the CDU face moves by cduSh */
 /* ===== CDU LINE — the CDUs stand at the row ends, a pair's worth under each containment pair == */
 const cduN=(cduInst!=null&&cduInst>0)?cduInst:0;
 const base=Math.floor(cduN/pairs),extra=cduN%pairs;
 const uy0=Y(yC1+HALL_PLACE.cduOff),uh=M(HALL_PLACE.cduD),uw=M(HALL_PLACE.cduW);
-const hwS=Y(yC1+3.45),hwR=Y(yC1+3.72);                      /* HTW primary supply / return behind the CDUs */
+const hwS=Y(yC1+3.45+cduSh),hwR=Y(yC1+3.72+cduSh);                      /* HTW primary supply / return behind the CDUs */
 let n=0,cg='',cl='<g class="hp-ly hp-ly-liquid">';
 cl+=L(X(.4),hwS,X(Lm),hwS,'var(--g)',2.6,' stroke-dasharray="8 5"').replace('/>','>'+anim('0;26',flowDur)+'</line>');
 cl+=L(X(.4),hwR,X(Lm),hwR,'var(--g)',1.8,' stroke-opacity=".6" stroke-dasharray="4 4"');
@@ -15836,7 +15836,7 @@ if(faqBtn){ faqBtn.addEventListener('click',openFaqDialog); }
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
     <script src="js/rz-elec-voltage.js?v=20261122-84c5c299"></script>
     <script src="js/rz-hmi-sheet.js?v=20261201-20138fbf"></script>
-    <script src="js/datahall-ai/hmi-sheets.js?v=20261127-2e91bf69"></script>
+    <script src="js/datahall-ai/hmi-sheets.js?v=20261205-32f25fe1"></script>
     <script src="js/conv/vfx.js?v=20261123-3fd25115"></script>
     <script src="js/datahall-ai/hmi-v2.js?v=20261204-e1b827c5"></script>
     <script src="js/rz-el-iso.js?v=20261123-243f32ae"></script>

@@ -624,8 +624,8 @@
     var bands = [['fan wall A', fw], ['rack field', rowLen], ['cross aisle', cross], ['CDU gallery', cduDepth], ['fan wall B', fw]], yb = 0;
     /* Amendment 9: the cross aisle is 0 m (no service corridor) — a band with no depth draws nothing */
     bands.forEach(function (b) { if (b[1] > 0) s.areas.push({ x: X(0), y: Y(yb), w: Lm * SC, h: b[1] * SC, kind: 'zone' }); b.y = yb; yb += b[1]; });
-    // the egress route: along the cross aisle when the model has one, else along the CDU line's 1 m aisle at the row ends
-    var egY = cross > 0 ? bands[2].y + cross / 2 : bands[3].y + 0.5;
+    // the egress route: along the cross aisle when the model has one, else along the CDU line's row-end aisle (engine, 1.12 m since Amendment 11)
+    var egY = cross > 0 ? bands[2].y + cross / 2 : bands[3].y + need(snap, 'geometry.row_end_aisle_m') / 2;
     // fire zones of the hall from the inventory: Z05–Z08 rack-row quarters, Z01–Z04 CDU-line quarters
     var inv = o && o.fire, zones = inv ? inv.zones.filter(function (z) { return z.hall === 1 && z.n <= 8; }) : [];
     zones.forEach(function (z) {

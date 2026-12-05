@@ -86,3 +86,6 @@ as equipment access.
 **Status:** still ASSUMED, now with the condition named. Widening it to 1.12 m would add 0.12 m to the width stack
 (`geometry.widthM` 23.1 -> 23.22) and move every derived consumer. That is a design decision for the owner, not a
 silent fix. Not checked: NFPA 101 (life safety) and the local adoption that would govern a real site.
+
+**Closed 2026-12-05 (Amendment 11, v3.118.0):** the owner delegated the decision; the aisle is 1.12 m
+(`geometry.rowEndAisleM`), the hall 62 x 23.22 m. See AMENDMENT-11-ROW-END-AISLE-1120.md.

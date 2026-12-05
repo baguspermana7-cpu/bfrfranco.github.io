@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* PRD-DCAI-HALL-DEPTH Amendment 9 (owner 2026-11-26 "Gak perlu ada service corridor") — the hall has no service corridor.
    NC2 floor (2D and 3D, Status and Cooling, 1440 and 390): no text naming a corridor in #hIso; at 1440 in 2D the CDU line's
-       north face is <= 1.05 m (to scale) from the rack row ends, and the south gallery starts <= 1.05 m behind the CDUs
+       north face is the engine row-end aisle (1.12 m, Amendment 11; to scale) from the rack row ends, and the south gallery starts <= 1.05 m behind the CDUs
    NC3 Drawing view: no text naming a service corridor; the TCS supply / return headers are drawn inside the CDU line's
-       1 m aisle at the row ends; the hall drawn is engine width x length
+       row-end aisle (engine, 1.12 m); the hall drawn is engine width x length
    NC5 0 page errors
    Red on 5b99e45c7: "SERVICE CORRIDOR · 4.6 m" on the floor, 4.6 m between rows and CDUs, headers in the corridor. */
 import fs from 'fs';
@@ -83,11 +83,11 @@ for (const W of [1440, 390]) {
       if (!racks.length || !cdu.length || !south.length) return { err: `racks ${racks.length} cdu ${cdu.length} south ${south.length}` };
       const rowEnd = Math.max(...racks.map((b) => b.y + b.height)), cduTop = Math.min(...cdu.map((b) => b.y)), cduBot = Math.max(...cdu.map((b) => b.y + b.height));
       const sTop = Math.min(...south.map((b) => b.y));
-      return { gap: m(cduTop - rowEnd), back: m(sTop - cduBot), W: g.hall_width_m, xa: g.cross_aisle_m };
+      return { gap: m(cduTop - rowEnd), back: m(sTop - cduBot), W: g.hall_width_m, xa: g.cross_aisle_m, aisle: g.row_end_aisle_m };
     });
     if (r.err) ok('NC2', false, r.err);
     else {
-      ok('NC2', r.gap >= 0 && r.gap <= 1.05, `rack row ends to CDU face ${r.gap.toFixed(2)} m (want <= 1.05; corridor ${r.xa} m)`);
+      ok('NC2', r.aisle >= 1.118 && Math.abs(r.gap - r.aisle) <= 0.03, `rack row ends to CDU face ${r.gap.toFixed(2)} m (want the engine row-end aisle ${r.aisle} m, >= 1.118; corridor ${r.xa} m)`);
       ok('NC2', r.back >= -0.05 && r.back <= 1.05, `CDU back to south gallery ${r.back.toFixed(2)} m (want <= 1.05, hall ${r.W} m)`);
     }
     await viewTo(pg, 'drawing');

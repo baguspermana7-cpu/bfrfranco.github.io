@@ -11,6 +11,32 @@ release sections rather than semver.
 
 ---
 
+## v3.118.0 — 2026-12-05 — DC AI: the walkway along the rack row ends is 1.12 m (engine 1.10.0)
+
+**Owner, 2026-12-05: "kmu yg putuskan" (you decide) on the open question of Amendment 9: 1 m or 1.12 m. Decision: 1.12 m**
+
+### Changed
+- `js/dcai-model.js`, `js/dcai-engine.js` (engine 1.9.0 -> 1.10.0): new leaf `geometry.rowEndAisleM` = 1.12 and output
+  `geometry.row_end_aisle_m`. The walkway along the row ends takes the corridor width for an occupant load of 50 or
+  more, 44 in = 1,118 mm (IBC 2021 §1018.5 and the corridor table; the hall is 52 occupants at 300 ft² gross each).
+  It was 1 m and marked ASSUMED. `cduLineDepthM` 3.9 -> 4.02 (1.12 + 1.9 + 1.0); `widthM` 23.1 -> 23.22.
+- By derivation: hall 62 × 23.22 m = 1,439.64 m² (was 1,432.2), IT density 43.4 kW/m² (was 43.6), width stack slack 0.
+- `datahallAI.html`, `js/datahall-ai/hmi-sheets.js`: the Drawing view, the building overview and the DH-A-101 egress
+  route read the aisle from the engine. The typed 1 m offsets are gone. The CDUs, the HTW headers and the overhead
+  spine move 0.12 m south; the TCS headers and the leak rope stay inside the aisle.
+- No new visible text on the page.
+
+### Tests
+- `tools/test-dcai-engine.mjs`: law RA1 (aisle >= 1.118 m; CDU line = aisle + 2.9 m; hall width 23.22 m; area
+  1,439.64 m²). 613 checks. Red before: 4 findings.
+- `tools/test-dcai-no-corridor.mjs` NC2: the CDU north face is the engine aisle ± 0.03 m from the row ends (was
+  "<= 1.05 m"). Red before: 1.00 m.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-11-ROW-END-AISLE-1120.md` (new); Amendment 9 follow-up closed.
+  `standarization/DATAHALL_AI_STANDARD.md`; `UIUX_AUDIT_LEDGER.md` DCAI-L25.
+- Not checked: NFPA 101 and the local adoption of a real site.
+
 ## v3.117.38 — 2026-12-05 — Cockpit bar: a phone title is shown whole
 
 **On a phone four cockpit bars cut their title mid-phrase: "Fuel System — Diesel &…", "Fire Protection & Suppression…", "Water Treatment &…", "AI Data Hall Operations DH-01…"**

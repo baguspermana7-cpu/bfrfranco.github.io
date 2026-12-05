@@ -182,7 +182,7 @@
     /* the floor measures this wrapper, never #hIso itself: the renderer sets the host's width from what it measures, so
        measuring the bordered host shrank it 2 px per resize, for ever, until the hall vanished (owner, 2026-11-22) */
     wrap = doc.createElement('div'); wrap.id = 'hIsoWrap'; wrap.appendChild(host);
-    /* Amendment 9: the hall (62 x 23.1 m) is wider than the stage is tall, so the floor is width-bound; it measures the wrap
+    /* Amendment 9: the hall (62 x 23.22 m since Amendment 11) is wider than the stage is tall, so the floor is width-bound; it measures the wrap
        less the legend column, so the legend keeps its column beside the floor (FL7) */
     meas = doc.createElement('div'); meas.className = 'dh-meas'; meas.setAttribute('aria-hidden', 'true'); wrap.appendChild(meas);
     bar.parentNode.insertBefore(wrap, bar.nextSibling);   /* right under the switch: the floor is the first thing below it */

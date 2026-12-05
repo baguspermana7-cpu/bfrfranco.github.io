@@ -56,7 +56,7 @@ const S = C.snapshot;
 /* ── 0. sources and hygiene ─────────────────────────────────────────────── */
 ok(!/Math\.random/.test(ENGINE_SRC) && !/Math\.random/.test(MODEL_SRC), 'no Math.random in model or engine');
 ok(Object.isFrozen(S) && Object.isFrozen(S.design) && Object.isFrozen(M.thermal), 'snapshot and model are deep-frozen');
-ok(S.meta.version === '1.9.0' && S.meta.spec_version === M.specVersion, 'meta carries version and spec_version');
+ok(S.meta.version === '1.10.0' && S.meta.spec_version === M.specVersion, 'meta carries version and spec_version');
 ok(!/MEASURED/.test(MODEL_SRC.replace(/nothing may claim MEASURED[^\n]*/,'')), 'nothing in the model claims MEASURED');
 {
   /* every numeric leaf in the model has a `// source:` line within the 6 lines above it */
@@ -297,7 +297,12 @@ approx(S.heat.liquid_hall_kwth * M.facility.halls, S.heat.liquid_kwth, 1e-6, 'ha
   ok(Ge.cross_aisle_m === 0 && Ge.cross_aisle_m2 === 0, 'NC1 no service corridor (cross aisle 0 m, 0 m2)', Ge.cross_aisle_m + ' m');
   approx(Ge.hall_width_m, Ge.width_stack_m, 1e-9, 'NC1 hall width = width stack (galleries + row + CDU line), no empty band');
   approx(Ge.width_stack_slack_m, Ge.hall_width_m - Ge.width_stack_m, 1e-9, 'NC1 width_stack_slack_m = hall width - width stack');
-  approx(Ge.hall_area_m2, 62 * 23.1, 1e-6, 'NC1 hall area 62 x 23.1 = 1,432.2 m2');
+  approx(Ge.hall_area_m2, 62 * 23.22, 1e-6, 'NC1 hall area 62 x 23.22 = 1,439.64 m2');
+  /* RA1 (Amendment 11, owner 2026-12-05): the walkway along the row ends is the corridor width of an occupant load of 50 or
+     more, 44 in = 1,118 mm; the CDU line = that aisle + 1.9 m CDU + 1 m south access */
+  ok(Ge.row_end_aisle_m >= 1.118, 'RA1 row-end aisle >= 1.118 m (44 in corridor width)', Ge.row_end_aisle_m + ' m');
+  approx(Ge.cdu_line_depth_m, Ge.row_end_aisle_m + 2.9, 1e-9, 'RA1 CDU line depth = row-end aisle + 1.9 m CDU + 1 m south access');
+  approx(Ge.hall_width_m, 23.22, 1e-9, 'RA1 hall width 23.22 m');
   ok(Ge.length_stack_fits === true && Ge.length_stack_m <= M.geometry.lengthM + 1e-9, 'the rows close along the length', Ge.length_stack_m.toFixed(1) + ' of ' + M.geometry.lengthM + ' m');
   approx(Ge.floor_used_m2, Ge.rack_field_m2 + Ge.cross_aisle_m2 + Ge.cdu_gallery_m2 + Ge.air_plant_m2, 1e-9,
     'floor_used_m2 is the sum of its four named terms and nothing else');

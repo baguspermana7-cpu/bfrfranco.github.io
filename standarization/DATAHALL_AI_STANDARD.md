@@ -49,7 +49,7 @@ is fully rewritten and carries none of the retired vocabulary. See
 (`AI-Test-3a`, `TS-AI-1`).
 
 **LV electrical grouping (new at GB300 — a per-rack SLD will not fit a hall of this size).** Each
-1,432.2 m² hall (62 × 23.1 m since v3.114.0; 62 × 31 m before) is laid out as **20 rows × 22 racks in two banks of 10** (v3.0.0; it was
+1,439.64 m² hall (62 × 23.22 m since v3.118.0; 62 × 23.1 m from v3.114.0; 62 × 31 m before) is laid out as **20 rows × 22 racks in two banks of 10** (v3.0.0; it was
 40 rows of 880 racks until the floor budget showed that hall could not hold its own CDUs and CRAHs).
 Each row IS one **RPP group
 of 22 racks** (`geometry.racks_per_row` 22, `geometry.rack_rows` 40, `geometry.rack_banks` 2, `geometry.rows_per_bank` 20, `geometry.racks_per_group` 22,
@@ -548,16 +548,17 @@ liquid-to-liquid CDUs; Schneider GB300 NVL72 hall). From north to south, each ba
 |---|---|---|
 | fan-wall gallery N | 3 m | `geometry.airPlantDepthM`; 45 modules at `fan_wall_module_pitch_m` |
 | rack field | 13.2 m | 20 rows × 22 racks, rows north–south at 3.1 m pitch = the 62 m length |
-| CDU line | 3.9 m | `cduLineDepthM`; 1 m aisle at the row ends (TCS headers overhead, leak rope, egress), the CDUs, 1 m aisle (HTW, busway, trays) |
+| CDU line | 4.02 m | `cduLineDepthM`; 1.12 m aisle at the row ends (`rowEndAisleM`: TCS headers overhead, leak rope, egress), the CDUs, 1 m aisle (HTW, busway, trays) |
 | fan-wall gallery S | 3 m | as N |
 
-- **No service corridor (v3.114.0, Amendment 9, owner 2026-11-26).** `crossAisleM` = 0 and the hall width = the width stack, 23.1 m (`width_stack_slack_m` = 0), so the hall is 62 × 23.1 m = 1,432.2 m² (was 62 × 31 = 1,922 m² with a 4.6 m corridor and 3.3 m of empty floor). IT density rises from 32.5 to 43.6 kW/m². That a 1 m aisle at the row ends is enough for egress is ASSUMED, not checked against a code clause. Gate `tools/test-dcai-no-corridor.mjs` (NC2, NC3) and `test-dcai-engine` NC1.
+- **No service corridor (v3.114.0, Amendment 9, owner 2026-11-26).** `crossAisleM` = 0 and the hall width = the width stack, 23.1 m (`width_stack_slack_m` = 0), so the hall is 62 × 23.1 m = 1,432.2 m² (was 62 × 31 = 1,922 m² with a 4.6 m corridor and 3.3 m of empty floor). IT density rises from 32.5 to 43.6 kW/m². Gate `tools/test-dcai-no-corridor.mjs` (NC2, NC3) and `test-dcai-engine` NC1.
+- **The row-end aisle is 1.12 m (v3.118.0, Amendment 11, owner 2026-12-05).** `geometry.rowEndAisleM` = 1.12: the walkway along the row ends takes the corridor width for an occupant load of 50 or more, 44 in = 1,118 mm (IBC 2021 §1018.5 and the corridor table; this hall is 52 occupants at 300 ft² gross each). The CDU line is 4.02 m (1.12 + 1.9 + 1.0), the hall is 62 × 23.22 m = 1,439.64 m², IT density 43.4 kW/m². Every drawing reads the aisle from the engine (`geometry.row_end_aisle_m`); no drawing types it. Not checked: NFPA 101 and the local adoption of a real site. Gates: `test-dcai-engine` RA1, `test-dcai-no-corridor` NC2 (CDU face = the engine aisle ± 0.03 m).
 - **Visible at rest (v3.116.0, Amendment 10, owner 2026-11-27).** The floor opens on Thermal (a stored lens wins). Thermal prints every station's reading under its point; below 1000 px only the warmest inlet per row pair. A pair's half of the cold aisle takes its worst inlet's state (warn/alarm); at normal, and on the hot aisle, the tint is the supply/return liquid identity, never a state colour. Thermal and Cooling print FAN WALL N/S (run, SA, RA, fan %, CHW valve %) and CDU LINE (run, TCS, pump %, FWS valve %) on their bands; a phone keeps the chips. The run count is read off the drawn cells after the standbys are marked. The building overview has no minimum width (1.0× on desktop). On DH-A-101 the rack-zone tags sit in the row-end aisle and the CDU-zone tags on the CDU line's south edge. Gate `tools/test-dcai-visible-at-rest.mjs`.
 - **A warm inlet is an alarm (A8e SA2, v3.117.0).** A cold aisle station above 27 °C is an alarm record `TT-CA<pair>-<point>`,
   point `INLET`, severity high (critical above 30 °C): the same limits the Thermal lens paints. It joins the hall's
   alarm set (status strip count, Alarms & Events journal on start and clear) and carries one floor flag anchored on the
   station. A stale station raises nothing (SA3). Gate: `tools/test-dcai-station-alarms.mjs`.
-- **The plan closes.** `geometry.width_stack_fits` (23.1 of 23.1 m) and `length_stack_fits` (62 of 62 m) prove it. `fan_wall_fits` compares the face area needed at 2.5 m/s with the two long walls' face.
+- **The plan closes.** `geometry.width_stack_fits` (23.22 of 23.22 m) and `length_stack_fits` (62 of 62 m) prove it. `fan_wall_fits` compares the face area needed at 2.5 m/s with the two long walls' face.
 - **The same arrangement everywhere.** The Room Layout level plans draw both halls of a level at true scale on a 90 × 68 m plate. The plate's core, spine and electrical wing are page-authored allowances, declared as such. The electrical wing is schematic and not sized to the UPS frame count.
 - **Gate.** `tools/test-datahall-ai-hall-plan.mjs` asserts that every CDU stands in the CDU line, and that every air unit is a fan-wall module in the N or S gallery, split evenly.
 

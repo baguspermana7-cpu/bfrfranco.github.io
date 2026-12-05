@@ -413,9 +413,10 @@
       //         the total to fit. ADOPTED
       lengthM: 62,
       // source: Amendment 9 (v3.114.0) — the width stack: 2 x 3 m fan-wall galleries + 13.2 m row
-      //         + 0 m corridor + 3.9 m CDU line = 23.1 m, no empty band (was 31 m with 3.3 m empty);
-      //         the length closes the same way. ADOPTED
-      widthM: 23.1,
+      //         + 0 m corridor + 4.02 m CDU line = 23.22 m, no empty band (was 31 m with 3.3 m empty);
+      //         the length closes the same way. Amendment 11 (v3.118.0): 23.1 -> 23.22, the row-end
+      //         aisle is 1.12 m (see rowEndAisleM). ADOPTED
+      widthM: 23.22,
       // source: the room is unchanged from the four-hall basis (clear height). ADOPTED
       heightM: 5.5,
       // source: 440 racks / 22 per row. A row is one RPP group, so the electrical unit of
@@ -443,16 +444,24 @@
       coldAisleM: 1.2,
       hotAisleM: 0.7,
       // source: Amendment 9 (owner 2026-11-26 "Gak perlu ada service corridor"): NO service corridor.
-      //         The row ends face the CDU line's own north access face (1 m, inside cduLineDepthM);
-      //         that aisle is the walkway along the row ends, and the TCS headers and busway feeders
-      //         run overhead above it. Was 4.6 m (v3.21.7). That a 1 m aisle is enough for egress
-      //         is ASSUMED, not checked against a code clause.
+      //         The row ends face the CDU line's own north access face (rowEndAisleM, inside
+      //         cduLineDepthM); that aisle is the walkway along the row ends, and the TCS headers and
+      //         busway feeders run overhead above it. Was 4.6 m (v3.21.7). ADOPTED
       crossAisleM: 0,
+      // source: Amendment 11 (owner 2026-12-05 "kmu yg putuskan"): the walkway along the row ends.
+      //         IBC 2021 ch. 10: an aisle is not narrower than the corridor width (§1018.5); the
+      //         corridor table gives 44 in (1,118 mm) for an occupant load of 50 or more. This hall
+      //         is 15,400 ft2 at 300 ft2 gross per occupant (Table 1004.5, mechanical equipment) =
+      //         52 occupants. 1.12 m clears 1,118 mm. Was 1 m, ASSUMED (Amendment 9). Figures from
+      //         state and local adoptions of the model code; NFPA 101 and the local adoption of a
+      //         real site are not checked. ADOPTED
+      rowEndAisleM: 1.12,
       // source: the CDU line south of the service corridor: CoolIT CHx1000 class 1.9 m deep with
-      //         1 m of access on each face = 3.9 m (the same unit as cduServiceM2). ADOPTED
-      cduLineDepthM: 3.9,
+      //         the 1.12 m row-end aisle on its north face and 1 m of access on its south face
+      //         = 4.02 m (was 3.9 m with 1 m on each face, before Amendment 11). ADOPTED
+      cduLineDepthM: 4.02,
       // source: CoolIT CHx1000 class, about 0.9 x 1.9 m on plan, plus 1 m of access at each end
-      //         = 0.9 x 3.9. Rounded to 4 m2 of serviced floor per unit. ADOPTED
+      //         = 0.9 x 3.9 (0.9 x 4.02 = 3.6 since Amendment 11). Rounded to 4 m2 of serviced floor per unit. ADOPTED
       cduServiceM2: 4,
       // source: v3.21.7 — the air plant is CHW FAN WALLS in two galleries, one along each long
       //         wall (north and south), discharging into the cold aisles and drawing the contained
