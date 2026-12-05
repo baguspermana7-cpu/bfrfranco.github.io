@@ -91,7 +91,14 @@ ok('SA2', r.stState === 'warn', `planted 28.4: station state ${r.stState}, want 
 ok('SA2', r.flags.length === 1 && r.flags[0].sev === 'warn' && r.flags[0].btn, `planted 28.4: ${r.flags.length} flag(s) naming ${TAG} ${JSON.stringify(r.flags)}, want 1 warn button`);
 ok('SA2', r.al.length === 1 && r.al[0].point === 'INLET' && r.al[0].severity === 'high' && /28\.4/.test(r.al[0].message), `planted 28.4: alarm records ${JSON.stringify(r.al)}`);
 if (r.flags.length === 1) {
-  await pg.evaluate((tag) => { const f = [...document.querySelectorAll('#hIso .dh-flag')].find((x) => x.textContent.includes(tag)); f.click(); }, TAG);
+  /* the floor redraws on the simulation tick: the flag read above can be replaced before this runs, so look again
+     until it is there (under load the click met no flag and the gate crashed instead of failing) */
+  let clicked = false;
+  for (let i = 0; i < 20 && !clicked; i++) {
+    clicked = await pg.evaluate((tag) => { const f = [...document.querySelectorAll('#hIso .dh-flag')].find((x) => x.textContent.includes(tag)); if (f) f.click(); return !!f; }, TAG);
+    if (!clicked) await wait(150);
+  }
+  ok('SA3', clicked, `the ${TAG} flag was not on the floor to click within 3 s`);
   await wait(1500);
   const L = await pg.evaluate(() => ({ tab: ((p) => (p && p.getClientRects().length > 0 && getComputedStyle(p).display !== 'none' ? 'alarms' : 'not shown'))(document.getElementById('p-alarms')),
     point: document.getElementById('alarmPoint').value, rows: [...document.querySelectorAll('#alarmResultsBody tr')].map((tr) => tr.textContent) }));
