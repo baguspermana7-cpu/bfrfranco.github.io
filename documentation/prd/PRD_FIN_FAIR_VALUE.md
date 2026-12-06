@@ -647,4 +647,6 @@ peer set exists; GARCH and Beneish M are not built; `fin-fairvalue.js` is its ow
 
 **v3.119.0:** the Today page (§8.3) is live as `Apps/finance-terminal/today.html`, first tab of the terminal, gate `tools/test-fin-today.mjs`; rank 1.1.0 leaves out a company whose latest year is a net loss.
 
-**Not done yet:** the rest of §8 (five destinations, stock and ETF pages, screener columns), the record view, the method page, TTM statements.
+**v3.120.0:** the ticker page (§8.4: summary, models with reasons, price spread, risk, statements), the ETF page (§8.5: look-through, largest holdings), the valued universe (search, sort, filter) and the method page (§8.7, printed from the engine data) are live; Today opens any stored list. Gate `tools/test-fin-value.mjs`.
+
+**Not done yet:** the record view with per-list returns, peer multiples, other ETF issuers, TTM statements.

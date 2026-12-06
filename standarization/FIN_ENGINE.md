@@ -261,3 +261,10 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   the stored list, never a recomputed one. Four states on the list: loading, data, kept copy with its date (the last
   good file is kept in `localStorage ft_today_snapshot_v1`), failed with one sentence and Retry. Suite tokens only.
   The terminal links to it as its first tab.
+- **Ticker page, universe, method** (`value.html?sym=`, `value.html`, `method.html`; gate `tools/test-fin-value.mjs`): every
+  number is read from `data/fin/latest.json` (`all`, `allEtfs`; an ETF row carries its 25 largest holdings in `top`) or
+  recomputed by `FINFairValue.models.distribution` from the stored price and σ; statements from `data/fin/st/<SYM>.json`,
+  one file per ticker, rewritten by the nightly job only when the statements change. A missing file is one sentence,
+  never an error. The method page prints `FINFairValue.data` (fit weights, score ends, eligibility), never a copy.
+  Today links each ticker to its page and opens any stored list from `data/fin/index.json`; a stored list is shown
+  as stored, even when a later rank version would list other names.

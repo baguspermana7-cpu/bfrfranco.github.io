@@ -32,6 +32,9 @@ const UA = { 'User-Agent': 'Mozilla/5.0', Accept: '*/*' };
 
 const HOLDINGS = (etf) => `https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-${etf.toLowerCase()}.xlsx`;
 const ETFS = ['SPY', 'DIA', 'MDY', 'XLK', 'XLF', 'XLV', 'XLE', 'XLI', 'XLY', 'XLP', 'XLU', 'XLB', 'XLRE', 'XLC', 'SPYG', 'SPYV', 'SPYD', 'SDY'];
+// Statement lines kept per ticker for the stock page (data/fin/st/<SYM>.json)
+const ST_KEEP = ['TotalRevenue', 'GrossProfit', 'EBIT', 'NetIncome', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'CashDividendsPaid', 'StockholdersEquity', 'TotalDebt',
+  'CashAndCashEquivalents', 'TotalAssets', 'OrdinarySharesNumber'];
 const ITEMS = ['TotalRevenue', 'EBIT', 'EBITDA', 'NetIncome', 'FreeCashFlow', 'OperatingCashFlow', 'CapitalExpenditure', 'StockholdersEquity', 'TotalDebt', 'LongTermDebt',
   'CashAndCashEquivalents', 'TotalAssets', 'TotalLiabilitiesNetMinorityInterest', 'CurrentAssets', 'CurrentLiabilities', 'CashDividendsPaid', 'OrdinarySharesNumber',
   'InterestExpense', 'TaxProvision', 'PretaxIncome', 'GrossProfit', 'TotalDeposits', 'NetInterestIncome'];
@@ -152,11 +155,12 @@ async function main() {
 
   const fails = [];
   const data = await pool(universe, 6, async (h) => ({ h, candles: await chart(h.sym), st: await statements(h.sym) }));
-  const rows = [], fair = {}, priceBy = {};
+  const rows = [], fair = {}, priceBy = {}, stmts = {};
   data.forEach((d, i) => {
     const h = universe[i];
     if (!d || d.error) { fails.push({ sym: h.sym, why: (d && d.error) || 'no data' }); return; }
     const closes = d.candles.map((c) => c.c), price = closes[closes.length - 1], st = FV.models.statements.normalise(d.st), L = st.latest;
+    stmts[h.sym] = { sym: h.sym, currency: 'USD', source: 'Yahoo fundamentals-timeseries, annual', annual: Object.fromEntries(ST_KEEP.filter((k) => d.st.annual[k]).map((k) => [k, d.st.annual[k]])) };
     priceBy[h.sym] = Object.fromEntries(d.candles.map((c) => [c.d, c.c]));
     const sigma = FV.models.vol.hist(closes, 252), beta = FV.models.vol.beta(closes, spyCloses);
     const ageMonths = st.asOf ? (Date.parse(date) - Date.parse(st.asOf)) / (30.44 * 86400000) : 99;
@@ -195,7 +199,8 @@ async function main() {
     etfRows.push({ sym: e, name: SECTOR[e] ? SECTOR[e] + ' sector fund' : e, kind: 'etf', screening: screen.score, price, statementDate: d.hold.asOf,
       fair: lt.status === 'valued' ? { vp: lt.vp, vpLow: lt.vpLow, vpHigh: lt.vpHigh, gapSigma: sigma > 0 ? Math.log(lt.vp) / sigma : null, dispersion: 1 - lt.coverage, impliedGap: lt.impliedGap, coverage: lt.coverage,
         confidence: lt.coverage, class: 'equity ETF', label: null } : { status: lt.status, coverage: lt.coverage },
-      detail: { holdings: d.hold.list.length, coverage: round(lt.coverage, 3), shareFarAbove: round(lt.shareFarAbove, 3), sigma: round(sigma, 4) } });
+      detail: { holdings: d.hold.list.length, coverage: round(lt.coverage, 3), shareFarAbove: round(lt.shareFarAbove, 3), sigma: round(sigma, 4),
+        top: d.hold.list.slice().sort((a, b) => b.weight - a.weight).slice(0, 25).map((h) => ({ sym: h.sym, name: h.name, weight: round(h.weight, 3) })) } });
   });
 
   /* rank against the last stored list */
@@ -237,6 +242,13 @@ async function main() {
   // latest.json shows the STORED lists of the day, so a second run cannot show a list that differs from the record
   latest.stocks = JSON.parse(readFileSync(resolve(dir, `${date}-stocks.json`), 'utf8')); latest.etfs = JSON.parse(readFileSync(resolve(dir, `${date}-etfs.json`), 'utf8'));
   writeFileSync(resolve(OUT, 'latest.json'), JSON.stringify(latest) + '\n');
+  const stDir = resolve(OUT, 'st'); mkdirSync(stDir, { recursive: true }); let stWrote = 0;
+  for (const [sym, obj] of Object.entries(stmts)) {
+    const f = resolve(stDir, sym.replace(/[^A-Z0-9.\-]/g, '') + '.json'), txt = JSON.stringify(obj) + '\n';
+    if (existsSync(f) && readFileSync(f, 'utf8') === txt) continue;   // unchanged statements: no new file version
+    writeFileSync(f, txt); stWrote++;
+  }
+  log(`statements files: ${stWrote} written, ${Object.keys(stmts).length - stWrote} unchanged`);
   writeFileSync(resolve(OUT, 'index.json'), JSON.stringify({ latest: date, dates: [...new Set(readdirSync(dir).map((n) => n.slice(0, 10)))].sort() }) + '\n');
   log(`wrote ${OUT}/latest.json and top10/${date}-*.json in ${latest.runSeconds} s`);
 }

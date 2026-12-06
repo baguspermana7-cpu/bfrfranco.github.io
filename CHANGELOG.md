@@ -11,6 +11,19 @@ release sections rather than semver.
 
 ---
 
+## v3.120.0 — 2026-12-06 — Finance: a page for every valued ticker, the whole universe, and the method
+
+**The Top 10 showed one line per name and nothing behind it.** Owner, 2026-12-05: "sempurnakan", "Ubah uiux"; plan PRD-FIN-FAIR-VALUE §8.4–§8.7.
+
+- **Ticker page** (`Apps/finance-terminal/value.html?sym=AAPL`): price against the fair range in one sentence, the growth the price needs against the last 3 years, rank or the reason it is not ranked; one row per model with its low, base and high on a shared axis, the ones that do not fit with their reason (a bank: "a bank is not valued on free cash flow"); volatility, beta, cost of equity, distance to default, F-score; the price spread at 3, 6 and 12 months from the engine; four years of statements in $ bn.
+- **ETF page** (`value.html?sym=XLK`): look-through value and how much of the weight it covers, the 25 largest holdings with weight, price and value, each linked to its own page.
+- **Universe** (`value.html`): all 503 stocks and 18 ETFs with search, sort and a placement filter.
+- **Method** (`method.html`): the models, discount rate, score parts and eligibility printed from the engine's own data, plus what the method does not do.
+- **Today** links every ticker to its page and opens any stored list by date.
+- **Nightly job:** stores the largest holdings per ETF and one statements file per ticker (`data/fin/st/`), rewritten only when the statements change.
+- Educational analysis, not investment advice.
+- Gate `tools/test-fin-value.mjs` (92 checks in a browser, 390/1440, both themes), red first: the pages did not exist. Wired in `tools/ship-gate.sh`.
+
 ## v3.119.1 — 2026-12-05 — DC AI dashboard rails: a fire shows as a fire on both rails; numbers carry no state colour
 
 **During a simulated suppression release the right rail still read "Normal / Armed / Clear", and the armed stage was green**

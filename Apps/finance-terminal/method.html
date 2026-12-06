@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-rz-suite>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Method · Fair value · Finance Terminal</title>
+<link rel="icon" type="image/png" href="../../assets/Favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
+<link rel="stylesheet" href="fv.css?v=20261206-68934e38">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<script src="../../fin-fairvalue.js?v=20261206-29ce6782"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Method</h1>
+    <span class="meta" id="meta">How the fair range and the daily score are made</span>
+    <span class="links"><a href="today.html">Today</a><a href="value.html">Universe</a><a href="index.html">Finance Terminal</a></span>
+  </div>
+  <div class="stack">
+    <section class="panel method" aria-labelledby="h-range">
+      <header><h2 id="h-range">The fair range</h2></header>
+      <p style="margin-top:12px">Each company is valued from its last annual statements by up to five models. Each model gives a low, base and high case by moving its two most uncertain inputs one step each way. The fair range is the weighted median of the fitting models; it is never one number.</p>
+      <ul>
+        <li><b>Discounted cash flow, 3 stages:</b> free cash flow grows at the explicit rate for <span data-d="years.stage1"></span> years, fades for <span data-d="years.fade"></span> years, then grows at the terminal rate (<span data-d="tg"></span>), never closer than <span data-d="tg.minSpread"></span> to the discount rate.</li>
+        <li><b>Residual income:</b> book value plus the profit above the cost of equity; return on equity fades to the cost of equity over <span data-d="years.residualIncome"></span> years.</li>
+        <li><b>Dividend discount, 2 stages:</b> only for a company that pays a dividend.</li>
+        <li><b>Earnings power value:</b> the operating profit after tax, held flat, capitalised at the cost of capital.</li>
+        <li><b>Peer multiples:</b> switched off until a peer set is stored.</li>
+      </ul>
+      <p>The statement class decides which models fit and how much each one weighs. A model that does not fit is listed on the ticker's page with its reason.</p>
+      <div class="scroll"><table class="t" id="fit"><thead><tr><th>Statement class</th><th class="num">DCF</th><th class="num">Residual income</th><th class="num">Dividends</th><th class="num">Earnings power</th><th class="num">Multiples</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="panel method" aria-labelledby="h-cost">
+      <header><h2 id="h-cost">Discount rate and risk</h2></header>
+      <p style="margin-top:12px">Cost of equity = 10-year Treasury yield + beta × equity risk premium (<span data-d="erp"></span>, Damodaran, US). Beta is the 1-year beta against SPY, Blume-adjusted (<span data-d="beta.blumeOwn"></span> own + <span data-d="beta.blumeMarket"></span>), held between <span data-d="beta.min"></span> and <span data-d="beta.max"></span>.</p>
+      <p>Implied growth runs the DCF backwards: the growth rate that makes the base value equal the price. The gap in σ is ln(base / price) divided by the 1-year volatility of the price. Distance to default is Merton's, with the debt due in a year taken as short-term debt plus <span data-d="credit.longTermDebtShare"></span> of long-term debt.</p>
+    </section>
+
+    <section class="panel method" aria-labelledby="h-score">
+      <header><h2 id="h-score">The daily score (rank <span data-d="rankVersion"></span>)</h2></header>
+      <p style="margin-top:12px">Score = <span data-d="wScreening"></span> × the terminal's screening score + <span data-d="wIntrinsic"></span> × the intrinsic score. The intrinsic score has four parts of <span data-d="part"></span> points, each scaled linearly between two ends:</p>
+      <div class="scroll"><table class="t" id="parts"><thead><tr><th>Part</th><th>What it measures</th><th class="num">0 points at</th><th class="num">Full points at</th></tr></thead><tbody></tbody></table></div>
+      <p style="margin-top:10px">At most <span data-d="sectorCap"></span> names per sector. A name already on yesterday's list stays while it ranks <span data-d="keepRank"></span> or better.</p>
+    </section>
+
+    <section class="panel method" aria-labelledby="h-elig">
+      <header><h2 id="h-elig">Who is ranked</h2></header>
+      <ul class="facts" id="elig"></ul>
+    </section>
+
+    <section class="panel method" aria-labelledby="h-limits">
+      <header><h2 id="h-limits">What this does not do</h2></header>
+      <ul style="margin-top:12px">
+        <li>It does not forecast prices. The 12-month spread on a ticker's page is a lognormal model with no drift; it understates crash risk.</li>
+        <li>It uses annual statements only; a quarter that changed the picture shows up in the next annual report.</li>
+        <li>The record against SPY is measured on the stored lists from the first stored day forward, never backtested.</li>
+      </ul>
+    </section>
+  </div>
+  <p class="disc" id="disc"></p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var FV = window.FINFairValue, D = FV && FV.data, $ = function (id) { return document.getElementById(id); };
+  if (!D) { $('meta').textContent = 'The valuation engine did not load.'; return; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pc(v) { return (v * 100).toFixed(v * 100 % 1 ? 2 : 0) + ' %'; }
+  var CLS = { steady: 'Steady earner', cyclical: 'Cyclical', bank: 'Bank', insurer_fin: 'Insurer or financial firm', capital_heavy: 'Capital-heavy', loss_making: 'Loss-making' };
+  var S = D.dailyScore, E = D.eligibility;
+  var V = {
+    'years.stage1': String(D.years.stage1), 'years.fade': String(D.years.fade), 'years.residualIncome': String(D.years.residualIncome),
+    'tg': pc(D.terminalGrowth.low) + ' to ' + pc(D.terminalGrowth.high) + ', base ' + pc(D.terminalGrowth.base), 'tg.minSpread': pc(D.terminalGrowth.minSpread),
+    'erp': pc(D.erp.US), 'beta.blumeOwn': String(D.beta.blumeOwn), 'beta.blumeMarket': String(D.beta.blumeMarket), 'beta.min': String(D.beta.min), 'beta.max': String(D.beta.max),
+    'credit.longTermDebtShare': pc(D.credit.longTermDebtShare), 'rankVersion': S.rankVersion, 'wScreening': String(S.wScreening), 'wIntrinsic': String(S.wIntrinsic),
+    'part': String(S.part), 'sectorCap': String(S.sectorCap), 'keepRank': String(S.keepRank)
+  };
+  [].forEach.call(document.querySelectorAll('[data-d]'), function (s) { s.textContent = V[s.getAttribute('data-d')]; });
+  var tb = $('fit').tBodies[0];
+  Object.keys(D.fairValueFit).forEach(function (c) {
+    var w = D.fairValueFit[c], tr = el('tr'); tr.setAttribute('data-class', c); tr.appendChild(el('td', null, CLS[c] || c));
+    ['dcf', 'ri', 'ddm', 'epv', 'multiples'].forEach(function (k) { tr.appendChild(el('td', 'num' + (w[k] > 0 ? '' : ' off'), w[k] > 0 ? w[k].toFixed(2) : 'off')); });
+    tb.appendChild(tr);
+  });
+  var pb = $('parts').tBodies[0];
+  [['Value', 'base fair value ÷ price', S.value[0].toFixed(2) + ' ×', S.value[1].toFixed(2) + ' ×'],
+   ['Expectations', 'growth the price needs − growth in the statements', (S.expectations[0] >= 0 ? '+' : '') + (S.expectations[0] * 100).toFixed(0) + ' pt', (S.expectations[1] * 100).toFixed(0) + ' pt'],
+   ['Significance', 'gap between base and price, in σ of the price', S.significance[0] + ' σ', '+' + S.significance[1] + ' σ'],
+   ['Agreement', 'spread of the model bases ÷ the base', (S.agreement[0] * 100).toFixed(0) + ' %', (S.agreement[1] * 100).toFixed(0) + ' %']].forEach(function (r) {
+    var tr = el('tr'); tr.appendChild(el('td', null, r[0])); tr.appendChild(el('td', null, r[1])); tr.appendChild(el('td', 'num', r[2])); tr.appendChild(el('td', 'num', r[3])); pb.appendChild(tr);
+  });
+  var ul = $('elig'), f = function (k, v) { var li = el('li'); li.appendChild(el('span', null, k)); li.appendChild(el('span', null, v)); ul.appendChild(li); };
+  f('Latest annual statements', 'not older than ' + E.statementMonths + ' months');
+  f('Statement history', 'at least ' + E.fiscalYears + ' fiscal years');
+  f('Price history', 'at least ' + E.priceDays + ' trading days');
+  f('Market value', 'at least $' + (E.mcap / 1e9).toFixed(0) + ' bn');
+  f('Daily traded value', 'at least $' + (E.dollarVol / 1e6).toFixed(0) + ' m');
+  f('Models that fit', 'at least ' + E.fittedModels);
+  f('Model disagreement', 'spread of the bases not above ' + (E.maxDispersion * 100).toFixed(0) + ' % of the base');
+  f('Value against price', 'not above ' + E.maxVp + ' × (a share-count mismatch, not a value)');
+  f('Latest fiscal year', 'not a net loss');
+  f('Piotroski F-score (not banks)', 'at least ' + E.piotroskiF + ' of 9');
+  f('Distance to default', 'at least ' + D.credit.minDistance + ' σ');
+  f('ETF', 'at least ' + (D.etf.minCoverage * 100).toFixed(0) + ' % of the weight valued');
+  $('disc').textContent = FV.DISCLAIMER;
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    if (e.data && e.data.type === 'theme-sync' && (e.data.theme === 'light' || e.data.theme === 'dark')) document.documentElement.setAttribute('data-theme', e.data.theme);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-rz-suite>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Fair value · Finance Terminal</title>
+<link rel="icon" type="image/png" href="../../assets/Favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
+<link rel="stylesheet" href="fv.css?v=20261206-68934e38">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<script src="../../fin-fairvalue.js?v=20261206-29ce6782"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="title">Fair value</h1>
+    <span class="meta" id="meta" aria-live="polite">Loading the stored values…</span>
+    <span class="links"><a href="today.html">Today</a><a href="value.html">Universe</a><a href="method.html">Method</a><a href="index.html">Finance Terminal</a></span>
+  </div>
+  <div class="banner" id="banner" role="status" hidden></div>
+  <div class="stack" id="main">
+    <section class="panel" id="summary" aria-labelledby="h-sum"><header><h2 id="h-sum">Summary</h2></header><div class="skel"></div></section>
+  </div>
+  <p class="disc" id="disc"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SRC = '../../data/fin/latest.json', $ = function (id) { return document.getElementById(id); }, FV = window.FINFairValue;
+  var MODEL = { dcf: 'Discounted cash flow, 3 stages', ri: 'Residual income', ddm: 'Dividend discount', epv: 'Earnings power value', multiples: 'Peer multiples' };
+  var CLS = { steady: 'steady earner', cyclical: 'cyclical', bank: 'bank', insurer_fin: 'financial firm', capital_heavy: 'capital-heavy', loss_making: 'loss-making', 'equity ETF': 'equity ETF' };
+  var Z = [['p05', -1.6448536269514722, '5 %'], ['p16', -0.9944578832097497, '16 %'], ['p50', 0, 'median'], ['p84', 0.9944578832097497, '84 %'], ['p95', 1.6448536269514722, '95 %']];
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function n(v, d) { return isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—'; }
+  function pc(v, d) { return isNum(v) ? (v * 100).toFixed(d == null ? 1 : d) + ' %' : '—'; }
+  function sig(v) { return isNum(v) ? (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' σ' : '—'; }
+  function day(iso) { var d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function panel(id, title) { var s = el('section', 'panel'); s.id = id; var h = el('header'), h2 = el('h2', null, title); h2.id = 'h-' + id; h.appendChild(h2); s.appendChild(h); s.setAttribute('aria-labelledby', h2.id); return s; }
+  function fact(host, k, v) { var li = el('li'); li.appendChild(el('span', null, k)); li.appendChild(el('span', null, v)); host.appendChild(li); }
+  function cell(k, v, word) { var d = el('div'); d.appendChild(el('span', 'k', k)); d.appendChild(el('span', word ? 'v w' : 'v', v)); return d; }
+  function link(sym) { var a = el('a', null, sym); a.href = 'value.html?sym=' + encodeURIComponent(sym); return a; }
+
+  /* one bar on a shared axis [a, b]: band low..high, tick at base, dot at the price */
+  function bar(a, b, lo, base, hi, px, label) {
+    var pos = function (v) { return Math.max(0, Math.min(100, (v - a) / (b - a) * 100)); }, r = el('div', 'rb');
+    r.setAttribute('role', 'img'); r.setAttribute('aria-label', label);
+    r.appendChild(el('i', 'axis'));
+    if (isNum(lo) && isNum(hi)) { var band = el('i', 'band'); band.style.left = pos(lo) + '%'; band.style.width = Math.max(1, pos(hi) - pos(lo)) + '%'; r.appendChild(band); }
+    if (isNum(base)) { var t = el('i', 'base'); t.style.left = pos(base) + '%'; r.appendChild(t); }
+    if (isNum(px)) { var p = el('i', 'px'); p.style.left = pos(px) + '%'; r.appendChild(p); }
+    return r;
+  }
+
+  function summaryStock(d, r) {
+    var s = $('summary'); s.textContent = ''; var h = el('header'); h.appendChild(el('h2', null, 'Summary')); s.appendChild(h);
+    var lead = el('div', 'lead'), ranked = (d.stocks.ranked || []).filter(function (x) { return x.sym === r.sym; })[0], nr = (d.stocks.notRanked || []).filter(function (x) { return x.sym === r.sym; })[0];
+    var p1 = el('p'); p1.appendChild(el('strong', null, 'Price is ' + (r.label || 'not placed'))); p1.appendChild(document.createTextNode(' · fair range ' + n(r.low, 2) + ' to ' + n(r.high, 2) + ', base ' + n(r.base, 2) + ' · price ' + n(r.price, 2) + ' (' + sig(r.gapSigma) + ')'));
+    lead.appendChild(p1);
+    if (isNum(r.impliedGrowth)) lead.appendChild(el('p', null, 'The price needs free cash flow to grow ' + (r.impliedGrowth * 100).toFixed(1) + ' % a year for 5 years. The last 3 years: ' + (isNum(r.actualGrowth) ? (r.actualGrowth * 100).toFixed(1) + ' %' : 'not available') + '.'));
+    else if (r.words) lead.appendChild(el('p', null, 'What the price implies: ' + r.words + ' (return on equity; free cash flow does not apply to this class).'));
+    lead.appendChild(el('p', 'muted', ranked ? 'Score ' + n(ranked.score, 1) + ', rank ' + ranked.rank + ' of ' + d.stocks.eligible + ' eligible on ' + day(d.date) + '.' : 'Not ranked on ' + day(d.date) + (nr ? ': ' + nr.why + '.' : '.')));
+    s.appendChild(lead);
+    var g = el('div', 'sumgrid');
+    g.appendChild(cell('Price, close of ' + day(d.date), n(r.price, 2)));
+    g.appendChild(cell('Fair range (low to high)', n(r.low, 2) + ' – ' + n(r.high, 2)));
+    g.appendChild(cell('Base', n(r.base, 2) + '  (' + n(r.vp, 2) + ' × price)'));
+    g.appendChild(cell('Uncertainty', r.uncertainty || '—', true));
+    g.appendChild(cell('Class', CLS[r['class']] || r['class'] || '—', true));
+    g.appendChild(cell('Sector', r.sector || '—', true));
+    g.appendChild(cell('Screening score', n(r.screening, 0)));
+    g.appendChild(cell('Statements to', r.statementDate || '—'));
+    s.appendChild(g);
+  }
+
+  function modelsPanel(r) {
+    var s = panel('models', 'Valuation by model'), sigma = r.sigma, lo12 = isNum(sigma) ? FV.models.distribution.quantile(r.price, sigma, 1, -0.9944578832097497) : null, hi12 = isNum(sigma) ? FV.models.distribution.quantile(r.price, sigma, 1, 0.9944578832097497) : null;
+    var vals = [r.price, r.low, r.high, lo12, hi12]; r.models.forEach(function (m) { if (m.fit) vals.push(m.low, m.high); });
+    vals = vals.filter(isNum); var a = Math.min.apply(null, vals) * 0.94, b = Math.max.apply(null, vals) * 1.04;
+    s.appendChild((function () { var l = el('div', 'legend'); l.setAttribute('aria-hidden', 'true'); l.innerHTML = '<span><i class="k1"></i>model low to high</span><span><i class="k2"></i>base</span><span><i class="k3"></i>price</span>'; return l; })());
+    var wrap = el('div', 'scroll'), t = el('table', 't'), th = el('thead'), tr = el('tr');
+    ['Model', 'Weight', 'Low', 'Base', 'High', 'Range'].forEach(function (x, i) { var c = el('th', i > 0 && i < 5 ? 'num' : null, x); if (i === 5) c.style.minWidth = '180px'; tr.appendChild(c); });
+    th.appendChild(tr); t.appendChild(th); var tb = el('tbody');
+    var add = function (label, w, lo, base, hi, attrs, note) {
+      var row = el('tr', 'mrow'); Object.keys(attrs || {}).forEach(function (k) { row.setAttribute(k, attrs[k]); });
+      row.appendChild(el('td', null, label)); row.appendChild(el('td', 'num', w));
+      if (note) { var c = el('td', 'off', note); c.colSpan = 4; row.appendChild(c); }
+      else { row.appendChild(el('td', 'num', n(lo, 2))); row.appendChild(el('td', 'num', n(base, 2))); row.appendChild(el('td', 'num', n(hi, 2))); var bc = el('td'); bc.appendChild(bar(a, b, lo, base, hi, r.price, label + ' ' + n(lo, 2) + ' to ' + n(hi, 2) + ', base ' + n(base, 2) + ', price ' + n(r.price, 2))); row.appendChild(bc); }
+      tb.appendChild(row);
+    };
+    r.models.forEach(function (m) { add(MODEL[m.id] || m.id, m.fit ? (m.w * 100).toFixed(0) + ' %' : '—', m.low, m.base, m.high, { 'data-model': m.id, 'data-fit': String(m.fit) }, m.fit ? null : m.reason); });
+    add('Fair range (weighted median)', '100 %', r.low, r.base, r.high, { 'data-row': 'range' });
+    if (isNum(lo12)) add('Price in 12 months, ±1 σ', '—', lo12, r.price, hi12, { 'data-row': 'sigma' });
+    t.appendChild(tb); wrap.appendChild(t); s.appendChild(wrap);
+    s.appendChild(el('p', 'note', 'Each model gives a low, base and high case from its stated assumptions (see Method). A model that does not fit these statements is listed with the reason, never dropped. The last row is the spread of the price itself, from its 1-year volatility, for scale.'));
+    return s;
+  }
+
+  function pr(p) { return p < 0.005 ? 'under 1 %' : p > 0.995 ? 'over 99 %' : (p * 100).toFixed(0) + ' %'; }
+  function riskPanel(r, isEtf) {
+    var s = panel('risk', 'Price and risk'), ul = el('ul', 'facts');
+    fact(ul, 'Volatility, 1 year', pc(r.sigma));
+    if (!isEtf) {
+      fact(ul, 'Beta against SPY (Blume-adjusted)', n(r.beta, 2));
+      fact(ul, 'Cost of equity', pc(r.ke, 2));
+      fact(ul, 'Distance to default (Merton)', isNum(r.dd) ? n(r.dd, 1) + ' σ' : (r['class'] === 'bank' || r['class'] === 'insurer_fin') ? 'not applicable: ' + (CLS[r['class']]) : 'not computed: no debt in the statements');
+      fact(ul, 'Piotroski F-score', isNum(r.f) ? r.f + ' of 9' : 'not computed');
+    }
+    s.appendChild(ul);
+    if (isNum(r.sigma) && isNum(r.price)) {
+      var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr');
+      hr.appendChild(el('th', null, 'Horizon')); Z.forEach(function (z) { hr.appendChild(el('th', 'num', z[2])); });
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody'); t.id = 'quant';
+      [[3, '3 months'], [6, '6 months'], [12, '12 months']].forEach(function (h) {
+        var tr = el('tr'); tr.appendChild(el('td', null, h[1]));
+        Z.forEach(function (z) { var c = el('td', 'num', n(FV.models.distribution.quantile(r.price, r.sigma, h[0] / 12, z[1]), 2)); c.setAttribute('data-q', h[0] + ':' + z[0]); tr.appendChild(c); });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); s.appendChild(wrap);
+      if (!isEtf && isNum(r.low)) {
+        var p = el('p', 'note'); p.id = 'probLow';
+        p.textContent = 'Model probability of ending below the range\'s low (' + n(r.low, 2) + ') in 12 months: ' + pr(FV.models.distribution.probBelow(r.price, r.sigma, 1, r.low)) + '; above its high (' + n(r.high, 2) + '): ' + pr(1 - FV.models.distribution.probBelow(r.price, r.sigma, 1, r.high)) + '.';
+        s.appendChild(p);
+      }
+      s.appendChild(el('p', 'note', 'Lognormal price with the 1-year volatility and no drift. It understates crash risk; it says how wide the outcomes are, not where the price goes.'));
+    }
+    return s;
+  }
+
+  var LINES = [['TotalRevenue', 'Revenue'], ['GrossProfit', 'Gross profit'], ['EBIT', 'Operating profit (EBIT)'], ['NetIncome', 'Net income'], ['OperatingCashFlow', 'Operating cash flow'],
+    ['CapitalExpenditure', 'Capital expenditure'], ['FreeCashFlow', 'Free cash flow'], ['CashDividendsPaid', 'Dividends paid'], ['StockholdersEquity', 'Shareholders\' equity'],
+    ['TotalDebt', 'Total debt'], ['CashAndCashEquivalents', 'Cash'], ['TotalAssets', 'Total assets'], ['OrdinarySharesNumber', 'Shares outstanding (bn)']];
+  function statementsPanel(sym) {
+    var s = panel('statements', 'Statements, $ bn'), body = el('div'); body.appendChild(el('div', 'skel')); s.appendChild(body);
+    fetch('../../data/fin/st/' + encodeURIComponent(sym) + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (st) {
+      body.textContent = '';
+      var A = st.annual || {}, years = (A.TotalRevenue || []).map(function (p) { return p.asOf; });
+      if (!years.length) throw new Error('no years');
+      var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr'); hr.appendChild(el('th', null, 'Fiscal year to'));
+      years.forEach(function (y) { var c = el('th', 'num', y.slice(0, 7)); c.setAttribute('data-year', y.slice(0, 4)); hr.appendChild(c); });
+      hr.appendChild(el('th', 'num hide-sm', 'Change a year'));
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
+      LINES.forEach(function (L) {
+        var ser = A[L[0]]; if (!ser || !ser.length) return;
+        var by = {}; ser.forEach(function (p) { by[p.asOf] = p.v; });
+        var tr = el('tr'); tr.setAttribute('data-line', L[0]); tr.appendChild(el('td', null, L[1]));
+        years.forEach(function (y) { tr.appendChild(el('td', 'num', isNum(by[y]) ? (by[y] / 1e9).toFixed(1) : '—')); });
+        var f = ser[0].v, l = ser[ser.length - 1].v, k = ser.length - 1;
+        tr.appendChild(el('td', 'num hide-sm', (f > 0 && l > 0 && k > 0) ? ((Math.pow(l / f, 1 / k) - 1) * 100).toFixed(1) + ' %' : '—'));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
+      body.appendChild(el('p', 'note', 'Annual statements as filed, source: ' + (st.source || 'Yahoo') + '. Capital expenditure and dividends are cash paid out (negative).'));
+    }).catch(function () { body.textContent = ''; body.appendChild(el('p', 'note', 'The statements file is not available for this ticker. The valuation above was computed by the nightly run from the same statements.')); });
+    return s;
+  }
+
+  function showStock(d, r) {
+    $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';
+    $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements to ' + (r.statementDate || '—');
+    summaryStock(d, r);
+    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(statementsPanel(r.sym));
+  }
+
+  function showEtf(d, r) {
+    $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';
+    $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · holdings file ' + (r.statementDate || '—');
+    var s = $('summary'); s.textContent = ''; var h = el('header'); h.appendChild(el('h2', null, 'Summary')); s.appendChild(h);
+    var lead = el('div', 'lead'), ranked = (d.etfs.ranked || []).filter(function (x) { return x.sym === r.sym; })[0], nr = (d.etfs.notRanked || []).filter(function (x) { return x.sym === r.sym; })[0];
+    lead.appendChild(el('p', null, isNum(r.vp) ? 'The holdings are worth ' + r.vp.toFixed(2) + ' × their prices on the weighted base of their fair ranges (' + Math.round(r.coverage * 100) + ' % of the fund\'s weight valued; the rest counted at 1.00).' : 'Not valued: ' + (r.label || 'not enough coverage') + '.'));
+    if (isNum(r.shareFarAbove)) lead.appendChild(el('p', null, Math.round(r.shareFarAbove * 100) + ' % of the valued weight sits in names priced far above their trend.'));
+    lead.appendChild(el('p', 'muted', ranked ? 'Score ' + n(ranked.score, 1) + ', rank ' + ranked.rank + ' of ' + d.etfs.eligible + ' eligible ETFs on ' + day(d.date) + '.' : 'Not ranked' + (nr ? ': ' + nr.why : '') + '.'));
+    s.appendChild(lead);
+    var g = el('div', 'sumgrid');
+    g.appendChild(cell('Price, close of ' + day(d.date), n(r.price, 2)));
+    g.appendChild(cell('Look-through value', isNum(r.vp) ? r.vp.toFixed(2) + ' × price' : '—'));
+    g.appendChild(cell('Holdings valued (by weight)', isNum(r.coverage) ? Math.round(r.coverage * 100) + ' %' : '—'));
+    g.appendChild(cell('Holdings in the file', String(r.holdings || '—')));
+    s.appendChild(g);
+    var hp = panel('holdings', 'Largest holdings'), by = {}; d.all.forEach(function (x) { by[x.sym] = x; });
+    var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr');
+    [['Holding'], ['Weight', 'num'], ['Price', 'num'], ['Fair value × price', 'num'], ['Price is', 'hide-sm']].forEach(function (c) { hr.appendChild(el('th', c[1] || null, c[0])); });
+    var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
+    (r.top || []).forEach(function (x) {
+      var v = by[x.sym], tr = el('tr'); tr.setAttribute('data-holding', x.sym);
+      var c = el('td'); c.appendChild(v ? link(x.sym) : el('span', null, x.sym)); c.appendChild(el('span', 'name', x.name || '')); tr.appendChild(c);
+      tr.appendChild(el('td', 'num', n(x.weight, 2) + ' %')); tr.appendChild(el('td', 'num', v ? n(v.price, 2) : '—'));
+      tr.appendChild(el('td', 'num', v && isNum(v.vp) ? v.vp.toFixed(2) : 'not valued')); tr.appendChild(el('td', 'hide-sm', v ? (v.label || '—') : '—'));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t); hp.appendChild(wrap);
+    hp.appendChild(el('p', 'note', 'Weights from the issuer\'s daily holdings file. A holding valued above 4 × its price is treated as not valued (its share count does not match the listed share).'));
+    var m = $('main'); m.appendChild(hp); m.appendChild(riskPanel(r, true));
+  }
+
+  function showUniverse(d) {
+    $('title').textContent = 'Valued universe'; document.title = 'Valued universe · Finance Terminal';
+    $('meta').textContent = d.all.length + ' stocks and ' + d.allEtfs.length + ' ETFs · close of ' + day(d.date);
+    var s = $('summary'); s.textContent = ''; s.id = 'universe';
+    var h = el('header'); h.appendChild(el('h2', null, 'Every valued ticker')); s.appendChild(h);
+    var tools = el('div', 'tools'), q = el('input'); q.id = 'q'; q.type = 'search'; q.placeholder = 'Ticker or name'; q.setAttribute('aria-label', 'Search ticker or name'); tools.appendChild(q);
+    var fl = el('select'); fl.id = 'flabel'; fl.setAttribute('aria-label', 'Price against the fair range');
+    [['', 'Any placement'], ['below range', 'Below range'], ['inside range', 'Inside range'], ['near the range edge', 'Near the range edge'], ['above range', 'Above range']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; fl.appendChild(op); });
+    var fk = el('select'); fk.id = 'fkind'; fk.setAttribute('aria-label', 'Kind');
+    [['', 'Stocks and ETFs'], ['stock', 'Stocks'], ['etf', 'ETFs']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; fk.appendChild(op); });
+    tools.appendChild(fl); tools.appendChild(fk); var cnt = el('span', 'count'); cnt.setAttribute('aria-live', 'polite'); tools.appendChild(cnt); s.appendChild(tools);
+    var rank = {}; (d.stocks.ranked || []).forEach(function (x) { rank[x.sym] = x.rank; }); (d.etfs.ranked || []).forEach(function (x) { rank[x.sym] = x.rank; });
+    var rows = d.all.map(function (r) { return { r: r, kind: 'stock' }; }).concat(d.allEtfs.map(function (r) { return { r: r, kind: 'etf' }; }));
+    var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr');
+    var COLS = [['sym', 'Ticker'], ['sector', 'Sector', 'hide-sm'], ['price', 'Price', 'num'], ['vp', 'Fair value × price', 'num'], ['gap', 'Gap', 'num'], ['impl', 'Implied − actual growth', 'num hide-sm'], ['label', 'Price is', 'hide-sm'], ['rank', 'Rank today', 'num']];
+    COLS.forEach(function (c) { var x = el('th', c[2] || null, c[1]); x.setAttribute('data-sort', c[0]); x.setAttribute('tabindex', '0'); x.setAttribute('role', 'columnheader'); hr.appendChild(x); });
+    var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
+    rows.forEach(function (o) {
+      var r = o.r, tr = el('tr'); tr.setAttribute('data-sym', r.sym); o.tr = tr;
+      var gapImpl = (isNum(r.impliedGrowth) && isNum(r.actualGrowth)) ? r.impliedGrowth - r.actualGrowth : (o.kind === 'etf' ? r.impliedGap : null);
+      o.key = { sym: r.sym, sector: (r.sector || (o.kind === 'etf' ? 'ETF' : '')), price: r.price, vp: r.vp, gap: r.gapSigma, impl: gapImpl, label: r.label || '', rank: rank[r.sym] };
+      o.text = (r.sym + ' ' + (r.name || '')).toLowerCase();
+      var c = el('td'); c.appendChild(link(r.sym)); c.appendChild(el('span', 'name', r.name || '')); tr.appendChild(c);
+      tr.appendChild(el('td', 'hide-sm', o.key.sector)); tr.appendChild(el('td', 'num', n(r.price, 2)));
+      tr.appendChild(el('td', 'num', isNum(r.vp) ? r.vp.toFixed(2) : '—')); tr.appendChild(el('td', 'num', sig(r.gapSigma)));
+      tr.appendChild(el('td', 'num hide-sm', isNum(gapImpl) ? (gapImpl >= 0 ? '+' : '−') + Math.abs(gapImpl * 100).toFixed(1) + ' pt' : '—'));
+      tr.appendChild(el('td', 'hide-sm', r.label || '—')); tr.appendChild(el('td', 'num', rank[r.sym] ? String(rank[r.sym]) : '—'));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t); s.appendChild(wrap);
+    s.appendChild(el('p', 'note', '"Rank today" is the position among the eligible names of the same kind; a dash means the name did not pass the eligibility rules. Open a ticker for its models and statements.'));
+    var sortKey = null, dir = 1;
+    function apply() {
+      var qs = q.value.trim().toLowerCase(), lab = fl.value, kind = fk.value, shown = 0;
+      rows.forEach(function (o) { var vis = (!qs || o.text.indexOf(qs) >= 0) && (!lab || o.r.label === lab) && (!kind || o.kind === kind); o.tr.hidden = !vis; if (vis) shown++; });
+      cnt.textContent = shown + ' of ' + rows.length;
+    }
+    function sortBy(k) {
+      dir = sortKey === k ? -dir : 1; sortKey = k;
+      [].forEach.call(hr.children, function (x) { x.removeAttribute('aria-sort'); if (x.getAttribute('data-sort') === k) x.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending'); });
+      rows.sort(function (a, b) {
+        var x = a.key[k], y = b.key[k], nx = x == null || x === '' || (typeof x === 'number' && !isFinite(x)), ny = y == null || y === '' || (typeof y === 'number' && !isFinite(y));
+        if (nx && ny) return a.key.sym < b.key.sym ? -1 : 1; if (nx) return 1; if (ny) return -1;   // empty values always last
+        return (x < y ? -1 : x > y ? 1 : 0) * dir || (a.key.sym < b.key.sym ? -1 : 1);
+      });
+      rows.forEach(function (o) { tb.appendChild(o.tr); });
+    }
+    hr.addEventListener('click', function (e) { var x = e.target.closest('th[data-sort]'); if (x) sortBy(x.getAttribute('data-sort')); });
+    hr.addEventListener('keydown', function (e) { var x = e.target.closest('th[data-sort]'); if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(x.getAttribute('data-sort')); } });
+    q.addEventListener('input', apply); fl.addEventListener('change', apply); fk.addEventListener('change', apply);
+    apply();
+  }
+
+  function showUnknown(sym) {
+    var s = $('summary'); s.textContent = ''; var h = el('header'); h.appendChild(el('h2', null, 'Summary')); s.appendChild(h);
+    var p = el('p', 'lead'); p.appendChild(document.createTextNode(sym + ' is not in today\'s valued universe (S&P 500 constituents and ' + 'the listed equity ETFs). ')); var a = el('a', null, 'Open the universe'); a.href = 'value.html'; p.appendChild(a); s.appendChild(p);
+    $('title').textContent = sym; $('meta').textContent = 'Not valued';
+  }
+
+  function start(d) {
+    var sym = (new URLSearchParams(location.search).get('sym') || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '').slice(0, 8);
+    $('disc').textContent = d.disclaimer + ' Sources: ' + d.source + '.';
+    if (!sym) return showUniverse(d);
+    var r = d.all.filter(function (x) { return x.sym === sym; })[0]; if (r) return showStock(d, r);
+    var e = d.allEtfs.filter(function (x) { return x.sym === sym; })[0]; if (e) return showEtf(d, e);
+    showUnknown(sym);
+  }
+  function fail(msg) {
+    $('meta').textContent = 'No values to show';
+    var b = $('banner'); b.hidden = false; b.textContent = msg + ' '; var rb = el('button', 'btn', 'Retry'); rb.type = 'button'; rb.onclick = function () { location.reload(); }; b.appendChild(rb);
+    $('summary').textContent = '';
+  }
+  var ctl = ('AbortController' in window) ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+  fetch(SRC + '?d=' + new Date().toISOString().slice(0, 13), ctl ? { signal: ctl.signal } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { clearTimeout(timer); if (!d || !d.all) throw new Error('unexpected file'); start(d); })
+    .catch(function (e) { clearTimeout(timer); fail('The stored values could not be loaded (' + (e && e.name === 'AbortError' ? 'no answer in 8 s' : (e && e.message) || 'network error') + ').'); });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    if (e.data && e.data.type === 'theme-sync' && (e.data.theme === 'light' || e.data.theme === 'dark')) document.documentElement.setAttribute('data-theme', e.data.theme);
+  });
+})();
+</script>
+</body>
+</html>
