@@ -65,6 +65,13 @@ export const TAB_SETS = Object.freeze({
               reveal: { click: '#p-hall .dh-proj [data-view="drawing"]', expect: '#hSvg' } },
             { tab: 'rack', selector: '#hmiRackSvg', label: 'rack architecture' },
             { tab: 'cool', selector: '#hmiCoolSvg', label: 'cooling P&ID' },
+            /* v3.120.2 (PRD-DCAI-HALL-DEPTH A14) — the Cooling tab shows four sheets and only the P&ID above was
+               named, so "PRESSURISATION" ran into "DEGASSER" on DH-M-101 with every gate green. Room Layout's
+               DH-A-101 was unnamed too. tools/test-dcai-drawing-coverage.mjs fails on any visible drawing missing here. */
+            { tab: 'cool', selector: '#hmiCoolOverSvg', label: 'cooling overview DH-M-101' },
+            { tab: 'cool', selector: '#hmiCoolPlantSvg', label: 'cooling plant' },
+            { tab: 'cool', selector: '#hmiCoolRowsSvg', label: 'cooling CDU line' },
+            { tab: 'over', selector: '#hmiFloorPlanSvg', label: 'hall floor plan DH-A-101' },
             { tab: 'elec', sub: 'overview', selector: '#hmiElecOvSvg', label: 'electrical overview' },
             { tab: 'elec', sub: 'dh01', selector: '#hmiElecDH1Svg', label: 'DH-01 SLD' },
             { tab: 'elec', sub: 'dh02', selector: '#hmiElecDH2Svg', label: 'DH-02 SLD' },

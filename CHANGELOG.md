@@ -11,6 +11,34 @@ release sections rather than semver.
 
 ---
 
+## v3.120.2 — 2026-12-06 — DC AI: labels stay apart; every drawing on a tab is measured
+
+**On the cooling overview two pairs of labels read as one word, and the collision gate never measured that sheet**
+
+### Fixed
+- `js/datahall-ai/hmi-sheets.js` (Cooling & Piping, DH-M-101): the degassers DG-FWS and DG-TCS sat 60 px from the
+  pressurisation units, so "PRESSURISATION" ran into "DEGASSER" twice. They move to x 570 and x 900, each still on its
+  own loop line.
+- `datahallAI.html` (left rail): a long value touched its label ("GenSet171 × 4 MW", "Chillers36 run") and
+  "CDUs / hall" broke over two lines. A rail row now keeps 6 px between label and value, the label stays on one line
+  and a long value wraps right-aligned in its own box. No text changed.
+- `js/datahall-ai/hmi-sheets.js` (Room Layout, DH-A-101): the support rooms Z09 to Z12 stood in two 9 m deep columns;
+  the longer one was 38.9 m against a 23.22 m hall and ran 180 px past the foot of the sheet, so Z11 and Z12 were cut
+  off. The room depth now grows until the column fits the hall depth (rooms stay to scale by area).
+
+### Changed
+- `tools/lib/cockpit-tabs.mjs`: the drawing register names the three Cooling sheets that were not measured
+  (DH-M-101 overview, plant, CDU line) and Room Layout's DH-A-101. `test-conv-geometry` and the legibility audit now
+  measure them.
+- New `tools/test-dcai-drawing-coverage.mjs`: LA2 every visible drawing with 10 or more labels on every tab is in
+  the register; LA1 0 label collisions on them; RL rail label and value at least 6 px apart, label on one line.
+  29 checks. Red before the fix: 7 (4 unnamed drawings, 1 sheet with 2 collisions, 3 rail rows at 1440 and 1280 px).
+  With DH-A-101 in the register, `test-conv-geometry` G2 was red: 3 boxes outside the sheet, 24 rows.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
+  is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
+
 ## v3.120.1 — 2026-12-06 — Finance Today: a stored list made by an older rank says so
 
 **Found on the live check of v3.120.0.** The list of 4 Dec 2026 was stored under rank 1.0.0, before the

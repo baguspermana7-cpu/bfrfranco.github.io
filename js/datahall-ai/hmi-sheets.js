@@ -615,7 +615,13 @@
     var cdus = need(snap, 'equipment.cdu_installed_per_hall'), crahs = need(snap, 'equipment.crah_installed_per_hall');
     /* Amendment 10 (VR6): the sheet is as wide as the hall plus the L2 support strip beside it (the strip ran past the
        sheet's right edge: 2 x (9 m x SC + 6) + 10 wide, 112 to the right of the hall) */
-    var SC = 17.5, M = 40, W = Math.round(Lm * SC + 2 * M + 112 + 2 * (9 * SC + 6) + 10), H = Math.round(Wm * SC + 2 * M + 90);
+    /* Amendment 14: the support rooms stand in two columns, to scale by area. At a fixed 9 m depth a column of DH-01
+       was 38.9 m long against a 23.22 m hall and ran 180 px past the sheet's foot. The room depth now grows until the
+       longer column fits the hall depth (never under 9 m), so the strip stays inside the sheet. */
+    var inv0 = o && o.fire, colA = [0, 0];
+    (inv0 ? inv0.zones.filter(function (z) { return z.hall === 1 && z.n >= 9; }) : []).forEach(function (z, i) { colA[i % 2] += z.areaM2; });
+    var RW = Math.max(9, Math.ceil(Math.max(colA[0], colA[1]) / Wm * 2) / 2);
+    var SC = 17.5, M = 40, W = Math.round(Lm * SC + 2 * M + 112 + 2 * (RW * SC + 6) + 10), H = Math.round(Wm * SC + 2 * M + 90);
     var s = Sheet({ id: 'dh-a-101', no: 'DH-A-101', title: 'DH-01 ROOM LAYOUT', size: [W, H], svgId: 'floorSvg', sheet: '1/3', basis: 'engine hall geometry' });
     var X = function (m) { return M + m * SC; }, Y = function (m) { return M + 50 + m * SC; };
     // hall shell (walls 0.3 m), fan-wall galleries along both long walls, rack field, cross aisle, CDU gallery
@@ -667,11 +673,11 @@
     // ancillary rooms beside the hall (fire zones Z09–Z12), drawn as a strip to the right, to scale by area
     var rooms = inv ? inv.zones.filter(function (z) { return z.hall === 1 && z.n >= 9; }) : [], ry = [0, 0];
     rooms.forEach(function (z, i) {
-      var col = i % 2, rw = 9, rh = z.areaM2 / rw;   // two columns of 9 m deep rooms, to scale by area
+      var col = i % 2, rw = RW, rh = z.areaM2 / rw;   // two columns of RW m deep rooms, to scale by area
       s.n({ id: 'room-' + z.id.toLowerCase(), tag: 'Z' + pad(z.n), box: [rw * SC - 4, rh * SC - 4], x: X(Lm) + 120 + col * (rw * SC + 6) + rw * SC / 2, y: Y(ry[col] + rh / 2), cls: 'fire-zone', eqId: z.id, tagAt: 'none', boxSym: 'room', text: 'Z' + pad(z.n) + ' · ' + z.name, textRole: 'tag', textAt: 'top', label: z.name + ', ' + z.areaM2 + ' m² — zone ' + z.id.slice(-3) + (z.epo ? ', zoned EPO' : '') });
       ry[col] += rh;
     });
-    s.areas.push({ x: X(Lm) + 112, y: Y(0) - 20, w: 2 * (9 * SC + 6) + 10, h: Math.max(ry[0], ry[1]) * SC + 25, label: 'L2 SUPPORT', kind: 'box' });
+    s.areas.push({ x: X(Lm) + 112, y: Y(0) - 20, w: 2 * (RW * SC + 6) + 10, h: Math.max(ry[0], ry[1]) * SC + 25, label: 'L2 SUPPORT', kind: 'box' });
     // scale bar and north arrow
     s.e([X(0), H - 22], [X(10), H - 22], 'signal', { w: 'main', line: '10 m' });
     s.notes.push({ x: X(Lm) + 8, y: Y(0) - 10, text: 'N ↑', role: 'tag' });
@@ -842,9 +848,9 @@
     var acc = function (id, tag, name, sym, x, y, med, to) { var n = s.n({ id: id, tag: tag, name: name, sym: sym, x: x, y: y, size: 26, tagAt: 'below', label: name.toLowerCase() + ' — ' + tag }); s.e(n, to, med, { w: 'branch' }); return n; };
     var jF = s.j('ov-jf', 470, yL, false), jT = s.j('ov-jt', 780, 110, false);
     acc('ov-pu-fws', 'PU-FWS', 'PRESSURISATION', 'tankExpansion', 470, 250, 'htw', jF);
-    acc('ov-dg-fws', 'DG-FWS', 'DEGASSER', 'airVent', 530, 250, 'htw', [530, yL]);
+    acc('ov-dg-fws', 'DG-FWS', 'DEGASSER', 'airVent', 570, 250, 'htw', [570, yL]); /* A14: 60 px apart ran PRESSURISATION into DEGASSER */
     acc('ov-pu-tcs', 'PU-TCS', 'PRESSURISATION', 'tankExpansion', 780, 40, 'tcs_r', jT);
-    acc('ov-dg-tcs', 'DG-TCS', 'DEGASSER', 'airVent', 840, 40, 'tcs_r', [840, 110]);
+    acc('ov-dg-tcs', 'DG-TCS', 'DEGASSER', 'airVent', 900, 40, 'tcs_r', [900, 110]);
     // air path: chillers -> CHW -> fan walls -> air to the hall
     var ch = s.n({ id: 'ov-ch', tag: 'CH-01 … CH-' + pad(E('chillers_installed')), name: 'CHILLERS', rating: E('chillers_running_design') + ' run / ' + E('chillers_installed'), sym: 'chillerWater', x: 380, y: yA, size: 56, cls: 'chiller', eqId: '1', tagAt: 'below', label: 'Chiller plant (sheet DH-M-102)' });
     var fw = s.n({ id: 'ov-fw', tag: 'FW-01 … FW-' + pad(E('crah_installed_per_hall')), name: 'FAN WALL CRAH', rating: E('crah_duty_per_hall') + ' duty / ' + E('crah_installed_per_hall') + ' per hall', sym: 'crah', x: 760, y: yA, size: 56, cls: 'crah', eqId: '1', tagAt: 'below', label: 'Fan-wall CRAH galleries along both long walls (sheet DH-M-105)' });

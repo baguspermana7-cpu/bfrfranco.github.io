@@ -457,6 +457,10 @@ compares across the hall.
   closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
   script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
   move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
+* **A drawing on a tab is in the register (v3.120.2).** Every SVG drawing a DC AI tab shows with 10 or more labels
+  is named in `tools/lib/cockpit-tabs.mjs`, so the collision, clip and legibility gates measure it; a drawing missing
+  there is unmeasured, and unmeasured reads as clean. Rail rows keep 6 px between label and value. Gate:
+  `tools/test-dcai-drawing-coverage.mjs`.
 * **A state is an attribute and is bound (v3.119.1).** On the dashboard rails a status word is written by its
   source (the fire workstation) and carries `data-state` ok, warn or crit; only `[data-state]` is coloured. No
   status word is typed in the markup, and no colour class marks a state. Fire is critical at ALARM, ARMED,
