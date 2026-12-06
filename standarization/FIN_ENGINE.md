@@ -267,4 +267,5 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   one file per ticker, rewritten by the nightly job only when the statements change. A missing file is one sentence,
   never an error. The method page prints `FINFairValue.data` (fit weights, score ends, eligibility), never a copy.
   Today links each ticker to its page and opens any stored list from `data/fin/index.json`; a stored list is shown
-  as stored, even when a later rank version would list other names.
+  as stored, even when a later rank version would list other names; it then says which rank made it and which rank the
+  method is now (law T7, v3.120.1).

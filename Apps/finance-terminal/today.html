@@ -111,6 +111,8 @@
     var nr = list.notRanked || [], by = {};
     nr.forEach(function (x) { var k = x.why.replace(/^no fair value: .*/, 'no model fits the statements'); by[k] = (by[k] || 0) + 1; });
     foot.appendChild(el('div', null, list.eligible + ' of ' + list.universeSize + ' eligible' + (list.left && list.left.length ? ' · left the list: ' + list.left.join(', ') : '') + ' · not ranked: ' + nr.length));
+    /* a stored list is never rewritten: when the method changed after it was stored, say so */
+    if (list.rankVersion && d.rankVersion && list.rankVersion !== d.rankVersion) foot.appendChild(el('div', 'rank-note', 'This list was made with rank ' + list.rankVersion + ' and is kept as stored. The method now is rank ' + d.rankVersion + '; the next close gets a rank ' + d.rankVersion + ' list.'));
     if (nr.length) {
       var det = el('details'); det.appendChild(el('summary', null, 'Why ' + nr.length + ' are not ranked')); var ul = el('ul');
       Object.keys(by).sort(function (p, q) { return by[q] - by[p]; }).forEach(function (k) { ul.appendChild(el('li', null, by[k] + ' · ' + k)); });

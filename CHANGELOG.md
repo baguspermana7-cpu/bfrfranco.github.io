@@ -11,6 +11,20 @@ release sections rather than semver.
 
 ---
 
+## v3.120.1 — 2026-12-06 — Finance Today: a stored list made by an older rank says so
+
+**Found on the live check of v3.120.0.** The list of 4 Dec 2026 was stored under rank 1.0.0, before the
+net-loss rule of rank 1.1.0, so it ranks KHC (latest fiscal year a net loss) while the Method page says such a
+name is not ranked. A stored list is never rewritten (it is the record), so the page now says it: under the list,
+"This list was made with rank 1.0.0 and is kept as stored. The method now is rank 1.1.0; the next close gets a
+rank 1.1.0 list." Shown only when the list's rank differs from the run's (`latest.rankVersion`); also on a list
+picked from an earlier day.
+
+- `Apps/finance-terminal/today.html`: the rank note in the list foot.
+- `tools/test-fin-today.mjs` law T7: an older-rank list names both ranks (planted 1.0.0 list under a 1.1.0 run),
+  a current-rank list shows nothing. Red on v3.120.0 (1 of 57), green 57.
+- Educational analysis only, not investment advice.
+
 ## v3.120.0 — 2026-12-06 — Finance: a page for every valued ticker, the whole universe, and the method
 
 **The Top 10 showed one line per name and nothing behind it.** Owner, 2026-12-05: "sempurnakan", "Ubah uiux"; plan PRD-FIN-FAIR-VALUE §8.4–§8.7.

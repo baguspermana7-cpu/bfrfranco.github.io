@@ -10,6 +10,7 @@
  *      the kept list with its date and a banner; an old date = the age banner; Retry loads the list
  *   T5 390 and 1440, dark and light: no sideways scroll, 0 page errors, text >= 11 px, no advice word on the page
  *   T6 the disclaimer and the source line are on the page; a list of fewer than 250 says "too few to conclude"
+ *   T7 a list made by an older rank than the run's (latest.rankVersion) names both versions; a list of the current rank says nothing
  * Run inside a browser lane: node tools/test-fin-today.mjs   (RZ_FIN_TODAY_SHOTS=<dir> writes screenshots)
  */
 import fs from 'node:fs';
@@ -75,6 +76,8 @@ for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
   ok('T5', !/\b(buy|sell|pick|recommend\w*|target price)\b/i.test(s.text), `${tag}: advice word on the page`);
   ok('T6', s.text.includes(DATA.disclaimer) && /Sources:/.test(s.text) && /too few to conclude/.test(s.text), `${tag}: disclaimer, sources and the "too few" line`);
   ok('T4', s.skel === 0 && s.banner === '', `${tag}: no skeleton and no banner on a fresh list (${s.skel}, "${s.banner}")`);
+  { const lv = DATA.stocks.rankVersion, rv = DATA.rankVersion, note = /made with rank/.test(s.text);
+    ok('T7', lv && rv && (lv !== rv ? note && s.text.includes('rank ' + lv) && s.text.includes('rank ' + rv) : !note), `${tag}: list rank ${lv}, run rank ${rv}, note shown ${note}`); }
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `today-${width}-${theme}-stocks.png`), fullPage: true });
   await page.click('#b-etfs'); s = await read(page);
   ok('T2', s.rows.length === DATA.etfs.rows.length && s.rows.every((r, i) => r.sym === DATA.etfs.rows[i].sym) && s.pressed.join() === 'false,true', `${tag}: ETF list shown (${s.rows.length} rows, pressed ${s.pressed})`);
@@ -99,6 +102,11 @@ for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
 
   ({ page, errors } = await open({ width: 1440, theme: 'light', body: { ...DATA, date: '2026-01-05' } })); s = await read(page);
   ok('T4', /days old/.test(s.banner), `an old list says its age ("${s.banner}")`); await page.close();
+
+  ({ page, errors } = await open({ width: 390, theme: 'dark', body: { ...DATA, rankVersion: '1.1.0', stocks: { ...DATA.stocks, rankVersion: '1.0.0' } } })); s = await read(page);
+  ok('T7', /made with rank 1\.0\.0/.test(s.text) && /rank 1\.1\.0/.test(s.text) && s.scrollW <= s.innerW, `an older-rank list names both ranks (${(s.text.match(/[^\n]*made with rank[^\n]*/) || ['none'])[0]})`);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'today-390-dark-oldrank.png'), fullPage: true });
+  await page.close();
 }
 
 await browser.close(); server.close();
