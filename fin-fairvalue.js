@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -39,7 +39,8 @@
     uncertainty: { dispersion: [0.3, 0.6, 1.0], sigma: [0.2, 0.35, 0.5] },
     credit: { longTermDebtShare: 0.5, minDistance: 2 },
     etf: { minCoverage: 0.6, farAboveGap: 0.10 },
-    dailyScore: { rankVersion: '1.1.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
+    peers: { min: 5, max: { pe: 100, pb: 30, evEbit: 60 } },
+    dailyScore: { rankVersion: '1.2.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
     eligibility: { statementMonths: 15, fiscalYears: 3, priceDays: 250, mcap: 2e9, dollarVol: 1e7, confidence: 0.4, fittedModels: 2,
       beneishM: -1.78, piotroskiF: 4, etfAum: 5e8, maxVp: 4, maxDispersion: 1.0 },
@@ -57,6 +58,7 @@
       uncertainty: { source: 'ASSUMED design default bands; the idea of an uncertainty-scaled range follows the Morningstar uncertainty rating', asOf: '2026-12-05' },
       credit: { source: 'Default point = short-term debt + half of long-term debt (KMV convention); minimum distance ASSUMED', asOf: '2026-12-05' },
       etf: { source: 'Look-through by holdings weight, uncovered holdings at 1.00 (Morningstar ETF fair value method); floors ASSUMED', asOf: '2026-12-05' },
+      peers: { source: 'Peer set = the other names of the same sector fund in the same run; at least 5 peers per multiple; caps on P/E 100, P/B 30, EV/EBIT 60 are an ASSUMED outlier trim; quartiles by linear interpolation between ranks', asOf: '2026-12-07' },
       dailyScore: { source: 'ASSUMED design default: half the existing screening score, half the intrinsic parts; frozen per rankVersion', asOf: '2026-12-05' },
       eligibility: { source: 'ASSUMED design default floors; Beneish (1999) threshold -1.78', asOf: '2026-12-05' }
     }
@@ -247,6 +249,32 @@
     var wacc = E ? (E * ke + D * kd * (1 - tax)) / (E + D) : ke;
     return { ke: ke, kd: kd, tax: tax, wacc: wacc };
   }
+  // Peer multiples: for each ticker, the quartiles of each multiple over the other names of its sector with a positive
+  // metric (P/E on EPS, P/B on book value per share, EV/EBIT on EBIT). A multiple with fewer than DATA.peers.min
+  // peers is left out; a ticker with no sector has no peer set.
+  function quart(v) {
+    var s = v.slice().sort(function (a, b) { return a - b; }), q = function (p) { var i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+    return { q1: q(0.25), med: q(0.5), q3: q(0.75), n: s.length };
+  }
+  // rows: [{sym, sector, price, eps, bvps, ebit, shares, debt, cash}] of one run; returns {sym: {sector, multiples} | null}
+  function peerMultiples(rows) {
+    var P = DATA.peers, bySector = {}, out = {};
+    rows.forEach(function (r) {
+      if (!r.sector || !(r.price > 0)) return;
+      var m = {};
+      if (r.eps > 0) m.pe = r.price / r.eps;
+      if (r.bvps > 0) m.pb = r.price / r.bvps;
+      if (r.ebit > 0 && r.shares > 0) m.evEbit = (r.price * r.shares + (r.debt || 0) - (r.cash || 0)) / r.ebit;
+      Object.keys(m).forEach(function (k) { if (!(m[k] > 0) || m[k] > P.max[k]) delete m[k]; });
+      (bySector[r.sector] = bySector[r.sector] || []).push({ sym: r.sym, m: m });
+    });
+    rows.forEach(function (r) {
+      var peers = r.sector ? (bySector[r.sector] || []).filter(function (p) { return p.sym !== r.sym; }) : [], o = {};
+      ['pe', 'pb', 'evEbit'].forEach(function (k) { var v = peers.map(function (p) { return p.m[k]; }).filter(isNum); if (v.length >= P.min) o[k] = quart(v); });
+      out[r.sym] = Object.keys(o).length ? { sector: r.sector, multiples: o } : null;
+    });
+    return out;
+  }
   function tri(a, b, c) { var v = [a, b, c].filter(isNum).sort(function (x, y) { return x - y; }); return v.length === 3 ? { low: v[0], base: v[1], high: v[2] } : null; }
   function run(st, mkt) {
     var L = st.latest, C = costOfCapital(st, mkt), B = DATA.bands, TG = DATA.terminalGrowth, isFin = st.class === 'bank' || st.class === 'insurer_fin';
@@ -287,9 +315,20 @@
       var ev = function (k) { return epv({ ebit: L.ebit, tax: C.tax, k: k, debt: L.debt, cash: L.cash, shares: L.shares }); };
       on('epv', tri(ev(C.wacc + B.kStep), ev(C.wacc), ev(C.wacc - B.kStep)), { ebit: L.ebit, tax: C.tax, k: C.wacc });
     }
-    // Peer multiples need a peer set from the caller
-    if (mkt.peers && isNum(mkt.peers.pe) && L.eps > 0) on('multiples', tri(mkt.peers.pe * L.eps * 0.85, mkt.peers.pe * L.eps, mkt.peers.pe * L.eps * 1.15), { pe: mkt.peers.pe, eps: L.eps });
-    else off('multiples', 'input missing: no peer set given', ['peers']);
+    // Peer multiples: the value at the peers' Q1 / median / Q3 of each usable multiple, averaged over the multiples used
+    var PM = mkt.peers && mkt.peers.multiples;
+    if (!PM) off('multiples', 'input missing: no peer set given', ['peers']);
+    else {
+      var per = {
+        pe: L.eps > 0 ? function (q) { return q * L.eps; } : null,
+        pb: L.bvps > 0 ? function (q) { return q * L.bvps; } : null,
+        evEbit: (!isFin && L.ebit > 0 && L.shares > 0) ? function (q) { return (q * L.ebit - (L.debt || 0) + (L.cash || 0)) / L.shares; } : null
+      };
+      var used = ['pe', 'pb', 'evEbit'].filter(function (k) { return per[k] && PM[k] && PM[k].n >= DATA.peers.min; });
+      var at = function (q) { return used.reduce(function (s, k) { return s + per[k](PM[k][q]); }, 0) / used.length; };
+      if (!used.length) off('multiples', 'not fit: no multiple has ' + DATA.peers.min + ' peers with data and a positive own metric');
+      else on('multiples', tri(at('q1'), at('med'), at('q3')), { sector: mkt.peers.sector || null, used: used, peers: used.map(function (k) { return { k: k, q1: PM[k].q1, med: PM[k].med, q3: PM[k].q3, n: PM[k].n }; }) });
+    }
 
     var W = DATA.fairValueFit[st.class] || DATA.fairValueFit.steady, fitted = models.filter(function (m) { return m.fit && W[m.id] > 0; });
     models.forEach(function (m) { if (m.fit && !(W[m.id] > 0)) { m.fit = false; m.reason = 'not weighted for this statement class'; } });
@@ -496,6 +535,7 @@
       quality: { piotroski: piotroski },
       costOfCapital: { run: costOfCapital },
       fairValue: { run: run },
+      peers: { multiples: peerMultiples, quartiles: quart },
       etf: { lookThrough: lookThrough },
       daily: { rank: rank, scoreboard: scoreboard, recordLists: recordLists, whyNot: whyNot, intrinsicParts: intrinsicParts }
     }

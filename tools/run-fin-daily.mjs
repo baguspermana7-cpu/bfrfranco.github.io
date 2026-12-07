@@ -156,6 +156,13 @@ async function main() {
   const fails = [];
   const data = await pool(universe, 6, async (h) => ({ h, candles: await chart(h.sym), st: await statements(h.sym) }));
   const rows = [], fair = {}, priceBy = {}, stmts = {};
+  /* peer pass: each name's sector multiples over the other names of this run (PRD-FIN-FAIR-VALUE v3.122.0) */
+  const peerSet = FV.models.peers.multiples(data.map((d, i) => {
+    if (!d || d.error) return null;
+    const L = FV.models.statements.normalise(d.st).latest, h = universe[i];
+    return { sym: h.sym, sector: h.sector || null, price: d.candles[d.candles.length - 1].c, eps: L.eps, bvps: L.bvps, ebit: L.ebit, shares: L.shares, debt: L.debt, cash: L.cash };
+  }).filter(Boolean));
+  log(`peer set for ${Object.values(peerSet).filter(Boolean).length} of ${universe.length}`);
   data.forEach((d, i) => {
     const h = universe[i];
     if (!d || d.error) { fails.push({ sym: h.sym, why: (d && d.error) || 'no data' }); return; }
@@ -164,7 +171,8 @@ async function main() {
     priceBy[h.sym] = Object.fromEntries(d.candles.map((c) => [c.d, c.c]));
     const sigma = FV.models.vol.hist(closes, 252), beta = FV.models.vol.beta(closes, spyCloses);
     const ageMonths = st.asOf ? (Date.parse(date) - Date.parse(st.asOf)) / (30.44 * 86400000) : 99;
-    const fv = FV.models.fairValue.run(st, { price, sigma, beta: beta == null ? 1 : beta, rf, erp, statementAgeMonths: ageMonths });
+    const peers = peerSet[h.sym] || undefined;
+    const fv = FV.models.fairValue.run(st, { price, sigma, beta: beta == null ? 1 : beta, rf, erp, statementAgeMonths: ageMonths, peers });
     const F = FV.models.quality.piotroski(st), mcap = L.shares > 0 ? price * L.shares : null;
     const ebitda = d.st.annual.EBITDA && d.st.annual.EBITDA.length ? d.st.annual.EBITDA[d.st.annual.EBITDA.length - 1].v : null;
     const last20 = d.candles.slice(-20), prev = closes[closes.length - 2], m1 = closes[closes.length - 22];
@@ -180,7 +188,10 @@ async function main() {
       statementAgeMonths: ageMonths, fiscalYears: st.fiscalYears, statementDate: st.asOf, fair: f,
       detail: fv.range ? { low: round(fv.range.low, 2), base: round(fv.range.base, 2), high: round(fv.range.high, 2), sigma: round(sigma, 4), beta: round(beta, 2), ke: round(fv.cost.ke, 4),
         impliedGrowth: round(fv.implied.growth, 4), actualGrowth: round(fv.implied.actualGrowth, 4), words: fv.implied.words, uncertainty: fv.uncertainty,
-        models: fv.models.map((m) => ({ id: m.id, fit: m.fit, w: round(m.weight, 3), low: round(m.low, 2), base: round(m.base, 2), high: round(m.high, 2), reason: m.reason })) } : null });
+        models: fv.models.map((m) => ({ id: m.id, fit: m.fit, w: round(m.weight, 3), low: round(m.low, 2), base: round(m.base, 2), high: round(m.high, 2), reason: m.reason })),
+        peers: peers ? { sector: peers.sector, used: ((fv.models.find((m) => m.id === 'multiples') || {}).inputs || {}).used || [], own: { pe: L.eps > 0 ? round(price / L.eps, 2) : null, pb: L.bvps > 0 ? round(price / L.bvps, 2) : null,
+          evEbit: (L.ebit > 0 && L.shares > 0) ? round((price * L.shares + (L.debt || 0) - (L.cash || 0)) / L.ebit, 2) : null },
+          multiples: Object.fromEntries(Object.entries(peers.multiples).map(([k, q]) => [k, { n: q.n, q1: round(q.q1, 2), med: round(q.med, 2), q3: round(q.q3, 2) }])) } : null } : null });
   });
   log(`valued ${Object.keys(fair).length} of ${universe.length}; ${fails.length} without data`);
   if (rows.length < Math.min(50, universe.length * 0.5)) throw new Error(`only ${rows.length} of ${universe.length} tickers returned data`);

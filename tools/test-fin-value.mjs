@@ -15,6 +15,8 @@
  *   V8 Today links every ticker to its page; the stored-list picker lists data/fin/index.json and opens a stored list
  *   V9 method.html: the fit table equals FINFairValue.data.fairValueFit; the score weights and floors are the DATA
  *      values; the disclaimer is on the page
+ *   V11 the peer set: one row per stored multiple (peers, Q1, median, Q3, the name's own multiple, used or not) equal
+ *       to the stored peers; a name without a peer set says so in one sentence
  *   V10 390 and 1440, dark and light: no sideways scroll, 0 page errors, text >= 11 px, no advice word
  * Run inside a browser lane: node tools/test-fin-value.mjs   (RZ_FIN_VALUE_SHOTS=<dir> writes screenshots)
  */
@@ -45,13 +47,17 @@ const ok = (id, c, m) => { if (c) pass++; else fails.push(id + ' ' + m); };
 const f2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
 
-async function open(url, { width = 1440, theme = 'dark' } = {}) {
+async function open(url, { width = 1440, theme = 'dark', body = null } = {}) {
   const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext());
   const page = await ctx.newPage(), errors = [];
   await page.setViewport({ width, height: width < 500 ? 844 : 900, isMobile: width < 500, hasTouch: width < 500 });
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   await page.setRequestInterception(true);
-  page.on('request', (r) => (/fonts\.(googleapis|gstatic)\.com/.test(r.url()) ? r.abort() : r.continue()));
+  page.on('request', (r) => {
+    if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) return r.abort();
+    if (body && /data\/fin\/latest\.json/.test(r.url())) return r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    return r.continue();
+  });
   await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('ft_theme', t); } catch (e) { /* no storage */ } }, theme);
   const resp = await page.goto(BASE + url, { waitUntil: 'networkidle0' });
   return { page, errors, ctx, status: resp ? resp.status() : 0 };
@@ -183,6 +189,29 @@ for (const theme of ['dark', 'light']) {
   ok('V9', body.includes(FV.DISCLAIMER) && body.includes(FV.data.dailyScore.rankVersion) && body.includes(String(FV.data.eligibility.statementMonths)), 'disclaimer, rank version and floors from DATA');
   laws10(`method ${theme}`, await layout(page), errors);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `method-${theme}.png`), fullPage: false });
+  await ctx.close();
+}
+
+/* V11 — the peer set (planted on AAPL; the stored file may not carry one yet) */
+{
+  const PEERS = { sector: 'Information Technology', used: ['pe', 'evEbit'], own: { pe: 31.5, pb: 48.2, evEbit: 24.1 },
+    multiples: { pe: { n: 23, q1: 20.36, med: 36.44, q3: 46.89 }, pb: { n: 4, q1: 5.75, med: 8.79, q3: 14.34 }, evEbit: { n: 22, q1: 18.59, med: 27.61, q3: 39.02 } } };
+  const plant = (peers) => ({ ...DATA, all: DATA.all.map((r) => (r.sym === 'AAPL' ? { ...r, peers } : r)) });
+  for (const width of [1440, 390]) {
+    const { page, errors, ctx } = await open('value.html?sym=AAPL', { width, body: plant(PEERS) });
+    const rows = await page.$$eval('#peers [data-mult]', (rs) => rs.map((r) => ({ k: r.getAttribute('data-mult'), used: r.getAttribute('data-used'), t: [...r.cells].map((c) => c.textContent.trim()) })));
+    ok('V11', rows.map((r) => r.k).join() === 'pe,pb,evEbit', `${width}: one row per stored multiple (${rows.map((r) => r.k)})`);
+    rows.forEach((r) => {
+      const q = PEERS.multiples[r.k], own = PEERS.own[r.k], used = PEERS.used.includes(r.k);
+      ok('V11', r.t.includes(String(q.n)) && [q.q1, q.med, q.q3, own].every((v) => r.t.includes(f2(v))) && r.used === String(used), `${width}: ${r.k} row = stored (${r.t.join(' | ')}, used ${r.used})`);
+    });
+    const t = await text(page, '#peers');
+    ok('V11', t.includes(PEERS.sector) && errors.length === 0, `${width}: sector named, 0 errors (${errors.length})`);
+    if (SHOTS) { await page.$eval('#peers', (e) => e.scrollIntoView()); await page.screenshot({ path: path.join(SHOTS, `value-peers-${width}.png`) }); }
+    laws10('AAPL peers ' + width, await layout(page), errors); await ctx.close();
+  }
+  const { page, errors, ctx } = await open('value.html?sym=AAPL', { body: plant(null) });
+  ok('V11', /no peer set/i.test(await text(page, '#peers')) && errors.length === 0, 'no peer set: one sentence, no error');
   await ctx.close();
 }
 

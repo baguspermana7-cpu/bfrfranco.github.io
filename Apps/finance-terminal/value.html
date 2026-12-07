@@ -12,7 +12,7 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261207-3d68d855"></script>
+<script src="../../fin-fairvalue.js?v=20261207-8fe2df2e"></script>
 </head>
 <body>
 <div class="wrap">
@@ -102,6 +102,26 @@
     return s;
   }
 
+  var MULT = { pe: 'P/E', pb: 'P/B', evEbit: 'EV/EBIT' };
+  function peersPanel(r) {
+    var s = panel('peers', 'Peer multiples'), P = r.peers;
+    if (!P) { s.appendChild(el('p', 'note', 'No peer set for this name: its sector is not known, or no multiple has ' + FV.data.peers.min + ' other names of the sector with data.')); return s; }
+    var wrap = el('div', 'scroll'), t = el('table', 't'), th = el('thead'), tr = el('tr');
+    [['Multiple'], ['Peers', 'num hide-sm'], ['Q1', 'num'], ['Median', 'num'], ['Q3', 'num'], ['This name', 'num'], ['Used']].forEach(function (x) { tr.appendChild(el('th', x[1] || null, x[0])); });
+    th.appendChild(tr); t.appendChild(th); var tb = el('tbody');
+    ['pe', 'pb', 'evEbit'].forEach(function (k) {
+      var q = P.multiples[k]; if (!q) return;
+      var used = (P.used || []).indexOf(k) >= 0, row = el('tr'); row.setAttribute('data-mult', k); row.setAttribute('data-used', String(used));
+      row.appendChild(el('td', null, MULT[k])); row.appendChild(el('td', 'num hide-sm', String(q.n)));
+      [q.q1, q.med, q.q3, P.own ? P.own[k] : null].forEach(function (v) { row.appendChild(el('td', 'num', n(v, 2))); });
+      row.appendChild(el('td', used ? null : 'off', used ? 'yes' : 'no'));
+      tb.appendChild(row);
+    });
+    t.appendChild(tb); wrap.appendChild(t); s.appendChild(wrap);
+    s.appendChild(el('p', 'note', 'Peers: the other names of the ' + P.sector + ' sector in the same nightly run, values above a cap left out. The model takes, for each used multiple, the peers\' Q1, median and Q3 times this name\'s own earnings, book or EBIT, and averages over the multiples. A multiple is not used when fewer than ' + FV.data.peers.min + ' peers have it, when this name\'s own metric is not positive, or, for a bank or insurer, EV/EBIT.'));
+    return s;
+  }
+
   function pr(p) { return p < 0.005 ? 'under 1 %' : p > 0.995 ? 'over 99 %' : (p * 100).toFixed(0) + ' %'; }
   function riskPanel(r, isEtf) {
     var s = panel('risk', 'Price and risk'), ul = el('ul', 'facts');
@@ -165,7 +185,7 @@
     $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';
     $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements to ' + (r.statementDate || '—');
     summaryStock(d, r);
-    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(statementsPanel(r.sym));
+    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(peersPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(statementsPanel(r.sym));
   }
 
   function showEtf(d, r) {

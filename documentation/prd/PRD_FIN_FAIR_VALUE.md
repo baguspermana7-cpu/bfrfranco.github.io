@@ -655,4 +655,25 @@ peer set exists; GARCH and Beneish M are not built; `fin-fairvalue.js` is its ow
 
 **v3.120.0:** the ticker page (§8.4: summary, models with reasons, price spread, risk, statements), the ETF page (§8.5: look-through, largest holdings), the valued universe (search, sort, filter) and the method page (§8.7, printed from the engine data) are live; Today opens any stored list. Gate `tools/test-fin-value.mjs`.
 
-**Not done yet:** peer multiples, other ETF issuers, TTM statements.
+**v3.122.0 (plan, written before the code):** peer multiples (§5.2 row 5), built as follows.
+- Peer set: the other names of the same sector in the same nightly run (sector = membership of the issuer's eleven
+  sector funds, §7 note above), never the name itself. §5.2 says "class-median"; a statement class mixes industries
+  (a steady utility and a steady software firm), so the peer set is the sector. Names without a sector get no peer set.
+- Multiples per peer: P/E = price / EPS, P/B = price / book value per share, EV/EBIT = (price × shares + debt − cash)
+  / EBIT. Only positive values; values above a cap (P/E 100, P/B 30, EV/EBIT 60, ASSUMED outlier trim) are dropped.
+  A multiple counts only with at least 5 peers (`DATA.peers.min`).
+- Value per share for the name, per usable multiple with its own metric positive: P/E × EPS, P/B × BVPS,
+  (EV/EBIT × EBIT − debt + cash) / shares. Banks and insurers: P/E and P/B only (enterprise value has no meaning for a
+  firm whose debt is its raw material).
+- low / base / high = the mean over the usable multiples of the value at the peers' first quartile / median / third
+  quartile. Weights stay `DATA.fairValueFit` (multiples already weighted 0.15–0.40 by class).
+- Fair values change, so the daily rank becomes 1.2.0 and the engine 1.1.0; stored lists keep their rank (T7 names it).
+- The ticker page shows the peer set: sector, and per multiple the number of peers, Q1 / median / Q3 and the name's
+  own multiple. The method page describes the rule instead of "switched off".
+- Laws: V16 `peerMultiples` on a hand fixture (quartiles, self excluded, caps, minimum 5, no sector → none);
+  V17 `run()` multiples = mean of the per-multiple values, a bank gets no EV/EBIT, fewer than 5 peers → off with a
+  reason; value-page law: the peer panel equals the stored peer set.
+
+**v3.122.0 shipped as planned above.** Dry run on 120 names of the 4 Dec 2026 close: a peer set for 112, multiples fit for 112.
+
+**Not done yet:** other ETF issuers, TTM statements, GARCH, Beneish M.

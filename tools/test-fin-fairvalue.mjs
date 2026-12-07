@@ -15,6 +15,8 @@
  *       an ineligible ticker
  *   V13 scoreboard arithmetic on a hand fixture; a list younger than the horizon is left out, not counted as 0
  *   V14 per-list rows (excess, return, hit per horizon; null when too young) and the growth of 1 in the list in force vs SPY
+ *   V16 peer multiples: sector quartiles of P/E, P/B, EV/EBIT, self excluded, caps, at least 5 peers
+ *   V17 run(): multiples = mean over usable multiples of the value at Q1/median/Q3; banks P/E and P/B only
  *   V15 the record measures the stored lists: a rerun on a stored date never replaces the stored list
  * Run: node tools/test-fin-fairvalue.mjs   (exit 1 on any failure)
  */
@@ -263,6 +265,44 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V15', a[1] && a[1].rankVersion === '1.0.0' && a[1].rows[0].sym === 'K', `rerun on a stored date measures the stored list, not the rerun (${a[1] && a[1].rankVersion} ${a[1] && a[1].rows[0].sym})`);
   ok('V15', b.length === 3 && b[2] === fresh, `a new date adds today's list last (${b.map((l) => l.date)})`);
   ok('V15', c.length === 1 && c[0] === fresh, 'no stored list: today alone');
+}
+
+/* ── V16 peer multiples: quartiles over the other names of the sector ── */
+{
+  const R = [{ sym: 'X', sector: 'Tech', price: 50, eps: 1, bvps: 25, ebit: 10, shares: 1, debt: 0, cash: 0 }];
+  [10, 12, 14, 16, 18, 20].forEach((pe, i) => R.push({ sym: 'P' + i, sector: 'Tech', price: pe, eps: 1, bvps: pe / 2, ebit: i < 4 ? pe / 8 : null, shares: 1, debt: 0, cash: 0 }));
+  R.push({ sym: 'HI', sector: 'Tech', price: 150, eps: 1, bvps: 75, shares: 1 });          // P/E 150 above the cap: dropped
+  R.push({ sym: 'NEG', sector: 'Tech', price: 30, eps: -1, bvps: 15, shares: 1 });         // loss: no P/E, P/B 2 kept
+  R.push({ sym: 'NOSEC', sector: null, price: 10, eps: 1, bvps: 5, shares: 1 });
+  const P = (M.peers && M.peers.multiples) ? M.peers.multiples(R) : {};
+  const x = P.X || { multiples: {} }, pe = x.multiples.pe || {};
+  ok('V16', pe.n === 6, `P/E over 6 peers: self, a capped and a loss-making name left out (n ${pe.n})`);
+  near('V16', pe.q1, 12.5, 1e-9, 'P/E first quartile (linear between ranks)');
+  near('V16', pe.med, 15, 1e-9, 'P/E median');
+  near('V16', pe.q3, 17.5, 1e-9, 'P/E third quartile');
+  ok('V16', x.multiples.pb && x.multiples.pb.n === 8 && Math.abs(x.multiples.pb.med - 2) < 1e-9, `P/B over 8 peers (the capped P/E name and the loss-maker keep their book): ${JSON.stringify(x.multiples.pb)}`);
+  ok('V16', !x.multiples.evEbit, `EV/EBIT with 4 peers is left out (minimum 5): ${JSON.stringify(x.multiples.evEbit)}`);
+  ok('V16', x.sector === 'Tech' && P.NOSEC === null, `sector named; a name without a sector has no peer set (${P.NOSEC})`);
+}
+
+/* ── V17 the multiples model in run(): mean over usable multiples of the value at Q1 / median / Q3 ── */
+{
+  const L = sS.latest, peers = { sector: 'Tech', multiples: { pe: { q1: 10, med: 12, q3: 14, n: 6 }, pb: { q1: 1, med: 1.5, q3: 2, n: 6 }, evEbit: { q1: 8, med: 10, q3: 12, n: 6 } } };
+  const ev = (q) => (q * L.ebit - (L.debt || 0) + (L.cash || 0)) / L.shares;
+  const exp = (k, q) => (q.pe[k] * L.eps + q.pb[k] * L.bvps + ev(q.evEbit[k])) / 3;
+  const Q = peers.multiples, mm = mod(M.fairValue.run(sS, { ...mkt(20, 0.25), peers }), 'multiples');
+  ok('V17', mm.fit, `steady firm with a peer set: multiples fit (${mm.reason})`);
+  near('V17', mm.base, (Q.pe.med * L.eps + Q.pb.med * L.bvps + ev(Q.evEbit.med)) / 3, 1e-6, 'base = mean of P/E, P/B, EV/EBIT values at the median');
+  near('V17', mm.low, (Q.pe.q1 * L.eps + Q.pb.q1 * L.bvps + ev(Q.evEbit.q1)) / 3, 1e-6, 'low = the same at the first quartile');
+  near('V17', mm.high, (Q.pe.q3 * L.eps + Q.pb.q3 * L.bvps + ev(Q.evEbit.q3)) / 3, 1e-6, 'high = the same at the third quartile');
+  ok('V17', mm.inputs && mm.inputs.used && mm.inputs.used.join() === 'pe,pb,evEbit', `inputs name the multiples used (${mm.inputs && mm.inputs.used})`);
+  const mb = mod(M.fairValue.run(sB, { ...mkt(8, 0.25), peers }), 'multiples'), LB = sB.latest;
+  ok('V17', mb.fit && mb.inputs.used.join() === 'pe,pb', `a bank uses P/E and P/B only (${mb.inputs && mb.inputs.used})`);
+  near('V17', mb.base, (Q.pe.med * LB.eps + Q.pb.med * LB.bvps) / 2, 1e-6, 'bank base = mean of P/E and P/B values');
+  const m0 = mod(M.fairValue.run(sS, mkt(20, 0.25)), 'multiples');
+  ok('V17', !m0.fit && /peer/.test(m0.reason), `no peer set: off with a reason (${m0.reason})`);
+  const m1 = mod(M.fairValue.run(sS, { ...mkt(20, 0.25), peers: { sector: 'Tech', multiples: {} } }), 'multiples');
+  ok('V17', !m1.fit && /5 peers/.test(m1.reason), `no multiple with 5 peers: off with a reason (${m1.reason})`);
 }
 
 if (fails.length) { console.log(`FIN FAIR VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }

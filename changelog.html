@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1122 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1123 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1122,
+        "numberOfItems": 1123,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
-        {"@type":"ListItem","position":3,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
-        {"@type":"ListItem","position":4,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"},
-        {"@type":"ListItem","position":5,"name":"v3.120.1 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.1"},
-        {"@type":"ListItem","position":6,"name":"v3.120.0 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.0"},
-        {"@type":"ListItem","position":7,"name":"v3.119.1 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.1"},
-        {"@type":"ListItem","position":8,"name":"v3.119.0 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.0"},
-        {"@type":"ListItem","position":9,"name":"v3.118.3 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.118.3"},
-        {"@type":"ListItem","position":10,"name":"v3.118.2 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.118.2"}
+        {"@type":"ListItem","position":2,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
+        {"@type":"ListItem","position":3,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
+        {"@type":"ListItem","position":4,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
+        {"@type":"ListItem","position":5,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"},
+        {"@type":"ListItem","position":6,"name":"v3.120.1 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.1"},
+        {"@type":"ListItem","position":7,"name":"v3.120.0 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.0"},
+        {"@type":"ListItem","position":8,"name":"v3.119.1 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.1"},
+        {"@type":"ListItem","position":9,"name":"v3.119.0 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.0"},
+        {"@type":"ListItem","position":10,"name":"v3.118.3 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.118.3"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261207-e16dcd0b" defer></script>
+  <script src="js/rz-version.js?v=20261207-a9953476" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1122 releases</span>
+        <span class="cl-count-badge">1123 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,42 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.122.0" data-version-tier="minor" data-version="v3.122.0">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.122.0</span>
+        <span class="changelog-tier-pill tier-minor">MINOR</span>
+        <time class="changelog-date" datetime="2026-12-07">December 07, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Finance: peer multiples from the sector, the fifth fair-value model switched on</p>
+<p><strong>Added.</strong> The peer-multiples model was off ("no peer set given") on every name. Plan: PRD-FIN-FAIR-VALUE v3.122.0</p>
+<p>note, written before the code.</p>
+<ul>
+  <li><code>fin-fairvalue.js</code> 1.1.0: <code>models.peers.multiples(rows)</code> = per name, the quartiles of P/E, P/B and EV/EBIT over the</li>
+</ul>
+<p>other names of its sector in the same run (positive only, caps P/E 100 / P/B 30 / EV/EBIT 60 ASSUMED, at least 5</p>
+<p>peers per multiple, <code>DATA.peers</code> with its source). <code>fairValue.run</code> values the name at the peers' Q1 / median / Q3 of</p>
+<p>each usable multiple and averages over them; banks and insurers use P/E and P/B only; no multiple with 5 peers or a</p>
+<p>positive own metric = off with the reason. Rank 1.2.0 (stored lists keep their rank; Today names both).</p>
+<ul>
+  <li><code>tools/run-fin-daily.mjs</code>: a peer pass before the valuation loop; each name stores <code>peers: {sector, used, own, multiples}</code>.</li>
+</ul>
+<p>Dry run, 120 names of the 4 Dec 2026 close: peer set 112, multiples fit 112.</p>
+<ul>
+  <li>Ticker page <code>value.html</code>: a Peer multiples panel (peers, Q1, median, Q3, this name's multiple, used); method page</li>
+</ul>
+<p>describes the rule.</p>
+<ul>
+  <li>Gates: <code>test-fin-fairvalue</code> V16 peer quartiles + V17 the model in <code>run()</code> (red 14 of 384, green 384);</li>
+</ul>
+<p><code>test-fin-value</code> V11 the panel = the stored peer set at 1440 and 390, and the no-peer sentence (red 5 of 105, green 111).</p>
+<ul>
+  <li><code>standarization/FIN_ENGINE.md</code> peer multiples bullet. Educational analysis only, not investment advice.</li>
+</ul>
       </div>
     </article>
 

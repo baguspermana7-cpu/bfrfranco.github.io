@@ -269,6 +269,12 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   Today links each ticker to its page and opens any stored list from `data/fin/index.json`; a stored list is shown
   as stored, even when a later rank version would list other names; it then says which rank made it and which rank the
   method is now (law T7, v3.120.1).
+- **Peer multiples** (v3.122.0, laws V16/V17, value-page law V11): `models.peers.multiples(rows)` gives each name the
+  quartiles of P/E, P/B and EV/EBIT over the other names of its sector in the same run (positive values only, caps in
+  `DATA.peers.max`, at least `DATA.peers.min` = 5 peers per multiple). `fairValue.run(st, {…, peers})` values the name
+  at Q1 / median / Q3 of each usable multiple and averages over the multiples; banks and insurers use P/E and P/B only.
+  The runner stores the peer set per name (`peers: {sector, used, own, multiples}`); the ticker page shows it.
+  Engine 1.1.0, rank 1.2.0.
 - **Record lists** (v3.121.2, law V15): the record measures `models.daily.recordLists(stored, today)` = every stored list in
   date order, plus today's only for a date with no stored list. A rerun on a stored date never replaces the stored list.
 - **Record page** (`Apps/finance-terminal/record.html`, gate `tools/test-fin-record.mjs`, v3.121.0): reads `record` of

@@ -39,6 +39,23 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.122.0 — 2026-12-07 — Finance: peer multiples from the sector, the fifth fair-value model switched on
+
+**Added.** The peer-multiples model was off ("no peer set given") on every name. Plan: PRD-FIN-FAIR-VALUE v3.122.0
+note, written before the code.
+- `fin-fairvalue.js` 1.1.0: `models.peers.multiples(rows)` = per name, the quartiles of P/E, P/B and EV/EBIT over the
+  other names of its sector in the same run (positive only, caps P/E 100 / P/B 30 / EV/EBIT 60 ASSUMED, at least 5
+  peers per multiple, `DATA.peers` with its source). `fairValue.run` values the name at the peers' Q1 / median / Q3 of
+  each usable multiple and averages over them; banks and insurers use P/E and P/B only; no multiple with 5 peers or a
+  positive own metric = off with the reason. Rank 1.2.0 (stored lists keep their rank; Today names both).
+- `tools/run-fin-daily.mjs`: a peer pass before the valuation loop; each name stores `peers: {sector, used, own, multiples}`.
+  Dry run, 120 names of the 4 Dec 2026 close: peer set 112, multiples fit 112.
+- Ticker page `value.html`: a Peer multiples panel (peers, Q1, median, Q3, this name's multiple, used); method page
+  describes the rule.
+- Gates: `test-fin-fairvalue` V16 peer quartiles + V17 the model in `run()` (red 14 of 384, green 384);
+  `test-fin-value` V11 the panel = the stored peer set at 1440 and 390, and the no-peer sentence (red 5 of 105, green 111).
+- `standarization/FIN_ENGINE.md` peer multiples bullet. Educational analysis only, not investment advice.
+
 ## v3.121.2 — 2026-12-07 — Finance: the record measures the stored list, never a rerun
 
 **Fixed.** The record page showed the 4 Dec 2026 stock list as rank 1.1.0; the stored file `data/fin/top10/2026-12-04-stocks.json`
