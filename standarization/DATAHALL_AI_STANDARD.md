@@ -457,6 +457,9 @@ compares across the hall.
   closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
   script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
   move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
+* **A live panel is repainted on entry (v3.121.1).** A panel whose values come from a periodic tick is ticked once
+  when its tab opens (`elec`, `dash`, `fire`, `hall`), so no tile reads "—" while the reader waits for the next
+  interval. Gate: `tools/test-dcai-hall-tiles-entry.mjs`.
 * **A drawing on a tab is in the register (v3.120.2).** Every SVG drawing a DC AI tab shows with 10 or more labels
   is named in `tools/lib/cockpit-tabs.mjs`, so the collision, clip and legibility gates measure it; a drawing missing
   there is unmeasured, and unmeasured reads as clean. Rail rows keep 6 px between label and value. Gate:

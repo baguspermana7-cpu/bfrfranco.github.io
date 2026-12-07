@@ -39,6 +39,24 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.121.1 — 2026-12-07 — DC AI Data Hall: the tiles are filled the moment the tab opens
+
+**GPU%, ΔT and W/GPU read "—" for up to 3 s every time the Data Hall tab was opened**
+
+### Fixed
+- `datahallAI.html`: the page tick runs every 3 s and skips the hall's cells while the hall is hidden, so the KPI
+  strip opened blank. The tab handler now repaints the hall on entry, as it already did for the Dashboard, the
+  Electrical SLD and the Fire workstation. ΔT is the engine value; GPU% and W/GPU stay declared simulated readings.
+
+### Changed
+- New `tools/test-dcai-hall-tiles-entry.mjs`: HT1 at 1440 and 390 px, 300 ms after entry the three tiles are numbers
+  and ΔT equals the engine's TCS return minus supply; HT2 the same on a second entry; HT3 0 page errors. 10 checks.
+  Red before the fix: 6.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-15-HALL-TILES-ON-ENTRY.md`. `standarization/DATAHALL_AI_STANDARD.md`: a live panel is
+  repainted on entry. `UIUX_AUDIT_LEDGER.md`: DCAI-L29.
+
 ## v3.121.0 — 2026-12-07 — Finance: the record of every stored Top 10 list against SPY
 
 **The Today page showed one line of averages and nothing per list.** Owner: "Continue"; plan PRD-FIN-FAIR-VALUE §7.5

@@ -787,7 +787,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261207-2834161d" defer></script>
+</style>    <script src="js/rz-version.js?v=20261207-187e862d" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -1985,6 +1985,7 @@ if(el)el.classList.add('on');
 if(window.RZDefer)RZDefer.ensure(t);
 /* A panel whose body is a live tick is as old as the moment the reader left it — repaint on the way in. */
 if(t==='elec'&&window.__rzTickElec)window.__rzTickElec();
+if(t==='hall'&&window.__rzTickHall)window.__rzTickHall();   /* PRD-DCAI-HALL-DEPTH A15: GPU%, ΔT and W/GPU read "—" for up to 3 s on entry */
 if(t==='dash'&&typeof window.updateDashKPI==='function')window.updateDashKPI();   /* defined inside its panel IIFE: called bare it threw a ReferenceError on every return to the dashboard (since v3.11.8) */
 const FW=window.RZDatahallAIFireWorkstation;if(t==='fire'&&FW&&FW.render)FW.render();});
 /* v2.13.0 §A7 — network sub-tabs: own bar, own class names, own handler (never .et/.ep). */
@@ -3771,6 +3772,7 @@ function DHbindStatic(){
 /* thousands helper reused by binders (mirrors DH internal fmt). */
 function fmtThou(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 DHbindStatic();
+window.__rzTickHall=upd;   /* A15: the tab handler repaints the hall's tiles on entry */
 upd();setInterval(upd,3000)})();
 
 
