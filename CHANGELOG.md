@@ -39,6 +39,24 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.121.0 — 2026-12-07 — Finance: the record of every stored Top 10 list against SPY
+
+**The Today page showed one line of averages and nothing per list.** Owner: "Continue"; plan PRD-FIN-FAIR-VALUE §7.5
+and §8.7 ("a record, not a claim": every daily list stored unchanged and its later returns shown next to it).
+
+- `Apps/finance-terminal/record.html` (linked from Today: header and the Measured record panel):
+  - scoreboard at 1, 5, 21 and 63 trading days: lists measured, equal-weight return minus SPY, share of names
+    above SPY; a horizon no list has reached reads "not yet measurable", never 0;
+  - the growth of 1 held in the list in force each trading day minus the same in SPY, one ink line on a zero line,
+    its end value and scale in text;
+  - every stored list, newest first, with its rank version and its excess over SPY per horizon ("—" while younger);
+  - Stocks / ETFs toggle; "too few to conclude" under 250 lists; never backtested.
+- `fin-fairvalue.js` `models.daily.scoreboard` also returns `perList` and `cumulative`. The nightly run writes them
+  into `data/fin/latest.json`; a file from an older run shows a sentence instead.
+- Gates: `test-fin-fairvalue.mjs` V14 (hand fixture, red 10 of 364 before the engine change, green 364);
+  new `tools/test-fin-record.mjs` R1–R6, 118 checks, the page held to the engine on hand prices, wired in ship-gate.
+- Educational analysis only, not investment advice.
+
 ## v3.120.1 — 2026-12-06 — Finance Today: a stored list made by an older rank says so
 
 **Found on the live check of v3.120.0.** The list of 4 Dec 2026 was stored under rank 1.0.0, before the

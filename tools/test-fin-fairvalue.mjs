@@ -14,6 +14,7 @@
  *   V10 the daily rank is deterministic, caps a sector at 3, keeps yesterday's names to rank 15, and never lists
  *       an ineligible ticker
  *   V13 scoreboard arithmetic on a hand fixture; a list younger than the horizon is left out, not counted as 0
+ *   V14 per-list rows (excess, return, hit per horizon; null when too young) and the growth of 1 in the list in force vs SPY
  * Run: node tools/test-fin-fairvalue.mjs   (exit 1 on any failure)
  */
 import { createRequire } from 'node:module';
@@ -226,6 +227,29 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V13', s.horizons[1].n === 2, `2 lists counted at 1 day, the newest left out: ${s.horizons[1].n}`);
   near('V13', s.horizons[1].hitRate, (1 / 2 + 2 / 2) / 2, 1e-9, 'hit rate');
   near('V13', s.turnover, (1 + 1) / 2, 1e-9, 'names replaced per list');
+}
+
+/* ── V14 per-list record and the growth of 1 against SPY ── */
+{
+  const lists = [
+    { date: 'D1', rankVersion: '1.0.0', rows: [{ sym: 'A', price: 100 }, { sym: 'B', price: 50 }] },
+    { date: 'D2', rankVersion: '1.1.0', rows: [{ sym: 'A', price: 110 }, { sym: 'C', price: 20 }] },
+    { date: 'D3', rankVersion: '1.1.0', rows: [{ sym: 'C', price: 22 }] }];
+  const px = { D1: { A: 100, B: 50, C: 20, SPY: 400 }, D2: { A: 110, B: 45, C: 20, SPY: 404 }, D3: { A: 121, B: 45, C: 22, SPY: 408.04 }, D4: { C: 22, SPY: 408.04 } };
+  const s = M.daily.scoreboard(lists, px, ['D1', 'D2', 'D3', 'D4'], 'SPY', [1, 2]);
+  const P = s.perList || [];
+  ok('V14', P.length === 3 && P.map((l) => l.date).join() === 'D3,D2,D1', `one row per stored list, newest first: ${P.map((l) => l.date).join()}`);
+  const d1 = P.find((l) => l.date === 'D1') || { h: {} }, d3 = P.find((l) => l.date === 'D3') || { h: {} };
+  near('V14', d1.h[1] && d1.h[1].excess, -0.01, 1e-9, 'D1 at 1 day: 0 % against SPY +1 %');
+  near('V14', d1.h[1] && d1.h[1].hit, 0.5, 1e-9, 'D1 at 1 day: 1 of 2 names above SPY');
+  near('V14', d1.h[2] && d1.h[2].ret, ((121 / 100 - 1) + (45 / 50 - 1)) / 2, 1e-9, 'D1 at 2 days: equal-weight return');
+  ok('V14', d1.names === 2 && d1.rankVersion === '1.0.0', `D1 names and rank: ${d1.names} ${d1.rankVersion}`);
+  ok('V14', d3.h[2] === null, `D3 at 2 days is not measurable yet (null, not 0): ${JSON.stringify(d3.h[2])}`);
+  const C = s.cumulative || [];
+  ok('V14', C.length === 4 && C[0].date === 'D1' && C[0].diff === 0, `growth line starts at the first list at 0: ${JSON.stringify(C[0])}`);
+  near('V14', C[2] && C[2].list, 1.0 * 1.1, 1e-9, 'growth of 1 in the list in force, D1 to D3');
+  near('V14', C[2] && C[2].bench, 1.01 * 1.01, 1e-9, 'growth of 1 in SPY, D1 to D3');
+  near('V14', C[3] && C[3].diff, 1.1 * 1.0 - 1.0201, 1e-9, 'D4: the D3 list held one more day (C flat), SPY flat');
 }
 
 if (fails.length) { console.log(`FIN FAIR VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }

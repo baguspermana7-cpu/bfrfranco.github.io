@@ -443,7 +443,37 @@
       var a = {}, b = {}; sorted[i - 1].rows.forEach(function (r) { a[r.sym] = 1; }); sorted[i].rows.forEach(function (r) { b[r.sym] = 1; });
       turns.push(Math.max(Object.keys(b).filter(function (s) { return !a[s]; }).length, Object.keys(a).filter(function (s) { return !b[s]; }).length));
     }
-    return { lists: sorted.length, since: sorted.length ? sorted[0].date : null, horizons: H, turnover: turns.length ? turns.reduce(function (s, v) { return s + v; }, 0) / turns.length : null, benchmark: bench, disclaimer: DISCLAIMER };
+    // Per list: equal-weight return, benchmark return, excess and hit at each horizon; null while the list is younger than it.
+    var hz = horizons || [1, 5, 21, 63];
+    function fwd(l, h) {
+      var j = idx[l.date] + h; if (j >= dates.length) return null;
+      var p0 = prices[l.date] || {}, p1 = prices[dates[j]] || {}; if (!(p0[bench] > 0) || !(p1[bench] > 0)) return null;
+      var b = p1[bench] / p0[bench] - 1, rets = [];
+      l.rows.forEach(function (r) { var a = r.price > 0 ? r.price : p0[r.sym]; if (a > 0 && p1[r.sym] > 0) rets.push(p1[r.sym] / a - 1); });
+      if (!rets.length) return null;
+      var m = rets.reduce(function (s, v) { return s + v; }, 0) / rets.length;
+      return { ret: m, bench: b, excess: m - b, hit: rets.filter(function (v) { return v > b; }).length / rets.length, priced: rets.length };
+    }
+    var perList = sorted.map(function (l) {
+      var o = { date: l.date, rankVersion: l.rankVersion || null, names: l.rows.length, h: {} };
+      hz.forEach(function (h) { o.h[h] = fwd(l, h); }); return o;
+    }).reverse();
+    // Growth of 1 held in the list in force each day (the latest stored list dated on or before it) against the same in the benchmark.
+    var cumulative = [];
+    if (sorted.length) {
+      var g = 1, gb = 1, k = 0;
+      cumulative.push({ date: sorted[0].date, list: 1, bench: 1, diff: 0 });
+      for (var t = idx[sorted[0].date] + 1; t < dates.length; t++) {
+        while (k + 1 < sorted.length && idx[sorted[k + 1].date] <= t - 1) k++;
+        var d0 = dates[t - 1], d1 = dates[t], q0 = prices[d0] || {}, q1 = prices[d1] || {};
+        if (!(q0[bench] > 0) || !(q1[bench] > 0)) continue;
+        var rr = []; sorted[k].rows.forEach(function (r) { if (q0[r.sym] > 0 && q1[r.sym] > 0) rr.push(q1[r.sym] / q0[r.sym] - 1); });
+        if (!rr.length) continue;
+        g *= 1 + rr.reduce(function (s, v) { return s + v; }, 0) / rr.length; gb *= q1[bench] / q0[bench];
+        cumulative.push({ date: d1, list: g, bench: gb, diff: g - gb });
+      }
+    }
+    return { lists: sorted.length, since: sorted.length ? sorted[0].date : null, horizons: H, perList: perList, cumulative: cumulative, turnover: turns.length ? turns.reduce(function (s, v) { return s + v; }, 0) / turns.length : null, benchmark: bench, disclaimer: DISCLAIMER };
   }
 
   return {
