@@ -421,6 +421,13 @@
       ranked: ok.map(function (o) { return { sym: o.u.sym, score: o.score, rank: o.raw }; }),
       left: prev.filter(function (p) { return !inList[p.sym]; }).map(function (p) { return p.sym; }).sort(), notRanked: notRanked, disclaimer: DISCLAIMER };
   }
+  // The lists the record measures: every stored list in date order, then today's list only when no list is stored for its
+  // date (a rerun on a stored date measures the stored list: a stored list is never rewritten, so neither is its record).
+  function recordLists(stored, today) {
+    var out = (stored || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if (today && !out.some(function (l) { return l.date === today.date; })) out.push(today);
+    return out;
+  }
   // Measured record: forward return of each stored list against the benchmark. A list younger than the horizon is left out.
   function scoreboard(lists, prices, dates, bench, horizons) {
     var idx = {}; dates.forEach(function (d, i) { idx[d] = i; });
@@ -490,7 +497,7 @@
       costOfCapital: { run: costOfCapital },
       fairValue: { run: run },
       etf: { lookThrough: lookThrough },
-      daily: { rank: rank, scoreboard: scoreboard, whyNot: whyNot, intrinsicParts: intrinsicParts }
+      daily: { rank: rank, scoreboard: scoreboard, recordLists: recordLists, whyNot: whyNot, intrinsicParts: intrinsicParts }
     }
   };
 });

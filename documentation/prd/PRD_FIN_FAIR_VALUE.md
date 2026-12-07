@@ -649,6 +649,8 @@ peer set exists; GARCH and Beneish M are not built; `fin-fairvalue.js` is its ow
 
 **v3.121.0:** the record (§7.5, §8.7): `record.html` with the scoreboard, every stored list with its excess over SPY at 1/5/21/63 trading days, and the growth of 1 in the list in force minus SPY; `scoreboard` returns `perList` and `cumulative` (laws V14, R1-R6).
 
+**v3.121.2:** the record measures the stored lists. A rerun on a date that already has a stored list (the nightly run after a push, on the last close) used to measure the rerun's list in its place: the live record showed the 4 Dec 2026 list as rank 1.1.0 while the stored file says 1.0.0. `daily.recordLists(stored, today)` keeps the stored list and adds today's only for a new date (law V15).
+
 **v3.120.1:** a stored list made by an older rank than the run names both ranks under the list (law T7); stored lists stay immutable.
 
 **v3.120.0:** the ticker page (§8.4: summary, models with reasons, price spread, risk, statements), the ETF page (§8.5: look-through, largest holdings), the valued universe (search, sort, filter) and the method page (§8.7, printed from the engine data) are live; Today opens any stored list. Gate `tools/test-fin-value.mjs`.

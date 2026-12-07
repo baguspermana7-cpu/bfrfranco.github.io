@@ -214,7 +214,7 @@ async function main() {
 
   /* measured record: every stored list, plus today's, against SPY */
   const dates = spyC.map((c) => c.d), pricesByDate = {};
-  const lists = (kind, today) => stored.filter((n) => n.endsWith(`-${kind}.json`)).map((n) => JSON.parse(readFileSync(resolve(dir, n), 'utf8'))).filter((l) => l.date !== date).concat([today]);
+  const lists = (kind, today) => FV.models.daily.recordLists(stored.filter((n) => n.endsWith(`-${kind}.json`)).map((n) => JSON.parse(readFileSync(resolve(dir, n), 'utf8'))), today);
   const allLists = { stocks: lists('stocks', stocks), etfs: lists('etfs', etfs) };
   for (const d of dates) { pricesByDate[d] = { SPY: priceBy.SPY ? priceBy.SPY[d] : null }; }
   for (const l of [...allLists.stocks, ...allLists.etfs]) for (const r of l.rows || []) if (priceBy[r.sym]) for (const d of dates) if (priceBy[r.sym][d]) pricesByDate[d][r.sym] = priceBy[r.sym][d];

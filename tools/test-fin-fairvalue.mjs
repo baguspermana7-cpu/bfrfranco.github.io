@@ -15,6 +15,7 @@
  *       an ineligible ticker
  *   V13 scoreboard arithmetic on a hand fixture; a list younger than the horizon is left out, not counted as 0
  *   V14 per-list rows (excess, return, hit per horizon; null when too young) and the growth of 1 in the list in force vs SPY
+ *   V15 the record measures the stored lists: a rerun on a stored date never replaces the stored list
  * Run: node tools/test-fin-fairvalue.mjs   (exit 1 on any failure)
  */
 import { createRequire } from 'node:module';
@@ -250,6 +251,18 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   near('V14', C[2] && C[2].list, 1.0 * 1.1, 1e-9, 'growth of 1 in the list in force, D1 to D3');
   near('V14', C[2] && C[2].bench, 1.01 * 1.01, 1e-9, 'growth of 1 in SPY, D1 to D3');
   near('V14', C[3] && C[3].diff, 1.1 * 1.0 - 1.0201, 1e-9, 'D4: the D3 list held one more day (C flat), SPY flat');
+}
+
+/* ── V15 the record measures the stored lists: a rerun on a stored date never replaces the stored list ── */
+{
+  const stored = [{ date: 'D2', rankVersion: '1.0.0', rows: [{ sym: 'K' }] }, { date: 'D1', rankVersion: '1.0.0', rows: [{ sym: 'A' }] }];
+  const rerun = { date: 'D2', rankVersion: '1.1.0', rows: [{ sym: 'Z' }] }, fresh = { date: 'D3', rankVersion: '1.1.0', rows: [{ sym: 'Z' }] };
+  const fn = M.daily.recordLists || (() => []);
+  const a = fn(stored, rerun), b = fn(stored, fresh), c = fn([], fresh);
+  ok('V15', a.length === 2 && a.map((l) => l.date).join() === 'D1,D2', `rerun on a stored date: 2 lists, date order (${a.map((l) => l.date)})`);
+  ok('V15', a[1] && a[1].rankVersion === '1.0.0' && a[1].rows[0].sym === 'K', `rerun on a stored date measures the stored list, not the rerun (${a[1] && a[1].rankVersion} ${a[1] && a[1].rows[0].sym})`);
+  ok('V15', b.length === 3 && b[2] === fresh, `a new date adds today's list last (${b.map((l) => l.date)})`);
+  ok('V15', c.length === 1 && c[0] === fresh, 'no stored list: today alone');
 }
 
 if (fails.length) { console.log(`FIN FAIR VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }

@@ -269,6 +269,8 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   Today links each ticker to its page and opens any stored list from `data/fin/index.json`; a stored list is shown
   as stored, even when a later rank version would list other names; it then says which rank made it and which rank the
   method is now (law T7, v3.120.1).
+- **Record lists** (v3.121.2, law V15): the record measures `models.daily.recordLists(stored, today)` = every stored list in
+  date order, plus today's only for a date with no stored list. A rerun on a stored date never replaces the stored list.
 - **Record page** (`Apps/finance-terminal/record.html`, gate `tools/test-fin-record.mjs`, v3.121.0): reads `record` of
   `data/fin/latest.json`. `models.daily.scoreboard` returns, besides the horizon means, `perList` (newest first: date,
   rankVersion, names, and per horizon `{ret, bench, excess, hit, priced}` or `null` while the list is younger than the

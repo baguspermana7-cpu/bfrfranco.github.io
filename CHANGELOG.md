@@ -39,6 +39,16 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.121.2 — 2026-12-07 — Finance: the record measures the stored list, never a rerun
+
+**Fixed.** The record page showed the 4 Dec 2026 stock list as rank 1.1.0; the stored file `data/fin/top10/2026-12-04-stocks.json`
+says 1.0.0. The nightly run after a push ran again on the same last close, and `tools/run-fin-daily.mjs` dropped the stored list of
+that date and measured the rerun's list in its place, so the record could measure names that were never stored.
+- `fin-fairvalue.js` `daily.recordLists(stored, today)`: every stored list in date order; today's list only when no list is stored
+  for its date. The runner uses it.
+- Gate: `tools/test-fin-fairvalue.mjs` law V15 (4 checks), red 4 of 368 before the engine change, green 368 after.
+- PRD-FIN-FAIR-VALUE v3.121.2 note; `standarization/FIN_ENGINE.md` record bullet.
+- Educational analysis only, not investment advice.
 ## v3.121.1 — 2026-12-07 — DC AI Data Hall: the tiles are filled the moment the tab opens
 
 **GPU%, ΔT and W/GPU read "—" for up to 3 s every time the Data Hall tab was opened**
