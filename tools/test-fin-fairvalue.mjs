@@ -345,7 +345,7 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V19', /Beneish M above -1\.78/.test(M.daily.whyNot({ ...base, fair: { ...base.fair, m: -1.5 } }, 'stock') || ''), 'M -1.5 is not ranked, with the reason');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: -2.2 } }, 'stock') === null, 'M -2.2 passes');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: null } }, 'stock') === null, 'no M (not computable) passes');
-  ok('V19', F.VERSION === '1.3.0' && F.data.dailyScore.rankVersion === '1.3.0', `engine 1.3.0, rank 1.3.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
+  ok('V19', F.VERSION === '1.3.1' && F.data.dailyScore.rankVersion === '1.3.0', `engine 1.3.1, rank 1.3.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
 }
 
 /* ── V20: feed gaps (8 Dec 2026 the feed stopped sending annualTotalRevenue and annualEBITDA) ── */
@@ -398,11 +398,19 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
       }
     }
     const nearUnit = G(simulate(303, 1e-7, 0.05, 0.949, 3000));
-    ok('V7', nearUnit && nearUnit.fit && nearUnit.alpha + nearUnit.beta < 1 && nearUnit.alpha > 0 && nearUnit.beta > 0, `near-integrated series (0.999): the fit still keeps alpha + beta < 1 (${nearUnit && nearUnit.persistence})`);
+    ok('V7', nearUnit && nearUnit.persistence < 1 && (nearUnit.fit ? nearUnit.persistence < 0.999 : /0\.999/.test(nearUnit.reason)), `near-integrated series (0.999): alpha + beta < 1, and a fit at 0.999 or above is not used (${nearUnit && nearUnit.persistence} ${nearUnit && nearUnit.reason})`);
+    for (const sd of [606, 1, 2, 3, 4, 5]) { seed = sd; const cl = [100]; for (let i = 0; i < 500; i++) cl.push(cl[i] * Math.exp(0.015 * gauss()));
+      const iid = G(cl), truth = 0.015 * Math.sqrt(252);
+      ok('V7', iid.fit ? Math.abs(iid.longRun / truth - 1) <= 0.15 : (iid.boundary === true && iid.persistence < 1 && /under 0\.001|0\.999/.test(iid.reason)),
+        `constant-variance returns, seed ${sd}: a fit keeps the long-run level within 15 % of the true ${(truth * 100).toFixed(1)} %, else no fit with the boundary named (${iid.fit ? (iid.longRun * 100).toFixed(1) + ' %' : iid.reason})`); }
+    { seed = 707; const cl = [100]; for (let i = 0; i < 500; i++) cl.push(cl[i] * Math.exp((i % 125 === 60 ? 0.25 : 0.01) * gauss()));
+      const jump = G(cl);
+      ok('V7', jump.fit === false || (jump.alpha >= 0.001 && jump.beta >= 0.001 && jump.persistence < 0.999), `four isolated earnings-size jumps: a boundary fit is never reported as a fit (${jump.fit} ${jump.reason || jump.persistence})`); }
+    ok('V7', F.data.vol.boundary && F.data.vol.boundary.minParam === 0.001 && F.data.vol.boundary.maxPersistence === 0.999, 'boundary thresholds in DATA.vol');
     { seed = 505; let h = 1e-4, r = 0, c = 100; const cl = [c];
       for (let i = 0; i < 1500; i++) { h = 1e-7 + 0.12 * r * r + 0.90 * h; r = Math.sqrt(h) * gauss(); c *= Math.exp(r); cl.push(c); }
       const ex = G(cl);
-      ok('V7', ex && ex.fit && ex.persistence < 1 && ex.alpha + ex.beta < 1, `explosive series (seeded alpha + beta = 1.02): the fit is held below 1 (${ex && ex.persistence})`); }
+      ok('V7', ex && ex.persistence < 1 && ex.alpha + ex.beta < 1 && ex.fit === false && /0\.999/.test(ex.reason), `explosive series (seeded alpha + beta = 1.02): held below 1 and not used as a fit (${ex && ex.persistence} ${ex && ex.reason})`); }
     const short = G(simulate(404, 2e-6, 0.08, 0.90, 200));
     ok('V7', short && short.fit === false && short.n === 200 && /200/.test(short.reason) && /250/.test(short.reason), `200 returns: no fit, the count named (${short && short.reason})`);
     ok('V7', G([]).fit === false && G(null).fit === false, 'no closes: no fit, no throw');

@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.3.1';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -40,7 +40,7 @@
     credit: { longTermDebtShare: 0.5, minDistance: 2 },
     etf: { minCoverage: 0.6, farAboveGap: 0.10 },
     peers: { min: 5, max: { pe: 100, pb: 30, evEbit: 60 } },
-    vol: { garchMinReturns: 250, garchStarts: [0.95, 0.80], horizons: [21, 63, 252], regimeDays: 63, regime: [0.8, 1.25] },
+    vol: { garchMinReturns: 250, garchStarts: [0.95, 0.80], horizons: [21, 63, 252], boundary: { minParam: 0.001, maxPersistence: 0.999 }, regimeDays: 63, regime: [0.8, 1.25] },
     beneish: { c: -4.84, dsri: 0.920, gmi: 0.528, aqi: 0.404, sgi: 0.892, depi: 0.115, sgai: -0.172, tata: 4.679, lvgi: -0.327 },
     dailyScore: { rankVersion: '1.3.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
@@ -61,7 +61,7 @@
       credit: { source: 'Default point = short-term debt + half of long-term debt (KMV convention); minimum distance ASSUMED', asOf: '2026-12-05' },
       etf: { source: 'Look-through by holdings weight, uncovered holdings at 1.00 (Morningstar ETF fair value method); floors ASSUMED', asOf: '2026-12-05' },
       peers: { source: 'Peer set = the other names of the same sector fund in the same run; at least 5 peers per multiple; caps on P/E 100, P/B 30, EV/EBIT 60 are an ASSUMED outlier trim; quartiles by linear interpolation between ranks', asOf: '2026-12-07' },
-      vol: { source: 'GARCH(1,1): Bollerslev (1986), Journal of Econometrics 31(3); Gaussian likelihood by Nelder-Mead (Nelder & Mead 1965) with alpha + beta < 1 by construction; 250-return floor, two starts, horizons and the regime words (63-day value against its 2-year median, 0.8 / 1.25) are an ASSUMED convention', asOf: '2026-12-08' },
+      vol: { source: 'GARCH(1,1): Bollerslev (1986), Journal of Econometrics 31(3); Gaussian likelihood by Nelder-Mead (Nelder & Mead 1965) with alpha + beta < 1 by construction; 250-return floor, the boundary rule (alpha or beta under 0.001, or alpha + beta at 0.999 or more: no long-run level, not used), two starts, horizons and the regime words (63-day value against its 2-year median, 0.8 / 1.25) are an ASSUMED convention', asOf: '2026-12-08' },
       beneish: { source: 'Beneish (1999), The Detection of Earnings Manipulation, Financial Analysts Journal 55(5), 8-variable model; AQI here keeps securities inside other assets (the feed has no single securities line)', asOf: '2026-12-08' },
       dailyScore: { source: 'ASSUMED design default: half the existing screening score, half the intrinsic parts; frozen per rankVersion', asOf: '2026-12-05' },
       eligibility: { source: 'ASSUMED design default floors; Beneish (1999) threshold -1.78', asOf: '2026-12-05' }
@@ -224,7 +224,10 @@
       if (!best || res.f < best.f) best = res;
     });
     var q = par(best.x);
-    if (!(q.p < 1 && q.alpha > 0 && q.beta > 0)) return { fit: false, n: n, reason: 'the likelihood has no interior maximum' };
+    var B = V.boundary, edge = { fit: false, boundary: true, n: n, omega: q.omega, alpha: q.alpha, beta: q.beta, persistence: q.p };
+    if (!(q.alpha >= B.minParam)) { edge.reason = 'α under ' + B.minParam + ': the returns show no volatility clustering for GARCH to fit'; return edge; }
+    if (!(q.p < B.maxPersistence)) { edge.reason = 'α + β reached ' + B.maxPersistence + ' or more: shocks do not fade inside the window, so there is no long-run level'; return edge; }
+    if (!(q.beta >= B.minParam)) { edge.reason = 'β under ' + B.minParam + ': the fit is a one-day echo (ARCH), not GARCH'; return edge; }
     var h = v0; for (var t = 1; t < n; t++) h = q.omega + q.alpha * e[t - 1] * e[t - 1] + q.beta * h;
     var h1 = q.omega + q.alpha * e[n - 1] * e[n - 1] + q.beta * h, VL = q.omega / (1 - q.p), fc = {};
     V.horizons.forEach(function (H) { var sm = 0; for (var k = 1; k <= H; k++) sm += VL + Math.pow(q.p, k - 1) * (h1 - VL); fc[H] = Math.sqrt(252 * sm / H); });

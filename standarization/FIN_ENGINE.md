@@ -289,6 +289,9 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   `models.vol.regime(closes)` = latest 63-day value / median of every rolling 63-day value, words by `DATA.vol.regime`
   (0.8 / 1.25, a convention). The runner stores `vol` per stock and ETF; the ranked σ stays `hist(closes, 252)`.
   Engine 1.3.0, rank unchanged 1.3.0.
+  v3.124.1 (engine 1.3.1): a fit on the edge (α or β < `DATA.vol.boundary.minParam` 0.001, or α + β ≥
+  `maxPersistence` 0.999) returns `{fit:false, boundary:true, reason, omega, alpha, beta, persistence}`: no long-run level
+  is claimed. The first live run had 15 such names (BDX long run 0.01 %, FFIV 209 %).
 - **Feed gaps** (v3.123.0, law V20): `models.statements.fillFeedGaps(annual)` returns a copy in which an empty
   `TotalRevenue` takes `OperatingRevenue` and an empty `EBITDA` = EBIT + depreciation per fiscal year that has both.
   It never makes a line without its inputs. The runner applies it to every ticker (the feed stopped sending both lines on

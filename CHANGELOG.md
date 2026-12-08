@@ -39,6 +39,24 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.124.1 — 2026-12-08 — Finance: a GARCH fit on the edge is not shown as a fit
+
+**The first live run put 15 names on the boundary: BDX read a long-run volatility of 0.01 %, FFIV 209 %, with shocks
+taking 6,931 trading days to halve**
+
+### Fixed
+- `fin-fairvalue.js` (engine 1.3.1): `models.vol.garch` reports no fit when the likelihood peaks on the edge: α under
+  0.001 (no volatility clustering), α + β at 0.999 or more (shocks do not fade inside the 2-year window, no long-run
+  level), or β under 0.001 (a one-day ARCH echo). The reason names the edge; the parameters are still returned for the
+  record and stay below 1. Thresholds in `DATA.vol.boundary`, a stated convention. Method page says so.
+- Dry run of 150 names after the fix: 155 of 168 rows fitted, long-run level 0.86 to 1.54 × the 1-year value (before:
+  0.0003 to 4.6 ×); 13 not used (11 ARCH echo, 1 no clustering, 1 at 0.999).
+
+### Tests
+- `tools/test-fin-fairvalue.mjs` V7: constant-variance returns on 6 seeds (a fit keeps the long-run level within 15 %
+  of the truth, else the edge is named), 4 isolated earnings-size jumps, the explosive series is not used as a fit,
+  thresholds in DATA. 457 checks; red on 1.3.0: 5.
+
 ## v3.124.0 — 2026-12-08 — Finance: volatility by four estimators, GARCH(1,1) fitted per ticker
 
 **One constant σ is wrong; the ticker page now shows how the estimators disagree, and the model they converge to**

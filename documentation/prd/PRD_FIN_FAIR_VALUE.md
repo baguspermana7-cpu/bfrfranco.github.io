@@ -743,4 +743,10 @@ a second in total; persistence 0.37 to 0.97, none at the 0.9999 ceiling; AMZN fi
 likelihood chose, shown as it is. NVDA after a +27 % day reads EWMA 109 % against a 1-year 51 %: the reason the page
 shows estimators side by side.
 
+**v3.124.1 (fix, found on the live check):** the live run of 8 Dec 2026 fitted 507 of 520 rows, but 15 sat on the
+boundary (α ≈ 0 with β ≈ 0.9999): long-run levels of 0.01 % (BDX) and 209 % (FFIV), half-lives of 6,931 days. The
+likelihood is flat there, so the long-run level is not identified. Rule: α or β under 0.001, or α + β at 0.999 or more
+→ no fit, the edge named (law V7 extended, red on 1.3.0). Dry run of 150 names: long-run level 0.86 to 1.54 × the
+1-year value.
+
 **Not done yet:** other ETF issuers, TTM statements.
