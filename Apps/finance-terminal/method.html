@@ -12,7 +12,7 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261207-8fe2df2e"></script>
+<script src="../../fin-fairvalue.js?v=20261208-9c8598c0"></script>
 </head>
 <body>
 <div class="wrap">
@@ -106,6 +106,7 @@
   f('Value against price', 'not above ' + E.maxVp + ' × (a share-count mismatch, not a value)');
   f('Latest fiscal year', 'not a net loss');
   f('Piotroski F-score (not banks)', 'at least ' + E.piotroskiF + ' of 9');
+  f('Beneish M-score, 8 variables (when the statements allow it)', 'not above ' + (E.beneishM < 0 ? '−' : '') + Math.abs(E.beneishM).toFixed(2) + ' (Beneish 1999; AQI here keeps securities inside other assets, the feed has no single securities line)');
   f('Distance to default', 'at least ' + D.credit.minDistance + ' σ');
   f('ETF', 'at least ' + (D.etf.minCoverage * 100).toFixed(0) + ' % of the weight valued');
   $('disc').textContent = FV.DISCLAIMER;

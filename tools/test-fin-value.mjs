@@ -215,6 +215,34 @@ for (const theme of ['dark', 'light']) {
   await ctx.close();
 }
 
+/* V12 — Beneish M (planted on AAPL): the panel = the stored indices; "not computed" names what is missing */
+{
+  const BM = { m: -2.214, flag: false, parts: { dsri: 1.0412, gmi: 0.9821, aqi: 1.1034, sgi: 1.0643, depi: 0.9712, sgai: 1.0204, lvgi: 0.9933, tata: -0.0412 }, missing: [] };
+  const plant = (beneish) => ({ ...DATA, all: DATA.all.map((r) => (r.sym === 'AAPL' ? { ...r, beneish } : r)) });
+  const KEYS = ['dsri', 'gmi', 'aqi', 'sgi', 'depi', 'sgai', 'lvgi', 'tata'];
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const { page, errors, ctx } = await open('value.html?sym=AAPL', { width, theme, body: plant(BM) });
+    const rows = await page.$$eval('#beneish [data-idx]', (rs) => rs.map((r) => ({ k: r.getAttribute('data-idx'), v: r.querySelector('[data-v]') && r.querySelector('[data-v]').textContent.trim() })));
+    ok('V12', rows.map((r) => r.k).join() === KEYS.join(), `${width} ${theme}: 8 index rows in the paper's order (${rows.map((r) => r.k)})`);
+    ok('V12', rows.every((r) => r.v === BM.parts[r.k].toFixed(3)), `${width} ${theme}: each index = stored (${rows.map((r) => r.v).join(' ')})`);
+    const t = await text(page, '#beneish');
+    ok('V12', t.includes('−2.21') && /below −1\.78/.test(t) && !/manipulat/i.test(t), `${width} ${theme}: M and the threshold, no claim of manipulation (${t.slice(0, 120)})`);
+    ok('V12', KEYS.every((k) => t.includes(Math.abs(FV.data.beneish[k]).toFixed(3))), `${width} ${theme}: the paper's weights are shown`);
+    if (SHOTS) { await page.$eval('#beneish', (e) => e.scrollIntoView()); await page.screenshot({ path: path.join(SHOTS, `value-beneish-${width}-${theme}.png`) }); }
+    laws10(`AAPL beneish ${width} ${theme}`, await layout(page), errors); await ctx.close();
+  }
+  { const { page, errors, ctx } = await open('value.html?sym=AAPL', { body: plant({ ...BM, m: -1.2, flag: true }) });
+    const t = await text(page, '#beneish');
+    ok('V12', /above −1\.78/.test(t) && /not ranked/i.test(t) && errors.length === 0, `M above the threshold: flagged and not ranked (${t.slice(0, 140)})`); await ctx.close(); }
+  { const { page, errors, ctx } = await open('value.html?sym=AAPL', { body: plant({ m: null, flag: null, parts: null, missing: ['GrossProfit', 'AccountsReceivable'] }) });
+    const t = await text(page, '#beneish');
+    ok('V12', /not computed/i.test(t) && /gross profit/i.test(t) && /receivables/i.test(t) && errors.length === 0, `not computed names what is missing (${t.slice(0, 160)})`); await ctx.close(); }
+  { const { page, errors, ctx } = await open('value.html?sym=AAPL', { body: plant(undefined) });
+    ok('V12', /not computed/i.test(await text(page, '#beneish')) && errors.length === 0, 'an older stored row (no beneish field): a sentence, no error'); await ctx.close(); }
+  { const { page, ctx } = await open('method.html');
+    const t = await text(page, 'body'); ok('V12', /Beneish/.test(t) && t.includes('−1.78') && /securities/.test(t), 'method page: the M rule, its threshold and the AQI deviation'); await ctx.close(); }
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.log(`FIN VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }
 console.log(`FIN VALUE: OK (${pass} checks: stock, bank, ETF, unknown, universe, statements, Today links + picker, method, 390/1440 x dark/light)`);

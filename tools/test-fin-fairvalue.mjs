@@ -305,5 +305,64 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V17', !m1.fit && /5 peers/.test(m1.reason), `no multiple with 5 peers: off with a reason (${m1.reason})`);
 }
 
+/* ── V18: Beneish M on a hand fixture (two fiscal years) ── */
+{
+  const yr = (a, b) => [{ asOf: '2025-12-31', v: a }, { asOf: '2026-12-31', v: b }];
+  const A = { TotalRevenue: yr(1000, 1200), GrossProfit: yr(400, 456), AccountsReceivable: yr(100, 150), CurrentAssets: yr(500, 600), NetPPE: yr(300, 350),
+    TotalAssets: yr(1000, 1250), ReconciledDepreciation: yr(30, 33), SellingGeneralAndAdministration: yr(150, 168), CurrentLiabilities: yr(200, 260),
+    LongTermDebt: yr(200, 240), NetIncomeContinuousOperations: yr(80, 110), OperatingCashFlow: yr(100, 90), NetIncome: yr(70, 999) };
+  const B = M.quality && M.quality.beneish ? M.quality.beneish({ annual: A }) : null;
+  const want = { dsri: (150 / 1200) / (100 / 1000), gmi: (400 / 1000) / (456 / 1200), aqi: (1 - 950 / 1250) / (1 - 800 / 1000), sgi: 1200 / 1000,
+    depi: (30 / 330) / (33 / 383), sgai: (168 / 1200) / (150 / 1000), lvgi: (500 / 1250) / (400 / 1000), tata: (110 - 90) / 1250 };
+  const wm = -4.84 + 0.920 * want.dsri + 0.528 * want.gmi + 0.404 * want.aqi + 0.892 * want.sgi + 0.115 * want.depi - 0.172 * want.sgai + 4.679 * want.tata - 0.327 * want.lvgi;
+  ok('V18', !!B, 'models.quality.beneish exists');
+  if (B) {
+    Object.keys(want).forEach((k) => near('V18', B.parts && B.parts[k], want[k], 1e-9, `index ${k}`));
+    near('V18', B.m, wm, 1e-9, 'M = the 1999 8-variable sum');
+    ok('V18', B.flag === false && Math.abs(wm - -1.8703) < 0.001, `M ${wm.toFixed(4)} is below -1.78: no flag (${B.flag})`);
+    const A2 = { ...A, ReconciledDepreciation: undefined, DepreciationAndAmortization: yr(30, 33) };
+    near('V18', M.quality.beneish({ annual: A2 }).m, wm, 1e-9, 'depreciation and amortisation stands in for reconciled depreciation');
+    const A3 = { ...A, NetIncomeContinuousOperations: undefined, NetIncome: yr(80, 110) };
+    near('V18', M.quality.beneish({ annual: A3 }).m, wm, 1e-9, 'net income stands in for continuing income');
+    const A4 = { ...A, AccountsReceivable: undefined }, B4 = M.quality.beneish({ annual: A4 });
+    ok('V18', B4.m === null && B4.missing.includes('AccountsReceivable'), `a missing line gives no M and names it (${B4.m}, ${B4.missing})`);
+    const A5 = { ...A, GrossProfit: undefined, TotalDeposits: yr(5000, 6000) }, B5 = M.quality.beneish({ annual: A5 });
+    ok('V18', B5.m === null && B5.missing.includes('GrossProfit'), `a bank (no gross profit) gives no M (${B5.m})`);
+    const A6 = { ...A, AccountsReceivable: yr(0, 150) }, B6 = M.quality.beneish({ annual: A6 });
+    ok('V18', B6.m === null, `a zero denominator gives no M (${B6.m})`);
+    const A7 = { ...A, AccountsReceivable: yr(100, 400) }, B7 = M.quality.beneish({ annual: A7 });
+    ok('V18', B7.m > -1.78 && B7.flag === true, `receivables jumping ahead of sales lifts M above -1.78 (${B7.m && B7.m.toFixed(3)})`);
+    ok('V18', F.data.beneish && /Beneish \(1999\)/.test((F.data.sources.beneish || {}).source || ''), 'coefficients carry their source');
+  }
+}
+/* ── V19: eligibility excludes M above -1.78 ── */
+{
+  const base = { sym: 'X', kind: 'stock', mcap: 1e10, dollarVol: 1e8, priceDays: 500, statementAgeMonths: 4, fiscalYears: 4,
+    fair: { vp: 1.2, gapSigma: 1, dispersion: 0.4, impliedGap: 0, fittedModels: 3, confidence: 0.7, dd: 6, bank: false, f: 6 } };
+  ok('V19', /Beneish M above -1\.78/.test(M.daily.whyNot({ ...base, fair: { ...base.fair, m: -1.5 } }, 'stock') || ''), 'M -1.5 is not ranked, with the reason');
+  ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: -2.2 } }, 'stock') === null, 'M -2.2 passes');
+  ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: null } }, 'stock') === null, 'no M (not computable) passes');
+  ok('V19', F.VERSION === '1.2.0' && F.data.dailyScore.rankVersion === '1.3.0', `engine 1.2.0, rank 1.3.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
+}
+
+/* ── V20: feed gaps (8 Dec 2026 the feed stopped sending annualTotalRevenue and annualEBITDA) ── */
+{
+  const yr = (a, b) => [{ asOf: '2025-12-31', v: a }, { asOf: '2026-12-31', v: b }];
+  const fill = M.statements.fillFeedGaps;
+  ok('V20', typeof fill === 'function', 'models.statements.fillFeedGaps exists');
+  if (typeof fill === 'function') {
+    const raw = { OperatingRevenue: yr(1000, 1200), EBIT: yr(100, 130), ReconciledDepreciation: yr(20, 25), TotalRevenue: [] };
+    const out = fill(raw);
+    ok('V20', JSON.stringify(out.TotalRevenue) === JSON.stringify(raw.OperatingRevenue), 'an empty TotalRevenue takes OperatingRevenue');
+    ok('V20', JSON.stringify(out.EBITDA) === JSON.stringify(yr(120, 155)), `EBITDA = EBIT + depreciation per year (${JSON.stringify(out.EBITDA)})`);
+    ok('V20', raw.TotalRevenue.length === 0 && !raw.EBITDA, 'the input is not changed');
+    const keep = fill({ TotalRevenue: yr(5, 6), OperatingRevenue: yr(1, 2), EBITDA: yr(9, 9), EBIT: yr(1, 1), ReconciledDepreciation: yr(1, 1) });
+    ok('V20', keep.TotalRevenue[1].v === 6 && keep.EBITDA[1].v === 9, 'lines the feed sends are kept');
+    const part = fill({ EBIT: yr(100, 130), DepreciationAndAmortization: [{ asOf: '2026-12-31', v: 30 }] });
+    ok('V20', part.EBITDA.length === 1 && part.EBITDA[0].v === 160, 'EBITDA only for years that have both lines');
+    ok('V20', !fill({ EBIT: yr(1, 2) }).EBITDA && !fill({}).TotalRevenue, 'no line is made up without its inputs');
+  }
+}
+
 if (fails.length) { console.log(`FIN FAIR VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }
 console.log(`FIN FAIR VALUE: OK (${pass} checks: options, valuation, implied, credit, class, provenance, ETF, daily rank, scoreboard)`);

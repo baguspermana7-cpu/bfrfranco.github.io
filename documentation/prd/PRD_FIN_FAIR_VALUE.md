@@ -676,4 +676,38 @@ peer set exists; GARCH and Beneish M are not built; `fin-fairvalue.js` is its ow
 
 **v3.122.0 shipped as planned above.** Dry run on 120 names of the 4 Dec 2026 close: a peer set for 112, multiples fit for 112.
 
-**Not done yet:** other ETF issuers, TTM statements, GARCH, Beneish M.
+**v3.123.0 (plan, written before the code):** Beneish M (§5.7, eligibility row "statement quality"), built as follows.
+- The 8-variable model of Beneish (1999), "The Detection of Earnings Manipulation", Financial Analysts Journal 55(5):
+  `M = −4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI − 0.172 SGAI + 4.679 TATA − 0.327 LVGI`,
+  year t = the latest fiscal year, t−1 the one before. Coefficients sit in `DATA.beneish` with that source.
+- Indices: DSRI = (receivables/sales)ₜ ÷ (receivables/sales)ₜ₋₁; GMI = gross marginₜ₋₁ ÷ gross marginₜ (gross margin =
+  gross profit / sales); AQI = [1 − (current assets + net PPE)/total assets]ₜ ÷ the same at t−1; SGI = salesₜ ÷ salesₜ₋₁;
+  DEPI = [dep/(dep + net PPE)]ₜ₋₁ ÷ the same at t; SGAI = (SG&A/sales)ₜ ÷ (SG&A/sales)ₜ₋₁; LVGI = [(current liabilities +
+  long-term debt)/total assets]ₜ ÷ the same at t−1; TATA = (income from continuing operations − operating cash flow)ₜ /
+  total assetsₜ.
+- Deviation, stated on the method page: the paper's AQI also removes securities from "other" assets; the statement
+  feed has no single securities line, so AQI here counts them as other assets (a fund-holding company reads a little
+  higher). Depreciation = reconciled depreciation, else depreciation and amortisation; continuing income falls back to
+  net income.
+- Computed only when all 8 indices have their inputs and every denominator is positive; otherwise M = null with the
+  missing inputs named. Banks and insurers have no gross profit, so they get no M (the eligibility row already says
+  "when computable").
+- The runner fetches 6 more statement lines (receivables, net PPE, reconciled depreciation, depreciation and
+  amortisation, SG&A, continuing income) and passes M into eligibility: M above −1.78 leaves the list with the reason
+  "statement flag: Beneish M above -1.78". Eligibility changes, so the daily rank becomes 1.3.0 and the engine 1.2.0;
+  stored lists keep their rank.
+- The ticker page shows M with the threshold and the 8 indices with their values; the method page adds the rule and
+  the deviation. M is a flag on the statements, never a claim that a company manipulated anything.
+- Laws: V18 `beneish` on a hand fixture (each index and M equal the hand values; a missing line → null with its name;
+  a bank → null); V19 eligibility excludes M above −1.78 with the reason; value-page law: the M panel equals the stored
+  indices, "not computed" names what is missing.
+
+**v3.123.0 shipped as planned above, plus one fix found on the way.** On 8 Dec 2026 the statement feed returned
+`annualTotalRevenue` and `annualEBITDA` empty for every ticker (AAPL, KO, JPM probed), so the runner, old code included,
+made no list ("only 0 of 40 tickers returned data"). `statements.fillFeedGaps` now takes `OperatingRevenue` for an empty
+revenue line and EBIT + depreciation for an empty EBITDA (law V20). Dry run on 60 names of the 4 Dec 2026 close: 60 of
+60 valued; M computed for 49, flagged for 3 (NVDA −1.13, MU 0.47, LRCX −1.68: fast sales growth lifts SGI); 11 without
+M lack gross profit, current assets or SG&A (banks, insurers). Screening moved for 1 of 60 names (PM 52 → 42): EBITDA is
+now EBIT + depreciation where the feed sent its own figure before.
+
+**Not done yet:** other ETF issuers, TTM statements, GARCH.

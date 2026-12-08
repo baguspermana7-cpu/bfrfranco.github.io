@@ -275,6 +275,17 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   at Q1 / median / Q3 of each usable multiple and averages over the multiples; banks and insurers use P/E and P/B only.
   The runner stores the peer set per name (`peers: {sector, used, own, multiples}`); the ticker page shows it.
   Engine 1.1.0, rank 1.2.0.
+- **Beneish M** (v3.123.0, laws V18/V19, value-page law V12): `models.quality.beneish(st)` = the 8-variable model of
+  Beneish (1999), coefficients in `DATA.beneish`, latest fiscal year against the one before. Returns `{m, flag, parts,
+  missing}`; `m` is null when a line is missing (named in `missing`) or a denominator is not positive. Fallbacks:
+  depreciation and amortisation for reconciled depreciation, net income for continuing income. AQI keeps securities
+  inside other assets (no single securities line in the feed). Eligibility drops M above `DATA.eligibility.beneishM`
+  (−1.78) with the reason "statement flag: Beneish M above -1.78". The ticker page shows M, the threshold, the
+  8 indices and their weights. Engine 1.2.0, rank 1.3.0.
+- **Feed gaps** (v3.123.0, law V20): `models.statements.fillFeedGaps(annual)` returns a copy in which an empty
+  `TotalRevenue` takes `OperatingRevenue` and an empty `EBITDA` = EBIT + depreciation per fiscal year that has both.
+  It never makes a line without its inputs. The runner applies it to every ticker (the feed stopped sending both lines on
+  8 Dec 2026; without the fill every ticker read "no statements" and no list was made).
 - **Record lists** (v3.121.2, law V15): the record measures `models.daily.recordLists(stored, today)` = every stored list in
   date order, plus today's only for a date with no stored list. A rerun on a stored date never replaces the stored list.
 - **Record page** (`Apps/finance-terminal/record.html`, gate `tools/test-fin-record.mjs`, v3.121.0): reads `record` of

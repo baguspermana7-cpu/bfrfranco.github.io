@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -40,7 +40,8 @@
     credit: { longTermDebtShare: 0.5, minDistance: 2 },
     etf: { minCoverage: 0.6, farAboveGap: 0.10 },
     peers: { min: 5, max: { pe: 100, pb: 30, evEbit: 60 } },
-    dailyScore: { rankVersion: '1.2.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
+    beneish: { c: -4.84, dsri: 0.920, gmi: 0.528, aqi: 0.404, sgi: 0.892, depi: 0.115, sgai: -0.172, tata: 4.679, lvgi: -0.327 },
+    dailyScore: { rankVersion: '1.3.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
     eligibility: { statementMonths: 15, fiscalYears: 3, priceDays: 250, mcap: 2e9, dollarVol: 1e7, confidence: 0.4, fittedModels: 2,
       beneishM: -1.78, piotroskiF: 4, etfAum: 5e8, maxVp: 4, maxDispersion: 1.0 },
@@ -59,6 +60,7 @@
       credit: { source: 'Default point = short-term debt + half of long-term debt (KMV convention); minimum distance ASSUMED', asOf: '2026-12-05' },
       etf: { source: 'Look-through by holdings weight, uncovered holdings at 1.00 (Morningstar ETF fair value method); floors ASSUMED', asOf: '2026-12-05' },
       peers: { source: 'Peer set = the other names of the same sector fund in the same run; at least 5 peers per multiple; caps on P/E 100, P/B 30, EV/EBIT 60 are an ASSUMED outlier trim; quartiles by linear interpolation between ranks', asOf: '2026-12-07' },
+      beneish: { source: 'Beneish (1999), The Detection of Earnings Manipulation, Financial Analysts Journal 55(5), 8-variable model; AQI here keeps securities inside other assets (the feed has no single securities line)', asOf: '2026-12-08' },
       dailyScore: { source: 'ASSUMED design default: half the existing screening score, half the intrinsic parts; frozen per rankVersion', asOf: '2026-12-05' },
       eligibility: { source: 'ASSUMED design default floors; Beneish (1999) threshold -1.78', asOf: '2026-12-05' }
     }
@@ -190,6 +192,19 @@
   function series(annual, key) { var a = annual && annual[key]; return (a && a.length) ? a.filter(function (p) { return p && isNum(p.v); }) : []; }
   function last(annual, key) { var s = series(annual, key); return s.length ? s[s.length - 1].v : null; }
   function cagr(s) { if (s.length < 2) return null; var a = s[0].v, b = s[s.length - 1].v; return (a > 0 && b > 0) ? Math.pow(b / a, 1 / (s.length - 1)) - 1 : null; }
+  // The feed sometimes drops a line it sent before (8 Dec 2026: annualTotalRevenue and annualEBITDA came back empty for
+  // every ticker). Fill only from lines that mean the same thing; never invent a year. Returns a new object.
+  function fillFeedGaps(annual) {
+    var A = {}, k; for (k in (annual || {})) if (Object.prototype.hasOwnProperty.call(annual, k)) A[k] = annual[k];
+    if (!series(A, 'TotalRevenue').length && series(A, 'OperatingRevenue').length) A.TotalRevenue = series(A, 'OperatingRevenue');
+    if (!series(A, 'EBITDA').length && series(A, 'EBIT').length) {
+      var dep = series(A, 'ReconciledDepreciation').length ? series(A, 'ReconciledDepreciation') : series(A, 'DepreciationAndAmortization'), byDate = {};
+      dep.forEach(function (p) { byDate[p.asOf] = p.v; });
+      var e = series(A, 'EBIT').filter(function (p) { return isNum(byDate[p.asOf]); }).map(function (p) { return { asOf: p.asOf, v: p.v + byDate[p.asOf] }; });
+      if (e.length) A.EBITDA = e;
+    }
+    return A;
+  }
   function normalise(payload) {
     var A = payload.annual || {}, has = function (k) { return series(A, k).length > 0; };
     var shares = last(A, 'OrdinarySharesNumber'), ni = last(A, 'NetIncome'), eq = last(A, 'StockholdersEquity'), rev = last(A, 'TotalRevenue');
@@ -238,6 +253,37 @@
     add((at('TotalRevenue', 0) > 0 && at('TotalRevenue', 1) > 0 && isNum(at('GrossProfit', 0)) && isNum(at('GrossProfit', 1))) ? at('GrossProfit', 0) / at('TotalRevenue', 0) > at('GrossProfit', 1) / at('TotalRevenue', 1) : null);
     add((at('TotalRevenue', 0) > 0 && at('TotalRevenue', 1) > 0 && ta0 > 0 && ta1 > 0) ? at('TotalRevenue', 0) / ta0 > at('TotalRevenue', 1) / ta1 : null);
     return { score: sig.reduce(function (s, v) { return s + v; }, 0), of: sig.length };
+  }
+
+  /* ───────────── quality: Beneish M (1999, 8 variables), latest fiscal year against the one before ───────────── */
+  function beneish(st) {
+    var A = st.annual || {}, missing = [];
+    var pick = function (keys) { for (var i = 0; i < keys.length; i++) { var s = series(A, keys[i]); if (s.length >= 2) return s; } missing.push(keys[0]); return null; };
+    var L = {
+      sales: pick(['TotalRevenue']), gp: pick(['GrossProfit']), rec: pick(['AccountsReceivable']), ca: pick(['CurrentAssets']), ppe: pick(['NetPPE']),
+      ta: pick(['TotalAssets']), dep: pick(['ReconciledDepreciation', 'DepreciationAndAmortization']), sga: pick(['SellingGeneralAndAdministration']),
+      cl: pick(['CurrentLiabilities']), ltd: pick(['LongTermDebt']), ni: pick(['NetIncomeContinuousOperations', 'NetIncome']), cfo: pick(['OperatingCashFlow'])
+    };
+    if (missing.length) return { m: null, flag: null, parts: null, missing: missing };
+    var v = function (k, back) { var s = L[k]; return s[s.length - 1 - back].v; };
+    var q = function (a, b) { return (isNum(a) && isNum(b) && b > 0 && a > 0) ? a / b : null; };
+    var other = function (b) { return 1 - (v('ca', b) + v('ppe', b)) / v('ta', b); }, dr = function (b) { return v('dep', b) / (v('dep', b) + v('ppe', b)); };
+    var lev = function (b) { return (v('cl', b) + v('ltd', b)) / v('ta', b); };
+    var p = {
+      dsri: q(q(v('rec', 0), v('sales', 0)), q(v('rec', 1), v('sales', 1))),
+      gmi: q(q(v('gp', 1), v('sales', 1)), q(v('gp', 0), v('sales', 0))),
+      aqi: (v('ta', 0) > 0 && v('ta', 1) > 0) ? q(other(0), other(1)) : null,
+      sgi: q(v('sales', 0), v('sales', 1)),
+      depi: (v('dep', 0) > 0 && v('dep', 1) > 0 && v('ppe', 0) >= 0 && v('ppe', 1) >= 0) ? q(dr(1), dr(0)) : null,
+      sgai: q(q(v('sga', 0), v('sales', 0)), q(v('sga', 1), v('sales', 1))),
+      lvgi: (v('ta', 0) > 0 && v('ta', 1) > 0) ? q(lev(0), lev(1)) : null,
+      tata: v('ta', 0) > 0 ? (v('ni', 0) - v('cfo', 0)) / v('ta', 0) : null
+    };
+    var bad = Object.keys(p).filter(function (k) { return !isNum(p[k]); });
+    if (bad.length) return { m: null, flag: null, parts: null, missing: bad.map(function (k) { return 'index ' + k + ' (a zero or negative denominator)'; }) };
+    var C = DATA.beneish, m = C.c;
+    Object.keys(p).forEach(function (k) { m += C[k] * p[k]; });
+    return { m: m, flag: m > DATA.eligibility.beneishM, parts: p, missing: [] };
   }
 
   /* ───────────── fair value: one range, never one number ───────────── */
@@ -531,8 +577,8 @@
       credit: { merton: merton },
       vol: { hist: volHist, ewma: volEwma, beta: beta },
       distribution: { quantile: quantile, probBelow: probBelow },
-      statements: { normalise: normalise },
-      quality: { piotroski: piotroski },
+      statements: { normalise: normalise, fillFeedGaps: fillFeedGaps },
+      quality: { piotroski: piotroski, beneish: beneish },
       costOfCapital: { run: costOfCapital },
       fairValue: { run: run },
       peers: { multiples: peerMultiples, quartiles: quart },

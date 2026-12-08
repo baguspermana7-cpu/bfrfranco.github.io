@@ -35,9 +35,11 @@ const ETFS = ['SPY', 'DIA', 'MDY', 'XLK', 'XLF', 'XLV', 'XLE', 'XLI', 'XLY', 'XL
 // Statement lines kept per ticker for the stock page (data/fin/st/<SYM>.json)
 const ST_KEEP = ['TotalRevenue', 'GrossProfit', 'EBIT', 'NetIncome', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'CashDividendsPaid', 'StockholdersEquity', 'TotalDebt',
   'CashAndCashEquivalents', 'TotalAssets', 'OrdinarySharesNumber'];
-const ITEMS = ['TotalRevenue', 'EBIT', 'EBITDA', 'NetIncome', 'FreeCashFlow', 'OperatingCashFlow', 'CapitalExpenditure', 'StockholdersEquity', 'TotalDebt', 'LongTermDebt',
+const ITEMS = ['TotalRevenue', 'OperatingRevenue', 'EBIT', 'EBITDA', 'NetIncome', 'FreeCashFlow', 'OperatingCashFlow', 'CapitalExpenditure', 'StockholdersEquity', 'TotalDebt', 'LongTermDebt',
   'CashAndCashEquivalents', 'TotalAssets', 'TotalLiabilitiesNetMinorityInterest', 'CurrentAssets', 'CurrentLiabilities', 'CashDividendsPaid', 'OrdinarySharesNumber',
-  'InterestExpense', 'TaxProvision', 'PretaxIncome', 'GrossProfit', 'TotalDeposits', 'NetInterestIncome'];
+  'InterestExpense', 'TaxProvision', 'PretaxIncome', 'GrossProfit', 'TotalDeposits', 'NetInterestIncome',
+  // Beneish M inputs (v3.123.0)
+  'AccountsReceivable', 'NetPPE', 'ReconciledDepreciation', 'DepreciationAndAmortization', 'SellingGeneralAndAdministration', 'NetIncomeContinuousOperations'];
 
 function loadFinEngine() {
   const win = {}; win.window = win; win.CustomEvent = function () {}; win.dispatchEvent = function () {}; win.addEventListener = function () {}; win.console = console;
@@ -129,8 +131,9 @@ async function statements(sym) {
     const type = r.meta && r.meta.type && r.meta.type[0]; if (!type || !r[type]) continue;
     annual[type.replace(/^annual/, '')] = r[type].filter((p) => p && p.reportedValue && Number.isFinite(p.reportedValue.raw)).map((p) => ({ asOf: p.asOfDate, v: p.reportedValue.raw }));
   }
-  if (!annual.TotalRevenue || !annual.TotalRevenue.length) throw new Error('no statements');
-  return { sym, currency: 'USD', annual };
+  const filled = FV.models.statements.fillFeedGaps(annual);   // the feed dropped TotalRevenue and EBITDA on 8 Dec 2026
+  if (!filled.TotalRevenue || !filled.TotalRevenue.length) throw new Error('no statements');
+  return { sym, currency: 'USD', annual: filled };
 }
 
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -173,7 +176,7 @@ async function main() {
     const ageMonths = st.asOf ? (Date.parse(date) - Date.parse(st.asOf)) / (30.44 * 86400000) : 99;
     const peers = peerSet[h.sym] || undefined;
     const fv = FV.models.fairValue.run(st, { price, sigma, beta: beta == null ? 1 : beta, rf, erp, statementAgeMonths: ageMonths, peers });
-    const F = FV.models.quality.piotroski(st), mcap = L.shares > 0 ? price * L.shares : null;
+    const F = FV.models.quality.piotroski(st), BM = FV.models.quality.beneish(st), mcap = L.shares > 0 ? price * L.shares : null;
     const ebitda = d.st.annual.EBITDA && d.st.annual.EBITDA.length ? d.st.annual.EBITDA[d.st.annual.EBITDA.length - 1].v : null;
     const last20 = d.candles.slice(-20), prev = closes[closes.length - 2], m1 = closes[closes.length - 22];
     const screen = FIN.models.score.stock({
@@ -182,7 +185,7 @@ async function main() {
       chgPct: prev > 0 ? (price / prev - 1) * 100 : null, chg1m: m1 > 0 ? (price / m1 - 1) * 100 : null, divYield: L.dps > 0 ? L.dps / price : 0, mcap, vol: med(last20.map((c) => c.v)),
       technical: FIN.models.technical.analyze(d.candles).gauge.score }, { preset: 'balanced', market: 'US' });
     const f = fv.range ? { vp: fv.vp, vpLow: fv.vpLow, vpHigh: fv.vpHigh, gapSigma: fv.gapSigma, dispersion: fv.dispersion, impliedGap: fv.implied.gap, fittedModels: fv.fittedModels, confidence: fv.confidence.total,
-      dd: fv.credit ? fv.credit.dd : null, bank: st.class === 'bank' || st.class === 'insurer_fin', f: F.of >= 7 ? F.score : null, fOf: F.of, m: null, class: st.class, label: fv.label } : { status: fv.label };
+      dd: fv.credit ? fv.credit.dd : null, bank: st.class === 'bank' || st.class === 'insurer_fin', f: F.of >= 7 ? F.score : null, fOf: F.of, m: BM.m, class: st.class, label: fv.label } : { status: fv.label };
     if (fv.range) fair[h.sym] = { vp: fv.vp, vpLow: fv.vpLow, vpHigh: fv.vpHigh, impliedGap: fv.implied.gap };
     rows.push({ sym: h.sym, name: h.name, sector: h.sector || null, kind: 'stock', screening: screen.score, price, mcap, dollarVol: med(last20.map((c) => c.v * c.c)), priceDays: closes.length,
       statementAgeMonths: ageMonths, fiscalYears: st.fiscalYears, statementDate: st.asOf, fair: f,
@@ -191,9 +194,11 @@ async function main() {
         models: fv.models.map((m) => ({ id: m.id, fit: m.fit, w: round(m.weight, 3), low: round(m.low, 2), base: round(m.base, 2), high: round(m.high, 2), reason: m.reason })),
         peers: peers ? { sector: peers.sector, used: ((fv.models.find((m) => m.id === 'multiples') || {}).inputs || {}).used || [], own: { pe: L.eps > 0 ? round(price / L.eps, 2) : null, pb: L.bvps > 0 ? round(price / L.bvps, 2) : null,
           evEbit: (L.ebit > 0 && L.shares > 0) ? round((price * L.shares + (L.debt || 0) - (L.cash || 0)) / L.ebit, 2) : null },
-          multiples: Object.fromEntries(Object.entries(peers.multiples).map(([k, q]) => [k, { n: q.n, q1: round(q.q1, 2), med: round(q.med, 2), q3: round(q.q3, 2) }])) } : null } : null });
+          multiples: Object.fromEntries(Object.entries(peers.multiples).map(([k, q]) => [k, { n: q.n, q1: round(q.q1, 2), med: round(q.med, 2), q3: round(q.q3, 2) }])) } : null,
+        beneish: { m: round(BM.m, 3), flag: BM.flag, parts: BM.parts ? Object.fromEntries(Object.entries(BM.parts).map(([k, x]) => [k, round(x, 4)])) : null, missing: BM.missing } } : null });
   });
   log(`valued ${Object.keys(fair).length} of ${universe.length}; ${fails.length} without data`);
+  if (fails.length) log('first reasons: ' + fails.slice(0, 3).map((f) => f.sym + ' ' + f.why).join(' | '));
   if (rows.length < Math.min(50, universe.length * 0.5)) throw new Error(`only ${rows.length} of ${universe.length} tickers returned data`);
 
   /* ETFs: look-through of the issuer's holdings */

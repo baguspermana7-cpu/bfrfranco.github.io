@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1123 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1124 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1123,
+        "numberOfItems": 1124,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
-        {"@type":"ListItem","position":3,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
-        {"@type":"ListItem","position":4,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
-        {"@type":"ListItem","position":5,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"},
-        {"@type":"ListItem","position":6,"name":"v3.120.1 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.1"},
-        {"@type":"ListItem","position":7,"name":"v3.120.0 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.0"},
-        {"@type":"ListItem","position":8,"name":"v3.119.1 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.1"},
-        {"@type":"ListItem","position":9,"name":"v3.119.0 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.0"},
-        {"@type":"ListItem","position":10,"name":"v3.118.3 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.118.3"}
+        {"@type":"ListItem","position":2,"name":"v3.123.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.0"},
+        {"@type":"ListItem","position":3,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
+        {"@type":"ListItem","position":4,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
+        {"@type":"ListItem","position":5,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
+        {"@type":"ListItem","position":6,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"},
+        {"@type":"ListItem","position":7,"name":"v3.120.1 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.1"},
+        {"@type":"ListItem","position":8,"name":"v3.120.0 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.0"},
+        {"@type":"ListItem","position":9,"name":"v3.119.1 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.1"},
+        {"@type":"ListItem","position":10,"name":"v3.119.0 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.0"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261207-a9953476" defer></script>
+  <script src="js/rz-version.js?v=20261208-b0997e55" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1123 releases</span>
+        <span class="cl-count-badge">1124 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,52 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.123.0" data-version-tier="minor" data-version="v3.123.0">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.123.0</span>
+        <span class="changelog-tier-pill tier-minor">MINOR</span>
+        <time class="changelog-date" datetime="2026-12-08">December 08, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Finance: Beneish M statement check; the runner survives a feed that dropped revenue</p>
+<p>**The eligibility row "Beneish M below −1.78 when computable" was never computed; and the statement feed stopped</p>
+<p>sending revenue, so tonight's run would have made no list**</p>
+<h3 class="cl-subhead">Added</h3>
+<ul>
+  <li><code>fin-fairvalue.js</code> <code>models.quality.beneish(st)</code>: the 8-variable model of Beneish (1999), coefficients with their</li>
+</ul>
+<p>source in <code>DATA.beneish</code>. M is null, with the missing line named, when a line is absent or a denominator is not</p>
+<p>positive (banks and insurers have no gross profit). The daily list drops M above −1.78 with the reason</p>
+<p>"statement flag: Beneish M above -1.78". Engine 1.2.0, rank 1.3.0; stored lists keep their rank.</p>
+<ul>
+  <li><code>tools/run-fin-daily.mjs</code>: fetches receivables, net PPE, depreciation (two lines), SG&A and continuing income, passes</li>
+</ul>
+<p>M into eligibility and stores <code>beneish: {m, flag, parts, missing}</code> per name.</p>
+<ul>
+  <li>Ticker page (<code>Apps/finance-terminal/value.html</code>): panel "Statement check (Beneish M)" with M, the threshold, the</li>
+</ul>
+<p>8 indices and the paper's weights, or "Not computed" naming what is missing. Method page: the rule and the AQI</p>
+<p>deviation (securities stay inside other assets).</p>
+<h3 class="cl-subhead">Fixed</h3>
+<ul>
+  <li>The statement feed returned <code>annualTotalRevenue</code> and <code>annualEBITDA</code> empty for every ticker on 8 Dec 2026; the runner</li>
+</ul>
+<p>(old code too) made no list. <code>models.statements.fillFeedGaps</code> takes <code>OperatingRevenue</code> for revenue and EBIT +</p>
+<p>depreciation for EBITDA, per fiscal year, never inventing a year. The runner also logs the first three reasons when</p>
+<p>tickers return no data.</p>
+<h3 class="cl-subhead">Tests</h3>
+<ul>
+  <li><code>tools/test-fin-fairvalue.mjs</code> V18 (Beneish on a hand fixture), V19 (eligibility), V20 (feed gaps): red 2 of 389 and</li>
+</ul>
+<p>1 of 407 before the code, 413 after. <code>tools/test-fin-value.mjs</code> V12 (the panel = stored indices, 390/1440 × dark/light,</p>
+<p>not computed, older file, method page): red, then 147.</p>
+<ul>
+  <li>Docs: <code>documentation/prd/PRD_FIN_FAIR_VALUE.md</code> (plan note before the code, shipped note), <code>standarization/FIN_ENGINE.md</code>.</li>
+</ul>
       </div>
     </article>
 

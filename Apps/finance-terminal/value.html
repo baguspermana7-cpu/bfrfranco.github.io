@@ -12,7 +12,7 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261207-8fe2df2e"></script>
+<script src="../../fin-fairvalue.js?v=20261208-9c8598c0"></script>
 </head>
 <body>
 <div class="wrap">
@@ -122,6 +122,39 @@
     return s;
   }
 
+  var BEN = [['dsri', 'DSRI', 'receivables to sales, this year against last'], ['gmi', 'GMI', 'gross margin, last year against this'],
+    ['aqi', 'AQI', 'assets other than current assets and plant, share of total'], ['sgi', 'SGI', 'sales, this year against last'],
+    ['depi', 'DEPI', 'depreciation rate, last year against this'], ['sgai', 'SGAI', 'SG&A to sales, this year against last'],
+    ['lvgi', 'LVGI', 'current liabilities and long-term debt to assets, this year against last'], ['tata', 'TATA', 'income minus operating cash flow, over assets']];
+  var LINE = { TotalRevenue: 'sales', GrossProfit: 'gross profit', AccountsReceivable: 'receivables', CurrentAssets: 'current assets', NetPPE: 'net plant and equipment',
+    TotalAssets: 'total assets', ReconciledDepreciation: 'depreciation', SellingGeneralAndAdministration: 'SG&A', CurrentLiabilities: 'current liabilities',
+    LongTermDebt: 'long-term debt', NetIncomeContinuousOperations: 'income from continuing operations', OperatingCashFlow: 'operating cash flow' };
+  function signed(v, d) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(d); }
+  function beneishPanel(r) {
+    var s = panel('beneish', 'Statement check (Beneish M)'), B = r.beneish, T = FV.data.eligibility.beneishM, W = FV.data.beneish;
+    if (!B || !isNum(B.m)) {
+      var miss = B && B.missing && B.missing.length ? B.missing.map(function (k) { return LINE[k] || k; }).join(', ') : 'the stored file has no statement check for this name';
+      s.appendChild(el('p', 'note', 'Not computed: ' + (B && B.missing && B.missing.length ? 'the statements lack ' : '') + miss + '. Banks and insurers report no gross profit, so they get no M.'));
+      return s;
+    }
+    var ul = el('ul', 'facts');
+    fact(ul, 'M-score (8 variables)', signed(B.m, 2));
+    fact(ul, 'Against ' + signed(T, 2), B.m > T ? 'above ' + signed(T, 2) + ': flagged, not ranked in the daily list' : 'below ' + signed(T, 2) + ': no flag');
+    s.appendChild(ul);
+    var wrap = el('div', 'scroll'), t = el('table', 't'), th = el('thead'), tr = el('tr');
+    [['Index'], ['What it compares', 'hide-sm'], ['Weight', 'num'], ['Value', 'num']].forEach(function (x) { tr.appendChild(el('th', x[1] || null, x[0])); });
+    th.appendChild(tr); t.appendChild(th); var tb = el('tbody');
+    BEN.forEach(function (b) {
+      var v = B.parts ? B.parts[b[0]] : null, row = el('tr'); row.setAttribute('data-idx', b[0]);
+      row.appendChild(el('td', null, b[1])); row.appendChild(el('td', 'hide-sm', b[2])); row.appendChild(el('td', 'num', signed(W[b[0]], 3)));
+      var c = el('td', 'num', isNum(v) ? v.toFixed(3) : '—'); c.setAttribute('data-v', ''); row.appendChild(c);
+      tb.appendChild(row);
+    });
+    t.appendChild(tb); wrap.appendChild(t); s.appendChild(wrap);
+    s.appendChild(el('p', 'note', 'M = ' + signed(W.c, 2) + ' plus each weight times its index, latest fiscal year against the one before (Beneish 1999). An index near 1 means no change. M is a flag on the statements: fast sales growth alone can lift it. It is not a finding that anything was misreported.'));
+    return s;
+  }
+
   function pr(p) { return p < 0.005 ? 'under 1 %' : p > 0.995 ? 'over 99 %' : (p * 100).toFixed(0) + ' %'; }
   function riskPanel(r, isEtf) {
     var s = panel('risk', 'Price and risk'), ul = el('ul', 'facts');
@@ -185,7 +218,7 @@
     $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';
     $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements to ' + (r.statementDate || '—');
     summaryStock(d, r);
-    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(peersPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(statementsPanel(r.sym));
+    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(peersPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(beneishPanel(r)); m.appendChild(statementsPanel(r.sym));
   }
 
   function showEtf(d, r) {

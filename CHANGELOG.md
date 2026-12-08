@@ -39,6 +39,36 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.123.0 — 2026-12-08 — Finance: Beneish M statement check; the runner survives a feed that dropped revenue
+
+**The eligibility row "Beneish M below −1.78 when computable" was never computed; and the statement feed stopped
+sending revenue, so tonight's run would have made no list**
+
+### Added
+- `fin-fairvalue.js` `models.quality.beneish(st)`: the 8-variable model of Beneish (1999), coefficients with their
+  source in `DATA.beneish`. M is null, with the missing line named, when a line is absent or a denominator is not
+  positive (banks and insurers have no gross profit). The daily list drops M above −1.78 with the reason
+  "statement flag: Beneish M above -1.78". Engine 1.2.0, rank 1.3.0; stored lists keep their rank.
+- `tools/run-fin-daily.mjs`: fetches receivables, net PPE, depreciation (two lines), SG&A and continuing income, passes
+  M into eligibility and stores `beneish: {m, flag, parts, missing}` per name.
+- Ticker page (`Apps/finance-terminal/value.html`): panel "Statement check (Beneish M)" with M, the threshold, the
+  8 indices and the paper's weights, or "Not computed" naming what is missing. Method page: the rule and the AQI
+  deviation (securities stay inside other assets).
+
+### Fixed
+- The statement feed returned `annualTotalRevenue` and `annualEBITDA` empty for every ticker on 8 Dec 2026; the runner
+  (old code too) made no list. `models.statements.fillFeedGaps` takes `OperatingRevenue` for revenue and EBIT +
+  depreciation for EBITDA, per fiscal year, never inventing a year. The runner also logs the first three reasons when
+  tickers return no data.
+
+### Tests
+- `tools/test-fin-fairvalue.mjs` V18 (Beneish on a hand fixture), V19 (eligibility), V20 (feed gaps): red 2 of 389 and
+  1 of 407 before the code, 413 after. `tools/test-fin-value.mjs` V12 (the panel = stored indices, 390/1440 × dark/light,
+  not computed, older file, method page): red, then 147.
+- Docs: `documentation/prd/PRD_FIN_FAIR_VALUE.md` (plan note before the code, shipped note), `standarization/FIN_ENGINE.md`.
+
+---
+
 ## v3.122.0 — 2026-12-07 — Finance: peer multiples from the sector, the fifth fair-value model switched on
 
 **Added.** The peer-multiples model was off ("no peer set given") on every name. Plan: PRD-FIN-FAIR-VALUE v3.122.0
