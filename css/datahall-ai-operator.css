@@ -264,6 +264,10 @@
   min-height: 72px;
   padding: var(--rz-ops-space-3);
 }
+/* PRD-DCAI-HALL-DEPTH A16: the page's declutter pass hides captions and eyebrows; a detail box left with nothing
+   visible is not drawn as an empty 72 px panel (Rack platform study, Alarm record detail before a row is chosen).
+   It needs a hidden child and no shown one: a box that holds only its own text (C&E summary, 2N path) stays. */
+.rz-ops-detail:has(> [hidden]):not(:has(> :not([hidden]))) { display: none; }
 
 .rz-ops-detail dl {
   display: grid;

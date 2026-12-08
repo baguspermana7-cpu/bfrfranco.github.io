@@ -39,6 +39,30 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.123.1 — 2026-12-08 — DC AI: every basis cell shows its engine value; no panel is drawn empty
+
+**Rack IT / hall and Gross IT density read "—" forever on Rack Architecture; two detail boxes were empty panels**
+
+### Fixed
+- `datahallAI.html`: the Rack density summary's Rack IT / hall and Gross IT density carried their engine ids but not
+  the fill marker, so the page's fill pass skipped them. They now read 62,480 kW and 43.4 kW/m², equal to the rails.
+- `css/datahall-ai-operator.css`: the declutter pass hides captions and eyebrows; the platform study detail (Rack) and
+  the alarm record detail (Alarms, before a row is chosen) held nothing else and were drawn as empty 72 px panels. A
+  detail box with a hidden child and no shown one is no longer drawn; a box holding only its own text stays (the
+  first version of the rule hid the fire C&E summary; `test-dh-drawings` F10 caught it). An opened alarm record shows
+  as before.
+
+### Changed
+- New `tools/test-dcai-basis-cells-filled.mjs`: BF1 every basis cell with a non-null engine value is filled after all
+  tabs are opened; BF2 the Rack summary equals the rails; BF3 on every tab at 1440 and 390 px nothing reads "—" on
+  entry and a value later; EP1 no painted box shows nothing; EP3 no box with content is hidden by the rule; EP2 an opened
+  alarm record is shown; BF4 0 page errors. 67 checks. Red before the fix: 7 (BF1, BF2 ×2, EP1 ×4); EP3 red on the
+  first rule (2); BF3 red on v3.120.2 (Data Hall tiles at 390 px).
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-16-BASIS-CELLS-FILLED.md`. `standarization/DATAHALL_AI_STANDARD.md`: a basis cell is
+  filled, a panel is never empty. `UIUX_AUDIT_LEDGER.md`: DCAI-L30.
+
 ## v3.123.0 — 2026-12-08 — Finance: Beneish M statement check; the runner survives a feed that dropped revenue
 
 **The eligibility row "Beneish M below −1.78 when computable" was never computed; and the statement feed stopped
