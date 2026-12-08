@@ -282,6 +282,13 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   inside other assets (no single securities line in the feed). Eligibility drops M above `DATA.eligibility.beneishM`
   (−1.78) with the reason "statement flag: Beneish M above -1.78". The ticker page shows M, the threshold, the
   8 indices and their weights. Engine 1.2.0, rank 1.3.0.
+- **Volatility** (v3.124.0, laws V7/V21, value-page law V13): `models.vol.garch(closes)` = GARCH(1,1) by Gaussian
+  maximum likelihood (Nelder-Mead) on demeaned daily log returns; ω = e^a, α + β = 0.9999·logistic(b), α = (α + β)·logistic(c),
+  so α, β > 0 and α + β < 1 by construction. Returns `{fit, n, omega, alpha, beta, persistence, halfLife, longRun, current,
+  forecast{21,63,252}, logLik}` or `{fit:false, n, reason}` below 250 returns or with zero variance.
+  `models.vol.regime(closes)` = latest 63-day value / median of every rolling 63-day value, words by `DATA.vol.regime`
+  (0.8 / 1.25, a convention). The runner stores `vol` per stock and ETF; the ranked σ stays `hist(closes, 252)`.
+  Engine 1.3.0, rank unchanged 1.3.0.
 - **Feed gaps** (v3.123.0, law V20): `models.statements.fillFeedGaps(annual)` returns a copy in which an empty
   `TotalRevenue` takes `OperatingRevenue` and an empty `EBITDA` = EBIT + depreciation per fiscal year that has both.
   It never makes a line without its inputs. The runner applies it to every ticker (the feed stopped sending both lines on

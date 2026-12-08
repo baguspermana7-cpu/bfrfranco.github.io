@@ -138,6 +138,14 @@ async function statements(sym) {
 
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const round = (v, n) => (Number.isFinite(v) ? Number(v.toFixed(n)) : null);
+// Volatility by estimator for the ticker page (PRD v3.124.0); the ranked sigma stays the 1-year close-to-close value.
+function volDetail(closes) {
+  const g = FV.models.vol.garch(closes), rg = FV.models.vol.regime(closes);
+  return { hist252: round(FV.models.vol.hist(closes, 252), 4), hist60: round(FV.models.vol.hist(closes, 60), 4), ewma: round(FV.models.vol.ewma(closes), 4),
+    garch: g.fit ? { n: g.n, omega: Number(g.omega.toPrecision(4)), alpha: round(g.alpha, 4), beta: round(g.beta, 4), persistence: round(g.persistence, 4), halfLife: round(g.halfLife, 1),
+      longRun: round(g.longRun, 4), current: round(g.current, 4), f21: round(g.forecast[21], 4), f63: round(g.forecast[63], 4), f252: round(g.forecast[252], 4) } : { n: g.n, reason: g.reason },
+    regime: { now: round(rg.now, 4), median: round(rg.median, 4), ratio: round(rg.ratio, 3), word: rg.word } };
+}
 
 async function main() {
   const started = Date.now();
@@ -189,7 +197,7 @@ async function main() {
     if (fv.range) fair[h.sym] = { vp: fv.vp, vpLow: fv.vpLow, vpHigh: fv.vpHigh, impliedGap: fv.implied.gap };
     rows.push({ sym: h.sym, name: h.name, sector: h.sector || null, kind: 'stock', screening: screen.score, price, mcap, dollarVol: med(last20.map((c) => c.v * c.c)), priceDays: closes.length,
       statementAgeMonths: ageMonths, fiscalYears: st.fiscalYears, statementDate: st.asOf, fair: f,
-      detail: fv.range ? { low: round(fv.range.low, 2), base: round(fv.range.base, 2), high: round(fv.range.high, 2), sigma: round(sigma, 4), beta: round(beta, 2), ke: round(fv.cost.ke, 4),
+      detail: fv.range ? { low: round(fv.range.low, 2), base: round(fv.range.base, 2), high: round(fv.range.high, 2), sigma: round(sigma, 4), vol: volDetail(closes), beta: round(beta, 2), ke: round(fv.cost.ke, 4),
         impliedGrowth: round(fv.implied.growth, 4), actualGrowth: round(fv.implied.actualGrowth, 4), words: fv.implied.words, uncertainty: fv.uncertainty,
         models: fv.models.map((m) => ({ id: m.id, fit: m.fit, w: round(m.weight, 3), low: round(m.low, 2), base: round(m.base, 2), high: round(m.high, 2), reason: m.reason })),
         peers: peers ? { sector: peers.sector, used: ((fv.models.find((m) => m.id === 'multiples') || {}).inputs || {}).used || [], own: { pe: L.eps > 0 ? round(price / L.eps, 2) : null, pb: L.bvps > 0 ? round(price / L.bvps, 2) : null,
@@ -215,7 +223,7 @@ async function main() {
     etfRows.push({ sym: e, name: SECTOR[e] ? SECTOR[e] + ' sector fund' : e, kind: 'etf', screening: screen.score, price, statementDate: d.hold.asOf,
       fair: lt.status === 'valued' ? { vp: lt.vp, vpLow: lt.vpLow, vpHigh: lt.vpHigh, gapSigma: sigma > 0 ? Math.log(lt.vp) / sigma : null, dispersion: 1 - lt.coverage, impliedGap: lt.impliedGap, coverage: lt.coverage,
         confidence: lt.coverage, class: 'equity ETF', label: null } : { status: lt.status, coverage: lt.coverage },
-      detail: { holdings: d.hold.list.length, coverage: round(lt.coverage, 3), shareFarAbove: round(lt.shareFarAbove, 3), sigma: round(sigma, 4),
+      detail: { holdings: d.hold.list.length, coverage: round(lt.coverage, 3), shareFarAbove: round(lt.shareFarAbove, 3), sigma: round(sigma, 4), vol: volDetail(closes),
         top: d.hold.list.slice().sort((a, b) => b.weight - a.weight).slice(0, 25).map((h) => ({ sym: h.sym, name: h.name, weight: round(h.weight, 3) })) } });
   });
 

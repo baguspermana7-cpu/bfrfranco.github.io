@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1125 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1126 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1125,
+        "numberOfItems": 1126,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.123.1 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.1"},
-        {"@type":"ListItem","position":3,"name":"v3.123.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.0"},
-        {"@type":"ListItem","position":4,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
-        {"@type":"ListItem","position":5,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
-        {"@type":"ListItem","position":6,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
-        {"@type":"ListItem","position":7,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"},
-        {"@type":"ListItem","position":8,"name":"v3.120.1 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.1"},
-        {"@type":"ListItem","position":9,"name":"v3.120.0 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.0"},
-        {"@type":"ListItem","position":10,"name":"v3.119.1 — 2026-12-05","url":"https://resistancezero.com/changelog.html#v3.119.1"}
+        {"@type":"ListItem","position":2,"name":"v3.124.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.124.0"},
+        {"@type":"ListItem","position":3,"name":"v3.123.1 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.1"},
+        {"@type":"ListItem","position":4,"name":"v3.123.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.0"},
+        {"@type":"ListItem","position":5,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
+        {"@type":"ListItem","position":6,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
+        {"@type":"ListItem","position":7,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
+        {"@type":"ListItem","position":8,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"},
+        {"@type":"ListItem","position":9,"name":"v3.120.1 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.1"},
+        {"@type":"ListItem","position":10,"name":"v3.120.0 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.0"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261208-ee0e9b16" defer></script>
+  <script src="js/rz-version.js?v=20261208-a4be498f" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1125 releases</span>
+        <span class="cl-count-badge">1126 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,53 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.124.0" data-version-tier="minor" data-version="v3.124.0">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.124.0</span>
+        <span class="changelog-tier-pill tier-minor">MINOR</span>
+        <time class="changelog-date" datetime="2026-12-08">December 08, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Finance: volatility by four estimators, GARCH(1,1) fitted per ticker</p>
+<p><strong>One constant σ is wrong; the ticker page now shows how the estimators disagree, and the model they converge to</strong></p>
+<h3 class="cl-subhead">Added</h3>
+<ul>
+  <li><code>fin-fairvalue.js</code> (engine 1.3.0): <code>models.vol.garch(closes)</code> fits GARCH(1,1) by Gaussian maximum likelihood with</li>
+</ul>
+<p>Nelder-Mead on the demeaned daily log returns. The search runs on numbers mapped so that α, β > 0 and α + β &lt; 1 by</p>
+<p>construction (never a clip after the fit); two starts, the higher likelihood wins. Returns ω, α, β, persistence,</p>
+<p>half-life of a shock, long-run volatility, next-day volatility and the average forecast over 21, 63 and 252 days.</p>
+<p>Fewer than 250 returns: no fit, the count named. <code>models.vol.regime(closes)</code>: the latest 63-day value against the</p>
+<p>median of every rolling 63-day value (calm below 0.8, agitated above 1.25; <code>DATA.vol</code>, a stated convention).</p>
+<ul>
+  <li><code>tools/run-fin-daily.mjs</code>: every stock and ETF stores <code>vol = {hist252, hist60, ewma, garch, regime}</code>. The ranked σ</li>
+</ul>
+<p>stays the 1-year close-to-close value, so scores and eligibility do not change (rank stays 1.3.0).</p>
+<ul>
+  <li>Ticker page (<code>Apps/finance-terminal/value.html</code>), Price and risk: "Volatility by estimator" (6 rows with basis), the</li>
+</ul>
+<p>GARCH parameters and half-life, the regime sentence; an older file says so. Method page: the model, the constraint,</p>
+<p>the 250-return floor and the deviation (fat tails).</p>
+<h3 class="cl-subhead">Tests</h3>
+<ul>
+  <li><code>tools/test-fin-fairvalue.mjs</code> V7 (2 seeded series of 8,000 returns: α, β within 15 %, ω or its long-run level within</li>
+</ul>
+<p>15 %; a near-integrated 0.999 and an explosive 1.02 series both fit below 1; forecast and half-life equal the</p>
+<p>closed forms; 200 returns → no fit) and V21 (regime on hand series). 449 checks. Red first: 3 (no garch, no regime,</p>
+<p>engine version); the constraint law was proven by a planted 1.2 ceiling (red) before it was trusted.</p>
+<ul>
+  <li><code>tools/test-fin-value.mjs</code> V13: the table equals the stored values at 390/1440 × dark/light, the GARCH line and</li>
+</ul>
+<p>regime sentence, an ETF without a fit names the reason, an older row gets a sentence, the method page. 182 checks;</p>
+<p>red on the old page: 30.</p>
+<h3 class="cl-subhead">Docs</h3>
+<ul>
+  <li><code>documentation/prd/PRD_FIN_FAIR_VALUE.md</code> v3.124.0 plan and shipped note; <code>standarization/FIN_ENGINE.md</code> Volatility.</li>
+</ul>
       </div>
     </article>
 

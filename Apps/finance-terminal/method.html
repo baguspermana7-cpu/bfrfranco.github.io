@@ -12,7 +12,7 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261208-9c8598c0"></script>
+<script src="../../fin-fairvalue.js?v=20261208-b609d56e"></script>
 </head>
 <body>
 <div class="wrap">
@@ -40,6 +40,7 @@
       <header><h2 id="h-cost">Discount rate and risk</h2></header>
       <p style="margin-top:12px">Cost of equity = 10-year Treasury yield + beta × equity risk premium (<span data-d="erp"></span>, Damodaran, US). Beta is the 1-year beta against SPY, Blume-adjusted (<span data-d="beta.blumeOwn"></span> own + <span data-d="beta.blumeMarket"></span>), held between <span data-d="beta.min"></span> and <span data-d="beta.max"></span>.</p>
       <p>Implied growth runs the DCF backwards: the growth rate that makes the base value equal the price. The gap in σ is ln(base / price) divided by the 1-year volatility of the price. Distance to default is Merton's, with the debt due in a year taken as short-term debt plus <span data-d="credit.longTermDebtShare"></span> of long-term debt.</p>
+      <p id="m-vol">Volatility is shown by four estimators side by side, because one constant σ is wrong: close to close over 1 year and 60 days, EWMA with λ 0.94, and GARCH(1,1) (Bollerslev 1986), h<sub>t</sub> = ω + α·r²<sub>t−1</sub> + β·h<sub>t−1</sub>, fitted by Gaussian maximum likelihood (Nelder-Mead) on the demeaned daily returns of the stored 2 years. The search is built so that α and β stay positive and α + β stays below 1; a series with fewer than 250 returns is not fitted. The page shows the next day's value, the average over the next 252 days, the long-run level and the half-life of a shock. Deviation: daily returns have fatter tails than the normal the likelihood assumes, so the parameters are less certain than textbook errors say. The regime compares the latest 63-day value with the median of every 63-day value in the 2 years (below 0.8 calm, above 1.25 agitated: a convention, not a source). The ranked σ stays the 1-year close-to-close value.</p>
     </section>
 
     <section class="panel method" aria-labelledby="h-score">

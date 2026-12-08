@@ -39,6 +39,35 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.124.0 — 2026-12-08 — Finance: volatility by four estimators, GARCH(1,1) fitted per ticker
+
+**One constant σ is wrong; the ticker page now shows how the estimators disagree, and the model they converge to**
+
+### Added
+- `fin-fairvalue.js` (engine 1.3.0): `models.vol.garch(closes)` fits GARCH(1,1) by Gaussian maximum likelihood with
+  Nelder-Mead on the demeaned daily log returns. The search runs on numbers mapped so that α, β > 0 and α + β < 1 by
+  construction (never a clip after the fit); two starts, the higher likelihood wins. Returns ω, α, β, persistence,
+  half-life of a shock, long-run volatility, next-day volatility and the average forecast over 21, 63 and 252 days.
+  Fewer than 250 returns: no fit, the count named. `models.vol.regime(closes)`: the latest 63-day value against the
+  median of every rolling 63-day value (calm below 0.8, agitated above 1.25; `DATA.vol`, a stated convention).
+- `tools/run-fin-daily.mjs`: every stock and ETF stores `vol = {hist252, hist60, ewma, garch, regime}`. The ranked σ
+  stays the 1-year close-to-close value, so scores and eligibility do not change (rank stays 1.3.0).
+- Ticker page (`Apps/finance-terminal/value.html`), Price and risk: "Volatility by estimator" (6 rows with basis), the
+  GARCH parameters and half-life, the regime sentence; an older file says so. Method page: the model, the constraint,
+  the 250-return floor and the deviation (fat tails).
+
+### Tests
+- `tools/test-fin-fairvalue.mjs` V7 (2 seeded series of 8,000 returns: α, β within 15 %, ω or its long-run level within
+  15 %; a near-integrated 0.999 and an explosive 1.02 series both fit below 1; forecast and half-life equal the
+  closed forms; 200 returns → no fit) and V21 (regime on hand series). 449 checks. Red first: 3 (no garch, no regime,
+  engine version); the constraint law was proven by a planted 1.2 ceiling (red) before it was trusted.
+- `tools/test-fin-value.mjs` V13: the table equals the stored values at 390/1440 × dark/light, the GARCH line and
+  regime sentence, an ETF without a fit names the reason, an older row gets a sentence, the method page. 182 checks;
+  red on the old page: 30.
+
+### Docs
+- `documentation/prd/PRD_FIN_FAIR_VALUE.md` v3.124.0 plan and shipped note; `standarization/FIN_ENGINE.md` Volatility.
+
 ## v3.123.1 — 2026-12-08 — DC AI: every basis cell shows its engine value; no panel is drawn empty
 
 **Rack IT / hall and Gross IT density read "—" forever on Rack Architecture; two detail boxes were empty panels**

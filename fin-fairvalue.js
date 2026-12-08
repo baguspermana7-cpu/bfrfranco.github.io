@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -40,6 +40,7 @@
     credit: { longTermDebtShare: 0.5, minDistance: 2 },
     etf: { minCoverage: 0.6, farAboveGap: 0.10 },
     peers: { min: 5, max: { pe: 100, pb: 30, evEbit: 60 } },
+    vol: { garchMinReturns: 250, garchStarts: [0.95, 0.80], horizons: [21, 63, 252], regimeDays: 63, regime: [0.8, 1.25] },
     beneish: { c: -4.84, dsri: 0.920, gmi: 0.528, aqi: 0.404, sgi: 0.892, depi: 0.115, sgai: -0.172, tata: 4.679, lvgi: -0.327 },
     dailyScore: { rankVersion: '1.3.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
@@ -60,6 +61,7 @@
       credit: { source: 'Default point = short-term debt + half of long-term debt (KMV convention); minimum distance ASSUMED', asOf: '2026-12-05' },
       etf: { source: 'Look-through by holdings weight, uncovered holdings at 1.00 (Morningstar ETF fair value method); floors ASSUMED', asOf: '2026-12-05' },
       peers: { source: 'Peer set = the other names of the same sector fund in the same run; at least 5 peers per multiple; caps on P/E 100, P/B 30, EV/EBIT 60 are an ASSUMED outlier trim; quartiles by linear interpolation between ranks', asOf: '2026-12-07' },
+      vol: { source: 'GARCH(1,1): Bollerslev (1986), Journal of Econometrics 31(3); Gaussian likelihood by Nelder-Mead (Nelder & Mead 1965) with alpha + beta < 1 by construction; 250-return floor, two starts, horizons and the regime words (63-day value against its 2-year median, 0.8 / 1.25) are an ASSUMED convention', asOf: '2026-12-08' },
       beneish: { source: 'Beneish (1999), The Detection of Earnings Manipulation, Financial Analysts Journal 55(5), 8-variable model; AQI here keeps securities inside other assets (the feed has no single securities line)', asOf: '2026-12-08' },
       dailyScore: { source: 'ASSUMED design default: half the existing screening score, half the intrinsic parts; frozen per rankVersion', asOf: '2026-12-05' },
       eligibility: { source: 'ASSUMED design default floors; Beneish (1999) threshold -1.78', asOf: '2026-12-05' }
@@ -175,6 +177,69 @@
   function stdev(a) { if (a.length < 2) return null; var m = a.reduce(function (s, v) { return s + v; }, 0) / a.length; return Math.sqrt(a.reduce(function (s, v) { return s + (v - m) * (v - m); }, 0) / (a.length - 1)); }
   function volHist(closes, days) { var r = logReturns(closes); if (days) r = r.slice(-days); var s = stdev(r); return s == null ? null : s * Math.sqrt(252); }
   function volEwma(closes, lambda) { var r = logReturns(closes), l = lambda || 0.94; if (r.length < 20) return null; var v = r[0] * r[0]; for (var i = 1; i < r.length; i++) v = l * v + (1 - l) * r[i] * r[i]; return Math.sqrt(v * 252); }
+  // Nelder-Mead minimiser (Nelder & Mead 1965; standard reflection 1, expansion 2, contraction 0.5, shrink 0.5).
+  function nelderMead(f, x0, step, iters) {
+    var n = x0.length, P = [x0.slice()], i, j;
+    for (i = 0; i < n; i++) { var x = x0.slice(); x[i] += step[i]; P.push(x); }
+    var F = P.map(f);
+    for (var it = 0; it < iters; it++) {
+      var ord = P.map(function (_, k) { return k; }).sort(function (a, b) { return F[a] - F[b]; });
+      P = ord.map(function (k) { return P[k]; }); F = ord.map(function (k) { return F[k]; });
+      if (Math.abs(F[n] - F[0]) <= 1e-10 * (Math.abs(F[0]) + 1e-10)) break;
+      var c = []; for (j = 0; j < n; j++) { var sm = 0; for (i = 0; i < n; i++) sm += P[i][j]; c.push(sm / n); }
+      var at = function (t) { return c.map(function (cj, k) { return cj + t * (P[n][k] - cj); }); };
+      var xr = at(-1), fr = f(xr);
+      if (fr < F[0]) { var xe = at(-2), fe = f(xe); if (fe < fr) { P[n] = xe; F[n] = fe; } else { P[n] = xr; F[n] = fr; } }
+      else if (fr < F[n - 1]) { P[n] = xr; F[n] = fr; }
+      else {
+        var xc = fr < F[n] ? at(-0.5) : at(0.5), fc = f(xc);
+        if (fc < Math.min(fr, F[n])) { P[n] = xc; F[n] = fc; }
+        else for (i = 1; i <= n; i++) { P[i] = P[i].map(function (v, k) { return P[0][k] + 0.5 * (v - P[0][k]); }); F[i] = f(P[i]); }
+      }
+    }
+    var b = 0; for (i = 1; i <= n; i++) if (F[i] < F[b]) b = i;
+    return { x: P[b], f: F[b] };
+  }
+  // GARCH(1,1), h_t = omega + alpha r_{t-1}^2 + beta h_{t-1}, by Gaussian maximum likelihood on demeaned daily log returns.
+  // The search runs on (a, b, c): omega = e^a, p = alpha + beta = 0.9999 / (1 + e^-b), alpha = p / (1 + e^-c), beta = p - alpha,
+  // so alpha, beta > 0 and alpha + beta < 1 hold by construction.
+  function volGarch(closes) {
+    var V = DATA.vol, r = logReturns(closes || []), n = r.length;
+    if (n < V.garchMinReturns) return { fit: false, n: n, reason: n + ' returns; the fit needs ' + V.garchMinReturns };
+    var m = r.reduce(function (s, v) { return s + v; }, 0) / n, e = r.map(function (v) { return v - m; });
+    var v0 = e.reduce(function (s, v) { return s + v * v; }, 0) / n;
+    if (!(v0 > 0)) return { fit: false, n: n, reason: 'the returns have no variance' };
+    var sig = function (x) { return 1 / (1 + Math.exp(-x)); };
+    var par = function (x) { var p = 0.9999 * sig(x[1]), a = p * sig(x[2]); return { omega: Math.exp(x[0]), alpha: a, beta: p - a, p: p }; };
+    var nll = function (x) {
+      var q = par(x), h = v0, L = 0;
+      for (var t = 0; t < n; t++) { if (t) h = q.omega + q.alpha * e[t - 1] * e[t - 1] + q.beta * h; if (!(h > 0)) return 1e300; L += Math.log(h) + e[t] * e[t] / h; }
+      return 0.5 * L;
+    };
+    var best = null;
+    V.garchStarts.forEach(function (p0) {
+      var a0 = 0.1 * p0, b0 = p0 - a0, x0 = [Math.log(v0 * (1 - p0)), Math.log(p0 / 0.9999 / (1 - p0 / 0.9999)), Math.log(a0 / b0)];
+      var res = nelderMead(nll, x0, [0.5, 0.5, 0.5], 2000);
+      res = nelderMead(nll, res.x, [0.1, 0.1, 0.1], 2000);
+      if (!best || res.f < best.f) best = res;
+    });
+    var q = par(best.x);
+    if (!(q.p < 1 && q.alpha > 0 && q.beta > 0)) return { fit: false, n: n, reason: 'the likelihood has no interior maximum' };
+    var h = v0; for (var t = 1; t < n; t++) h = q.omega + q.alpha * e[t - 1] * e[t - 1] + q.beta * h;
+    var h1 = q.omega + q.alpha * e[n - 1] * e[n - 1] + q.beta * h, VL = q.omega / (1 - q.p), fc = {};
+    V.horizons.forEach(function (H) { var sm = 0; for (var k = 1; k <= H; k++) sm += VL + Math.pow(q.p, k - 1) * (h1 - VL); fc[H] = Math.sqrt(252 * sm / H); });
+    return { fit: true, n: n, omega: q.omega, alpha: q.alpha, beta: q.beta, persistence: q.p, halfLife: Math.log(0.5) / Math.log(q.p),
+      longRun: Math.sqrt(252 * VL), current: Math.sqrt(252 * h1), forecast: fc, logLik: -best.f - 0.5 * n * Math.log(2 * Math.PI) };
+  }
+  // Regime: the latest rolling close-to-close value against the median of every rolling value in the window.
+  function volRegime(closes) {
+    var V = DATA.vol, d = V.regimeDays, c = closes || [];
+    if (c.length - 1 < 2 * d) return { now: null, median: null, ratio: null, windows: 0, word: null };
+    var vals = []; for (var i = d; i < c.length; i++) vals.push(volHist(c.slice(i - d, i + 1)));
+    var s = vals.slice().sort(function (a, b) { return a - b; }), k = s.length, med = k % 2 ? s[(k - 1) / 2] : (s[k / 2 - 1] + s[k / 2]) / 2;
+    var now = vals[vals.length - 1], ratio = med > 0 ? now / med : null;
+    return { now: now, median: med, ratio: ratio, windows: k, word: ratio == null ? null : ratio < V.regime[0] ? 'calm' : ratio > V.regime[1] ? 'agitated' : 'near' };
+  }
   function beta(closes, market) {
     var a = logReturns(closes), b = logReturns(market), n = Math.min(a.length, b.length);
     if (n < 60) return null;
@@ -575,7 +640,7 @@
       valuation: { dcf3: dcf3, equityPerShare: equityPerShare, residualIncome: residualIncome, ddm2: ddm2, epv: epv, graham: graham },
       implied: { growth: impliedGrowth, roe: impliedRoe },
       credit: { merton: merton },
-      vol: { hist: volHist, ewma: volEwma, beta: beta },
+      vol: { hist: volHist, ewma: volEwma, garch: volGarch, regime: volRegime, beta: beta },
       distribution: { quantile: quantile, probBelow: probBelow },
       statements: { normalise: normalise, fillFeedGaps: fillFeedGaps },
       quality: { piotroski: piotroski, beneish: beneish },

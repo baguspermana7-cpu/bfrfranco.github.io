@@ -711,3 +711,36 @@ M lack gross profit, current assets or SG&A (banks, insurers). Screening moved f
 now EBIT + depreciation where the feed sent its own figure before.
 
 **Not done yet:** other ETF issuers, TTM statements, GARCH.
+
+**v3.124.0 (plan, written before the code):** GARCH(1,1) and the volatility panel (§5.4, law V7), built as follows.
+- `models.vol.garch(closes)`: daily log returns of the stored 2-year closes, demeaned. Model
+  `h_t = ω + α·r²_{t−1} + β·h_{t−1}`, h₁ = the sample variance, Gaussian log-likelihood
+  `−½ Σ (ln h_t + r²_t / h_t)` maximised by Nelder-Mead. The search runs on unconstrained numbers mapped to
+  ω = e^a, persistence p = α + β = 0.9999 / (1 + e^−b), α = p / (1 + e^−c), β = p − α, so α, β > 0 and α + β < 1 hold by
+  construction, never by a clip after the fit. Two starts (p 0.95 and 0.80); the higher likelihood wins.
+- Outputs: ω, α, β, persistence, half-life of a shock = ln ½ / ln(α + β) days, long-run volatility
+  √(252 · ω / (1 − α − β)), the next day's volatility √(252 · h_{T+1}), and the average forecast over 21, 63 and 252
+  trading days, `E[h_{T+k}] = V_L + (α + β)^{k−1} (h_{T+1} − V_L)`, annualised. Fewer than 250 returns → no fit, with
+  the count named (§5.4 sets the quality line at 120 closes for the simpler estimators; a 3-parameter likelihood needs
+  more).
+- `models.vol.regime(closes)`: the latest 63-day close-to-close volatility against the median of every rolling 63-day
+  value in the stored window; words at ratio < 0.8 "calm against its 2-year median", 0.8–1.25 "near its 2-year median",
+  > 1.25 "agitated against its 2-year median" (thresholds in `DATA.vol`, a stated convention, not a source).
+- The runner stores, per stock and ETF, `detail.vol = { hist252, hist60, ewma, garch, regime }`. The ranked σ stays the
+  1-year close-to-close value, so eligibility and scores do not change: the daily rank stays 1.3.0; the engine becomes
+  1.3.0.
+- The ticker page's Price & risk panel gains "Volatility by estimator": one row per estimator with its annual value and
+  its basis, the GARCH parameters and half-life, and the regime sentence. An older file without `vol` gets one
+  sentence. The method page states the model, the constraint and the deviation (Gaussian likelihood; fat tails make
+  the parameter errors wider than the textbook ones).
+- Laws: V7 GARCH on seeded series (2 seeds × 8,000 returns from known ω, α, β): each fitted parameter within 15 %,
+  α + β < 1 on every fit including a near-integrated series (α + β = 0.999); the forecast tends to the long-run value;
+  fewer than 250 returns → null with the count. V21 regime on a hand series. Value-page law V13: the panel = the stored
+  values, an older row gets the sentence, the method page names GARCH and the constraint.
+
+**v3.124.0 shipped as planned above.** Dry run on 30 names of the 7 Dec 2026 close: GARCH fitted for 30 of 30 in under
+a second in total; persistence 0.37 to 0.97, none at the 0.9999 ceiling; AMZN fits a pure ARCH (β ≈ 0), a corner the
+likelihood chose, shown as it is. NVDA after a +27 % day reads EWMA 109 % against a 1-year 51 %: the reason the page
+shows estimators side by side.
+
+**Not done yet:** other ETF issuers, TTM statements.

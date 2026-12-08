@@ -18,6 +18,9 @@
  *   V16 peer multiples: sector quartiles of P/E, P/B, EV/EBIT, self excluded, caps, at least 5 peers
  *   V17 run(): multiples = mean over usable multiples of the value at Q1/median/Q3; banks P/E and P/B only
  *   V15 the record measures the stored lists: a rerun on a stored date never replaces the stored list
+ *   V7  GARCH(1,1) recovers seeded (omega, alpha, beta) within 15 %; alpha + beta < 1 on every fit; forecast and
+ *       long-run value follow the fitted parameters; fewer than 250 returns -> no fit, the count named
+ *   V21 volatility regime: latest 63-day value against the median of every rolling 63-day value
  * Run: node tools/test-fin-fairvalue.mjs   (exit 1 on any failure)
  */
 import { createRequire } from 'node:module';
@@ -342,7 +345,7 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V19', /Beneish M above -1\.78/.test(M.daily.whyNot({ ...base, fair: { ...base.fair, m: -1.5 } }, 'stock') || ''), 'M -1.5 is not ranked, with the reason');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: -2.2 } }, 'stock') === null, 'M -2.2 passes');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: null } }, 'stock') === null, 'no M (not computable) passes');
-  ok('V19', F.VERSION === '1.2.0' && F.data.dailyScore.rankVersion === '1.3.0', `engine 1.2.0, rank 1.3.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
+  ok('V19', F.VERSION === '1.3.0' && F.data.dailyScore.rankVersion === '1.3.0', `engine 1.3.0, rank 1.3.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
 }
 
 /* ── V20: feed gaps (8 Dec 2026 the feed stopped sending annualTotalRevenue and annualEBITDA) ── */
@@ -361,6 +364,69 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
     const part = fill({ EBIT: yr(100, 130), DepreciationAndAmortization: [{ asOf: '2026-12-31', v: 30 }] });
     ok('V20', part.EBITDA.length === 1 && part.EBITDA[0].v === 160, 'EBITDA only for years that have both lines');
     ok('V20', !fill({ EBIT: yr(1, 2) }).EBITDA && !fill({}).TotalRevenue, 'no line is made up without its inputs');
+  }
+}
+
+/* ── V7: GARCH(1,1) by maximum likelihood recovers seeded parameters; alpha + beta < 1 always ── */
+{
+  const G = M.vol.garch;
+  ok('V7', typeof G === 'function', 'models.vol.garch exists');
+  if (typeof G === 'function') {
+    const gauss = () => { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+    const simulate = (s, om, al, be, n) => {
+      seed = s; let h = om / (1 - al - be), r = 0, c = 100; const closes = [c];
+      for (let i = 0; i < n + 500; i++) { h = om + al * r * r + be * h; r = Math.sqrt(h) * gauss(); if (i >= 500) { c *= Math.exp(r); closes.push(c); } }
+      return closes;
+    };
+    for (const [s, om, al, be] of [[101, 2e-6, 0.08, 0.90], [202, 4e-6, 0.12, 0.83]]) {
+      const g = G(simulate(s, om, al, be, 8000));
+      ok('V7', g && g.fit === true && g.n === 8000, `seed ${s}: fitted on 8000 returns (${g && g.fit} ${g && g.n})`);
+      if (g && g.fit) {
+        ok('V7', Math.abs(g.alpha / al - 1) <= 0.15, `seed ${s}: alpha ${g.alpha.toFixed(4)} within 15 % of ${al}`);
+        ok('V7', Math.abs(g.beta / be - 1) <= 0.15, `seed ${s}: beta ${g.beta.toFixed(4)} within 15 % of ${be}`);
+        ok('V7', Math.abs(g.omega / om - 1) <= 0.15 || Math.abs(Math.sqrt(252 * g.omega / (1 - g.alpha - g.beta)) / Math.sqrt(252 * om / (1 - al - be)) - 1) <= 0.15,
+          `seed ${s}: omega ${g.omega.toExponential(3)} or the long-run volatility it implies within 15 % of the seed`);
+        ok('V7', g.alpha > 0 && g.beta > 0 && g.alpha + g.beta < 1 && Math.abs(g.persistence - g.alpha - g.beta) < 1e-12, `seed ${s}: alpha, beta > 0 and alpha + beta < 1 (${g.persistence})`);
+        near('V7', g.longRun, Math.sqrt(252 * g.omega / (1 - g.persistence)), 1e-12, `seed ${s}: long-run volatility = sqrt(252 omega / (1 - alpha - beta))`);
+        near('V7', g.halfLife, Math.log(0.5) / Math.log(g.persistence), 1e-9, `seed ${s}: half-life = ln 0.5 / ln(alpha + beta)`);
+        const h1 = g.current * g.current / 252, VL = g.longRun * g.longRun / 252;
+        for (const H of [21, 63, 252]) {
+          let sum = 0; for (let k = 1; k <= H; k++) sum += VL + Math.pow(g.persistence, k - 1) * (h1 - VL);
+          near('V7', g.forecast[H], Math.sqrt(252 * sum / H), 1e-12, `seed ${s}: ${H}-day forecast = the mean of E[h] over ${H} days, annualised`);
+        }
+        ok('V7', Math.abs(g.forecast[252] - g.longRun) <= Math.abs(g.forecast[21] - g.longRun) + 1e-15, `seed ${s}: the forecast moves toward the long-run value with the horizon`);
+      }
+    }
+    const nearUnit = G(simulate(303, 1e-7, 0.05, 0.949, 3000));
+    ok('V7', nearUnit && nearUnit.fit && nearUnit.alpha + nearUnit.beta < 1 && nearUnit.alpha > 0 && nearUnit.beta > 0, `near-integrated series (0.999): the fit still keeps alpha + beta < 1 (${nearUnit && nearUnit.persistence})`);
+    { seed = 505; let h = 1e-4, r = 0, c = 100; const cl = [c];
+      for (let i = 0; i < 1500; i++) { h = 1e-7 + 0.12 * r * r + 0.90 * h; r = Math.sqrt(h) * gauss(); c *= Math.exp(r); cl.push(c); }
+      const ex = G(cl);
+      ok('V7', ex && ex.fit && ex.persistence < 1 && ex.alpha + ex.beta < 1, `explosive series (seeded alpha + beta = 1.02): the fit is held below 1 (${ex && ex.persistence})`); }
+    const short = G(simulate(404, 2e-6, 0.08, 0.90, 200));
+    ok('V7', short && short.fit === false && short.n === 200 && /200/.test(short.reason) && /250/.test(short.reason), `200 returns: no fit, the count named (${short && short.reason})`);
+    ok('V7', G([]).fit === false && G(null).fit === false, 'no closes: no fit, no throw');
+    const flat = G(Array.from({ length: 400 }, () => 100));
+    ok('V7', flat.fit === false, `a flat price (zero variance): no fit (${flat.reason})`);
+  }
+}
+
+/* ── V21: volatility regime = latest 63-day value against the median of every rolling 63-day value ── */
+{
+  const R = M.vol.regime;
+  ok('V21', typeof R === 'function', 'models.vol.regime exists');
+  if (typeof R === 'function') {
+    const build = (parts) => { let c = 100; const out = [c]; parts.forEach(([n, a]) => { for (let i = 0; i < n; i++) { c *= Math.exp(i % 2 ? -a : a); out.push(c); } }); return out; };
+    const hi = build([[400, 0.01], [63, 0.02]]), g = R(hi);
+    near('V21', g.now, M.vol.hist(hi, 63), 1e-12, 'now = the latest 63-day close-to-close value');
+    near('V21', g.median, M.vol.hist(hi.slice(0, 64), 63), 1e-12, 'median = the calm window value (most windows are calm)');
+    ok('V21', g.windows === 401 && Math.abs(g.ratio - g.now / g.median) < 1e-12 && g.word === 'agitated', `401 windows, ratio ${g.ratio && g.ratio.toFixed(3)}, word ${g.word}`);
+    const lo = R(build([[400, 0.02], [63, 0.01]]));
+    ok('V21', lo.word === 'calm' && lo.ratio < 0.8, `the reverse is calm (${lo.ratio && lo.ratio.toFixed(3)})`);
+    const mid = R(build([[463, 0.01]]));
+    ok('V21', mid.word === 'near' && Math.abs(mid.ratio - 1) < 0.05, `a steady series is near its median (${mid.ratio && mid.ratio.toFixed(3)})`);
+    ok('V21', R(build([[100, 0.01]])).word === null, 'fewer than 126 returns: no regime');
+    ok('V21', F.data.vol && F.data.vol.regime && F.data.sources.vol && /convention/i.test(F.data.sources.vol.source), 'thresholds in DATA.vol, stated as a convention');
   }
 }
 

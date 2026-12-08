@@ -243,6 +243,32 @@ for (const theme of ['dark', 'light']) {
     const t = await text(page, 'body'); ok('V12', /Beneish/.test(t) && t.includes('−1.78') && /securities/.test(t), 'method page: the M rule, its threshold and the AQI deviation'); await ctx.close(); }
 }
 
+/* V13 — volatility by estimator (planted on AAPL and SPY): the table = the stored values; GARCH line; regime; older file */
+{
+  const VOL = { hist252: 0.2498, hist60: 0.2033, ewma: 0.2054, garch: { n: 501, omega: 0.00000612, alpha: 0.0883, beta: 0.8425, persistence: 0.9308, halfLife: 9.7, longRun: 0.2814, current: 0.2263, f21: 0.2401, f63: 0.2702, f252: 0.2844 },
+    regime: { now: 0.2105, median: 0.2462, ratio: 0.855, word: 'near' } };
+  const plant = (sym, vol) => ({ ...DATA, all: DATA.all.map((r) => (r.sym === sym ? { ...r, vol } : r)), allEtfs: DATA.allEtfs.map((r) => (r.sym === sym ? { ...r, vol } : r)) });
+  const WANT = { hist252: VOL.hist252, hist60: VOL.hist60, ewma: VOL.ewma, garchNow: VOL.garch.current, garch252: VOL.garch.f252, garchLong: VOL.garch.longRun };
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const { page, errors, ctx } = await open('value.html?sym=AAPL', { width, theme, body: plant('AAPL', VOL) });
+    const rows = await page.$$eval('#volest [data-est]', (rs) => rs.map((r) => ({ k: r.getAttribute('data-est'), v: r.cells[1].textContent.trim() })));
+    ok('V13', rows.map((r) => r.k).join() === Object.keys(WANT).join(), `${width} ${theme}: 6 estimator rows (${rows.map((r) => r.k)})`);
+    ok('V13', rows.every((r) => r.v === (WANT[r.k] * 100).toFixed(1) + ' %'), `${width} ${theme}: each value = stored (${rows.map((r) => r.v).join(' ')})`);
+    const g = await text(page, '#garchfit'), rg = await text(page, '#regime');
+    ok('V13', g.includes('501') && g.includes('0.0883') && g.includes('0.8425') && g.includes('0.9308') && g.includes('9.7') && /below 1/.test(g), `${width} ${theme}: GARCH parameters, half-life, the constraint (${g})`);
+    ok('V13', rg.includes('21.1 %') && rg.includes('24.6 %') && /near its 2-year median/.test(rg), `${width} ${theme}: regime sentence (${rg})`);
+    if (SHOTS) { await page.$eval('#volest', (e) => e.scrollIntoView()); await page.screenshot({ path: path.join(SHOTS, `value-vol-${width}-${theme}.png`) }); }
+    laws10(`AAPL vol ${width} ${theme}`, await layout(page), errors); await ctx.close();
+  }
+  { const { page, errors, ctx } = await open('value.html?sym=XLK', { body: plant('XLK', { ...VOL, garch: { n: 200, reason: '200 returns; the fit needs 250' } }) });
+    const t = await text(page, '#volest');
+    ok('V13', /not fitted: 200 returns; the fit needs 250/.test(t) && /not fitted/.test(await text(page, '#volest [data-est="garchLong"]')) && errors.length === 0, `ETF page, GARCH not fitted: the reason (${t.slice(0, 160)})`); await ctx.close(); }
+  { const { page, errors, ctx } = await open('value.html?sym=AAPL', { body: plant('AAPL', undefined) });
+    ok('V13', /older run/.test(await text(page, '#volest')) && errors.length === 0, 'an older stored row (no vol field): a sentence, no error'); await ctx.close(); }
+  { const { page, ctx } = await open('method.html');
+    const t = await text(page, '#m-vol'); ok('V13', /GARCH\(1,1\)/.test(t) && /below 1/.test(t) && /250/.test(t) && /fatter tails/.test(t), 'method page: GARCH, the constraint, the floor and the deviation'); await ctx.close(); }
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.log(`FIN VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }
 console.log(`FIN VALUE: OK (${pass} checks: stock, bank, ETF, unknown, universe, statements, Today links + picker, method, 390/1440 x dark/light)`);
