@@ -17,6 +17,9 @@
  *      values; the disclaimer is on the page
  *   V11 the peer set: one row per stored multiple (peers, Q1, median, Q3, the name's own multiple, used or not) equal
  *       to the stored peers; a name without a peer set says so in one sentence
+ *   V15 TTM (planted on MSFT): the statements table has a 'TTM to' column = the stored TTM values, a line the engine left
+ *       out is marked; the header says 'TTM to <date>, fiscal year to <date>'; a file without ttm has no column
+ *   V18 phone header: every Today / value link sits inside the viewport at 390; record fact labels stay on one line
  *   V10 390 and 1440, dark and light: no sideways scroll, 0 page errors, text >= 11 px, no advice word
  * Run inside a browser lane: node tools/test-fin-value.mjs   (RZ_FIN_VALUE_SHOTS=<dir> writes screenshots)
  */
@@ -47,7 +50,7 @@ const ok = (id, c, m) => { if (c) pass++; else fails.push(id + ' ' + m); };
 const f2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
 
-async function open(url, { width = 1440, theme = 'dark', body = null } = {}) {
+async function open(url, { width = 1440, theme = 'dark', body = null, st = null } = {}) {
   const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext());
   const page = await ctx.newPage(), errors = [];
   await page.setViewport({ width, height: width < 500 ? 844 : 900, isMobile: width < 500, hasTouch: width < 500 });
@@ -56,6 +59,7 @@ async function open(url, { width = 1440, theme = 'dark', body = null } = {}) {
   page.on('request', (r) => {
     if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) return r.abort();
     if (body && /data\/fin\/latest\.json/.test(r.url())) return r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (st && /data\/fin\/st\//.test(r.url())) return r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(st) });
     return r.continue();
   });
   await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('ft_theme', t); } catch (e) { /* no storage */ } }, theme);
@@ -93,7 +97,7 @@ for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
     const st = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fin/st/AAPL.json'), 'utf8')), years = st.annual.TotalRevenue.map((p) => p.asOf.slice(0, 4));
     const th = await page.$$eval('#statements th[data-year]', (t) => t.map((x) => x.getAttribute('data-year')));
     ok('V7', JSON.stringify(th) === JSON.stringify(years), `statement years ${th} = ${years}`);
-    const rev = await page.$$eval('#statements tr[data-line="TotalRevenue"] td.num:not(.hide-sm)', (t) => t.map((x) => x.textContent.trim()));
+    const rev = await page.$$eval('#statements tr[data-line="TotalRevenue"] td[data-y]', (t) => t.map((x) => x.textContent.trim()));
     ok('V7', rev.length === years.length && rev[rev.length - 1] === (st.annual.TotalRevenue[st.annual.TotalRevenue.length - 1].v / 1e9).toFixed(1), `revenue row in $ bn: ${rev}`);
   }
   laws10(tag, await layout(page), errors);
@@ -267,6 +271,46 @@ for (const theme of ['dark', 'light']) {
     ok('V13', /older run/.test(await text(page, '#volest')) && errors.length === 0, 'an older stored row (no vol field): a sentence, no error'); await ctx.close(); }
   { const { page, ctx } = await open('method.html');
     const t = await text(page, '#m-vol'); ok('V13', /GARCH\(1,1\)/.test(t) && /below 1/.test(t) && /250/.test(t) && /fatter tails/.test(t), 'method page: GARCH, the constraint, the floor and the deviation'); await ctx.close(); }
+}
+
+/* V15 — TTM statements (planted on MSFT) */
+{
+  const ST = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fin/st/MSFT.json'), 'utf8')), lastY = ST.annual.TotalRevenue.at(-1).asOf;
+  const TTM = { asOf: '2026-09-30', flows: { OperatingRevenue: 346.4e9, EBIT: 180.8e9, NetIncome: 142.6e9, FreeCashFlow: 59.9e9, CashDividendsPaid: -27.0e9 },
+    balanceAsOf: '2026-09-30', balance: { StockholdersEquity: 470.1e9, TotalDebt: 55.2e9, OrdinarySharesNumber: 7.43e9 } };
+  const st = { ...ST, ttm: TTM, ttmLines: ['revenue', 'ebit', 'netIncome', 'fcf', 'equity', 'debt', 'shares'], basis: 'ttm' };
+  const body = { ...DATA, all: DATA.all.map((r) => (r.sym === 'MSFT' ? { ...r, statementBasis: 'ttm', statementDate: '2026-09-30', fiscalYearEnd: lastY } : r)) };
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const { page, errors, ctx } = await open('value.html?sym=MSFT', { width, theme, body, st });
+    await page.waitForSelector('#statements table', { timeout: 8000 }).catch(() => {});
+    const th = await text(page, '#statements th[data-ttm]'), cell = (k) => text(page, `#statements [data-ttm-cell="${k}"]`);
+    ok('V15', th === 'TTM to 2026-09', `${width} ${theme}: TTM column header (${th})`);
+    ok('V15', (await cell('TotalRevenue')) === '346.4' && (await cell('NetIncome')) === '142.6' && (await cell('StockholdersEquity')) === '470.1' && (await cell('OrdinarySharesNumber')) === '7.4', `${width} ${theme}: TTM cells = stored values`);
+    ok('V15', /◇/.test(await cell('CashDividendsPaid')) && !/◇/.test(await cell('TotalRevenue')), `${width} ${theme}: a line the engine left out is marked, a used one is not`);
+    const meta = await text(page, '#meta');
+    ok('V15', meta.includes('TTM to 2026-09-30, fiscal year to ' + lastY), `${width} ${theme}: header names both dates (${meta})`);
+    laws10(`MSFT TTM ${width} ${theme}`, await layout(page), errors);
+    if (SHOTS) { await page.$eval('#statements', (e) => e.scrollIntoView()); await page.screenshot({ path: `${SHOTS}/value-ttm-${width}-${theme}.png` }); }
+    await ctx.close();
+  }
+  { const { page, errors, ctx } = await open('value.html?sym=MSFT', { st: { ...ST, ttm: undefined } });
+    await page.waitForSelector('#statements table', { timeout: 8000 }).catch(() => {});
+    ok('V15', (await page.$('#statements th[data-ttm]')) === null && errors.length === 0, 'a statements file without ttm: no TTM column, no error'); await ctx.close(); }
+}
+
+/* V18 — phone header and record facts */
+for (const pg of ['today.html', 'value.html', 'value.html?sym=MSFT', 'record.html', 'method.html']) {
+  const { page, ctx } = await open(pg, { width: 390 });
+  const out = await page.evaluate(() => [...document.querySelectorAll('.top .links a, .top .links select')].filter((a) => { const r = a.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5); }).map((a) => a.textContent.trim()));
+  ok('V18', out.length === 0, `${pg} 390: header links outside the viewport: ${out.join(', ')}`);
+  await ctx.close();
+}
+for (const width of [1440, 390]) {
+  const { page, ctx } = await open('today.html', { width });
+  await page.waitForFunction(() => document.querySelectorAll('#rec li').length > 2, { timeout: 8000 }).catch(() => {});
+  const wrapped = await page.evaluate(() => [...document.querySelectorAll('.facts li > span:first-child')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1; }).map((e) => e.textContent.trim()));
+  ok('V18', wrapped.length === 0, `today ${width}: fact labels on two lines: ${wrapped.join(' | ')}`);
+  await ctx.close();
 }
 
 await browser.close(); server.close();

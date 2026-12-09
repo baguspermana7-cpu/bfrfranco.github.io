@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.3.1';
+  var VERSION = '1.4.0';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -40,9 +40,11 @@
     credit: { longTermDebtShare: 0.5, minDistance: 2 },
     etf: { minCoverage: 0.6, farAboveGap: 0.10 },
     peers: { min: 5, max: { pe: 100, pb: 30, evEbit: 60 } },
+    ttm: { band: [0.5, 2] },
+    shareClass: { 'BRK.B': 1500 },
     vol: { garchMinReturns: 250, garchStarts: [0.95, 0.80], horizons: [21, 63, 252], boundary: { minParam: 0.001, maxPersistence: 0.999 }, regimeDays: 63, regime: [0.8, 1.25] },
     beneish: { c: -4.84, dsri: 0.920, gmi: 0.528, aqi: 0.404, sgi: 0.892, depi: 0.115, sgai: -0.172, tata: 4.679, lvgi: -0.327 },
-    dailyScore: { rankVersion: '1.3.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
+    dailyScore: { rankVersion: '1.4.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
     eligibility: { statementMonths: 15, fiscalYears: 3, priceDays: 250, mcap: 2e9, dollarVol: 1e7, confidence: 0.4, fittedModels: 2,
       beneishM: -1.78, piotroskiF: 4, etfAum: 5e8, maxVp: 4, maxDispersion: 1.0 },
@@ -61,6 +63,8 @@
       credit: { source: 'Default point = short-term debt + half of long-term debt (KMV convention); minimum distance ASSUMED', asOf: '2026-12-05' },
       etf: { source: 'Look-through by holdings weight, uncovered holdings at 1.00 (Morningstar ETF fair value method); floors ASSUMED', asOf: '2026-12-05' },
       peers: { source: 'Peer set = the other names of the same sector fund in the same run; at least 5 peers per multiple; caps on P/E 100, P/B 30, EV/EBIT 60 are an ASSUMED outlier trim; quartiles by linear interpolation between ranks', asOf: '2026-12-07' },
+      shareClass: { source: 'Berkshire Hathaway: one Class A share converts to 1,500 Class B shares (Class B split 50-for-1 in 2010, after the 1-for-30 original ratio); the statement feed counts shares as Class A equivalents while the listed price is Class B', asOf: '2026-12-10' },
+      ttm: { source: 'Trailing twelve months: the feed\'s trailing<Line> flows and quarterly<Line> balance lines, used line by line when dated after the latest fiscal year; a line outside 0.5-2 x its fiscal-year value (sign kept) is treated as a feed glitch and not used: an ASSUMED sanity band, not a source', asOf: '2026-12-10' },
       vol: { source: 'GARCH(1,1): Bollerslev (1986), Journal of Econometrics 31(3); Gaussian likelihood by Nelder-Mead (Nelder & Mead 1965) with alpha + beta < 1 by construction; 250-return floor, the boundary rule (alpha or beta under 0.001, or alpha + beta at 0.999 or more: no long-run level, not used), two starts, horizons and the regime words (63-day value against its 2-year median, 0.8 / 1.25) are an ASSUMED convention', asOf: '2026-12-08' },
       beneish: { source: 'Beneish (1999), The Detection of Earnings Manipulation, Financial Analysts Journal 55(5), 8-variable model; AQI here keeps securities inside other assets (the feed has no single securities line)', asOf: '2026-12-08' },
       dailyScore: { source: 'ASSUMED design default: half the existing screening score, half the intrinsic parts; frozen per rankVersion', asOf: '2026-12-05' },
@@ -273,9 +277,38 @@
     }
     return A;
   }
+  // TTM (PRD v3.125.0): line by line, a trailing-twelve-month flow or a quarter-end balance dated after the latest fiscal
+  // year replaces the fiscal-year value, when it sits inside DATA.ttm.band times that value (same sign). Returns new objects.
+  function withTtm(lt, ttm, fyEnd) {
+    var out = {}, k, lines = [], newest = fyEnd, band = DATA.ttm.band;
+    for (k in lt) if (Object.prototype.hasOwnProperty.call(lt, k)) out[k] = lt[k];
+    if (!ttm || !fyEnd) return { latest: out, lines: lines, asOf: fyEnd };
+    var fl = ttm.flows || {}, bl = ttm.balance || {}, flowNew = ttm.asOf && ttm.asOf > fyEnd, balNew = ttm.balanceAsOf && ttm.balanceAsOf > fyEnd;
+    var take = function (key, v, date) {
+      var r = isNum(v) && isNum(out[key]) && out[key] !== 0 ? v / out[key] : NaN;
+      if (r >= band[0] && r <= band[1]) { out[key] = v; lines.push(key); if (date > newest) newest = date; return true; }
+      return false;
+    };
+    if (flowNew) {
+      var rv = isNum(fl.TotalRevenue) ? fl.TotalRevenue : fl.OperatingRevenue;
+      take('revenue', rv, ttm.asOf);
+      var ebitOk = take('ebit', fl.EBIT, ttm.asOf);
+      take('netIncome', fl.NetIncome, ttm.asOf);
+      take('fcf', isNum(fl.FreeCashFlow) ? fl.FreeCashFlow : (isNum(fl.OperatingCashFlow) && isNum(fl.CapitalExpenditure) ? fl.OperatingCashFlow + fl.CapitalExpenditure : null), ttm.asOf);
+      if (isNum(fl.CashDividendsPaid)) take('div', Math.abs(fl.CashDividendsPaid), ttm.asOf);
+      take('interest', fl.InterestExpense, ttm.asOf); take('taxProvision', fl.TaxProvision, ttm.asOf); take('pretax', fl.PretaxIncome, ttm.asOf);
+      var dep = isNum(fl.ReconciledDepreciation) ? fl.ReconciledDepreciation : fl.DepreciationAndAmortization;
+      if (ebitOk && isNum(dep)) { out.ebitda = out.ebit + dep; lines.push('ebitda'); }
+    }
+    if (balNew) {
+      take('equity', bl.StockholdersEquity, ttm.balanceAsOf); take('debt', bl.TotalDebt, ttm.balanceAsOf); take('longTermDebt', bl.LongTermDebt, ttm.balanceAsOf);
+      take('cash', bl.CashAndCashEquivalents, ttm.balanceAsOf); take('assets', bl.TotalAssets, ttm.balanceAsOf); take('shares', bl.OrdinarySharesNumber, ttm.balanceAsOf);
+    }
+    return { latest: out, lines: lines, asOf: newest };
+  }
   function normalise(payload) {
-    var A = payload.annual || {}, has = function (k) { return series(A, k).length > 0; };
-    var shares = last(A, 'OrdinarySharesNumber'), ni = last(A, 'NetIncome'), eq = last(A, 'StockholdersEquity'), rev = last(A, 'TotalRevenue');
+    var A = payload.annual || {}, has = function (k) { return series(A, k).length > 0; }, sc = DATA.shareClass[payload.sym] || 1;
+    var shares = isNum(last(A, 'OrdinarySharesNumber')) ? last(A, 'OrdinarySharesNumber') * sc : null, ni = last(A, 'NetIncome'), eq = last(A, 'StockholdersEquity'), rev = last(A, 'TotalRevenue');
     var div = last(A, 'CashDividendsPaid'); div = isNum(div) ? Math.abs(div) : null;
     var fcfS = series(A, 'FreeCashFlow'), ebitS = series(A, 'EBIT'), revS = series(A, 'TotalRevenue');
     var fcf = fcfS.length ? fcfS[fcfS.length - 1].v : (isNum(last(A, 'OperatingCashFlow')) && isNum(last(A, 'CapitalExpenditure')) ? last(A, 'OperatingCashFlow') + last(A, 'CapitalExpenditure') : null);
@@ -295,10 +328,15 @@
     var divS = series(A, 'CashDividendsPaid').map(function (p) { return { v: Math.abs(p.v) }; });
     var need = ['TotalRevenue', 'NetIncome', 'StockholdersEquity', 'OrdinarySharesNumber', 'TotalDebt', 'FreeCashFlow'];
     var asOf = revS.length ? revS[revS.length - 1].asOf : null;
+    var lt = { revenue: rev, ebit: last(A, 'EBIT'), ebitda: last(A, 'EBITDA'), netIncome: ni, fcf: fcf, div: div, equity: eq, debt: last(A, 'TotalDebt'), longTermDebt: last(A, 'LongTermDebt'),
+      cash: last(A, 'CashAndCashEquivalents'), assets: last(A, 'TotalAssets'), shares: shares, interest: last(A, 'InterestExpense'), taxProvision: last(A, 'TaxProvision'), pretax: last(A, 'PretaxIncome') };
+    var tt = payload.ttm, bal = tt && tt.balance && isNum(tt.balance.OrdinarySharesNumber) && sc !== 1 ? Object.assign({}, tt.balance, { OrdinarySharesNumber: tt.balance.OrdinarySharesNumber * sc }) : null;
+    var T = withTtm(lt, bal ? Object.assign({}, tt, { balance: bal }) : tt, asOf); lt = T.latest; ni = lt.netIncome; eq = lt.equity; shares = lt.shares; div = lt.div;
+    if (T.lines.length) roe = (isNum(ni) && eq > 0) ? ni / eq : null;   // the band keeps the sign, so the class still holds
     return {
-      sym: payload.sym, currency: payload.currency || 'USD', class: cls, flags: flags, asOf: asOf, fiscalYears: revS.length,
-      latest: { revenue: rev, ebit: last(A, 'EBIT'), netIncome: ni, fcf: fcf, equity: eq, debt: last(A, 'TotalDebt'), longTermDebt: last(A, 'LongTermDebt'), cash: last(A, 'CashAndCashEquivalents'),
-        assets: last(A, 'TotalAssets'), shares: shares, interest: last(A, 'InterestExpense'), taxProvision: last(A, 'TaxProvision'), pretax: last(A, 'PretaxIncome'),
+      sym: payload.sym, currency: payload.currency || 'USD', class: cls, flags: flags, asOf: T.asOf, basis: T.lines.length ? 'ttm' : 'annual', ttmLines: T.lines, fiscalYearEnd: asOf, fiscalYears: revS.length,
+      latest: { revenue: lt.revenue, ebit: lt.ebit, ebitda: lt.ebitda, netIncome: ni, fcf: lt.fcf, equity: eq, debt: lt.debt, longTermDebt: lt.longTermDebt, cash: lt.cash,
+        assets: lt.assets, shares: shares, interest: lt.interest, taxProvision: lt.taxProvision, pretax: lt.pretax,
         eps: (isNum(ni) && shares > 0) ? ni / shares : null, bvps: (isNum(eq) && shares > 0) ? eq / shares : null, roe: roe,
         dps: (isNum(div) && shares > 0) ? div / shares : null, payout: (isNum(div) && ni > 0) ? div / ni : null },
       growth: { fcf3: cagr(fcfS), revenue3: cagr(revS), dividend3: cagr(divS) },

@@ -8,11 +8,11 @@
 <link rel="icon" type="image/png" href="../../assets/Favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
-<link rel="stylesheet" href="fv.css?v=20261206-68934e38">
+<link rel="stylesheet" href="fv.css?v=20261210-433fdcf8">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261208-f475c6c2"></script>
+<script src="../../fin-fairvalue.js?v=20261210-5724a787"></script>
 </head>
 <body>
 <div class="wrap">
@@ -40,6 +40,7 @@
       <header><h2 id="h-cost">Discount rate and risk</h2></header>
       <p style="margin-top:12px">Cost of equity = 10-year Treasury yield + beta × equity risk premium (<span data-d="erp"></span>, Damodaran, US). Beta is the 1-year beta against SPY, Blume-adjusted (<span data-d="beta.blumeOwn"></span> own + <span data-d="beta.blumeMarket"></span>), held between <span data-d="beta.min"></span> and <span data-d="beta.max"></span>.</p>
       <p>Implied growth runs the DCF backwards: the growth rate that makes the base value equal the price. The gap in σ is ln(base / price) divided by the 1-year volatility of the price. Distance to default is Merton's, with the debt due in a year taken as short-term debt plus <span data-d="credit.longTermDebtShare"></span> of long-term debt.</p>
+      <p id="m-ttm">Statements are the newest the feed gives, line by line: a trailing-twelve-month (TTM) flow — revenue, operating profit, net income, free cash flow, dividends, interest, tax — and the latest quarter-end balance — equity, debt, cash, assets, shares — replace the fiscal-year value when they are dated later. A TTM line outside 0.5 to 2 times its fiscal-year value, or with the other sign, is treated as a feed glitch and not used (an assumed sanity band, not a source). Growth rates, the F-score and the M-score stay on fiscal years: they compare a year with the year before, and a TTM window overlaps the last fiscal year. Berkshire Hathaway Class B is counted at 1,500 per Class A share, the conversion ratio, because the feed counts Class A equivalents.</p>
       <p id="m-vol">Volatility is shown by four estimators side by side, because one constant σ is wrong: close to close over 1 year and 60 days, EWMA with λ 0.94, and GARCH(1,1) (Bollerslev 1986), h<sub>t</sub> = ω + α·r²<sub>t−1</sub> + β·h<sub>t−1</sub>, fitted by Gaussian maximum likelihood (Nelder-Mead) on the demeaned daily returns of the stored 2 years. The search is built so that α and β stay positive and α + β stays below 1; a series with fewer than 250 returns is not fitted. A fit that lands on the edge (α or β under 0.001, or α + β at 0.999 or more) has no meaningful long-run level and is not used; the page names the edge it hit. The page shows the next day's value, the average over the next 252 days, the long-run level and the half-life of a shock. Deviation: daily returns have fatter tails than the normal the likelihood assumes, so the parameters are less certain than textbook errors say. The regime compares the latest 63-day value with the median of every 63-day value in the 2 years (below 0.8 calm, above 1.25 agitated: a convention, not a source). The ranked σ stays the 1-year close-to-close value.</p>
     </section>
 

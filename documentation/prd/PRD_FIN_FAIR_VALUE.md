@@ -749,4 +749,42 @@ likelihood is flat there, so the long-run level is not identified. Rule: α or �
 → no fit, the edge named (law V7 extended, red on 1.3.0). Dry run of 150 names: long-run level 0.86 to 1.54 × the
 1-year value.
 
-**Not done yet:** other ETF issuers, TTM statements.
+**Owner 2026-12-10:** "Polish more add more feature agar sekelas production". The live audit of 10 Dec 2026 (5 pages x
+1440/390, 0 page errors, no sideways scroll) found: statements up to 5 months older than the latest quarter (MSFT
+fiscal year to 2026-06-30 while the feed holds 2026-09-30); phone header links cut at the right edge (the link row does
+not wrap); holdings-file names that lose apostrophes ("MCDONALD S CORP"); record facts that wrap mid-number.
+
+**v3.125.0 (plan, written before the code):** trailing twelve months (TTM) and the polish above.
+- The runner asks the same fundamentals-timeseries request for `trailing<Line>` (flows) and `quarterly<Line>`
+  (balance-sheet lines) beside `annual<Line>`: one request per ticker, as before. Stored per ticker as
+  `ttm = { asOf, flows: {Line: v}, balanceAsOf, balance: {Line: v} }`, only the newest point of each line.
+- `models.statements.normalise` uses, line by line, the newest period the feed gives: a TTM flow (revenue, EBIT, net
+  income, free cash flow or operating cash flow + capex, dividends, interest, tax, pretax, D&A) when the TTM date is
+  later than the latest fiscal year; the latest quarter-end balance (equity, total and long-term debt, cash, assets,
+  shares) when its date is later. The record lists which lines came from TTM (`st.ttmLines`), `st.asOf` becomes the
+  newest date used and `st.basis` is `ttm` or `annual`. A TTM line outside 0.5 to 2 x the latest fiscal year (sign
+  kept) is a feed glitch and is not used (ASSUMED sanity band, named on the page).
+- Growth rates, the Piotroski F-score and the Beneish M-score stay on fiscal years: they compare a year with the year
+  before, and a TTM window overlaps the last fiscal year.
+- EBITDA for the screening score = TTM EBIT + TTM D&A when both exist (the feed has no TTM EBITDA line).
+- Fair values, ages and so the scores change: engine 1.4.0, daily rank 1.4.0. Stored lists keep the rank they were
+  made with.
+- Names: the company name comes from the price feed's long name (the same chart request), else the holdings file.
+- Ticker page: the statements table gains a "TTM to <date>" column for flow lines and a "<date> quarter" value for
+  balance lines; the summary says "TTM to <date>, fiscal year to <date>"; an older file gets the annual table only.
+- Polish: the header link row wraps on a phone; a fact label does not wrap, its value wraps at the separator.
+- Laws: V22 TTM normalise on hand payloads (newer TTM wins line by line, an older or equal TTM is ignored, the 0.5–2 x
+  band, growth/F/M unchanged by TTM, asOf and basis); V19 engine 1.4.0, rank 1.4.0; value-page V15 the TTM column =
+  stored values at 390/1440 x dark/light, an older file without `ttm` shows no column; today-page T-phone: every header
+  link inside the viewport at 390.
+
+**v3.125.0 shipped as planned above, plus one fix found by its dry run.** Full dry run on the 9 Dec 2026 close: 503 of
+503 statements files carry a TTM record; 477 names are valued on TTM, 26 stay annual (their fiscal year ends on the
+latest quarter). Lines used from TTM: revenue 475, EBIT 399, net income 400, free cash flow 400; balance: equity 455,
+shares 475. 57 base values moved by more than 1.5 x either way (NVDA x 1.54, XOM x 1.67 on TTM net income 40.6 bn
+against 28.8 bn for 2025; CVS x 2.81 on TTM free cash flow 15.6 bn against 7.8 bn, its TTM net income 11.0 bn against
+1.8 bn sits outside the band and is not used). Fix: BRK.B's base value read 676,571 for a 571 share because the feed
+counts shares in Class A equivalents; `DATA.shareClass` (x 1,500, the conversion ratio) gives 410.73 (law V23, red
+3 on 1.4.0 before the fix).
+
+**Not done yet:** other ETF issuers.

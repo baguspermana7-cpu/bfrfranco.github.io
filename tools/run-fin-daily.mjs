@@ -33,6 +33,9 @@ const UA = { 'User-Agent': 'Mozilla/5.0', Accept: '*/*' };
 const HOLDINGS = (etf) => `https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-${etf.toLowerCase()}.xlsx`;
 const ETFS = ['SPY', 'DIA', 'MDY', 'XLK', 'XLF', 'XLV', 'XLE', 'XLI', 'XLY', 'XLP', 'XLU', 'XLB', 'XLRE', 'XLC', 'SPYG', 'SPYV', 'SPYD', 'SDY'];
 // Statement lines kept per ticker for the stock page (data/fin/st/<SYM>.json)
+const TTM_FLOWS = ['TotalRevenue', 'OperatingRevenue', 'GrossProfit', 'EBIT', 'NetIncome', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'CashDividendsPaid',
+  'InterestExpense', 'TaxProvision', 'PretaxIncome', 'ReconciledDepreciation', 'DepreciationAndAmortization'];
+const TTM_BAL = ['StockholdersEquity', 'TotalDebt', 'LongTermDebt', 'CashAndCashEquivalents', 'TotalAssets', 'OrdinarySharesNumber'];
 const ST_KEEP = ['TotalRevenue', 'GrossProfit', 'EBIT', 'NetIncome', 'OperatingCashFlow', 'CapitalExpenditure', 'FreeCashFlow', 'CashDividendsPaid', 'StockholdersEquity', 'TotalDebt',
   'CashAndCashEquivalents', 'TotalAssets', 'OrdinarySharesNumber'];
 const ITEMS = ['TotalRevenue', 'OperatingRevenue', 'EBIT', 'EBITDA', 'NetIncome', 'FreeCashFlow', 'OperatingCashFlow', 'CapitalExpenditure', 'StockholdersEquity', 'TotalDebt', 'LongTermDebt',
@@ -121,19 +124,34 @@ async function chart(sym) {
   const r = j.chart && j.chart.result && j.chart.result[0]; if (!r || !r.timestamp) throw new Error('no price series');
   const q = r.indicators.quote[0], out = [];
   for (let i = 0; i < r.timestamp.length; i++) if (q.close[i] > 0) out.push({ t: r.timestamp[i], o: q.open[i], h: q.high[i], l: q.low[i], c: q.close[i], v: q.volume[i] || 0, d: new Date(r.timestamp[i] * 1000).toISOString().slice(0, 10) });
+  out.name = (r.meta && (r.meta.longName || r.meta.shortName)) || null;   // the holdings file drops apostrophes ("MCDONALD S CORP")
   return out;
 }
+// TTM (PRD v3.125.0): the newest trailing point of each flow line and the newest quarter-end of each balance line, kept
+// only when it carries the same date as net income / equity, so one record never mixes two periods.
+function newestTtm(trail, quart) {
+  const pick = (set, keys, anchor) => {
+    const top = (k) => set[k] && set[k].length ? set[k][set[k].length - 1] : null, a = top(anchor) || keys.map(top).find(Boolean);
+    if (!a) return { asOf: null, v: {} };
+    return { asOf: a.asOf, v: Object.fromEntries(keys.map((k) => [k, top(k)]).filter(([, p]) => p && p.asOf === a.asOf).map(([k, p]) => [k, p.v])) };
+  };
+  const f = pick(trail, TTM_FLOWS, 'NetIncome'), b = pick(quart, TTM_BAL, 'StockholdersEquity');
+  return (f.asOf || b.asOf) ? { asOf: f.asOf, flows: f.v, balanceAsOf: b.asOf, balance: b.v } : null;
+}
 async function statements(sym) {
-  const now = Math.floor(Date.now() / 1000), types = ITEMS.map((k) => 'annual' + k).join(',');
+  const now = Math.floor(Date.now() / 1000), types = [...ITEMS.map((k) => 'annual' + k), ...TTM_FLOWS.map((k) => 'trailing' + k), ...TTM_BAL.map((k) => 'quarterly' + k)].join(',');
   const j = await get(`https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(ysym(sym))}?type=${types}&period1=${now - 6 * 365 * 86400}&period2=${now}`);
-  const annual = {};
+  const annual = {}, trail = {}, quart = {};
   for (const r of (j.timeseries && j.timeseries.result) || []) {
     const type = r.meta && r.meta.type && r.meta.type[0]; if (!type || !r[type]) continue;
-    annual[type.replace(/^annual/, '')] = r[type].filter((p) => p && p.reportedValue && Number.isFinite(p.reportedValue.raw)).map((p) => ({ asOf: p.asOfDate, v: p.reportedValue.raw }));
+    const pts = r[type].filter((p) => p && p.reportedValue && Number.isFinite(p.reportedValue.raw)).map((p) => ({ asOf: p.asOfDate, v: p.reportedValue.raw }));
+    if (!pts.length) continue;
+    const m = /^(annual|trailing|quarterly)(.+)$/.exec(type); if (!m) continue;
+    ({ annual, trailing: trail, quarterly: quart })[m[1]][m[2]] = pts;
   }
   const filled = FV.models.statements.fillFeedGaps(annual);   // the feed dropped TotalRevenue and EBITDA on 8 Dec 2026
   if (!filled.TotalRevenue || !filled.TotalRevenue.length) throw new Error('no statements');
-  return { sym, currency: 'USD', annual: filled };
+  return { sym, currency: 'USD', annual: filled, ttm: newestTtm(trail, quart) };
 }
 
 const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -178,14 +196,15 @@ async function main() {
     const h = universe[i];
     if (!d || d.error) { fails.push({ sym: h.sym, why: (d && d.error) || 'no data' }); return; }
     const closes = d.candles.map((c) => c.c), price = closes[closes.length - 1], st = FV.models.statements.normalise(d.st), L = st.latest;
-    stmts[h.sym] = { sym: h.sym, currency: 'USD', source: 'Yahoo fundamentals-timeseries, annual', annual: Object.fromEntries(ST_KEEP.filter((k) => d.st.annual[k]).map((k) => [k, d.st.annual[k]])) };
+    stmts[h.sym] = { sym: h.sym, currency: 'USD', source: 'Yahoo fundamentals-timeseries: annual, trailing twelve months, latest quarter-end', annual: Object.fromEntries(ST_KEEP.filter((k) => d.st.annual[k]).map((k) => [k, d.st.annual[k]])),
+      ttm: d.st.ttm || null, ttmLines: st.ttmLines, basis: st.basis };
     priceBy[h.sym] = Object.fromEntries(d.candles.map((c) => [c.d, c.c]));
     const sigma = FV.models.vol.hist(closes, 252), beta = FV.models.vol.beta(closes, spyCloses);
     const ageMonths = st.asOf ? (Date.parse(date) - Date.parse(st.asOf)) / (30.44 * 86400000) : 99;
     const peers = peerSet[h.sym] || undefined;
     const fv = FV.models.fairValue.run(st, { price, sigma, beta: beta == null ? 1 : beta, rf, erp, statementAgeMonths: ageMonths, peers });
     const F = FV.models.quality.piotroski(st), BM = FV.models.quality.beneish(st), mcap = L.shares > 0 ? price * L.shares : null;
-    const ebitda = d.st.annual.EBITDA && d.st.annual.EBITDA.length ? d.st.annual.EBITDA[d.st.annual.EBITDA.length - 1].v : null;
+    const ebitda = L.ebitda;   // TTM EBIT + TTM D&A when both are newer, else the fiscal year's (PRD v3.125.0)
     const last20 = d.candles.slice(-20), prev = closes[closes.length - 2], m1 = closes[closes.length - 22];
     const screen = FIN.models.score.stock({
       pe: L.eps > 0 ? price / L.eps : null, pb: L.bvps > 0 ? price / L.bvps : null, evEbitda: (ebitda > 0 && mcap) ? (mcap + (L.debt || 0) - (L.cash || 0)) / ebitda : null,
@@ -195,8 +214,8 @@ async function main() {
     const f = fv.range ? { vp: fv.vp, vpLow: fv.vpLow, vpHigh: fv.vpHigh, gapSigma: fv.gapSigma, dispersion: fv.dispersion, impliedGap: fv.implied.gap, fittedModels: fv.fittedModels, confidence: fv.confidence.total,
       dd: fv.credit ? fv.credit.dd : null, bank: st.class === 'bank' || st.class === 'insurer_fin', f: F.of >= 7 ? F.score : null, fOf: F.of, m: BM.m, class: st.class, label: fv.label } : { status: fv.label };
     if (fv.range) fair[h.sym] = { vp: fv.vp, vpLow: fv.vpLow, vpHigh: fv.vpHigh, impliedGap: fv.implied.gap };
-    rows.push({ sym: h.sym, name: h.name, sector: h.sector || null, kind: 'stock', screening: screen.score, price, mcap, dollarVol: med(last20.map((c) => c.v * c.c)), priceDays: closes.length,
-      statementAgeMonths: ageMonths, fiscalYears: st.fiscalYears, statementDate: st.asOf, fair: f,
+    rows.push({ sym: h.sym, name: d.candles.name || h.name, sector: h.sector || null, kind: 'stock', screening: screen.score, price, mcap, dollarVol: med(last20.map((c) => c.v * c.c)), priceDays: closes.length,
+      statementAgeMonths: ageMonths, fiscalYears: st.fiscalYears, statementDate: st.asOf, statementBasis: st.basis, fiscalYearEnd: st.fiscalYearEnd, fair: f,
       detail: fv.range ? { low: round(fv.range.low, 2), base: round(fv.range.base, 2), high: round(fv.range.high, 2), sigma: round(sigma, 4), vol: volDetail(closes), beta: round(beta, 2), ke: round(fv.cost.ke, 4),
         impliedGrowth: round(fv.implied.growth, 4), actualGrowth: round(fv.implied.actualGrowth, 4), words: fv.implied.words, uncertainty: fv.uncertainty,
         models: fv.models.map((m) => ({ id: m.id, fit: m.fit, w: round(m.weight, 3), low: round(m.low, 2), base: round(m.base, 2), high: round(m.high, 2), reason: m.reason })),
@@ -247,7 +266,7 @@ async function main() {
 
   const sigmaSpy = FV.models.vol.hist(spyCloses, 252), compact = (r) => ({ sym: r.sym, name: r.name, sector: r.sector, price: round(r.price, 2), screening: r.screening, mcap: r.mcap ? Math.round(r.mcap) : null,
     vp: r.fair && Number.isFinite(r.fair.vp) ? round(r.fair.vp, 3) : null, gapSigma: r.fair ? round(r.fair.gapSigma, 2) : null, impliedGap: r.fair ? round(r.fair.impliedGap, 4) : null, class: r.fair ? r.fair.class || null : null,
-    label: r.fair ? r.fair.label || r.fair.status || null : null, f: r.fair ? r.fair.f : null, dd: r.fair && Number.isFinite(r.fair.dd) ? round(r.fair.dd, 1) : null, statementDate: r.statementDate, ...r.detail });
+    label: r.fair ? r.fair.label || r.fair.status || null : null, f: r.fair ? r.fair.f : null, dd: r.fair && Number.isFinite(r.fair.dd) ? round(r.fair.dd, 1) : null, statementDate: r.statementDate, statementBasis: r.statementBasis || null, fiscalYearEnd: r.fiscalYearEnd || null, ...r.detail });
   const latest = { date, ...meta, engine: FV.VERSION, rankVersion: stocks.rankVersion, runSeconds: Math.round((Date.now() - started) / 1000),
     universe: { stocks: universe.length, etfs: etfRows.length, valued: Object.keys(fair).length, noData: fails.length, membership: 'SPY holdings file, ' + (spy.asOf || 'date not stated') },
     context: { spy: round(spyCloses[spyCloses.length - 1], 2), spyChgPct: round((spyCloses[spyCloses.length - 1] / spyCloses[spyCloses.length - 2] - 1) * 100, 2), spySigma: round(sigmaSpy, 4), rf: round(rf, 4) },

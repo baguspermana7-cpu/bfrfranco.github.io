@@ -8,11 +8,11 @@
 <link rel="icon" type="image/png" href="../../assets/Favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
-<link rel="stylesheet" href="fv.css?v=20261206-68934e38">
+<link rel="stylesheet" href="fv.css?v=20261210-433fdcf8">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261208-f475c6c2"></script>
+<script src="../../fin-fairvalue.js?v=20261210-5724a787"></script>
 </head>
 <body>
 <div class="wrap">
@@ -75,7 +75,7 @@
     g.appendChild(cell('Class', CLS[r['class']] || r['class'] || '—', true));
     g.appendChild(cell('Sector', r.sector || '—', true));
     g.appendChild(cell('Screening score', n(r.screening, 0)));
-    g.appendChild(cell('Statements to', r.statementDate || '—'));
+    g.appendChild(cell('Statements to', stmtWords(r)));
     s.appendChild(g);
   }
 
@@ -221,6 +221,13 @@
   var LINES = [['TotalRevenue', 'Revenue'], ['GrossProfit', 'Gross profit'], ['EBIT', 'Operating profit (EBIT)'], ['NetIncome', 'Net income'], ['OperatingCashFlow', 'Operating cash flow'],
     ['CapitalExpenditure', 'Capital expenditure'], ['FreeCashFlow', 'Free cash flow'], ['CashDividendsPaid', 'Dividends paid'], ['StockholdersEquity', 'Shareholders\' equity'],
     ['TotalDebt', 'Total debt'], ['CashAndCashEquivalents', 'Cash'], ['TotalAssets', 'Total assets'], ['OrdinarySharesNumber', 'Shares outstanding (bn)']];
+  // TTM (PRD v3.125.0): the newest date the valuation used, and the fiscal year beside it when they differ.
+  function stmtWords(r) {
+    if (!r.statementDate) return '—';
+    return (r.statementBasis === 'ttm' && r.fiscalYearEnd && r.fiscalYearEnd !== r.statementDate) ? 'TTM to ' + r.statementDate + ', fiscal year to ' + r.fiscalYearEnd : r.statementDate;
+  }
+  var ENG = { TotalRevenue: 'revenue', EBIT: 'ebit', NetIncome: 'netIncome', FreeCashFlow: 'fcf', CashDividendsPaid: 'div', StockholdersEquity: 'equity', TotalDebt: 'debt',
+    CashAndCashEquivalents: 'cash', TotalAssets: 'assets', OrdinarySharesNumber: 'shares' }, BAL = { StockholdersEquity: 1, TotalDebt: 1, CashAndCashEquivalents: 1, TotalAssets: 1, OrdinarySharesNumber: 1 };
   function statementsPanel(sym) {
     var s = panel('statements', 'Statements, $ bn'), body = el('div'); body.appendChild(el('div', 'skel')); s.appendChild(body);
     fetch('../../data/fin/st/' + encodeURIComponent(sym) + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (st) {
@@ -228,27 +235,38 @@
       var A = st.annual || {}, years = (A.TotalRevenue || []).map(function (p) { return p.asOf; });
       if (!years.length) throw new Error('no years');
       var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr'); hr.appendChild(el('th', null, 'Fiscal year to'));
-      years.forEach(function (y) { var c = el('th', 'num', y.slice(0, 7)); c.setAttribute('data-year', y.slice(0, 4)); hr.appendChild(c); });
+      years.forEach(function (y, i) { var c = el('th', i < years.length - 2 ? 'num hide-sm' : 'num', y.slice(0, 7)); c.setAttribute('data-year', y.slice(0, 4)); hr.appendChild(c); });
+      var T = st.ttm, lastY = years[years.length - 1], fNew = T && T.asOf && T.asOf > lastY, bNew = T && T.balanceAsOf && T.balanceAsOf > lastY;
+      var hasT = !!(fNew || bNew), used = st.ttmLines || [], odd = false;
+      if (hasT) { var tc = el('th', 'num', 'TTM to ' + (fNew ? T.asOf : T.balanceAsOf).slice(0, 7)); tc.setAttribute('data-ttm', fNew ? T.asOf : T.balanceAsOf); hr.appendChild(tc); }
       hr.appendChild(el('th', 'num hide-sm', 'Change a year'));
       var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
       LINES.forEach(function (L) {
         var ser = A[L[0]]; if (!ser || !ser.length) return;
         var by = {}; ser.forEach(function (p) { by[p.asOf] = p.v; });
         var tr = el('tr'); tr.setAttribute('data-line', L[0]); tr.appendChild(el('td', null, L[1]));
-        years.forEach(function (y) { tr.appendChild(el('td', 'num', isNum(by[y]) ? (by[y] / 1e9).toFixed(1) : '—')); });
+        years.forEach(function (y, i) { var c = el('td', i < years.length - 2 ? 'num hide-sm' : 'num', isNum(by[y]) ? (by[y] / 1e9).toFixed(1) : '—'); c.setAttribute('data-y', y.slice(0, 4)); tr.appendChild(c); });
+        if (hasT) {
+          var src = BAL[L[0]] ? (bNew ? T.balance : null) : (fNew ? T.flows : null), tv = src ? (L[0] === 'TotalRevenue' && !isNum(src.TotalRevenue) ? src.OperatingRevenue : src[L[0]]) : null;
+          var td = el('td', 'num', isNum(tv) ? (tv / 1e9).toFixed(1) : '—'); td.setAttribute('data-ttm-cell', L[0]);
+          if (isNum(tv) && ENG[L[0]] && used.indexOf(ENG[L[0]]) < 0) { td.textContent += ' ◇'; td.title = 'Outside 0.5 to 2 times the fiscal year: treated as a feed glitch, not used'; odd = true; }
+          tr.appendChild(td);
+        }
         var f = ser[0].v, l = ser[ser.length - 1].v, k = ser.length - 1;
         tr.appendChild(el('td', 'num hide-sm', (f > 0 && l > 0 && k > 0) ? ((Math.pow(l / f, 1 / k) - 1) * 100).toFixed(1) + ' %' : '—'));
         tb.appendChild(tr);
       });
       t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
-      body.appendChild(el('p', 'note', 'Annual statements as filed, source: ' + (st.source || 'Yahoo') + '. Capital expenditure and dividends are cash paid out (negative).'));
+      body.appendChild(el('p', 'note', 'Annual statements as filed, source: ' + (st.source || 'Yahoo') + '. Capital expenditure and dividends are cash paid out (negative).' +
+        (hasT ? ' TTM: the four quarters to ' + (fNew ? T.asOf : '—') + ' for flows; balance lines are the quarter-end of ' + (bNew ? T.balanceAsOf : '—') +
+          '. The valuation uses the TTM line where it exists; growth, F-score and M-score stay on fiscal years.' + (odd ? ' ◇ = outside 0.5 to 2 times the fiscal year, not used.' : '') : '')));
     }).catch(function () { body.textContent = ''; body.appendChild(el('p', 'note', 'The statements file is not available for this ticker. The valuation above was computed by the nightly run from the same statements.')); });
     return s;
   }
 
   function showStock(d, r) {
     $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';
-    $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements to ' + (r.statementDate || '—');
+    $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements to ' + stmtWords(r);
     summaryStock(d, r);
     var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(peersPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(beneishPanel(r)); m.appendChild(statementsPanel(r.sym));
   }

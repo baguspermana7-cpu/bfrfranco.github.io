@@ -21,6 +21,10 @@
  *   V7  GARCH(1,1) recovers seeded (omega, alpha, beta) within 15 %; alpha + beta < 1 on every fit; forecast and
  *       long-run value follow the fitted parameters; fewer than 250 returns -> no fit, the count named
  *   V21 volatility regime: latest 63-day value against the median of every rolling 63-day value
+ *   V23 share class: BRK.B shares in Class B (the feed counts Class A equivalents)
+ *   V22 TTM: a newer trailing-twelve-month flow and a newer quarter-end balance replace the fiscal-year value line by
+ *       line; an older or equal TTM is ignored; a TTM line outside 0.5-2 x the fiscal year is not used; growth, F and M
+ *       stay on fiscal years; asOf, basis and ttmLines say what was used
  * Run: node tools/test-fin-fairvalue.mjs   (exit 1 on any failure)
  */
 import { createRequire } from 'node:module';
@@ -345,7 +349,7 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V19', /Beneish M above -1\.78/.test(M.daily.whyNot({ ...base, fair: { ...base.fair, m: -1.5 } }, 'stock') || ''), 'M -1.5 is not ranked, with the reason');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: -2.2 } }, 'stock') === null, 'M -2.2 passes');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: null } }, 'stock') === null, 'no M (not computable) passes');
-  ok('V19', F.VERSION === '1.3.1' && F.data.dailyScore.rankVersion === '1.3.0', `engine 1.3.1, rank 1.3.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
+  ok('V19', F.VERSION === '1.4.0' && F.data.dailyScore.rankVersion === '1.4.0', `engine 1.4.0, rank 1.4.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
 }
 
 /* ── V20: feed gaps (8 Dec 2026 the feed stopped sending annualTotalRevenue and annualEBITDA) ── */
@@ -436,6 +440,46 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
     ok('V21', R(build([[100, 0.01]])).word === null, 'fewer than 126 returns: no regime');
     ok('V21', F.data.vol && F.data.vol.regime && F.data.sources.vol && /convention/i.test(F.data.sources.vol.source), 'thresholds in DATA.vol, stated as a convention');
   }
+}
+
+/* ── V22: TTM statements (PRD v3.125.0) ── */
+{
+  const N = M.statements.normalise, yr = (v0, v1, v2) => [{ asOf: '2024-06-30', v: v0 }, { asOf: '2025-06-30', v: v1 }, { asOf: '2026-06-30', v: v2 }];
+  const annual = { TotalRevenue: yr(100, 110, 121), EBIT: yr(20, 22, 25), NetIncome: yr(15, 16, 18), FreeCashFlow: yr(10, 12, 14), OperatingCashFlow: yr(18, 20, 24),
+    CapitalExpenditure: yr(-8, -8, -10), CashDividendsPaid: yr(-4, -5, -6), StockholdersEquity: yr(80, 90, 100), TotalDebt: yr(30, 30, 30), CashAndCashEquivalents: yr(10, 10, 10),
+    TotalAssets: yr(200, 210, 220), OrdinarySharesNumber: yr(10, 10, 10), GrossProfit: yr(50, 55, 60), CurrentAssets: yr(60, 60, 60), CurrentLiabilities: yr(40, 40, 40) };
+  const ttm = { asOf: '2026-09-30', flows: { OperatingRevenue: 130, EBIT: 27, NetIncome: 20, FreeCashFlow: 15, CashDividendsPaid: -6.5, ReconciledDepreciation: 3 },
+    balanceAsOf: '2026-09-30', balance: { StockholdersEquity: 105, TotalDebt: 28, CashAndCashEquivalents: 12, TotalAssets: 225, OrdinarySharesNumber: 9.8 } };
+  const a = N({ sym: 'T', annual }), t = N({ sym: 'T', annual, ttm });
+  ok('V22', t.latest.revenue === 130 && t.latest.ebit === 27 && t.latest.netIncome === 20 && t.latest.fcf === 15, `TTM flows replace the fiscal year (rev ${t.latest.revenue}, EBIT ${t.latest.ebit}, NI ${t.latest.netIncome}, FCF ${t.latest.fcf})`);
+  ok('V22', t.latest.equity === 105 && t.latest.debt === 28 && t.latest.cash === 12 && t.latest.shares === 9.8, 'the newer quarter-end balance replaces the fiscal-year balance');
+  near('V22', t.latest.eps, 20 / 9.8, 1e-12, 'EPS = TTM net income / quarter-end shares');
+  near('V22', t.latest.dps, 6.5 / 9.8, 1e-12, 'DPS from TTM dividends');
+  ok('V22', t.latest.ebitda === 30 && a.latest.ebitda == null, `EBITDA = TTM EBIT + TTM D&A (${t.latest.ebitda}); none without D&A`);
+  ok('V22', t.asOf === '2026-09-30' && t.basis === 'ttm' && a.basis === 'annual' && a.asOf === '2026-06-30', `asOf ${t.asOf}, basis ${t.basis}; annual payload ${a.basis} ${a.asOf}`);
+  ok('V22', Array.isArray(t.ttmLines) && ['revenue', 'ebit', 'netIncome', 'fcf', 'equity', 'shares'].every((k) => t.ttmLines.includes(k)) && !t.ttmLines.includes('interest'), `ttmLines lists what came from TTM (${(t.ttmLines || []).join(',')})`);
+  ok('V22', JSON.stringify(t.growth) === JSON.stringify(a.growth) && t.fiscalYears === a.fiscalYears, 'growth and the fiscal-year count stay on fiscal years');
+  ok('V22', JSON.stringify(M.quality.piotroski(t)) === JSON.stringify(M.quality.piotroski(a)) && JSON.stringify(M.quality.beneish(t)) === JSON.stringify(M.quality.beneish(a)), 'F and M stay on fiscal years');
+  const old = N({ sym: 'T', annual, ttm: { ...ttm, asOf: '2026-06-30', balanceAsOf: '2026-06-30' } });
+  ok('V22', old.latest.revenue === 121 && old.latest.equity === 100 && old.basis === 'annual', 'a TTM dated on the fiscal year end is ignored');
+  const glitch = N({ sym: 'T', annual, ttm: { ...ttm, flows: { ...ttm.flows, OperatingRevenue: 400, NetIncome: 5 } } });
+  ok('V22', glitch.latest.revenue === 121 && glitch.latest.netIncome === 18 && glitch.latest.ebit === 27, 'a TTM line outside 0.5-2 x the fiscal year is not used; the others are');
+  const sign = N({ sym: 'T', annual, ttm: { ...ttm, flows: { ...ttm.flows, NetIncome: -3 } } });
+  ok('V22', sign.latest.netIncome === 18, 'a TTM line with the other sign is outside the band');
+  const ocf = N({ sym: 'T', annual, ttm: { ...ttm, flows: { OperatingCashFlow: 26, CapitalExpenditure: -11 } } });
+  ok('V22', ocf.latest.fcf === 15 && ocf.ttmLines.includes('fcf'), 'TTM FCF = OCF + capex when the FCF line is missing');
+  ok('V22', F.data.ttm && F.data.ttm.band && F.data.sources.ttm && /ASSUMED/.test(F.data.sources.ttm.source), 'band in DATA.ttm, stated as ASSUMED');
+}
+
+/* ── V23: share class — the feed counts Berkshire in Class A equivalents; the price is Class B ── */
+{
+  const N = M.statements.normalise, y = (v) => [{ asOf: '2025-12-31', v }];
+  const annual = { TotalRevenue: y(370e9), NetIncome: y(90e9), StockholdersEquity: y(700e9), OrdinarySharesNumber: y(1438223), TotalDebt: y(130e9), FreeCashFlow: y(20e9) };
+  const b = N({ sym: 'BRK.B', annual, ttm: { asOf: '2026-09-30', flows: { NetIncome: 80e9 }, balanceAsOf: '2026-09-30', balance: { OrdinarySharesNumber: 1418900 } } });
+  ok('V23', b.latest.shares === 1418900 * 1500 && b.ttmLines.includes('shares'), `BRK.B shares = Class A equivalents x 1,500 (${b.latest.shares}), TTM shares kept`);
+  near('V23', b.latest.bvps, 700e9 / (1418900 * 1500), 1e-9, 'book value per Class B share');
+  ok('V23', N({ sym: 'X', annual }).latest.shares === 1438223, 'other tickers unchanged');
+  ok('V23', F.data.sources.shareClass && /1,500/.test(F.data.sources.shareClass.source), 'the conversion ratio has a source');
 }
 
 if (fails.length) { console.log(`FIN FAIR VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }

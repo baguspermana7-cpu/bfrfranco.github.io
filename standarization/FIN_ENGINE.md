@@ -282,6 +282,14 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   inside other assets (no single securities line in the feed). Eligibility drops M above `DATA.eligibility.beneishM`
   (−1.78) with the reason "statement flag: Beneish M above -1.78". The ticker page shows M, the threshold, the
   8 indices and their weights. Engine 1.2.0, rank 1.3.0.
+- **TTM statements** (v3.125.0, laws V22/V23, value-page laws V15/V18): the runner asks one fundamentals-timeseries
+  request for `annual<Line>`, `trailing<Line>` (flows) and `quarterly<Line>` (balance) and stores `ttm = { asOf, flows,
+  balanceAsOf, balance }` (newest point per line, only lines dated like net income / equity). `models.statements.normalise`
+  takes, line by line, the TTM flow or quarter-end balance dated after the latest fiscal year when it sits inside
+  `DATA.ttm.band` (0.5–2 x the fiscal-year value, sign kept; ASSUMED); returns `asOf` (newest date used), `basis`
+  (`ttm` | `annual`), `ttmLines`, `fiscalYearEnd`, `latest.ebitda` (TTM EBIT + TTM D&A). Growth, Piotroski F and
+  Beneish M stay on fiscal years. `DATA.shareClass` converts the feed's Class A equivalents for BRK.B (x 1,500). Names
+  come from the chart feed's long name. Engine 1.4.0, rank 1.4.0.
 - **Volatility** (v3.124.0, laws V7/V21, value-page law V13): `models.vol.garch(closes)` = GARCH(1,1) by Gaussian
   maximum likelihood (Nelder-Mead) on demeaned daily log returns; ω = e^a, α + β = 0.9999·logistic(b), α = (α + β)·logistic(c),
   so α, β > 0 and α + β < 1 by construction. Returns `{fit, n, omega, alpha, beta, persistence, halfLife, longRun, current,

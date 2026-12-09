@@ -39,6 +39,33 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.125.0 — 2026-12-10 — Finance: valuations on trailing twelve months, Berkshire's share class fixed
+
+**Microsoft's fair value used statements to June 2026 while the feed already held September; Berkshire's base value
+read 676,571 for a 571 share**
+
+### Added
+- `fin-fairvalue.js` (engine 1.4.0, rank 1.4.0): TTM statements. Line by line, a trailing-twelve-month flow and the
+  latest quarter-end balance replace the fiscal-year value when dated later and inside 0.5–2 x it (sign kept, an
+  ASSUMED sanity band). Growth, F-score and M-score stay on fiscal years. EBITDA for the screening score = TTM EBIT +
+  TTM D&A. `st.basis`, `st.ttmLines`, `st.fiscalYearEnd`.
+- `tools/run-fin-daily.mjs`: the same single statements request also asks `trailing*` and `quarterly*` lines; the
+  statements file stores `ttm`; rows carry `statementBasis` and `fiscalYearEnd`; company names from the price feed's
+  long name ("McDonald's Corporation", the holdings file gave "MCDONALD S CORP").
+- Ticker page: a "TTM to <month>" column in the statements table (a line the engine left out is marked ◇), the header
+  and summary name both dates; on a phone the table shows the last two fiscal years and TTM. Method page: `#m-ttm`.
+
+### Fixed
+- BRK.B: the feed counts shares as Class A equivalents while the price is Class B, so every per-share value was 1,500
+  times too large. `DATA.shareClass` converts it, with its source.
+- Phone header of the finance pages: the link row wraps (Finance Terminal was cut at 390 px); fact labels stay on one
+  line.
+
+### Tests
+- `tools/test-fin-fairvalue.mjs` V22 (TTM, 12 red on 1.3.1) and V23 (share class, 3 red); V19 engine/rank 1.4.0.
+- `tools/test-fin-value.mjs` V15 (TTM column at 390/1440 x dark/light, 16 red on the old page) and V18 (phone header,
+  fact labels, 2 red).
+
 ## v3.124.1 — 2026-12-08 — Finance: a GARCH fit on the edge is not shown as a fit
 
 **The first live run put 15 names on the boundary: BDX read a long-run volatility of 0.01 %, FFIV 209 %, with shocks
