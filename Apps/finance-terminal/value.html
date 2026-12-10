@@ -280,10 +280,10 @@
       have.forEach(function (x) {
         var tr = el('tr'); tr.setAttribute('data-list', x.date);
         tr.appendChild(el('td', null, day(x.date)));
-        tr.appendChild(el('td', 'num', x.rank ? x.rank + ' of ' + x.eligible : '—'));
+        tr.appendChild(el('td', 'num', x.rank ? x.rank + '\u00a0of\u00a0' + x.eligible : '—'));
         tr.appendChild(el('td', 'num', x.rank ? n(x.score, 1) : '—'));
         tr.appendChild(el('td', null, x.top10 ? 'yes' : 'no'));
-        tr.appendChild(el('td', 'note-cell', x.why ? 'not eligible: ' + x.why : (x.absent ? 'not in the universe that day' : (x.rankVersion ? 'rank ' + x.rankVersion : ''))));
+        tr.appendChild(el('td', 'note-cell', x.why ? 'not eligible: ' + x.why : (x.absent ? 'not in the universe that day' : (x.rankVersion ? 'made with rank ' + x.rankVersion : ''))));
         tb.appendChild(tr);
       });
       t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);

@@ -141,7 +141,7 @@
       var r = (d.all || []).concat(d.allEtfs || []).filter(function (x) { return x.sym === sym; })[0], etf = (d.allEtfs || []).some(function (x) { return x.sym === sym; });
       var L = etf ? d.etfs : d.stocks, rk = ((L && L.ranked) || []).filter(function (x) { return x.sym === sym; })[0], nr = ((L && L.notRanked) || []).filter(function (x) { return x.sym === sym; })[0];
       var li = el('li'); li.setAttribute('data-watch-row', sym); var a = el('a', null, sym); a.href = 'value.html?sym=' + encodeURIComponent(sym); var k = el('span'); k.appendChild(a); li.appendChild(k);
-      li.appendChild(el('span', null, !r ? 'not in this run' : nb([r.label || 'not placed', sig(r.gapSigma), rk ? 'rank ' + rk.rank : 'not ranked'])));
+      li.appendChild(el('span', null, !r ? 'not in this run' : nb([etf ? (isFinite(r.vp) && r.vp != null ? 'holdings ' + r.vp.toFixed(2) + ' × price' : 'not valued') : (r.label || 'not placed'), sig(r.gapSigma), rk ? 'rank ' + rk.rank : 'not ranked'])));
       if (nr) li.title = 'Not ranked: ' + nr.why;
       host.appendChild(li);
     });

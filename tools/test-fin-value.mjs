@@ -336,10 +336,12 @@ for (const width of [1440, 390]) {
   for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
     const { page, errors, ctx } = await open('value.html?sym=AAPL', { width, theme, routes });
     await page.waitForSelector('#history tr[data-list]', { timeout: 8000 }).catch(() => {});
-    const rows = await page.$$eval('#history tr[data-list]', (t) => t.map((r) => [r.getAttribute('data-list'), ...[...r.children].map((c) => c.textContent.trim())]));
+    const rows = await page.$$eval('#history tr[data-list]', (t) => t.map((r) => [r.getAttribute('data-list'), ...[...r.children].map((c) => c.textContent.replace(/\u00a0/g, ' ').trim())]));
     ok('V19', rows.map((r) => r[0]).join() === '2026-12-04,2026-12-02,2026-12-01', `${width} ${theme}: readable lists newest first (${rows.map((r) => r[0])})`);
     const r4 = rows[0] || [], r2 = rows[1] || [], r1 = rows[2] || [];
     ok('V19', r4[2] === '12 of 60' && r4[3] === '55.5' && r4[4] === 'no' && r1[2] === '3 of 50' && r1[3] === '70.0' && r1[4] === 'yes', `${width} ${theme}: rank, score, top-10 (${JSON.stringify([r4, r1])})`);
+    ok('V19', r4[5] === 'made with rank 1.4.0', `${width} ${theme}: the note names the rank a list was made with (${r4[5]})`);
+    ok('V19', (await page.$$eval('#history td.num', (t) => t.filter((c) => { const g = document.createRange(); g.selectNodeContents(c); return new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size > 1; }).length)) === 0, `${width} ${theme}: rank and score cells stay on one line`);
     ok('V19', r2[2] === '—' && /not eligible: statements older than 18 months/.test(r2[5] || ''), `${width} ${theme}: the not-eligible reason (${JSON.stringify(r2)})`);
     ok('V19', /1 stored list could not be read/.test(await text(page, '#history')), `${width} ${theme}: the missing file is counted`);
     ok('V19', (await page.$$eval('#history svg.rankline circle', (c) => c.length).catch(() => 0)) === 2, `${width} ${theme}: rank line with the 2 ranked lists`);
@@ -387,12 +389,15 @@ for (const width of [1440, 390]) {
   await u.page.select('#fkind', ''); await u.page.click('#universe tr[data-sym="AAPL"] [data-watch]').catch(() => {}); await u.page.select('#fkind', 'watch');
   const vis2 = await u.page.$$eval('#universe tbody tr:not([hidden])', (t) => t.map((r) => r.getAttribute('data-sym')).sort());
   ok('V21', vis2.join() === 'AAPL,MSFT', `starring in the table updates the filter (${vis2})`);
+  await u.page.select('#fkind', ''); await u.page.click('#universe tr[data-sym="XLK"] [data-watch]').catch(() => {});
   for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
     const td = await open('today.html', { ctx, width, theme });
     await td.page.waitForSelector('#watch li', { timeout: 8000 }).catch(() => {});
     const w = await td.page.$$eval('#watch li', (l) => l.map((x) => x.getAttribute('data-watch-row') + '|' + x.textContent.replace(/\s+/g, ' ').trim()));
     const msft = DATA.all.find((r) => r.sym === 'MSFT'), rk = (DATA.stocks.ranked || []).find((x) => x.sym === 'MSFT');
-    ok('V21', w.length === 2 && w.some((x) => x.startsWith('MSFT|') && x.includes(msft.label) && x.includes(rk ? 'rank ' + rk.rank : 'not ranked')), `${width} ${theme}: Today lists the watchlist with the stored placement (${w.join(' ; ')})`);
+    const xlk = DATA.allEtfs.find((r) => r.sym === 'XLK');
+    ok('V21', w.some((x) => x.startsWith('XLK|') && x.includes('holdings ' + xlk.vp.toFixed(2) + ' × price')), `${width} ${theme}: an ETF shows its look-through value, not a placement (${w.find((x) => x.startsWith('XLK|'))})`);
+    ok('V21', w.length === 3 && w.some((x) => x.startsWith('MSFT|') && x.includes(msft.label) && x.includes(rk ? 'rank ' + rk.rank : 'not ranked')), `${width} ${theme}: Today lists the watchlist with the stored placement (${w.join(' ; ')})`);
     laws10(`today watch ${width} ${theme}`, await layout(td.page), td.errors);
     if (SHOTS) { await td.page.$eval('#watchp', (e) => e.scrollIntoView()); await td.page.screenshot({ path: `${SHOTS}/today-watch-${width}-${theme}.png` }); }
     await td.page.close();

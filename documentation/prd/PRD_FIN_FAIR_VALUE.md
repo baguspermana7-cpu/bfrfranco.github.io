@@ -810,4 +810,8 @@ counts shares in Class A equivalents; `DATA.shareClass` (x 1,500, the conversion
 **v3.126.0 shipped as planned above**, plus the header wording found on the v3.125.0 live check ("statements to TTM
 to …" now reads "statements TTM to …, fiscal year to …"). Laws V19–V21 were red 37 on the v3.125.0 pages.
 
+**v3.126.1 (fix, found on the live check of v3.126.0):** at 390 px the history rank "112 of 213" broke over three
+lines, an older list's note read "rank 1.0.0" without saying what it meant, and a watched ETF read "not placed". Rank
+cells stay on one line, the note says "made with rank 1.0.0", an ETF shows its look-through value (V19, V21: 10 red).
+
 **Not done yet:** other ETF issuers.

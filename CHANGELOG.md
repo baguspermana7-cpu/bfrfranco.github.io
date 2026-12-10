@@ -39,6 +39,20 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.126.1 — 2026-12-10 — Finance: rank history and watchlist read cleanly on a phone
+
+**The v3.126.0 live check: "112 of 213" broke over three lines at 390 px, an older list's note read "rank 1.0.0", and a
+watched ETF read "not placed"**
+
+### Fixed
+- Ticker page "In the stored lists": rank stays on one line; the note says "made with rank 1.0.0".
+- Today Watchlist: an ETF shows its look-through value ("holdings 0.56 × price"), since an ETF is not placed against
+  a fair range.
+
+### Tests
+- `tools/test-fin-value.mjs` V19 (one-line rank and score cells, the note wording) and V21 (ETF row): 10 red on the
+  v3.126.0 pages.
+
 ## v3.126.0 — 2026-12-10 — Finance: watchlist, CSV download and a ticker's rank across the stored lists
 
 **A reader could not keep a list of names, take the numbers out, or see how a name ranked on earlier days**
