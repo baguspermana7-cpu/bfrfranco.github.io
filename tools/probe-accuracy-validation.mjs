@@ -102,7 +102,8 @@ console.log('\n=== DC AI accuracy probes (datahallAI.html) ===');
     it: document.getElementById('dkIt')?.textContent,
     gpu: document.getElementById('dkGpu')?.textContent,
     dom: document.getElementById('dkDom')?.textContent,
-    cdu: document.getElementById('dkCdu')?.textContent
+    cdu: document.getElementById('dkCdu')?.textContent,
+    cduTip: document.getElementById('dkCdu')?.getAttribute('title')
   }));
   assert(kpis.pue === '1.165', 'AI-Test-1a: PUE = 1.165 derived (design day, GB300)', `got ${kpis.pue}`);
   assert(kpis.wue === '0.00', 'AI-Test-1b: WUE = 0.00 dry-only baseline', `got ${kpis.wue}`);
@@ -113,8 +114,9 @@ console.log('\n=== DC AI accuracy probes (datahallAI.html) ===');
   /* v3.0.0 — re-pinned with the eight-hall basis. 432/107/108 belonged to four halls of 880 racks,
      a layout retired for failing its own floor and air budgets (the CDUs it specified had no floor,
      and its air gallery needed 298 m of frontage around a 186 m perimeter). */
-  assert(/\b440\b/.test(kpis.cdu||'') && /\b54\/55\b/.test(kpis.cdu||''),
-    'AI-Test-4: CDU count 440 installed facility-wide, 54/55 duty/installed per hall', `got ${kpis.cdu}`);
+  /* v3.126.3 (PRD-DCAI-HALL-DEPTH A17): the cell prints 440; the per-hall 54 duty / 55 installed is its tooltip */
+  assert(/^440$/.test(kpis.cdu||'') && /\b54 duty \+ 1 standby = 55\b/.test(kpis.cduTip||''),
+    'AI-Test-4: CDU count 440 installed facility-wide, 54/55 duty/installed per hall (tooltip)', `got ${kpis.cdu} / ${kpis.cduTip}`);
 
   /* ---- Test 2: No random basis values (reload N times) ---- */
   const samples = [{pue:kpis.pue, it:kpis.it, wue:kpis.wue, cue:kpis.cue}];

@@ -457,6 +457,10 @@ compares across the hall.
   closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
   script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
   move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
+* **One figure per telemetry-spine row (v3.126.3).** A rail value cell (left rail, Dashboard right rail)
+  prints one figure on one line: a count over a count, a count × rating, or a facility count. Duty, redundancy,
+  model and per-hall breakdowns are the cell's `title` tooltip, from the same engine fields; the cell stays a basis
+  button so a tap opens the drawer on touch. Gate: `tools/test-dcai-spine-tooltips.mjs`.
 * **A basis cell is filled; a panel is never empty (v3.123.1).** Every `[data-basis-param]` cell carries
   `data-dcai-fill` (or its own writer) and reads its engine value; "—" only where the engine value is `null`. A box
   whose children are all hidden by the declutter pass is not drawn; a box holding its own text stays. Gate: `tools/test-dcai-basis-cells-filled.mjs`.

@@ -787,7 +787,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261210-c11cf8d3" defer></script>
+</style>    <script src="js/rz-version.js?v=20261210-211aadfc" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -3713,8 +3713,9 @@ $('kW').textContent=RZ_SIM('page6',980,1180,0);
 /* v1.32.2 (AI-ACC-09) — UPS A/B engine-derived: normal sharing = upsLoadPct/2,
    failover = upsLoadPct. No jitter on basis values — deterministic. */
 if(DH){var nrm=(DH.upsLoadPct/2).toFixed(0),fail=DH.upsLoadPct.toFixed(0);
-$('sUA').textContent=nrm+'% nrm / '+fail+'% fail';
-$('sUB').textContent=nrm+'% nrm / '+fail+'% fail';}
+/* A17: the cell prints the pair; the RZDCAIBasis fill gives it the tooltip that names them */
+$('sUA').textContent=nrm+'% / '+fail+'%';
+$('sUB').textContent=nrm+'% / '+fail+'%';}
 // People count update
 const ppl=$('pplCount');if(ppl&&rzElemOn(ppl))ppl.textContent=RZ_SIM('page7',0,6,0);
 const le=$('lastEntry');if(le&&rzElemOn(le)){const now=new Date();le.textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')}
@@ -9045,7 +9046,7 @@ if(el('dkTcr')&&DHE)el('dkTcr').textContent=DHE.tcsReturn.toFixed(1)+'\u00B0C';
 /* --- SENSOR-CLASS JITTER (random allowed: people, weather) --- */
 if(el('dkPpl'))el('dkPpl').textContent=RZ_SIM('page41',0,8,0)+' Inside';
 if(el('dkEntry')){const now=new Date();el('dkEntry').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')}
-if(el('dkCdu')&&DHE)el('dkCdu').textContent=String(DHE.cduInstalledFacility).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' inst \u00B7 '+DHE.cduRunning+'/'+DHE.cduInstalled+' per hall';
+if(el('dkCdu')&&DHE)el('dkCdu').textContent=String(DHE.cduInstalledFacility).replace(/\B(?=(\d{3})+(?!\d))/g,','); /* A17: per-hall pair is in the tip below */
 /* --- DC IMAGE CALLOUTS (engine-bound) --- */
 if(el('dcPUE'))el('dcPUE').textContent=PUE;
 if(el('dcWUE'))el('dcWUE').textContent=WUE;
@@ -9074,7 +9075,7 @@ if(el('dcWind'))el('dcWind').textContent=RZ_SIM('page44',8,15,0)+'m/s';
   tip('dkIt','Total IT = rack IT '+DHE.rackItMW+' MW ('+DHE.halls+' halls \u00D7 '+g(DHE.racksPerHall)+' racks \u00D7 '+DHE.kwPerRack+' kW) + fabric + OOB + storage/mgmt = '+DHE.itFacilityMW+' MW \u00B7 nameplate '+DHE.nameplateItMW+' MW is a LABEL','DCAI_CALC.snapshot.power.total_it_mw \u00B7 it_envelope '+DHE.itEnvelope);
   tip('dkGpu','GPUs = '+g(DHE.racksFacility)+' racks \u00D7 '+DHE.gpuPerRack+' Blackwell Ultra = '+g(DHE.gpuPerFacility),'DCAI_CALC.snapshot.compute.gpu_facility');
   tip('dkDom','NVL72 racks = '+DHE.halls+' halls \u00D7 '+g(DHE.racksPerHall)+' = '+g(DHE.racksFacility)+' \u2014 one rack IS one 72-GPU NVLink domain','DCAI_CALC.snapshot.compute.racks_facility');
-  tip('dkCdu','CDU per hall = ceil('+DHE.liquidHeatFmt+' kW liquid \u00F7 '+g(DHE.cduRating)+' kW) = '+DHE.cduRunning+' duty + 1 standby = '+DHE.cduInstalled+' \u00B7 '+DHE.cduModel,'DCAI_CALC.snapshot.equipment.cdu_duty_per_hall / cdu_installed_per_hall');
+  tip('dkCdu',g(DHE.cduInstalledFacility)+' installed \u00B7 CDU per hall = ceil('+DHE.liquidHeatFmt+' kW liquid \u00F7 '+g(DHE.cduRating)+' kW) = '+DHE.cduRunning+' duty + 1 standby = '+DHE.cduInstalled+' \u00B7 '+DHE.cduModel,'DCAI_CALC.snapshot.equipment.cdu_duty_per_hall / cdu_installed_per_hall');
 })();
 }
 updateDashKPI();
@@ -9122,11 +9123,15 @@ var RZDCAIBasis=(function(){
       c.innerHTML=fmtBy(id,v)+suf;
     }
     var set=function(id,txt){var e=d.getElementById(id);if(e&&txt!=null)e.textContent=txt;};
+    /* PRD-DCAI-HALL-DEPTH A17 (owner 2026-12-10 "less text in my telemetry, put it in a tooltip"): a spine cell
+       prints one figure; what it used to add (duty, redundancy, model, per-hall pair) is its tooltip. */
+    var setT=function(id,txt,tip){var e=d.getElementById(id);if(!e||txt==null)return;e.textContent=txt;if(tip)e.setAttribute('title',tip);};
+    var upsTip=function(){return (D.upsLoadPct/2).toFixed(0)+'% per feed in normal sharing · '+D.upsLoadPct.toFixed(0)+'% when one feed carries the hall · '+D.upsFramesPerFeedHall+' × '+D.upsRatingMW+' MW frames per feed per hall · '+D.upsTopology;};
     var pct=function(x){return (Math.round(x*10)/10)+'%';};
     /* telemetry spine composites */
-    set('sUA',D.upsFramesPerFeedHall+' × '+D.upsRatingMW+' MW · '+D.upsTopology+' · ≤'+pct(D.upsLoadPct));
-    set('sUB',D.upsFramesPerFeedHall+' × '+D.upsRatingMW+' MW · '+D.upsTopology+' · ≤'+pct(D.upsLoadPct));
-    set('sGen',D.gensetFacNplus1+' × '+D.gensetMW+' MW ('+D.gensetFacN+' duty, '+D.gensetRedundancy+') — facility');
+    setT('sUA',(D.upsLoadPct/2).toFixed(0)+'% / '+D.upsLoadPct.toFixed(0)+'%',upsTip());
+    setT('sUB',(D.upsLoadPct/2).toFixed(0)+'% / '+D.upsLoadPct.toFixed(0)+'%',upsTip());
+    setT('sGen',grp(D.gensetFacNplus1)+' × '+D.gensetMW+' MW',D.gensetFacN+' duty · '+D.gensetRedundancy+' · facility-shared pool');
     /* v3.0.0 hall budget: the wall face available, and the air share that is NOT 15 % */
     (function(){
       var g=S&&S.geometry, h=S&&S.heat, pw=S&&S.power;
@@ -9134,8 +9139,8 @@ var RZDCAIBasis=(function(){
       if(h&&pw&&h.air_hall_kwth!=null&&pw.total_it_hall_kwe)set('hbAirShare',(h.air_hall_kwth/pw.total_it_hall_kwe*100).toFixed(1)+'% of hall IT');
     })();
     set('sDT',D.tcsDeltaT+' K');
-    set('sCDU',D.cduRunning+' / '+D.cduInstalled+' · '+D.cduModel);
-    set('sCH',D.chillersRunning+' run · '+D.chillersInstalled+' inst — facility');
+    setT('sCDU',D.cduRunning+' / '+D.cduInstalled,D.cduRunning+' duty / '+D.cduInstalled+' installed per hall · '+D.cduModel);
+    setT('sCH',D.chillersRunning+' / '+D.chillersInstalled,D.chillersRunning+' running on the design day / '+D.chillersInstalled+' installed · facility-shared plant');
     set('sCRAH',D.crahActive+' / '+D.crahInstalled);
     /* dashboard strip */
     set('dkPue',D.pue.toFixed(3));
@@ -9149,14 +9154,14 @@ var RZDCAIBasis=(function(){
     set('kGpuHall',grp(D.gpuPerHall));
     set('dkDom',grp(D.racksFacility));
     /* rail composites */
-    set('dkTx',grp(D.txTotal)+' × '+D.txRatingMVA+' MVA · '+D.txPerFeedHall+'/feed/hall');
-    set('dkUps',grp(D.upsFramesTotal/2)+'/feed × '+D.upsRatingMW+' MW · '+D.upsTopology+' · '+pct(D.upsLoadPct));
+    setT('dkTx',grp(D.txTotal)+' × '+D.txRatingMVA+' MVA',D.txPerFeedHall+' per feed per hall');
+    setT('dkUps',grp(D.upsFramesTotal/2)+' × '+D.upsRatingMW+' MW','frames per feed · '+D.upsTopology+' · '+pct(D.upsLoadPct)+' loaded');
     set('dkKva',grp(Math.round(S.equipment.facility_kva))+' kVA');
-    set('dkGen',D.gensetFacNplus1+' × '+D.gensetMW+' MW · '+D.gensetFacN+' duty · '+D.gensetRedundancy+' — facility');
-    set('dkCdu',grp(D.cduInstalledFacility)+' inst · '+D.cduRunning+'/'+D.cduInstalled+' per hall');
-    set('dkChl',D.chillersRunning+' run · '+D.chillersWorst+' @ '+D.pueWorstAmbientC+'°C · '+D.chillersInstalled+' inst');
-    set('dkDry',D.dryCoolersRunning+' run · '+D.dryCoolersInstalled+' inst · '+D.dryCoolerRating+' kW');
-    set('dkCrah',grp(S.equipment.crah_installed_facility)+' inst · '+D.crahActive+'/'+D.crahInstalled+' per hall');
+    setT('dkGen',grp(D.gensetFacNplus1)+' × '+D.gensetMW+' MW',D.gensetFacN+' duty · '+D.gensetRedundancy+' · facility-shared pool');
+    set('dkCdu',grp(D.cduInstalledFacility)); /* its tooltip is the KPI formula tip (updateDashKPI): 54 duty + 1 standby = 55 per hall */
+    setT('dkChl',D.chillersRunning+' / '+D.chillersInstalled,D.chillersRunning+' running on the design day · '+D.chillersWorst+' at the '+D.pueWorstAmbientC+' °C worst bin · '+D.chillersInstalled+' installed');
+    setT('dkDry',grp(D.dryCoolersRunning)+' / '+grp(D.dryCoolersInstalled),grp(D.dryCoolersRunning)+' running / '+grp(D.dryCoolersInstalled)+' installed · '+grp(D.dryCoolerRating)+' kW each');
+    setT('dkCrah',grp(S.equipment.crah_installed_facility),grp(S.equipment.crah_installed_facility)+' installed · '+D.crahActive+' / '+D.crahInstalled+' per hall');
     /* engine basis index — every published parameter, read by path, drawer on each row */
     var body=d.getElementById('dkBasisIndexBody');
     if(body&&auth.registry&&!body.getAttribute('data-built')){

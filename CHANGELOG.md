@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.126.3 — 2026-12-10 — DC AI: the telemetry spine shows one figure per row; the rest is in the tooltip
+
+**Owner: "Jangan terlalu banyak tulisan di telemetry saya. Buat dalam tooltip aja"**
+
+### Changed
+- `datahallAI.html`: eleven value cells in the left rail (the telemetry spine) and the Dashboard's right rail printed
+  composite strings, and eight wrapped to two lines (`171 × 4 MW (169 duty, N+2) — facility`, `54 / 55 · CoolIT
+  CHx1000 (row CDU)`, `36 run · 142 @ 36°C · 143 inst`, …). Each now prints one figure (`171 × 4 MW`, `54 / 55`,
+  `36 / 143`, `528 × 2.5 MVA`, `540 × 1.25 MW`, `440`, `593 / 631`, `720`, `40% / 80%`). What it dropped (duty,
+  redundancy, model, per-feed and per-hall counts, worst-bin count, unit kW, loading) is the cell's tooltip, from the
+  same engine fields. Words in the two rails: 158 to 106. Every cell is still a basis button; a tap opens the basis
+  drawer on a phone.
+- New `tools/test-dcai-spine-tooltips.mjs`: TS1 no rail value cell wraps at 1440 or 1280 px; TS2 each of the 11 cells
+  prints its short figure = engine; TS3 each tooltip holds the dropped figures = engine; TS4 still a basis button;
+  TS5 rail words ≤ 110; TS6 0 page errors. 42 checks; red before the change: 27.
+- `tools/probe-accuracy-validation.mjs` AI-Test-4 reads the per-hall CDU pair (54 duty + 1 standby = 55) from the
+  tooltip; the cell reads 440.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-17-TELEMETRY-SPINE-TOOLTIPS.md`. `standarization/DATAHALL_AI_STANDARD.md`: one figure
+  per spine row. `UIUX_AUDIT_LEDGER.md`: DCAI-L31.
+
 ## v3.126.2 — 2026-12-10 — Finance: the rank history fits a phone
 
 **On the v3.126.1 live check the history's Note column ran past the panel at 390 px and had to be scrolled sideways**
