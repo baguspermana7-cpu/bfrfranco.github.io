@@ -39,6 +39,23 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.128.0 — 2026-12-10 — Finance: Compare, 2 to 4 tickers side by side
+
+**Owner: "Continue improve more lebih powerfull"**
+
+### Added
+- `Apps/finance-terminal/compare.html?s=A,B,C`: up to four stocks or ETFs of the stored run side by side. A ratio
+  panel puts each base value and fair range divided by its own price on one log axis (price = 1). A table of 31
+  measures (price, range, base, gap σ, placement, today's rank, screening, F-score, class, growth the price needs vs
+  growth delivered, cost of equity, beta, volatility and regime, distance to default, each model's base, own vs
+  sector-median P/E, P/B, EV/EBIT, ETF coverage, data date). Every cell is the stored value; nothing is sorted,
+  coloured or marked better. URL state, add by typing, refusals in words, CSV of the table.
+- Entry points: "Compare" on the ticker page, "Compare these" in the Today watchlist, "Use the watchlist" on the page.
+
+### Tests
+- `tools/test-fin-value.mjs` V26: stored-value cells, ratio ticks, URL add/refuse/remove, CSV parse-back, entry
+  points, ETF holdings row, 390 px fit with no broken word (32, 6 and 2 red first; 383 green).
+
 ## v3.127.0 — 2026-12-10 — Finance: honest growth column, BRK.B shares, watchlist moves
 
 **Owner: "Continue improve more"**

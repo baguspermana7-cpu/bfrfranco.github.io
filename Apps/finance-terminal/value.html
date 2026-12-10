@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../../assets/Favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
-<link rel="stylesheet" href="fv.css?v=20261210-86953f0d">
+<link rel="stylesheet" href="fv.css?v=20261210-965aab16">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
@@ -296,7 +296,11 @@
     }).catch(function () { body.textContent = ''; body.appendChild(el('p', 'note', 'The index of stored lists could not be read.')); });
     return s;
   }
-  function star(sym) { var top = document.querySelector('.top'), old = top.querySelector('[data-watch]'); if (old) old.remove(); if (window.FVX) top.insertBefore(FVX.starButton(sym), $('meta')); }
+  function star(sym) {
+    var top = document.querySelector('.top'), old = top.querySelector('[data-watch]'), oc = top.querySelector('[data-compare]'); if (old) old.remove(); if (oc) oc.remove();
+    if (window.FVX) top.insertBefore(FVX.starButton(sym), $('meta'));
+    var c = el('a', 'btn cmpbtn', 'Compare'); c.href = 'compare.html?s=' + encodeURIComponent(sym); c.setAttribute('data-compare', sym); c.title = 'Put ' + sym + ' side by side with up to three others'; top.insertBefore(c, $('meta'));   // v3.128.0
+  }
 
   function showStock(d, r) {
     $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';

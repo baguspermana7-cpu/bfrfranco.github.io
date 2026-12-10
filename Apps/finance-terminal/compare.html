@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-rz-suite>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Compare · Finance Terminal</title>
+<link rel="icon" type="image/png" href="../../assets/Favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
+<link rel="stylesheet" href="fv.css?v=20261210-965aab16">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<script src="fv-extra.js?v=20261210-c61d47ec"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Compare</h1>
+    <span class="meta" id="meta" aria-live="polite">Loading the stored values…</span>
+    <span class="links"><a href="today.html">Today</a><a href="value.html">Universe</a><a href="method.html">Method</a><a href="index.html">Finance Terminal</a></span>
+  </div>
+  <div class="banner" id="banner" role="status" hidden></div>
+  <div class="stack">
+    <section class="panel" id="pick" aria-labelledby="h-pick">
+      <header><h2 id="h-pick">Tickers, up to 4</h2></header>
+      <form class="tools" id="addform" autocomplete="off">
+        <label class="sr" for="add">Add a ticker</label>
+        <input id="add" list="syms" placeholder="Add a ticker, e.g. MSFT or XLK" maxlength="8" spellcheck="false" autocapitalize="characters">
+        <datalist id="syms"></datalist>
+        <button class="btn" type="submit" id="addbtn">Add</button>
+        <button class="btn" type="button" id="fromwatch" hidden>Use the watchlist</button>
+        <span class="count" id="msg" aria-live="polite"></span>
+      </form>
+      <ul class="chips" id="chips"></ul>
+    </section>
+    <section class="panel" id="ratio" aria-labelledby="h-ratio" hidden>
+      <header><h2 id="h-ratio">Fair value ÷ price, one axis</h2></header>
+      <div id="ratiobody"></div>
+    </section>
+    <section class="panel" id="side" aria-labelledby="h-side" hidden>
+      <header><h2 id="h-side">Side by side</h2><button class="btn" type="button" id="csv" style="margin-left:auto">Download CSV</button></header>
+      <div class="scroll cmpwrap"><table class="t cmp" id="cmp"></table></div>
+      <p class="note" id="cmpnote"></p>
+    </section>
+  </div>
+  <p class="disc" id="disc"></p>
+</div>
+
+<script>
+/* Compare (PRD-FIN-FAIR-VALUE v3.128.0): 2 to 4 tickers from the stored run, side by side, every number as stored.
+   No ordering, no colour for "better": the page compares, it does not choose. State lives in the URL (?s=A,B). */
+(function () {
+  'use strict';
+  var SRC = '../../data/fin/latest.json', MAX = 4, $ = function (id) { return document.getElementById(id); };
+  var CLS = { steady: 'steady earner', cyclical: 'cyclical', bank: 'bank', insurer_fin: 'financial firm', capital_heavy: 'capital-heavy', loss_making: 'loss-making', 'equity ETF': 'equity ETF' };
+  var MODELS = [['dcf', 'DCF base'], ['ri', 'Residual income base'], ['ddm', 'Dividend discount base'], ['epv', 'Earnings power base'], ['multiples', 'Peer multiples base']];
+  var MULT = [['pe', 'P/E'], ['pb', 'P/B'], ['evEbit', 'EV/EBIT']];
+  var state = { d: null, by: {}, syms: [] };
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function n(v, d) { return isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—'; }
+  function pc(v, d) { return isNum(v) ? (v * 100).toFixed(d == null ? 1 : d) + ' %' : '—'; }
+  function sig(v) { return isNum(v) ? (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' σ' : '—'; }
+  function day(iso) { var d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function clean(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '').slice(0, 8); }
+  function isEtf(r) { return r && r['class'] === 'equity ETF'; }
+
+  /* ── URL state ── */
+  function readUrl() {
+    var q = new URLSearchParams(location.search).get('s') || '', out = [];
+    q.split(',').map(clean).forEach(function (s) { if (s && out.indexOf(s) < 0 && out.length < MAX) out.push(s); });
+    return out;
+  }
+  function writeUrl() {
+    var u = location.pathname + (state.syms.length ? '?s=' + state.syms.map(encodeURIComponent).join(',') : '');
+    try { history.replaceState(null, '', u); } catch (e) { /* file:// or sandbox */ }
+  }
+
+  /* ── one row per metric: [label, raw(r), text(r)] ── */
+  function rankOf(r) {
+    var L = isEtf(r) ? state.d.etfs : state.d.stocks, rk = ((L && L.ranked) || []).filter(function (x) { return x.sym === r.sym; })[0];
+    var nr = ((L && L.notRanked) || []).filter(function (x) { return x.sym === r.sym; })[0];
+    return { rk: rk, nr: nr, of: L && L.eligible };
+  }
+  function model(r, id) { var m = (r.models || []).filter(function (x) { return x.id === id; })[0]; return m; }
+  function rows() {
+    var R = [
+      ['Name', function (r) { return r.name || ''; }, null, 1],
+      ['Kind', function (r) { return isEtf(r) ? 'equity ETF' : 'stock'; }, null, 1],
+      ['Sector', function (r) { return r.sector || (isEtf(r) ? '—' : ''); }, null, 1],
+      ['Price, close of ' + day(state.d.date), function (r) { return r.price; }, function (r) { return n(r.price, 2); }],
+      ['Fair range, low to high', function (r) { return isNum(r.low) ? r.low + ' to ' + r.high : ''; }, function (r) { return isNum(r.low) ? n(r.low, 2) + ' – ' + n(r.high, 2) : isEtf(r) ? 'holdings only' : '—'; }],
+      ['Base value', function (r) { return isNum(r.base) ? r.base : (isNum(r.vp) ? +(r.vp * r.price).toFixed(2) : null); }, function (r) { return isNum(r.base) ? n(r.base, 2) : isNum(r.vp) ? n(r.vp * r.price, 2) + ' (holdings)' : '—'; }],
+      ['Base ÷ price', function (r) { return r.vp; }, function (r) { return isNum(r.vp) ? n(r.vp, 2) + ' ×' : '—'; }],
+      ['Gap in σ of the price', function (r) { return r.gapSigma; }, function (r) { return sig(r.gapSigma); }],
+      ['Price is', function (r) { return r.label || ''; }, function (r) { return r.label || '—'; }, 1],
+      ['Uncertainty', function (r) { return r.uncertainty || ''; }, function (r) { return r.uncertainty || '—'; }, 1],
+      ['Today\'s list', function (r) { var k = rankOf(r); return k.rk ? k.rk.rank : ''; }, function (r) { var k = rankOf(r); return k.rk ? 'rank ' + k.rk.rank + ' of ' + k.of + ', score ' + n(k.rk.score, 1) : k.nr ? 'not ranked\u00a0*' : 'not ranked'; }],
+      ['Screening score', function (r) { return r.screening; }, function (r) { return n(r.screening, 0); }],
+      ['F-score', function (r) { return r.f; }, function (r) { return isNum(r.f) ? r.f + ' of 9' : '—'; }],
+      ['Class', function (r) { return r['class'] || ''; }, function (r) { return CLS[r['class']] || r['class'] || '—'; }, 1],
+      ['Growth the price needs, 5 years', function (r) { return r.impliedGrowth; }, function (r) { return pc(r.impliedGrowth); }],
+      ['Growth, last 3 years', function (r) { return r.actualGrowth; }, function (r) { return pc(r.actualGrowth); }],
+      ['Cost of equity', function (r) { return r.ke; }, function (r) { return pc(r.ke); }],
+      ['Beta', function (r) { return r.beta; }, function (r) { return n(r.beta, 2); }],
+      ['Volatility, 1 year', function (r) { return r.vol && r.vol.hist252; }, function (r) { return pc(r.vol && r.vol.hist252); }],
+      ['Volatility now vs 2-year median', function (r) { return r.vol && r.vol.regime ? r.vol.regime.ratio : null; }, function (r) { return r.vol && r.vol.regime ? n(r.vol.regime.ratio, 2) + ' × (' + r.vol.regime.word + ')' : '—'; }],
+      ['Distance to default', function (r) { return r.dd; }, function (r) { return isNum(r.dd) ? n(r.dd, 1) + ' σ' : '—'; }]
+    ];
+    MODELS.forEach(function (M) {
+      R.push([M[1], function (r) { var m = model(r, M[0]); return m && m.fit ? m.base : ''; }, function (r) { var m = model(r, M[0]); return !m ? '—' : m.fit ? n(m.base, 2) : 'not fitted'; }]);
+    });
+    MULT.forEach(function (M) {
+      R.push([M[1] + ' (sector median)', function (r) { var p = r.peers; return p && p.own ? p.own[M[0]] : null; },
+        function (r) { var p = r.peers, o = p && p.own && p.own[M[0]], m = p && p.multiples && p.multiples[M[0]]; return isNum(o) ? n(o, 1) + (m && isNum(m.med) ? ' (' + n(m.med, 1) + ')' : '') : '—'; }]);
+    });
+    R.push(['Holdings covered by weight', function (r) { return r.coverage; }, function (r) { return isNum(r.coverage) ? pc(r.coverage, 0) : '—'; }]);
+    R.push(['Statements', function (r) { return r.statementDate || ''; }, function (r) { var dt = /^\d{4}-\d{2}-\d{2}$/.test(r.statementDate || '') ? day(r.statementDate) : String(r.statementDate || '').replace(/^0?(\d+)-([A-Za-z]{3})-(\d{4})$/, '$1 $2 $3');
+        return !r.statementDate ? '—' : isEtf(r) ? 'holdings file of ' + dt : (r.statementBasis === 'ttm' ? 'TTM to ' : 'to ') + dt; }, 1]);
+    return R;
+  }
+
+  /* ── the ratio panel: base and range divided by the price, on one log axis, price = 1 ── */
+  function ratioPanel(list) {
+    var host = $('ratiobody'); host.textContent = '';
+    var pts = []; list.forEach(function (r) { [r.vp, isNum(r.low) ? r.low / r.price : null, isNum(r.high) ? r.high / r.price : null].forEach(function (v) { if (isNum(v) && v > 0) pts.push(v); }); });
+    pts.push(1);
+    var a = Math.log(Math.min.apply(null, pts) * 0.8), b = Math.log(Math.max.apply(null, pts) * 1.25), pos = function (v) { return Math.max(0, Math.min(100, (Math.log(v) - a) / (b - a) * 100)); };
+    var ul = el('ul', 'rlist');
+    list.forEach(function (r) {
+      var li = el('li'); li.setAttribute('data-ratio-row', r.sym);
+      var k = el('span', 'rsym'); var ln = el('a', null, r.sym); ln.href = 'value.html?sym=' + encodeURIComponent(r.sym); k.appendChild(ln); li.appendChild(k);
+      var bar = el('div', 'rb'), lo = isNum(r.low) ? r.low / r.price : null, hi = isNum(r.high) ? r.high / r.price : null;
+      bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', r.sym + ': base ' + n(r.vp, 2) + ' times the price' + (isNum(lo) ? ', range ' + n(lo, 2) + ' to ' + n(hi, 2) : ''));
+      bar.appendChild(el('i', 'axis'));
+      if (isNum(lo) && isNum(hi)) { var band = el('i', 'band'); band.style.left = pos(lo) + '%'; band.style.width = Math.max(1, pos(hi) - pos(lo)) + '%'; bar.appendChild(band); }
+      if (isNum(r.vp) && r.vp > 0) { var t = el('i', 'base'); t.style.left = pos(r.vp) + '%'; t.setAttribute('data-ratio', r.vp.toFixed(3)); bar.appendChild(t); }
+      var p = el('i', 'px'); p.style.left = pos(1) + '%'; bar.appendChild(p);
+      li.appendChild(bar);
+      li.appendChild(el('span', 'rtxt', isNum(r.vp) ? n(r.vp, 2) + ' ×' + (isNum(lo) ? '  (' + n(lo, 2) + ' – ' + n(hi, 2) + ')' : '') : 'not valued'));
+      ul.appendChild(li);
+    });
+    host.appendChild(ul);
+    var ax = el('div', 'raxis'); ax.setAttribute('aria-hidden', 'true');
+    [0.1, 0.25, 0.5, 1, 2, 4, 10].forEach(function (v) { var lv = Math.log(v); if (lv < a || lv > b) return; var s = el('span', v === 1 ? 'one' : null, v === 1 ? '1 × = price' : v + ' ×'); s.style.left = pos(v) + '%'; ax.appendChild(s); });
+    host.appendChild(ax);
+    host.appendChild(el('p', 'note', 'Dot = the price (1 ×). Tick = base value ÷ price; band = fair range ÷ price. Log axis, so 0.5 × and 2 × sit the same distance from the price. An ETF has its holdings value only.'));
+  }
+
+  /* ── the table ── */
+  function table(list) {
+    var t = $('cmp'); t.textContent = '';
+    var th = el('thead'), hr = el('tr'); hr.appendChild(el('th', 'lab', 'Measure'));
+    list.forEach(function (r) { var c = el('th', 'num'); c.setAttribute('data-col', r.sym); var a = el('a', null, r.sym); a.href = 'value.html?sym=' + encodeURIComponent(r.sym); c.appendChild(a); hr.appendChild(c); });
+    th.appendChild(hr); t.appendChild(th);
+    var tb = el('tbody');
+    rows().forEach(function (R) {
+      var tr = el('tr'); tr.setAttribute('data-m', R[0]); tr.appendChild(el('th', 'lab', R[0]));
+      list.forEach(function (r) { var v = (R[2] || R[1])(r); var td = el('td', R[3] ? 'num w' : 'num', v === '' || v == null ? '—' : String(v)); td.setAttribute('data-col', r.sym); tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    var why = list.map(function (r) { var k = rankOf(r); return k.nr ? r.sym + ': ' + k.nr.why : null; }).filter(Boolean);
+    $('cmpnote').textContent = (why.length ? '* Not ranked, ' + why.join('; ') + '. ' : '') + 'Every number is the stored value of the run of ' + day(state.d.date) + '; the rows are not ordered and nothing is marked better. Sector medians are the median of the sector in the same run.';
+    $('csv').onclick = function () {
+      var cols = [['m', 'measure']].concat(list.map(function (r) { return [r.sym, r.sym]; }));
+      var data = rows().map(function (R) { var o = { m: R[0] }; list.forEach(function (r) { var v = R[1](r); o[r.sym] = v === '' ? null : v; }); return o; });
+      var text = FVX.csv(['Finance Terminal compare, run of ' + state.d.date + ': ' + list.map(function (r) { return r.sym; }).join(', '), state.d.disclaimer], cols, data);
+      window.__ftLastCsv = FVX.download('finance-compare-' + list.map(function (r) { return r.sym; }).join('-') + '-' + state.d.date + '.csv', text);
+    };
+  }
+
+  function chips() {
+    var ul = $('chips'); ul.textContent = '';
+    state.syms.forEach(function (s) {
+      var li = el('li'); li.setAttribute('data-chip', s); li.appendChild(el('span', null, s));
+      var x = el('button', 'btn x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + s); x.onclick = function () { remove(s); }; li.appendChild(x); ul.appendChild(li);
+    });
+  }
+  function render() {
+    chips(); writeUrl();
+    var list = state.syms.map(function (s) { return state.by[s]; }).filter(Boolean);
+    $('ratio').hidden = $('side').hidden = list.length === 0;
+    $('addbtn').disabled = state.syms.length >= MAX;
+    if (!list.length) { if (!$('msg').textContent) $('msg').textContent = 'Add two to four tickers from the stored universe.'; return; }
+    ratioPanel(list); table(list);
+  }
+  function add(raw) {
+    var s = clean(raw), m = $('msg');
+    if (!s) return;
+    if (state.syms.indexOf(s) >= 0) { m.textContent = s + ' is already here.'; return; }
+    if (state.syms.length >= MAX) { m.textContent = 'Four at most: remove one first.'; return; }
+    if (!state.by[s]) { m.textContent = s + ' is not in the stored universe (S&P 500 names and the listed ETFs).'; return; }
+    state.syms.push(s); m.textContent = ''; render();
+  }
+  function remove(s) { state.syms = state.syms.filter(function (x) { return x !== s; }); $('msg').textContent = ''; render(); }
+
+  function start(d) {
+    state.d = d; (d.all || []).concat(d.allEtfs || []).forEach(function (r) { state.by[r.sym] = r; });
+    var dl = $('syms'); Object.keys(state.by).sort().forEach(function (s) { var o = el('option'); o.value = s; o.label = state.by[s].name || s; dl.appendChild(o); });
+    $('meta').textContent = 'Run of the close of ' + day(d.date) + ' · ' + d.universe.stocks + ' stocks, ' + d.universe.etfs + ' ETFs';
+    $('disc').textContent = d.disclaimer + ' Sources: ' + d.source + '.';
+    var want = readUrl(), bad = want.filter(function (s) { return !state.by[s]; });
+    state.syms = want.filter(function (s) { return state.by[s]; });
+    if (bad.length) $('msg').textContent = bad.join(', ') + (bad.length > 1 ? ' are' : ' is') + ' not in the stored universe.';
+    var w = window.FVX ? FVX.watchList().filter(function (s) { return state.by[s]; }) : [];
+    if (w.length) { var b = $('fromwatch'); b.hidden = false; b.onclick = function () { state.syms = w.slice(0, MAX); $('msg').textContent = w.length > MAX ? 'The first four of the watchlist.' : ''; render(); }; }
+    render();
+  }
+  $('addform').addEventListener('submit', function (e) { e.preventDefault(); add($('add').value); $('add').value = ''; });
+  fetch(SRC + '?d=' + new Date().toISOString().slice(0, 13)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { if (!d || !d.all) throw new Error('unexpected file'); start(d); })
+    .catch(function (e) { $('meta').textContent = 'No run to show'; var b = $('banner'); b.hidden = false; b.textContent = 'The stored run could not be loaded (' + ((e && e.message) || 'network error') + ').'; });
+})();
+</script>
+</body>
+</html>

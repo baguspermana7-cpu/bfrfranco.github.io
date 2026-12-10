@@ -171,3 +171,31 @@ td .btn.star[aria-pressed="true"]{border-color:transparent}
 #watch li.wrow .wmove{color:var(--fs-t3);margin-left:8px}
 #watch li.wrow .wmove:empty{display:none}
 #watch li.wrow .wdet{grid-column:1/-1;font-family:inherit;color:var(--fs-t3);text-align:left;font-size:12px}
+/* compare (v3.128.0): chips, the ratio axis and the side-by-side table; ink only, nothing marked better */
+.top a.cmpbtn{text-decoration:none;display:inline-flex;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chips{list-style:none;margin:0;padding:8px 14px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.chips:empty{display:none}
+.chips li{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--fs-bd);border-radius:var(--fs-r);padding:0 0 0 10px;font-family:var(--fs-mono);color:var(--fs-t1);font-size:13px}
+.chips .x{border:0;border-left:1px solid var(--fs-bd);border-radius:0;min-height:32px;padding:4px 10px}
+.rlist{list-style:none;margin:0;padding:10px 14px 0}
+.rlist li{display:grid;grid-template-columns:64px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--fs-bd2)}
+.rlist .rsym{font-family:var(--fs-mono);color:var(--fs-t1)}
+.rlist .rsym a{color:inherit}
+.rlist .rtxt{font-family:var(--fs-mono);font-size:12.5px;color:var(--fs-t2);text-align:right;white-space:nowrap}
+.raxis{position:relative;height:22px;margin:4px 14px 6px calc(14px + 64px + 12px);margin-right:calc(14px + 150px + 12px);font-family:var(--fs-mono);font-size:11px;color:var(--fs-t3)}
+.raxis span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.raxis span.one{color:var(--fs-t1)}
+table.cmp th.lab{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:400;color:var(--fs-t3);white-space:normal;min-width:150px}
+table.cmp thead th.num a{color:var(--fs-t1);font-size:13px;letter-spacing:0}
+table.cmp td.num{white-space:normal;min-width:110px}
+@media (max-width:720px){
+  .rlist li{grid-template-columns:52px minmax(0,1fr);row-gap:2px}
+  .rlist .rtxt{grid-column:1/-1;text-align:left}
+  .raxis{margin-left:calc(14px + 52px + 12px);margin-right:14px}
+  .cmpwrap table.cmp th.lab{position:sticky;left:0;background:var(--fs-bg2);min-width:0;width:92px;max-width:92px;z-index:1;font-size:12px;padding:6px 6px 6px 8px}
+  table.cmp td.num{min-width:0;font-size:11.5px;padding:6px}
+  table.cmp td.w{font-family:var(--fs-sans);font-size:12px}
+  table.cmp thead th.num{padding:6px}
+  .chips .x{min-height:44px;min-width:44px}
+}

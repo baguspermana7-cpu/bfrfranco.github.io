@@ -828,6 +828,20 @@ list is one grid row with its note under it (V19 fit law, 2 red).
 - Laws: value-page V24 (header names years, cell = compound rate, BRK.B shares × 1,500, no signed zero) and V25
   (planted previous list: move text, no previous ETF list = no move and no error, one-line rank). 11 red on v3.126.2.
 
+**v3.128.0 (owner 2026-12-10 "Continue improve more lebih powerfull"; plan before code):** Compare.
+- `compare.html?s=A,B,C`: 2 to 4 tickers (stocks and ETFs) of the stored run side by side. A ratio panel puts each
+  base and fair range divided by its own price on one log axis (price = 1), so names of any price compare on one
+  scale. A table of 31 measures, every cell the stored value, "—" when a measure does not apply, "not fitted" for a
+  model that did not fit; not-ranked reasons as a footnote. Rows keep a fixed order; nothing is coloured, sorted or
+  marked better (the page compares, it does not choose).
+- URL state, add by typing (datalist of the universe), unknown ticker refused in words, a fifth refused, remove by
+  chip; CSV of the table (one column per ticker, raw numbers, date and disclaimer lines).
+- Entry points: "Compare" on the ticker page; "Compare these" in the Today watchlist (2 or more starred);
+  "Use the watchlist" on the page.
+- Laws V26 (value-page test): cells = stored values (price, gap, F-score, DCF base, ETF coverage), ratio ticks =
+  base ÷ price and on the correct side of the price, URL add/refuse/remove, CSV parse-back, entry points, ETF row
+  names its holdings file, 390 px: three tickers fit with no inner scroll and no broken word; 32 + 6 + 2 red first.
+
 **Other ETF issuers: blocked, measured 2026-12-10.** iShares' holdings download answers a script with an HTML page
 (status 200, content type text/csv, body `<!DOCTYPE html>`), Invesco answers 406, Schwab 403. A nightly job cannot
 read them without a browser session; the ETF list stays on the one issuer whose files a script can read.

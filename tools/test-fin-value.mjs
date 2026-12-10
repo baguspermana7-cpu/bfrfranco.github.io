@@ -443,6 +443,64 @@ for (const width of [1440, 390]) {
   await nb.ctx.close();
 }
 
+/* V26 — Compare (v3.128.0): 2-4 tickers side by side, every cell the stored value, URL state, CSV, entry points */
+{
+  const parse = (t) => { const out = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; } else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f.replace(/\r$/, '')); out.push(row); row = []; f = ''; } else f += c; } return out; };
+  const R = (s) => DATA.all.concat(DATA.allEtfs).find((r) => r.sym === s), M = R('MSFT'), A = R('AAPL'), X = R('XLK');
+  const cellOf = (page, m, s) => page.$eval(`#cmp tr[data-m="${m}"] td[data-col="${s}"]`, (e) => e.textContent.trim()).catch(() => '');
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const { page, errors, ctx } = await open('compare.html?s=MSFT,AAPL,XLK', { width, theme });
+    await page.waitForSelector('#cmp td', { timeout: 8000 }).catch(() => {});
+    const cols = await page.$$eval('#cmp thead th[data-col]', (t) => t.map((x) => x.getAttribute('data-col')));
+    ok('V26', cols.join() === 'MSFT,AAPL,XLK', `${width} ${theme}: three columns in URL order (${cols})`);
+    const pr = await page.$eval('#cmp tbody tr', (e) => e.parentNode.querySelector('tr[data-m^="Price, close"] td[data-col="MSFT"]').textContent).catch(() => '');
+    ok('V26', pr === M.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), `${width} ${theme}: MSFT price = stored (${pr})`);
+    ok('V26', (await cellOf(page, 'Gap in σ of the price', 'AAPL')) === (A.gapSigma >= 0 ? '+' : '−') + Math.abs(A.gapSigma).toFixed(1) + ' σ' && (await cellOf(page, 'F-score', 'MSFT')) === M.f + ' of 9', `${width} ${theme}: gap and F-score = stored`);
+    const dcf = M.models.find((m) => m.id === 'dcf');
+    ok('V26', (await cellOf(page, 'DCF base', 'MSFT')) === dcf.base.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) && (await cellOf(page, 'Holdings covered by weight', 'XLK')) === Math.round(X.coverage * 100) + ' %', `${width} ${theme}: model base and ETF coverage = stored`);
+    const ratios = await page.$$eval('#ratio [data-ratio-row]', (l) => l.map((x) => x.getAttribute('data-ratio-row') + ':' + (x.querySelector('[data-ratio]') || { getAttribute: () => '' }).getAttribute('data-ratio')));
+    ok('V26', ratios.join() === [M, A, X].map((r) => r.sym + ':' + r.vp.toFixed(3)).join(), `${width} ${theme}: ratio ticks = base ÷ price (${ratios})`);
+    const order = await page.$$eval('#ratio [data-ratio-row]', (l) => l.map((x) => { const b = x.querySelector('.base'), p = x.querySelector('.px'); return b && p ? (parseFloat(b.style.left) < parseFloat(p.style.left) ? 'L' : 'R') : '?'; }));
+    ok('V26', order.join('') === [M, A, X].map((r) => (r.vp < 1 ? 'L' : 'R')).join(''), `${width} ${theme}: a base under the price sits left of the price dot (${order.join('')})`);
+    ok('V26', /^holdings file of /.test(await cellOf(page, 'Statements', 'XLK')), `${width} ${theme}: an ETF row names its holdings file, not statements (${await cellOf(page, 'Statements', 'XLK')})`);
+    const fit = await page.$eval('#side .cmpwrap', (w) => w.scrollWidth - w.clientWidth).catch(() => 999);
+    ok('V26', fit <= 1, `${width} ${theme}: three tickers fit the panel, no sideways scroll inside it (${fit} px over)`);
+    const split = await page.$$eval('#cmp td', (tds) => { const bad = []; for (const td of tds) { const t = td.firstChild; if (!t || t.nodeType !== 3) continue; const re = /\S+/g; let m; while ((m = re.exec(t.data))) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))); if (lines.size > 1) bad.push(m[0]); } } return bad; });
+    ok('V26', split.length === 0, `${width} ${theme}: no word broken across lines (${split.slice(0, 4)})`);
+    laws10(`compare ${width} ${theme}`, await layout(page), errors);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/compare-${width}-${theme}.png`, fullPage: true });
+    await ctx.close();
+  }
+  { const { page, errors, ctx } = await open('compare.html?s=MSFT');
+    await page.waitForSelector('#add', { timeout: 8000 }).catch(() => {});
+    const typeAdd = async (v) => { await page.type('#add', v).catch(() => {}); await page.click('#addbtn').catch(() => {}); };
+    await typeAdd('nvda'); await typeAdd('ZZZZ');
+    const msg = await text(page, '#msg');
+    ok('V26', new URL(page.url()).searchParams.get('s') === 'MSFT,NVDA' && /ZZZZ is not in the stored universe/.test(msg), `add by typing updates the URL, an unknown ticker is refused in words (${page.url()} · ${msg})`);
+    for (const s of ['AAPL', 'XLK']) await typeAdd(s);
+    await page.$eval('#add', (e) => { e.value = 'GOOGL'; e.form.requestSubmit(); }).catch(() => {});
+    ok('V26', (await page.$$('#cmp thead th[data-col]')).length === 4 && /Four at most/.test(await text(page, '#msg')), `a fifth is refused (${await text(page, '#msg')})`);
+    await page.click('#chips [data-chip="NVDA"] button').catch(() => {});
+    ok('V26', new URL(page.url()).searchParams.get('s') === 'MSFT,AAPL,XLK' && (await page.$('#cmp th[data-col="NVDA"]')) === null, 'remove drops the column and the URL entry');
+    await page.click('#csv').catch(() => {});
+    const L = parse((await page.evaluate(() => window.__ftLastCsv || '')).replace(/^﻿/, '')), com = L.filter((l) => /^# /.test(l[0])), body = L.filter((l) => !/^# /.test(l[0]));
+    const head = body[0] || [], dcfRow = body.find((l) => l[0] === 'DCF base') || [];
+    ok('V26', head.join() === 'measure,MSFT,AAPL,XLK' && Number(dcfRow[1]) === M.models.find((m) => m.id === 'dcf').base && com.length === 2 && /not investment advice/i.test(com[1][0]), `CSV: one column per ticker, raw stored numbers, disclaimer (${head} · ${dcfRow.slice(0, 2)})`);
+    ok('V26', errors.length === 0, `no page error while adding and removing (${errors.slice(0, 1)})`); await ctx.close(); }
+  { const { page, errors, ctx } = await open('compare.html');
+    ok('V26', /Add two to four tickers/.test(await text(page, '#msg')) && await page.$eval('#side', (e) => e.hidden).catch(() => false) && errors.length === 0, 'no tickers: guidance, no table, no error'); await ctx.close(); }
+  { const { page, ctx } = await open('value.html?sym=MSFT');
+    await page.waitForSelector('.top [data-compare]', { timeout: 8000 }).catch(() => {});
+    ok('V26', (await page.$eval('.top [data-compare]', (a) => a.getAttribute('href')).catch(() => '')) === 'compare.html?s=MSFT', 'the ticker page links to Compare with its ticker');
+    await page.click('.top [data-watch]').catch(() => {});
+    const v2 = await open('value.html?sym=AAPL', { ctx }); await v2.page.waitForSelector('.top [data-watch]', { timeout: 8000 }).catch(() => {}); await v2.page.click('.top [data-watch]').catch(() => {});
+    const td = await open('today.html', { ctx }); await td.page.waitForSelector('[data-watch-compare]', { timeout: 8000 }).catch(() => {});
+    ok('V26', (await td.page.$eval('[data-watch-compare]', (a) => a.getAttribute('href')).catch(() => '')) === 'compare.html?s=MSFT,AAPL', 'the Today watchlist links to Compare with the starred tickers');
+    const cp = await open('compare.html', { ctx }); await cp.page.waitForSelector('#fromwatch:not([hidden])', { timeout: 8000 }).catch(() => {}); await cp.page.click('#fromwatch').catch(() => {});
+    ok('V26', new URL(cp.page.url()).searchParams.get('s') === 'MSFT,AAPL', 'Use the watchlist fills the comparison');
+    await ctx.close(); }
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.log(`FIN VALUE: FAIL (${fails.length} of ${pass + fails.length})`); fails.slice(0, 30).forEach((f) => console.log('  ' + f)); process.exit(1); }
 console.log(`FIN VALUE: OK (${pass} checks: stock, bank, ETF, unknown, universe, statements, Today links + picker, method, 390/1440 x dark/light)`);

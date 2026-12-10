@@ -292,6 +292,14 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   placement and gap under it. The statements growth column is "Per year <first>–<last>": the compound rate between the
   first and last fiscal year (TTM not in it), never a signed zero; share rows apply `DATA.shareClass` (BRK.B in
   Class B equivalents) like the engine does.
+- **Compare** (v3.128.0, value-page law V26): `Apps/finance-terminal/compare.html?s=A,B,C` puts 2 to 4 tickers of the
+  stored run side by side: one log axis of base ÷ price and range ÷ price (price = 1), and a table of 31 measures
+  (price, range, base, gap σ, placement, today's rank, screening, F-score, class, implied vs actual growth, ke, beta,
+  volatility and regime, distance to default, each model's base, own vs sector-median multiples, ETF coverage, data
+  date). Every cell is the stored value; rows are not ordered and nothing is coloured or marked better. State lives
+  in the URL; CSV through `FVX.csv`. Entry points: "Compare" on the ticker page, "Compare these" in the Today
+  watchlist, "Use the watchlist" on the page. Phone: three tickers fit 390 px with no inner sideways scroll and no
+  word broken across lines.
 - **TTM statements** (v3.125.0, laws V22/V23, value-page laws V15/V18): the runner asks one fundamentals-timeseries
   request for `annual<Line>`, `trailing<Line>` (flows) and `quarterly<Line>` (balance) and stores `ttm = { asOf, flows,
   balanceAsOf, balance }` (newest point per line, only lines dated like net income / equity). `models.statements.normalise`

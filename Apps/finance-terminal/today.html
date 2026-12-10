@@ -13,7 +13,7 @@
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <script src="fv-extra.js?v=20261210-c61d47ec"></script>
-<link rel="stylesheet" href="fv.css?v=20261210-86953f0d">
+<link rel="stylesheet" href="fv.css?v=20261210-965aab16">
 </head>
 <body>
 <div class="wrap">
@@ -136,6 +136,7 @@
     var host = $('watch'), d = state.latest || state.data; host.textContent = '';
     var list = window.FVX ? FVX.watchList() : [];
     $('watchnote').textContent = list.length ? 'Kept in this browser only. Rank and placement from the run of ' + (d ? day(d.date) : '—') + '.' : 'Star a ticker on its page or in the universe. The list stays in this browser.';
+    if (list.length >= 2) { var cl = el('a', null, 'Compare ' + (list.length > 4 ? 'the first four' : 'these')); cl.href = 'compare.html?s=' + list.slice(0, 4).map(encodeURIComponent).join(','); cl.setAttribute('data-watch-compare', ''); $('watchnote').appendChild(document.createTextNode(' ')); $('watchnote').appendChild(cl); }   // v3.128.0
     if (!d) return;
     list.forEach(function (sym) {
       var r = (d.all || []).concat(d.allEtfs || []).filter(function (x) { return x.sym === sym; })[0], etf = (d.allEtfs || []).some(function (x) { return x.sym === sym; });
