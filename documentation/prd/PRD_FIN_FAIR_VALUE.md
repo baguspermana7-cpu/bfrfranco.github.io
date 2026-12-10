@@ -814,4 +814,7 @@ to …" now reads "statements TTM to …, fiscal year to …"). Laws V19–V21 w
 lines, an older list's note read "rank 1.0.0" without saying what it meant, and a watched ETF read "not placed". Rank
 cells stay on one line, the note says "made with rank 1.0.0", an ETF shows its look-through value (V19, V21: 10 red).
 
+**v3.126.2 (fix, live check of v3.126.1):** the history's Note column ran past the panel at 390 px; on a phone each
+list is one grid row with its note under it (V19 fit law, 2 red).
+
 **Not done yet:** other ETF issuers.

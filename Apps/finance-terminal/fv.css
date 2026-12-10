@@ -155,3 +155,11 @@ td .btn.star[aria-pressed="true"]{border-color:transparent}
 #watch:empty{display:none}
 .note-cell{color:var(--fs-t3);font-size:12.5px;min-width:140px}
 @media (max-width:720px){td .btn.star{min-height:44px;min-width:44px}}
+@media (max-width:720px){
+  #history table,#history thead,#history tbody{display:block}
+  #history tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:12px;align-items:baseline;border-bottom:1px solid var(--fs-bd2)}
+  #history th,#history td{border-bottom:0;white-space:nowrap}
+  #history td.note-cell{white-space:normal}
+  #history th:last-child{display:none}
+  #history td.note-cell{grid-column:1/-1;min-width:0;padding-top:0}
+}

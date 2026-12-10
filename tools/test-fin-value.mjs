@@ -342,6 +342,7 @@ for (const width of [1440, 390]) {
     ok('V19', r4[2] === '12 of 60' && r4[3] === '55.5' && r4[4] === 'no' && r1[2] === '3 of 50' && r1[3] === '70.0' && r1[4] === 'yes', `${width} ${theme}: rank, score, top-10 (${JSON.stringify([r4, r1])})`);
     ok('V19', r4[5] === 'made with rank 1.4.0', `${width} ${theme}: the note names the rank a list was made with (${r4[5]})`);
     ok('V19', (await page.$$eval('#history td.num', (t) => t.filter((c) => { const g = document.createRange(); g.selectNodeContents(c); return new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size > 1; }).length)) === 0, `${width} ${theme}: rank and score cells stay on one line`);
+    ok('V19', await page.$eval('#history .scroll', (e) => e.scrollWidth <= e.clientWidth + 1).catch(() => false), `${width} ${theme}: the history table fits its panel, no inner sideways scroll`);
     ok('V19', r2[2] === '—' && /not eligible: statements older than 18 months/.test(r2[5] || ''), `${width} ${theme}: the not-eligible reason (${JSON.stringify(r2)})`);
     ok('V19', /1 stored list could not be read/.test(await text(page, '#history')), `${width} ${theme}: the missing file is counted`);
     ok('V19', (await page.$$eval('#history svg.rankline circle', (c) => c.length).catch(() => 0)) === 2, `${width} ${theme}: rank line with the 2 ranked lists`);

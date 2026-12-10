@@ -39,6 +39,17 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.126.2 — 2026-12-10 — Finance: the rank history fits a phone
+
+**On the v3.126.1 live check the history's Note column ran past the panel at 390 px and had to be scrolled sideways**
+
+### Fixed
+- `Apps/finance-terminal/fv.css`: at 720 px and below each stored list is one grid row (date, rank, score, top 10)
+  with its note on a second line under it; no inner sideways scroll.
+
+### Tests
+- `tools/test-fin-value.mjs` V19: the history table fits its panel at 390 (2 red on v3.126.1, 306 green).
+
 ## v3.126.1 — 2026-12-10 — Finance: rank history and watchlist read cleanly on a phone
 
 **The v3.126.0 live check: "112 of 213" broke over three lines at 390 px, an older list's note read "rank 1.0.0", and a
