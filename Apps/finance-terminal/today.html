@@ -12,7 +12,8 @@
 /* theme before first paint: the console's theme when embedded, else this page's own */
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<link rel="stylesheet" href="fv.css?v=20261210-433fdcf8">
+<script src="fv-extra.js?v=20261210-c55a98b2"></script>
+<link rel="stylesheet" href="fv.css?v=20261210-a194d8dc">
 </head>
 <body>
 <div class="wrap">
@@ -36,12 +37,18 @@
       <div class="row head" aria-hidden="true"><span>#</span><span>Ticker</span><span>Score</span><span style="text-align:right">Price</span><span>Fair range</span><span style="text-align:right">Gap</span></div>
       <ol class="rows" id="rows"><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li></ol>
       <div class="foot" id="foot" hidden></div>
+      <div class="listtools"><button type="button" class="btn" id="csv" hidden>Download CSV</button></div>
     </section>
 
     <div class="side">
       <section class="panel" aria-labelledby="h-ctx">
         <header><h2 id="h-ctx">Market context</h2></header>
         <ul class="facts" id="ctx"><li><span>Loading…</span><span></span></li></ul>
+      </section>
+      <section class="panel" aria-labelledby="h-watch" id="watchp">
+        <header><h2 id="h-watch">Watchlist</h2></header>
+        <ul class="facts" id="watch"></ul>
+        <p class="note" id="watchnote">Star a ticker on its page or in the universe. The list stays in this browser.</p>
       </section>
       <section class="panel" aria-labelledby="h-rec">
         <header><h2 id="h-rec">Measured record</h2></header>
@@ -91,7 +98,7 @@
     var d = state.data, list = d && d[state.kind], host = $('rows'); host.textContent = '';
     $('b-stocks').setAttribute('aria-pressed', String(state.kind === 'stocks')); $('b-etfs').setAttribute('aria-pressed', String(state.kind === 'etfs'));
     $('h-list').textContent = 'Top 10 ' + (state.kind === 'stocks' ? 'stocks' : 'equity ETFs') + ' by score';
-    if (!list || !list.rows || !list.rows.length) { var e = el('li', 'row'); e.appendChild(el('span', 'why', 'No ' + (state.kind === 'stocks' ? 'stock' : 'ETF') + ' passed the eligibility rules for this close.')); host.appendChild(e); $('foot').hidden = true; return; }
+    if (!list || !list.rows || !list.rows.length) { var e = el('li', 'row'); e.appendChild(el('span', 'why', 'No ' + (state.kind === 'stocks' ? 'stock' : 'ETF') + ' passed the eligibility rules for this close.')); host.appendChild(e); $('foot').hidden = true; $('csv').hidden = true; return; }
     list.rows.forEach(function (r) {
       var li = el('li', 'row');
       var rk = el('span', 'rank', String(r.rank)); if (r.change && CHG[r.change]) rk.appendChild(el('span', 'chg', CHG[r.change])); li.appendChild(rk);
@@ -108,6 +115,11 @@
       li.appendChild(why); host.appendChild(li);
     });
     var foot = $('foot'); foot.textContent = ''; foot.hidden = false;
+    var cb = $('csv'); cb.hidden = !window.FVX; cb.onclick = function () {
+      var text = FVX.csv(['Finance Terminal Top 10 ' + state.kind + ', list of the close of ' + d.date + ', rank ' + (list.rankVersion || '—'), d.disclaimer],
+        [['rank', 'rank'], ['sym', 'ticker'], ['name', 'name'], ['sector', 'sector'], ['score', 'score'], ['screening', 'screening'], ['intrinsic', 'intrinsic'], ['price', 'price'], ['fairLow', 'fair low'], ['fairBase', 'fair base'], ['fairHigh', 'fair high'], ['gapSigma', 'gap sigma'], ['label', 'price is']], list.rows);
+      window.__ftLastCsv = FVX.download('finance-top10-' + state.kind + '-' + d.date + '.csv', text);
+    };
     var nr = list.notRanked || [], by = {};
     nr.forEach(function (x) { var k = x.why.replace(/^no fair value: .*/, 'no model fits the statements'); by[k] = (by[k] || 0) + 1; });
     foot.appendChild(el('div', null, list.eligible + ' of ' + list.universeSize + ' eligible' + (list.left && list.left.length ? ' · left the list: ' + list.left.join(', ') : '') + ' · not ranked: ' + nr.length));
@@ -119,6 +131,24 @@
       det.appendChild(ul); foot.appendChild(det);
     }
   }
+  /* watchlist (PRD v3.126.0): each starred ticker against the latest run, kept in this browser only */
+  function renderWatch() {
+    var host = $('watch'), d = state.latest || state.data; host.textContent = '';
+    var list = window.FVX ? FVX.watchList() : [];
+    $('watchnote').textContent = list.length ? 'Kept in this browser only. Rank and placement from the run of ' + (d ? day(d.date) : '—') + '.' : 'Star a ticker on its page or in the universe. The list stays in this browser.';
+    if (!d) return;
+    list.forEach(function (sym) {
+      var r = (d.all || []).concat(d.allEtfs || []).filter(function (x) { return x.sym === sym; })[0], etf = (d.allEtfs || []).some(function (x) { return x.sym === sym; });
+      var L = etf ? d.etfs : d.stocks, rk = ((L && L.ranked) || []).filter(function (x) { return x.sym === sym; })[0], nr = ((L && L.notRanked) || []).filter(function (x) { return x.sym === sym; })[0];
+      var li = el('li'); li.setAttribute('data-watch-row', sym); var a = el('a', null, sym); a.href = 'value.html?sym=' + encodeURIComponent(sym); var k = el('span'); k.appendChild(a); li.appendChild(k);
+      li.appendChild(el('span', null, !r ? 'not in this run' : nb([r.label || 'not placed', sig(r.gapSigma), rk ? 'rank ' + rk.rank : 'not ranked'])));
+      if (nr) li.title = 'Not ranked: ' + nr.why;
+      host.appendChild(li);
+    });
+  }
+  document.addEventListener('ft-watch', renderWatch);
+  window.addEventListener('storage', function (e) { if (e.key === (window.FVX && FVX.KEY)) location.reload(); });
+  function nb(parts) { return parts.map(function (p) { return String(p).replace(/ /g, '\u00a0'); }).join(' · '); }   // wrap only between parts
   function fact(host, k, v) { var li = el('li'); li.appendChild(el('span', null, k)); li.appendChild(el('span', null, v)); host.appendChild(li); }
   function renderSide() {
     var d = state.data, c = d.context || {}, ctx = $('ctx'), rec = $('rec'); ctx.textContent = ''; rec.textContent = '';
@@ -126,13 +156,13 @@
     fact(ctx, '10-year yield', n(c.rf * 100, 2) + ' %');
     fact(ctx, 'SPY volatility, 1 year', n(c.spySigma * 100, 1) + ' %');
     fact(ctx, 'Equity risk premium', n(d.erp * 100, 2) + ' %');
-    fact(ctx, 'Universe', d.universe.stocks + ' stocks · ' + d.universe.etfs + ' ETFs');
+    fact(ctx, 'Universe', nb([d.universe.stocks + ' stocks', d.universe.etfs + ' ETFs']));
     fact(ctx, 'Membership', d.universe.membership || '—');
     var R = d.record && d.record[state.kind], H = (R && R.horizons) || {};
     fact(rec, 'Lists stored', R ? String(R.lists) : '0');
     fact(rec, 'Since', R && R.since ? day(R.since) : '—');
     [[1, '1 day'], [5, '5 days'], [21, '21 days'], [63, '63 days']].forEach(function (h) {
-      var x = H[h[0]]; fact(rec, 'vs SPY after ' + h[1], x && x.n ? ((x.meanExcess >= 0 ? '+' : '−') + Math.abs(x.meanExcess * 100).toFixed(2) + ' % · hit ' + Math.round(x.hitRate * 100) + ' % · n ' + x.n) : 'not yet measurable');
+      var x = H[h[0]]; fact(rec, 'vs SPY after ' + h[1], x && x.n ? nb([(x.meanExcess >= 0 ? '+' : '−') + Math.abs(x.meanExcess * 100).toFixed(2) + ' %', 'hit ' + Math.round(x.hitRate * 100) + ' %', 'n ' + x.n]) : 'not yet measurable');
     });
     fact(rec, 'Names replaced per list', R && R.turnover != null ? n(R.turnover, 1) : '—');
     $('recnote').textContent = (!R || R.lists < 250) ? 'Measured on the stored lists only, never backtested. ' + (R ? R.lists : 0) + ' list' + (R && R.lists === 1 ? '' : 's') + ' so far: too few to conclude.' : 'Measured on the stored lists only, never backtested.';
@@ -144,7 +174,7 @@
     if (state.stale) { b.hidden = false; b.textContent = state.stale + ' Showing the copy kept in this browser, close of ' + day(d.date) + '. '; var rb = el('button', 'btn', 'Retry'); rb.type = 'button'; rb.onclick = load; b.appendChild(rb); }
     else if (age > 4) { b.hidden = false; b.textContent = 'This list is ' + age + ' days old: the nightly run has not stored a newer one.'; }
     else b.hidden = true;
-    renderList(); renderSide();
+    renderList(); renderSide(); renderWatch();
   }
   function fail(msg) {
     var snap = null; try { snap = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { snap = null; }

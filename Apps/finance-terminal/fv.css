@@ -139,3 +139,19 @@ table.t th[aria-sort="descending"]::after{content:" ↓"}
 .sym a:focus-visible,td > a:focus-visible{outline:2px solid var(--fs-acc,currentColor);outline-offset:2px}
 td .name{display:block;font-size:11.5px;color:var(--fs-t3);max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v.w{font-family:inherit}
+
+/* v3.126.0 — watchlist star, CSV button row, rank line (PRD-FIN-FAIR-VALUE) */
+.listtools{display:flex;justify-content:flex-end;padding:0 14px 12px}
+.top .star{align-self:center}
+.btn.star[aria-pressed="true"]{color:var(--fs-acc2);border-color:var(--fs-acc2)}
+[data-theme="light"] .btn.star[aria-pressed="true"]{color:var(--fs-acc);border-color:var(--fs-acc)}
+td .btn.star{min-height:28px;padding:0 6px;margin-right:6px;border-color:transparent;font-size:14px;line-height:1}
+td .btn.star[aria-pressed="true"]{border-color:transparent}
+.rankfig{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 14px 0}
+.rankline{width:min(100%,320px);height:auto;display:block}
+.rankline polyline{fill:none;stroke:var(--fs-t1);stroke-width:1.4}
+.rankline circle{fill:var(--fs-t1)}
+.rankline .top10{stroke:var(--fs-bd);stroke-width:1}
+#watch:empty{display:none}
+.note-cell{color:var(--fs-t3);font-size:12.5px;min-width:140px}
+@media (max-width:720px){td .btn.star{min-height:44px;min-width:44px}}

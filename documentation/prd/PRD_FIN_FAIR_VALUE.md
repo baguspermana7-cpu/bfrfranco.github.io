@@ -787,4 +787,27 @@ against 28.8 bn for 2025; CVS x 2.81 on TTM free cash flow 15.6 bn against 7.8 b
 counts shares in Class A equivalents; `DATA.shareClass` (x 1,500, the conversion ratio) gives 410.73 (law V23, red
 3 on 1.4.0 before the fix).
 
+**v3.126.0 (plan, written before the code):** three reader features the audit of 10 Dec 2026 found missing.
+- **Rank history on the ticker page.** A panel "In the stored lists" reads `data/fin/index.json` and the stored list of
+  each date (newest 30 at most, one request each, in parallel), and shows one row per list: date, rank among the
+  eligible names (`ranked`), score, and whether the name made the top 10; "not eligible: <reason>" from `notRanked`;
+  "not in the universe that day" when absent. A rank line (SVG, ink only, rank 1 at the top, the top-10 line marked)
+  when there are 2 lists or more. The ETF page reads the ETF lists. Missing files are skipped and counted.
+- **CSV download.** The universe table and the Top 10 get "Download CSV": the rows on screen (search, filters and sort
+  applied), the columns shown, numbers unformatted, the date and the disclaimer in the first lines. Made in the browser
+  (Blob), nothing sent anywhere. File name `finance-universe-<date>.csv` / `finance-top10-<kind>-<date>.csv`.
+- **Watchlist.** A star button on the ticker page and on each universe row adds or removes the ticker, kept in this
+  browser only (`localStorage ft_watch_v1`, a per-viewer convenience; a blocked storage leaves the button working for
+  the visit). The universe gains a "Watchlist" filter; Today gains a "Watchlist" panel: each watched ticker's label,
+  gap and today's rank (or why not ranked), linked to its page. Nothing about the watchlist leaves the browser.
+- Laws (`tools/test-fin-value.mjs` V19–V21, `tools/test-fin-today.mjs`): V19 history rows = the stored lists
+  (rank, score, top-10 flag, not-eligible reason) on planted files, a missing file is skipped and counted; V20 the CSV
+  equals the rows on screen after a search + sort (parsed back), header lines carry the date and disclaimer; V21 star →
+  reload → still starred, the Watchlist filter count = starred count, Today's panel lists them with the stored rank;
+  storage blocked → no page error. 390/1440 x dark/light, no sideways scroll, no advice word.
+- No engine change: engine 1.4.0 and rank 1.4.0 stay.
+
+**v3.126.0 shipped as planned above**, plus the header wording found on the v3.125.0 live check ("statements to TTM
+to …" now reads "statements TTM to …, fiscal year to …"). Laws V19–V21 were red 37 on the v3.125.0 pages.
+
 **Not done yet:** other ETF issuers.

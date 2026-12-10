@@ -39,6 +39,29 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.126.0 — 2026-12-10 — Finance: watchlist, CSV download and a ticker's rank across the stored lists
+
+**A reader could not keep a list of names, take the numbers out, or see how a name ranked on earlier days**
+
+### Added
+- `Apps/finance-terminal/fv-extra.js` (new, `window.FVX`): watchlist kept in this browser only (`localStorage
+  ft_watch_v1`, in-memory when storage is blocked), RFC 4180 CSV with comment lines and a formula guard, and the rank
+  history read from `data/fin/index.json` + `data/fin/top10/<date>-<kind>.json` (newest 30).
+- Ticker page: a star in the header and a panel "In the stored lists" (date, rank of eligible, score, top 10 or not,
+  the not-eligible reason, a rank line once two lists rank the name; unreadable files counted).
+- Universe: a star on each row, a "Watchlist" filter, "Download CSV" of the rows on screen (search, filters and sort
+  applied; raw numbers). Today: "Download CSV" of the Top 10 shown and a Watchlist panel with each starred name's
+  placement, gap and rank from the latest run.
+
+### Fixed
+- Ticker header read "statements to TTM to 2026-09-30"; now "statements TTM to 2026-09-30, fiscal year to
+  2026-06-30" (found on the v3.125.0 live check).
+
+### Tests
+- `tools/test-fin-value.mjs` V19 (rank history on planted lists), V20 (CSV parsed back = rows on screen), V21
+  (watchlist across reload, filter, Today panel, storage blocked); V15 wording; V18 fact values break only
+  between parts ("hit 60 % · n 3" broke at "n"). 37 + 2 red on the v3.125.0 pages; finance gate 7/7.
+
 ## v3.125.0 — 2026-12-10 — Finance: valuations on trailing twelve months, Berkshire's share class fixed
 
 **Microsoft's fair value used statements to June 2026 while the feed already held September; Berkshire's base value

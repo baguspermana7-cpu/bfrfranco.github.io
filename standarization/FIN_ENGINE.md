@@ -282,6 +282,11 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   inside other assets (no single securities line in the feed). Eligibility drops M above `DATA.eligibility.beneishM`
   (−1.78) with the reason "statement flag: Beneish M above -1.78". The ticker page shows M, the threshold, the
   8 indices and their weights. Engine 1.2.0, rank 1.3.0.
+- **Reader features** (v3.126.0, value-page laws V19–V21): `Apps/finance-terminal/fv-extra.js` is the one
+  implementation of the watchlist (`localStorage ft_watch_v1`, never sent anywhere, in-memory fallback), CSV export
+  (RFC 4180, `#` comment lines with date and disclaimer, cells starting `= + - @` prefixed so a spreadsheet does not run
+  them, raw numbers) and the rank history over the stored lists (`ranked` / `notRanked` / `rows` of each
+  `top10/<date>-<kind>.json`, newest 30). Pages never re-implement these. No engine change.
 - **TTM statements** (v3.125.0, laws V22/V23, value-page laws V15/V18): the runner asks one fundamentals-timeseries
   request for `annual<Line>`, `trailing<Line>` (flows) and `quarterly<Line>` (balance) and stores `ttm = { asOf, flows,
   balanceAsOf, balance }` (newest point per line, only lines dated like net income / equity). `models.statements.normalise`

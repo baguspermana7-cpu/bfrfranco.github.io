@@ -20,6 +20,12 @@
  *   V15 TTM (planted on MSFT): the statements table has a 'TTM to' column = the stored TTM values, a line the engine left
  *       out is marked; the header says 'TTM to <date>, fiscal year to <date>'; a file without ttm has no column
  *   V18 phone header: every Today / value link sits inside the viewport at 390; record fact labels stay on one line
+ *   V19 rank history (planted stored lists): one row per readable list, newest first, rank of eligible, score, top-10
+ *       flag, the not-eligible reason, a missing file counted; a rank line once two lists rank the name
+ *   V20 CSV: the universe file = the rows on screen after a search and a sort (parsed back, raw numbers), the date and
+ *       disclaimer in the comment lines; Today's file = the stored Top 10 in order
+ *   V21 watchlist: star survives a reload, the Watchlist filter shows the starred rows, Today lists them with the stored
+ *       placement and rank; with storage blocked the star still works for the visit and nothing throws
  *   V10 390 and 1440, dark and light: no sideways scroll, 0 page errors, text >= 11 px, no advice word
  * Run inside a browser lane: node tools/test-fin-value.mjs   (RZ_FIN_VALUE_SHOTS=<dir> writes screenshots)
  */
@@ -50,8 +56,8 @@ const ok = (id, c, m) => { if (c) pass++; else fails.push(id + ' ' + m); };
 const f2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
 
-async function open(url, { width = 1440, theme = 'dark', body = null, st = null } = {}) {
-  const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext());
+async function open(url, { width = 1440, theme = 'dark', body = null, st = null, routes = [], ctx: keep = null, noStorage = false } = {}) {
+  const ctx = keep || await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext());
   const page = await ctx.newPage(), errors = [];
   await page.setViewport({ width, height: width < 500 ? 844 : 900, isMobile: width < 500, hasTouch: width < 500 });
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
@@ -60,9 +66,12 @@ async function open(url, { width = 1440, theme = 'dark', body = null, st = null 
     if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) return r.abort();
     if (body && /data\/fin\/latest\.json/.test(r.url())) return r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (st && /data\/fin\/st\//.test(r.url())) return r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(st) });
+    for (const [re, b] of routes) if (re.test(r.url())) return b == null ? r.respond({ status: 404, body: '' }) : r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
     return r.continue();
   });
   await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('ft_theme', t); } catch (e) { /* no storage */ } }, theme);
+  if (noStorage) await page.evaluateOnNewDocument(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked'); } }); });
+  const cdp = await page.target().createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
   const resp = await page.goto(BASE + url, { waitUntil: 'networkidle0' });
   return { page, errors, ctx, status: resp ? resp.status() : 0 };
 }
@@ -288,7 +297,7 @@ for (const theme of ['dark', 'light']) {
     ok('V15', (await cell('TotalRevenue')) === '346.4' && (await cell('NetIncome')) === '142.6' && (await cell('StockholdersEquity')) === '470.1' && (await cell('OrdinarySharesNumber')) === '7.4', `${width} ${theme}: TTM cells = stored values`);
     ok('V15', /◇/.test(await cell('CashDividendsPaid')) && !/◇/.test(await cell('TotalRevenue')), `${width} ${theme}: a line the engine left out is marked, a used one is not`);
     const meta = await text(page, '#meta');
-    ok('V15', meta.includes('TTM to 2026-09-30, fiscal year to ' + lastY), `${width} ${theme}: header names both dates (${meta})`);
+    ok('V15', meta.includes('statements TTM to 2026-09-30, fiscal year to ' + lastY) && !/statements to TTM/.test(meta), `${width} ${theme}: header names both dates (${meta})`);
     laws10(`MSFT TTM ${width} ${theme}`, await layout(page), errors);
     if (SHOTS) { await page.$eval('#statements', (e) => e.scrollIntoView()); await page.screenshot({ path: `${SHOTS}/value-ttm-${width}-${theme}.png` }); }
     await ctx.close();
@@ -310,7 +319,90 @@ for (const width of [1440, 390]) {
   await page.waitForFunction(() => document.querySelectorAll('#rec li').length > 2, { timeout: 8000 }).catch(() => {});
   const wrapped = await page.evaluate(() => [...document.querySelectorAll('.facts li > span:first-child')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1; }).map((e) => e.textContent.trim()));
   ok('V18', wrapped.length === 0, `today ${width}: fact labels on two lines: ${wrapped.join(' | ')}`);
+  const split = await page.evaluate(() => [...document.querySelectorAll('.facts li > span:last-child')].map((e) => e.textContent).filter((t) => t.includes(' · ') && t.split(' · ').some((p) => / /.test(p.trim()))));
+  ok('V18', split.length === 0, `today ${width}: a fact value can break inside a part: ${split.join(' | ')}`);
   await ctx.close();
+}
+
+/* V19 — rank history on planted stored lists */
+{
+  const ix = { latest: '2026-12-04', dates: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'] };
+  const L = (ranked, rows, notRanked, eligible) => ({ rankVersion: '1.4.0', eligible, ranked, rows, notRanked });
+  const routes = [[/data\/fin\/index\.json/, ix],
+    [/top10\/2026-12-01-stocks/, L([{ sym: 'AAPL', rank: 3, score: 70 }], [{ sym: 'AAPL', rank: 3 }], [], 50)],
+    [/top10\/2026-12-02-stocks/, L([], [], [{ sym: 'AAPL', why: 'statements older than 18 months' }], 48)],
+    [/top10\/2026-12-03-stocks/, null],
+    [/top10\/2026-12-04-stocks/, L([{ sym: 'AAPL', rank: 12, score: 55.5 }], [], [], 60)]];
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const { page, errors, ctx } = await open('value.html?sym=AAPL', { width, theme, routes });
+    await page.waitForSelector('#history tr[data-list]', { timeout: 8000 }).catch(() => {});
+    const rows = await page.$$eval('#history tr[data-list]', (t) => t.map((r) => [r.getAttribute('data-list'), ...[...r.children].map((c) => c.textContent.trim())]));
+    ok('V19', rows.map((r) => r[0]).join() === '2026-12-04,2026-12-02,2026-12-01', `${width} ${theme}: readable lists newest first (${rows.map((r) => r[0])})`);
+    const r4 = rows[0] || [], r2 = rows[1] || [], r1 = rows[2] || [];
+    ok('V19', r4[2] === '12 of 60' && r4[3] === '55.5' && r4[4] === 'no' && r1[2] === '3 of 50' && r1[3] === '70.0' && r1[4] === 'yes', `${width} ${theme}: rank, score, top-10 (${JSON.stringify([r4, r1])})`);
+    ok('V19', r2[2] === '—' && /not eligible: statements older than 18 months/.test(r2[5] || ''), `${width} ${theme}: the not-eligible reason (${JSON.stringify(r2)})`);
+    ok('V19', /1 stored list could not be read/.test(await text(page, '#history')), `${width} ${theme}: the missing file is counted`);
+    ok('V19', (await page.$$eval('#history svg.rankline circle', (c) => c.length).catch(() => 0)) === 2, `${width} ${theme}: rank line with the 2 ranked lists`);
+    laws10(`history ${width} ${theme}`, await layout(page), errors);
+    if (SHOTS) { await page.$eval('#history', (e) => e.scrollIntoView()); await page.screenshot({ path: `${SHOTS}/value-history-${width}-${theme}.png` }); }
+    await ctx.close();
+  }
+}
+
+/* V20 — CSV of the rows on screen */
+{
+  const parse = (t) => { const out = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; } else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f.replace(/\r$/, '')); out.push(row); row = []; f = ''; } else f += c; } return out; };
+  const { page, errors, ctx } = await open('value.html');
+  await page.waitForSelector('#q');
+  await page.type('#q', 'corp'); await page.click('th[data-sort="price"]');
+  const shown = await page.$$eval('#universe tbody tr:not([hidden])', (t) => t.map((r) => r.getAttribute('data-sym')));
+  await page.click('#csv').catch(() => {});
+  const csvText = await page.evaluate(() => window.__ftLastCsv || '');
+  const lines = parse(csvText.replace(/^\ufeff/, '')), comments = lines.filter((l) => /^# /.test(l[0])), head = lines.find((l) => !/^# /.test(l[0])) || [], body = lines.slice(lines.indexOf(head) + 1);
+  ok('V20', shown.length > 5 && body.map((l) => l[0]).join() === shown.join(), `universe CSV rows = the ${shown.length} rows on screen in order (${body.length})`);
+  const iP = head.indexOf('price'), row0 = body[0] || [], src = DATA.all.concat(DATA.allEtfs).find((r) => r.sym === row0[0]);
+  ok('V20', src && Number(row0[iP]) === src.price, `price is the raw stored number (${row0[iP]} vs ${src && src.price})`);
+  ok('V20', comments.length === 2 && comments[0][0].includes(DATA.date) && /not investment advice/i.test(comments[1][0]), 'comment lines carry the date and the disclaimer');
+  ok('V20', errors.length === 0, 'no page error on the universe CSV'); await ctx.close();
+  const t = await open('today.html');
+  await t.page.waitForSelector('#rows .row');
+  await t.page.click('#csv').catch(() => {});
+  const tt = parse((await t.page.evaluate(() => window.__ftLastCsv || '')).replace(/^\ufeff/, '')).filter((l) => !/^# /.test(l[0]));
+  ok('V20', tt.slice(1).map((l) => l[1]).join() === DATA.stocks.rows.map((r) => r.sym).join() && t.errors.length === 0, `Today CSV = the stored Top 10 in order (${tt.slice(1).map((l) => l[1])})`);
+  await t.ctx.close();
+}
+
+/* V21 — watchlist */
+{
+  const first = await open('value.html?sym=MSFT'), ctx = first.ctx;
+  await first.page.waitForSelector('.top [data-watch]', { timeout: 8000 }).catch(() => {});
+  await first.page.click('.top [data-watch]').catch(() => {});
+  ok('V21', (await first.page.$eval('.top [data-watch]', (b) => b.getAttribute('aria-pressed')).catch(() => '')) === 'true', 'star on the ticker page');
+  await first.page.reload({ waitUntil: 'networkidle0' });
+  ok('V21', (await first.page.$eval('.top [data-watch]', (b) => b.getAttribute('aria-pressed')).catch(() => '')) === 'true', 'still starred after a reload');
+  const u = await open('value.html', { ctx });
+  await u.page.waitForSelector('#fkind'); await u.page.select('#fkind', 'watch');
+  const vis = await u.page.$$eval('#universe tbody tr:not([hidden])', (t) => t.map((r) => r.getAttribute('data-sym')));
+  ok('V21', vis.join() === 'MSFT' && /^1 of /.test(await text(u.page, '#universe .count')), `Watchlist filter shows the starred row (${vis})`);
+  await u.page.select('#fkind', ''); await u.page.click('#universe tr[data-sym="AAPL"] [data-watch]').catch(() => {}); await u.page.select('#fkind', 'watch');
+  const vis2 = await u.page.$$eval('#universe tbody tr:not([hidden])', (t) => t.map((r) => r.getAttribute('data-sym')).sort());
+  ok('V21', vis2.join() === 'AAPL,MSFT', `starring in the table updates the filter (${vis2})`);
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const td = await open('today.html', { ctx, width, theme });
+    await td.page.waitForSelector('#watch li', { timeout: 8000 }).catch(() => {});
+    const w = await td.page.$$eval('#watch li', (l) => l.map((x) => x.getAttribute('data-watch-row') + '|' + x.textContent.replace(/\s+/g, ' ').trim()));
+    const msft = DATA.all.find((r) => r.sym === 'MSFT'), rk = (DATA.stocks.ranked || []).find((x) => x.sym === 'MSFT');
+    ok('V21', w.length === 2 && w.some((x) => x.startsWith('MSFT|') && x.includes(msft.label) && x.includes(rk ? 'rank ' + rk.rank : 'not ranked')), `${width} ${theme}: Today lists the watchlist with the stored placement (${w.join(' ; ')})`);
+    laws10(`today watch ${width} ${theme}`, await layout(td.page), td.errors);
+    if (SHOTS) { await td.page.$eval('#watchp', (e) => e.scrollIntoView()); await td.page.screenshot({ path: `${SHOTS}/today-watch-${width}-${theme}.png` }); }
+    await td.page.close();
+  }
+  await ctx.close();
+  const nb = await open('value.html?sym=MSFT', { noStorage: true });
+  await nb.page.waitForSelector('.top [data-watch]', { timeout: 8000 }).catch(() => {});
+  await nb.page.click('.top [data-watch]').catch(() => {});
+  ok('V21', (await nb.page.$eval('.top [data-watch]', (b) => b.getAttribute('aria-pressed')).catch(() => '')) === 'true' && nb.errors.length === 0, `storage blocked: the star works for the visit, no error (${nb.errors.slice(0, 1)})`);
+  await nb.ctx.close();
 }
 
 await browser.close(); server.close();

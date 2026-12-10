@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1128 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1129 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1128,
+        "numberOfItems": 1129,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.125.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.125.0"},
-        {"@type":"ListItem","position":3,"name":"v3.124.1 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.124.1"},
-        {"@type":"ListItem","position":4,"name":"v3.124.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.124.0"},
-        {"@type":"ListItem","position":5,"name":"v3.123.1 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.1"},
-        {"@type":"ListItem","position":6,"name":"v3.123.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.0"},
-        {"@type":"ListItem","position":7,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
-        {"@type":"ListItem","position":8,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
-        {"@type":"ListItem","position":9,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"},
-        {"@type":"ListItem","position":10,"name":"v3.121.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.0"}
+        {"@type":"ListItem","position":2,"name":"v3.126.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.126.0"},
+        {"@type":"ListItem","position":3,"name":"v3.125.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.125.0"},
+        {"@type":"ListItem","position":4,"name":"v3.124.1 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.124.1"},
+        {"@type":"ListItem","position":5,"name":"v3.124.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.124.0"},
+        {"@type":"ListItem","position":6,"name":"v3.123.1 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.1"},
+        {"@type":"ListItem","position":7,"name":"v3.123.0 — 2026-12-08","url":"https://resistancezero.com/changelog.html#v3.123.0"},
+        {"@type":"ListItem","position":8,"name":"v3.122.0 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.122.0"},
+        {"@type":"ListItem","position":9,"name":"v3.121.2 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.2"},
+        {"@type":"ListItem","position":10,"name":"v3.121.1 — 2026-12-07","url":"https://resistancezero.com/changelog.html#v3.121.1"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261209-d9f848ea" defer></script>
+  <script src="js/rz-version.js?v=20261209-34e1af8f" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1128 releases</span>
+        <span class="cl-count-badge">1129 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,45 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.126.0" data-version-tier="minor" data-version="v3.126.0">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.126.0</span>
+        <span class="changelog-tier-pill tier-minor">MINOR</span>
+        <time class="changelog-date" datetime="2026-12-10">December 10, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Finance: watchlist, CSV download and a ticker's rank across the stored lists</p>
+<p><strong>A reader could not keep a list of names, take the numbers out, or see how a name ranked on earlier days</strong></p>
+<h3 class="cl-subhead">Added</h3>
+<ul>
+  <li><code>Apps/finance-terminal/fv-extra.js</code> (new, <code>window.FVX</code>): watchlist kept in this browser only (`localStorage</li>
+</ul>
+<p>ft_watch_v1`, in-memory when storage is blocked), RFC 4180 CSV with comment lines and a formula guard, and the rank</p>
+<p>history read from <code>data/fin/index.json</code> + <code>data/fin/top10/&lt;date&gt;-&lt;kind&gt;.json</code> (newest 30).</p>
+<ul>
+  <li>Ticker page: a star in the header and a panel "In the stored lists" (date, rank of eligible, score, top 10 or not,</li>
+</ul>
+<p>the not-eligible reason, a rank line once two lists rank the name; unreadable files counted).</p>
+<ul>
+  <li>Universe: a star on each row, a "Watchlist" filter, "Download CSV" of the rows on screen (search, filters and sort</li>
+</ul>
+<p>applied; raw numbers). Today: "Download CSV" of the Top 10 shown and a Watchlist panel with each starred name's</p>
+<p>placement, gap and rank from the latest run.</p>
+<h3 class="cl-subhead">Fixed</h3>
+<ul>
+  <li>Ticker header read "statements to TTM to 2026-09-30"; now "statements TTM to 2026-09-30, fiscal year to</li>
+</ul>
+<p>2026-06-30" (found on the v3.125.0 live check).</p>
+<h3 class="cl-subhead">Tests</h3>
+<ul>
+  <li><code>tools/test-fin-value.mjs</code> V19 (rank history on planted lists), V20 (CSV parsed back = rows on screen), V21</li>
+</ul>
+<p>(watchlist across reload, filter, Today panel, storage blocked); V15 wording; V18 fact values break only</p>
+<p>between parts ("hit 60 % · n 3" broke at "n"). 37 + 2 red on the v3.125.0 pages; finance gate 7/7.</p>
       </div>
     </article>
 

@@ -8,11 +8,12 @@
 <link rel="icon" type="image/png" href="../../assets/Favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
-<link rel="stylesheet" href="fv.css?v=20261210-433fdcf8">
+<link rel="stylesheet" href="fv.css?v=20261210-a194d8dc">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <script src="../../fin-fairvalue.js?v=20261210-5724a787"></script>
+<script src="fv-extra.js?v=20261210-c55a98b2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -75,7 +76,7 @@
     g.appendChild(cell('Class', CLS[r['class']] || r['class'] || '—', true));
     g.appendChild(cell('Sector', r.sector || '—', true));
     g.appendChild(cell('Screening score', n(r.screening, 0)));
-    g.appendChild(cell('Statements to', stmtWords(r)));
+    g.appendChild(cell('Statements', stmtWords(r)));
     s.appendChild(g);
   }
 
@@ -223,8 +224,8 @@
     ['TotalDebt', 'Total debt'], ['CashAndCashEquivalents', 'Cash'], ['TotalAssets', 'Total assets'], ['OrdinarySharesNumber', 'Shares outstanding (bn)']];
   // TTM (PRD v3.125.0): the newest date the valuation used, and the fiscal year beside it when they differ.
   function stmtWords(r) {
-    if (!r.statementDate) return '—';
-    return (r.statementBasis === 'ttm' && r.fiscalYearEnd && r.fiscalYearEnd !== r.statementDate) ? 'TTM to ' + r.statementDate + ', fiscal year to ' + r.fiscalYearEnd : r.statementDate;
+    if (!r.statementDate) return 'not stated';
+    return (r.statementBasis === 'ttm' && r.fiscalYearEnd && r.fiscalYearEnd !== r.statementDate) ? 'TTM to ' + r.statementDate + ', fiscal year to ' + r.fiscalYearEnd : 'to ' + r.statementDate;
   }
   var ENG = { TotalRevenue: 'revenue', EBIT: 'ebit', NetIncome: 'netIncome', FreeCashFlow: 'fcf', CashDividendsPaid: 'div', StockholdersEquity: 'equity', TotalDebt: 'debt',
     CashAndCashEquivalents: 'cash', TotalAssets: 'assets', OrdinarySharesNumber: 'shares' }, BAL = { StockholdersEquity: 1, TotalDebt: 1, CashAndCashEquivalents: 1, TotalAssets: 1, OrdinarySharesNumber: 1 };
@@ -264,11 +265,39 @@
     return s;
   }
 
+  // Rank across the stored lists (PRD v3.126.0): one row per stored list, newest first, read from data/fin/top10.
+  function historyPanel(sym, kind) {
+    var s = panel('history', 'In the stored lists'), body = el('div'); body.appendChild(el('div', 'skel')); s.appendChild(body);
+    if (!window.FVX) { body.textContent = ''; body.appendChild(el('p', 'note', 'The stored lists could not be read on this page.')); return s; }
+    FVX.history(sym, kind).then(function (rows) {
+      body.textContent = '';
+      var have = rows.filter(function (x) { return !x.missing; }), miss = rows.length - have.length;
+      if (!have.length) { body.appendChild(el('p', 'note', 'No stored list could be read yet.')); return; }
+      var line = FVX.rankLine(have); if (line) { var fig = el('div', 'rankfig'); fig.appendChild(line); fig.appendChild(el('span', 'note', 'rank, oldest to newest; the line under 10 is the top 10')); body.appendChild(fig); }
+      var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr');
+      [['List of'], ['Rank', 'num'], ['Score', 'num'], ['Top 10'], ['Note']].forEach(function (c) { hr.appendChild(el('th', c[1] || null, c[0])); });
+      var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
+      have.forEach(function (x) {
+        var tr = el('tr'); tr.setAttribute('data-list', x.date);
+        tr.appendChild(el('td', null, day(x.date)));
+        tr.appendChild(el('td', 'num', x.rank ? x.rank + ' of ' + x.eligible : '—'));
+        tr.appendChild(el('td', 'num', x.rank ? n(x.score, 1) : '—'));
+        tr.appendChild(el('td', null, x.top10 ? 'yes' : 'no'));
+        tr.appendChild(el('td', 'note-cell', x.why ? 'not eligible: ' + x.why : (x.absent ? 'not in the universe that day' : (x.rankVersion ? 'rank ' + x.rankVersion : ''))));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
+      body.appendChild(el('p', 'note', 'Rank among the eligible names of each stored list (newest 30). A stored list is never rewritten, so an older row keeps the method it was made with.' + (miss ? ' ' + miss + ' stored list' + (miss === 1 ? '' : 's') + ' could not be read.' : '')));
+    }).catch(function () { body.textContent = ''; body.appendChild(el('p', 'note', 'The index of stored lists could not be read.')); });
+    return s;
+  }
+  function star(sym) { var top = document.querySelector('.top'), old = top.querySelector('[data-watch]'); if (old) old.remove(); if (window.FVX) top.insertBefore(FVX.starButton(sym), $('meta')); }
+
   function showStock(d, r) {
     $('title').textContent = r.sym; document.title = r.sym + ' · Fair value · Finance Terminal';
-    $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements to ' + stmtWords(r);
+    $('meta').textContent = (r.name || '') + ' · close of ' + day(d.date) + ' · statements ' + stmtWords(r);
     summaryStock(d, r);
-    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(peersPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(beneishPanel(r)); m.appendChild(statementsPanel(r.sym));
+    var m = $('main'); m.appendChild(modelsPanel(r)); m.appendChild(peersPanel(r)); m.appendChild(riskPanel(r, false)); m.appendChild(beneishPanel(r)); m.appendChild(historyPanel(r.sym, 'stock')); m.appendChild(statementsPanel(r.sym)); star(r.sym);
   }
 
   function showEtf(d, r) {
@@ -299,7 +328,7 @@
     });
     t.appendChild(tb); wrap.appendChild(t); hp.appendChild(wrap);
     hp.appendChild(el('p', 'note', 'Weights from the issuer\'s daily holdings file. A holding valued above 4 × its price is treated as not valued (its share count does not match the listed share).'));
-    var m = $('main'); m.appendChild(hp); m.appendChild(riskPanel(r, true));
+    var m = $('main'); m.appendChild(hp); m.appendChild(riskPanel(r, true)); m.appendChild(historyPanel(r.sym, 'etf')); star(r.sym);
   }
 
   function showUniverse(d) {
@@ -311,8 +340,9 @@
     var fl = el('select'); fl.id = 'flabel'; fl.setAttribute('aria-label', 'Price against the fair range');
     [['', 'Any placement'], ['below range', 'Below range'], ['inside range', 'Inside range'], ['near the range edge', 'Near the range edge'], ['above range', 'Above range']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; fl.appendChild(op); });
     var fk = el('select'); fk.id = 'fkind'; fk.setAttribute('aria-label', 'Kind');
-    [['', 'Stocks and ETFs'], ['stock', 'Stocks'], ['etf', 'ETFs']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; fk.appendChild(op); });
-    tools.appendChild(fl); tools.appendChild(fk); var cnt = el('span', 'count'); cnt.setAttribute('aria-live', 'polite'); tools.appendChild(cnt); s.appendChild(tools);
+    [['', 'Stocks and ETFs'], ['stock', 'Stocks'], ['etf', 'ETFs'], ['watch', 'Watchlist']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; fk.appendChild(op); });
+    tools.appendChild(fl); tools.appendChild(fk); var cnt = el('span', 'count'); cnt.setAttribute('aria-live', 'polite'); tools.appendChild(cnt);
+    var dl = el('button', 'btn', 'Download CSV'); dl.type = 'button'; dl.id = 'csv'; if (window.FVX) tools.appendChild(dl); s.appendChild(tools);
     var rank = {}; (d.stocks.ranked || []).forEach(function (x) { rank[x.sym] = x.rank; }); (d.etfs.ranked || []).forEach(function (x) { rank[x.sym] = x.rank; });
     var rows = d.all.map(function (r) { return { r: r, kind: 'stock' }; }).concat(d.allEtfs.map(function (r) { return { r: r, kind: 'etf' }; }));
     var wrap = el('div', 'scroll'), t = el('table', 't'), hr = el('tr');
@@ -324,7 +354,7 @@
       var gapImpl = (isNum(r.impliedGrowth) && isNum(r.actualGrowth)) ? r.impliedGrowth - r.actualGrowth : (o.kind === 'etf' ? r.impliedGap : null);
       o.key = { sym: r.sym, sector: (r.sector || (o.kind === 'etf' ? 'ETF' : '')), price: r.price, vp: r.vp, gap: r.gapSigma, impl: gapImpl, label: r.label || '', rank: rank[r.sym] };
       o.text = (r.sym + ' ' + (r.name || '')).toLowerCase();
-      var c = el('td'); c.appendChild(link(r.sym)); c.appendChild(el('span', 'name', r.name || '')); tr.appendChild(c);
+      var c = el('td'); if (window.FVX) c.appendChild(FVX.starButton(r.sym, true)); c.appendChild(link(r.sym)); c.appendChild(el('span', 'name', r.name || '')); tr.appendChild(c);
       tr.appendChild(el('td', 'hide-sm', o.key.sector)); tr.appendChild(el('td', 'num', n(r.price, 2)));
       tr.appendChild(el('td', 'num', isNum(r.vp) ? r.vp.toFixed(2) : '—')); tr.appendChild(el('td', 'num', sig(r.gapSigma)));
       tr.appendChild(el('td', 'num hide-sm', isNum(gapImpl) ? (gapImpl >= 0 ? '+' : '−') + Math.abs(gapImpl * 100).toFixed(1) + ' pt' : '—'));
@@ -336,7 +366,7 @@
     var sortKey = null, dir = 1;
     function apply() {
       var qs = q.value.trim().toLowerCase(), lab = fl.value, kind = fk.value, shown = 0;
-      rows.forEach(function (o) { var vis = (!qs || o.text.indexOf(qs) >= 0) && (!lab || o.r.label === lab) && (!kind || o.kind === kind); o.tr.hidden = !vis; if (vis) shown++; });
+      rows.forEach(function (o) { var vis = (!qs || o.text.indexOf(qs) >= 0) && (!lab || o.r.label === lab) && (!kind || (kind === 'watch' ? window.FVX && FVX.watching(o.r.sym) : o.kind === kind)); o.tr.hidden = !vis; if (vis) shown++; });
       cnt.textContent = shown + ' of ' + rows.length;
     }
     function sortBy(k) {
@@ -352,6 +382,13 @@
     hr.addEventListener('click', function (e) { var x = e.target.closest('th[data-sort]'); if (x) sortBy(x.getAttribute('data-sort')); });
     hr.addEventListener('keydown', function (e) { var x = e.target.closest('th[data-sort]'); if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(x.getAttribute('data-sort')); } });
     q.addEventListener('input', apply); fl.addEventListener('change', apply); fk.addEventListener('change', apply);
+    document.addEventListener('ft-watch', function () { if (fk.value === 'watch') apply(); });
+    dl.addEventListener('click', function () {
+      var vis = rows.filter(function (o) { return !o.tr.hidden; }).map(function (o) { var r = o.r; return { sym: r.sym, name: r.name || '', kind: o.kind, sector: o.key.sector, price: r.price, vp: r.vp, gap: r.gapSigma, impl: o.key.impl, label: r.label || '', low: r.low, base: r.base, high: r.high, rank: o.key.rank }; });
+      var text = FVX.csv(['Finance Terminal valued universe, close of ' + d.date + ', ' + vis.length + ' rows as filtered and sorted on screen', d.disclaimer],
+        [['sym', 'ticker'], ['name', 'name'], ['kind', 'kind'], ['sector', 'sector'], ['price', 'price'], ['low', 'fair low'], ['base', 'fair base'], ['high', 'fair high'], ['vp', 'fair value x price'], ['gap', 'gap sigma'], ['impl', 'implied minus actual growth'], ['label', 'price is'], ['rank', 'rank today']], vis);
+      window.__ftLastCsv = FVX.download('finance-universe-' + d.date + '.csv', text);
+    });
     apply();
   }
 
