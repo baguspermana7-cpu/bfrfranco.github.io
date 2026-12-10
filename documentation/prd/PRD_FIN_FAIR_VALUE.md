@@ -817,4 +817,19 @@ cells stay on one line, the note says "made with rank 1.0.0", an ETF shows its l
 **v3.126.2 (fix, live check of v3.126.1):** the history's Note column ran past the panel at 390 px; on a phone each
 list is one grid row with its note under it (V19 fit law, 2 red).
 
-**Not done yet:** other ETF issuers.
+**v3.127.0 (owner 2026-12-10 "Continue improve more"; plan written before the code):**
+- The statements column "Change a year" was the compound rate from the first to the last fiscal year (NVDA revenue
+  27.0 → 215.9 in 3 years = 100 %/year) but read like a one-year change. It becomes "Per year <first>–<last>", the
+  rate between exactly those two columns, with the method in its tooltip and the note; -0.0 % prints 0.0 %.
+- BRK.B shares on the statements table showed 0.0 bn (the feed counts Class A equivalents). The table applies the
+  same `DATA.shareClass` as the engine and says so in the note.
+- Watchlist rows: the move since the previous stored list (rank up/down, new, was N), from `data/fin/index.json` and
+  that list's `ranked`, two requests per kind, cached; ticker + rank on one line, placement and gap under it.
+- Laws: value-page V24 (header names years, cell = compound rate, BRK.B shares × 1,500, no signed zero) and V25
+  (planted previous list: move text, no previous ETF list = no move and no error, one-line rank). 11 red on v3.126.2.
+
+**Other ETF issuers: blocked, measured 2026-12-10.** iShares' holdings download answers a script with an HTML page
+(status 200, content type text/csv, body `<!DOCTYPE html>`), Invesco answers 406, Schwab 403. A nightly job cannot
+read them without a browser session; the ETF list stays on the one issuer whose files a script can read.
+
+**Not done yet:** other ETF issuers (blocked, above).

@@ -163,3 +163,11 @@ td .btn.star[aria-pressed="true"]{border-color:transparent}
   #history th:last-child{display:none}
   #history td.note-cell{grid-column:1/-1;min-width:0;padding-top:0}
 }
+/* watchlist rows (v3.127.0): ticker + rank on one line, placement under it */
+#watch li.wrow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:baseline}
+#watch li.wrow .wsym{font-family:var(--fs-mono);color:var(--fs-t1)}
+#watch li.wrow .wrank{text-align:right;white-space:nowrap;font-family:var(--fs-mono);color:var(--fs-t1)}
+#watch li.wrow .wrank>span:first-child{color:var(--fs-t1)}
+#watch li.wrow .wmove{color:var(--fs-t3);margin-left:8px}
+#watch li.wrow .wmove:empty{display:none}
+#watch li.wrow .wdet{grid-column:1/-1;font-family:inherit;color:var(--fs-t3);text-align:left;font-size:12px}

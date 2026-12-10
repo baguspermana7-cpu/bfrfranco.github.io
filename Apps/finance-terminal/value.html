@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="../../assets/Favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/rz-finance-suite.css?v=20261114-0a57fe80">
-<link rel="stylesheet" href="fv.css?v=20261210-5d1f2afc">
+<link rel="stylesheet" href="fv.css?v=20261210-86953f0d">
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <script src="../../fin-fairvalue.js?v=20261210-5724a787"></script>
-<script src="fv-extra.js?v=20261210-c55a98b2"></script>
+<script src="fv-extra.js?v=20261210-c61d47ec"></script>
 </head>
 <body>
 <div class="wrap">
@@ -240,27 +240,32 @@
       var T = st.ttm, lastY = years[years.length - 1], fNew = T && T.asOf && T.asOf > lastY, bNew = T && T.balanceAsOf && T.balanceAsOf > lastY;
       var hasT = !!(fNew || bNew), used = st.ttmLines || [], odd = false;
       if (hasT) { var tc = el('th', 'num', 'TTM to ' + (fNew ? T.asOf : T.balanceAsOf).slice(0, 7)); tc.setAttribute('data-ttm', fNew ? T.asOf : T.balanceAsOf); hr.appendChild(tc); }
-      hr.appendChild(el('th', 'num hide-sm', 'Change a year'));
+      var gh = el('th', 'num hide-sm', 'Per year ' + years[0].slice(0, 4) + '–' + lastY.slice(0, 4)); gh.setAttribute('data-growth', '');
+      gh.title = 'Compound change per year from fiscal ' + years[0].slice(0, 4) + ' to fiscal ' + lastY.slice(0, 4) + ' (the TTM column is not in it)'; hr.appendChild(gh);
+      var sc = (FV.data.shareClass && FV.data.shareClass[sym]) || 1;   // the feed counts BRK shares as Class A equivalents (PRD v3.125.0)
       var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
       LINES.forEach(function (L) {
         var ser = A[L[0]]; if (!ser || !ser.length) return;
-        var by = {}; ser.forEach(function (p) { by[p.asOf] = p.v; });
+        var by = {}, mul = L[0] === 'OrdinarySharesNumber' ? sc : 1; ser.forEach(function (p) { by[p.asOf] = p.v * mul; });
         var tr = el('tr'); tr.setAttribute('data-line', L[0]); tr.appendChild(el('td', null, L[1]));
         years.forEach(function (y, i) { var c = el('td', i < years.length - 2 ? 'num hide-sm' : 'num', isNum(by[y]) ? (by[y] / 1e9).toFixed(1) : '—'); c.setAttribute('data-y', y.slice(0, 4)); tr.appendChild(c); });
         if (hasT) {
           var src = BAL[L[0]] ? (bNew ? T.balance : null) : (fNew ? T.flows : null), tv = src ? (L[0] === 'TotalRevenue' && !isNum(src.TotalRevenue) ? src.OperatingRevenue : src[L[0]]) : null;
+          if (isNum(tv) && L[0] === 'OrdinarySharesNumber') tv *= sc;
           var td = el('td', 'num', isNum(tv) ? (tv / 1e9).toFixed(1) : '—'); td.setAttribute('data-ttm-cell', L[0]);
           if (isNum(tv) && ENG[L[0]] && used.indexOf(ENG[L[0]]) < 0) { td.textContent += ' ◇'; td.title = 'Outside 0.5 to 2 times the fiscal year: treated as a feed glitch, not used'; odd = true; }
           tr.appendChild(td);
         }
-        var f = ser[0].v, l = ser[ser.length - 1].v, k = ser.length - 1;
-        tr.appendChild(el('td', 'num hide-sm', (f > 0 && l > 0 && k > 0) ? ((Math.pow(l / f, 1 / k) - 1) * 100).toFixed(1) + ' %' : '—'));
+        var f = by[years[0]], l = by[lastY], k = years.length - 1, gc = el('td', 'num hide-sm', (f > 0 && l > 0 && k > 0) ? (((Math.pow(l / f, 1 / k) - 1) * 100).toFixed(1).replace(/^-0\.0$/, '0.0')) + ' %' : '—');
+        gc.setAttribute('data-growth', ''); tr.appendChild(gc);
         tb.appendChild(tr);
       });
       t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
       body.appendChild(el('p', 'note', 'Annual statements as filed, source: ' + (st.source || 'Yahoo') + '. Capital expenditure and dividends are cash paid out (negative).' +
         (hasT ? ' TTM: the four quarters to ' + (fNew ? T.asOf : '—') + ' for flows; balance lines are the quarter-end of ' + (bNew ? T.balanceAsOf : '—') +
-          '. The valuation uses the TTM line where it exists; growth, F-score and M-score stay on fiscal years.' + (odd ? ' ◇ = outside 0.5 to 2 times the fiscal year, not used.' : '') : '')));
+          '. The valuation uses the TTM line where it exists; growth, F-score and M-score stay on fiscal years.' + (odd ? ' ◇ = outside 0.5 to 2 times the fiscal year, not used.' : '') : '') +
+        ' Per year = compound change between the first and last fiscal year; — when a line is not positive at both ends.' +
+        (sc !== 1 ? ' Shares are Class B equivalents: the feed counts Class A shares, and one Class A converts to ' + sc.toLocaleString('en-US') + ' Class B.' : '')));
     }).catch(function () { body.textContent = ''; body.appendChild(el('p', 'note', 'The statements file is not available for this ticker. The valuation above was computed by the nightly run from the same statements.')); });
     return s;
   }

@@ -39,6 +39,30 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.127.0 — 2026-12-10 — Finance: honest growth column, BRK.B shares, watchlist moves
+
+**Owner: "Continue improve more"**
+
+### Fixed
+- `Apps/finance-terminal/value.html` statements: the column "Change a year" was the compound rate from the first to
+  the last fiscal year (NVDA revenue 100 %/year over 3 years) and read like a one-year change. It is now
+  "Per year <first>–<last>", computed between exactly those two columns, explained in its tooltip and note;
+  -0.0 % prints 0.0 %.
+- BRK.B shares on the statements table showed 0.0 bn: the feed counts Class A equivalents. The table applies the
+  engine's share-class factor (1 A = 1,500 B) and says so.
+
+### Added
+- Watchlist on Today: each row shows the move since the previous stored list ("▼ 1 since 8 Dec", "new since …",
+  "was 5 on …"), read from `data/fin/index.json` and that list (`FVX.previous`, `FVX.move` in `fv-extra.js`).
+  Ticker and rank on one line, placement and gap under them.
+
+### Not done (measured)
+- Other ETF issuers: iShares answers a script with an HTML page, Invesco 406, Schwab 403. Recorded in the PRD.
+
+### Tests
+- `tools/test-fin-value.mjs` V24 (growth header and rate, BRK.B shares, no signed zero) and V25 (planted previous
+  list, move text, one-line rank): 11 red on v3.126.2, 322 green.
+
 ## v3.126.3 — 2026-12-10 — DC AI: the telemetry spine shows one figure per row; the rest is in the tooltip
 
 **Owner: "Jangan terlalu banyak tulisan di telemetry saya. Buat dalam tooltip aja"**

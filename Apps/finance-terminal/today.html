@@ -12,8 +12,8 @@
 /* theme before first paint: the console's theme when embedded, else this page's own */
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="fv-extra.js?v=20261210-c55a98b2"></script>
-<link rel="stylesheet" href="fv.css?v=20261210-5d1f2afc">
+<script src="fv-extra.js?v=20261210-c61d47ec"></script>
+<link rel="stylesheet" href="fv.css?v=20261210-86953f0d">
 </head>
 <body>
 <div class="wrap">
@@ -140,9 +140,16 @@
     list.forEach(function (sym) {
       var r = (d.all || []).concat(d.allEtfs || []).filter(function (x) { return x.sym === sym; })[0], etf = (d.allEtfs || []).some(function (x) { return x.sym === sym; });
       var L = etf ? d.etfs : d.stocks, rk = ((L && L.ranked) || []).filter(function (x) { return x.sym === sym; })[0], nr = ((L && L.notRanked) || []).filter(function (x) { return x.sym === sym; })[0];
-      var li = el('li'); li.setAttribute('data-watch-row', sym); var a = el('a', null, sym); a.href = 'value.html?sym=' + encodeURIComponent(sym); var k = el('span'); k.appendChild(a); li.appendChild(k);
-      li.appendChild(el('span', null, !r ? 'not in this run' : nb([etf ? (isFinite(r.vp) && r.vp != null ? 'holdings ' + r.vp.toFixed(2) + ' × price' : 'not valued') : (r.label || 'not placed'), sig(r.gapSigma), rk ? 'rank ' + rk.rank : 'not ranked'])));
-      if (nr) li.title = 'Not ranked: ' + nr.why;
+      /* row: ticker and rank on one line, the move since the previous stored list beside the rank, placement and gap under them */
+      var li = el('li', 'wrow'); li.setAttribute('data-watch-row', sym); var a = el('a', null, sym); a.href = 'value.html?sym=' + encodeURIComponent(sym); var k = el('span', 'wsym'); k.appendChild(a); li.appendChild(k);
+      var rkEl = el('span', 'wrank'); rkEl.setAttribute('data-watch-rank', ''); rkEl.appendChild(el('span', null, !r ? 'not in this run' : rk ? 'rank ' + rk.rank : 'not ranked'));
+      var mv = el('span', 'wmove'); mv.setAttribute('data-watch-move', ''); rkEl.appendChild(mv); li.appendChild(rkEl);
+      var det = el('span', 'wdet', !r ? '' : nb([etf ? (isFinite(r.vp) && r.vp != null ? 'holdings ' + r.vp.toFixed(2) + ' × price' : 'not valued') : (r.label ? 'price ' + r.label : 'not placed'), sig(r.gapSigma)]) + (nr ? ' · not ranked: ' + nr.why : ''));
+      det.setAttribute('data-watch-detail', ''); li.appendChild(det);
+      if (window.FVX && FVX.previous) FVX.previous(etf ? 'etfs' : 'stocks', d.date).then(function (P) {
+        if (!P) return; var dt = new Date(P.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+        mv.textContent = FVX.move(rk ? rk.rank : null, P.rank[sym] || null, dt); mv.title = 'Against the stored list of ' + day(P.date);
+      });
       host.appendChild(li);
     });
   }

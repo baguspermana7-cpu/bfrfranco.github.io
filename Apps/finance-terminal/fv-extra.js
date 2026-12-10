@@ -1,5 +1,5 @@
 /* fv-extra.js — reader features of the Finance Terminal value pages (PRD-FIN-FAIR-VALUE v3.126.0):
- * watchlist kept in this browser only, CSV of the rows on screen, and a ticker's rank across the stored lists.
+ * watchlist kept in this browser only, CSV of the rows on screen, a ticker's rank across the stored lists, and its move since the previous list.
  * Nothing here sends anything anywhere; the watchlist never leaves localStorage. ES5, no dependencies. */
 (function (root) {
   'use strict';
@@ -66,6 +66,25 @@
       }));
     }).then(function (rows) { return rows.reverse(); });
   }
+  /* the stored list just before `date` (v3.127.0): { date, rank: {SYM: n} } or null when there is none */
+  var prevCache = {};
+  function previous(kind, date, base) {
+    var k = kind === 'etf' || kind === 'etfs' ? 'etfs' : 'stocks', b = base || '../../data/fin/', key = k + '|' + date;
+    if (!prevCache[key]) prevCache[key] = fetch(b + 'index.json?d=' + new Date().toISOString().slice(0, 13)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (ix) {
+      var p = (ix.dates || []).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < date; }).sort().pop();
+      if (!p) return null;
+      return fetch(b + 'top10/' + p + '-' + k + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (L) {
+        var rank = {}; (L.ranked || []).forEach(function (x) { rank[x.sym] = x.rank; }); return { date: p, rank: rank };
+      });
+    }).catch(function () { return null; });
+    return prevCache[key];
+  }
+  function move(now, before, dayText) {
+    if (now && before) return (now < before ? '▲ ' + (before - now) : now > before ? '▼ ' + (now - before) : 'same') + ' since ' + dayText;
+    if (now) return 'new since ' + dayText;
+    if (before) return 'was ' + before + ' on ' + dayText;
+    return '';
+  }
   function rankLine(rows) {
     var pts = rows.filter(function (r) { return r.rank; }).slice().reverse();
     if (pts.length < 2) return null;
@@ -80,5 +99,5 @@
     return svg;
   }
 
-  root.FVX = { watchList: watchList, watching: watching, toggle: toggle, starButton: starButton, csv: csv, download: download, history: history, rankLine: rankLine, KEY: KEY };
+  root.FVX = { watchList: watchList, watching: watching, toggle: toggle, starButton: starButton, csv: csv, download: download, history: history, previous: previous, move: move, rankLine: rankLine, KEY: KEY };
 })(this);

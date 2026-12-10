@@ -287,6 +287,11 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   (RFC 4180, `#` comment lines with date and disclaimer, cells starting `= + - @` prefixed so a spreadsheet does not run
   them, raw numbers) and the rank history over the stored lists (`ranked` / `notRanked` / `rows` of each
   `top10/<date>-<kind>.json`, newest 30). Pages never re-implement these. No engine change.
+  v3.127.0 (laws V24/V25): `FVX.previous(kind, date)` reads the stored list just before a date and `FVX.move` words
+  the change ("▲ 2 since 8 Dec", "new since …", "was 5 on …"); the Today watchlist row is ticker + rank on one line,
+  placement and gap under it. The statements growth column is "Per year <first>–<last>": the compound rate between the
+  first and last fiscal year (TTM not in it), never a signed zero; share rows apply `DATA.shareClass` (BRK.B in
+  Class B equivalents) like the engine does.
 - **TTM statements** (v3.125.0, laws V22/V23, value-page laws V15/V18): the runner asks one fundamentals-timeseries
   request for `annual<Line>`, `trailing<Line>` (flows) and `quarterly<Line>` (balance) and stores `ttm = { asOf, flows,
   balanceAsOf, balance }` (newest point per line, only lines dated like net income / equity). `models.statements.normalise`

@@ -307,6 +307,25 @@ for (const theme of ['dark', 'light']) {
     ok('V15', (await page.$('#statements th[data-ttm]')) === null && errors.length === 0, 'a statements file without ttm: no TTM column, no error'); await ctx.close(); }
 }
 
+/* V24 — the growth column names its years and is the compound rate between them; BRK.B shares in Class B equivalents (v3.127.0) */
+{
+  const ST = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fin/st/MSFT.json'), 'utf8')), R = ST.annual.TotalRevenue, y0 = R[0].asOf.slice(0, 4), y1 = R.at(-1).asOf.slice(0, 4);
+  const cagr = ((Math.pow(R.at(-1).v / R[0].v, 1 / (R.length - 1)) - 1) * 100).toFixed(1) + ' %';
+  const { page, errors, ctx } = await open('value.html?sym=MSFT');
+  await page.waitForSelector('#statements table', { timeout: 8000 }).catch(() => {});
+  const head = await text(page, '#statements th[data-growth]'), rev = await text(page, '#statements tr[data-line="TotalRevenue"] td[data-growth]');
+  ok('V24', head === 'Per year ' + y0 + '–' + y1 && rev === cagr && errors.length === 0, `growth column header names its years (${head}) and revenue = compound rate ${cagr} (${rev})`);
+  ok('V24', !/(^|\s)[-−]0\.0 %/.test(await text(page, '#statements tbody')), 'no signed zero in the growth column');
+  ok('V24', /compound/i.test(await page.$eval('#statements th[data-growth]', (e) => e.title).catch(() => '')), 'growth header explains it is a compound rate');
+  await ctx.close();
+  const BS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fin/st/BRK.B.json'), 'utf8')), sh = BS.annual.OrdinarySharesNumber.at(-1);
+  const b = await open('value.html?sym=BRK.B');
+  await b.page.waitForSelector('#statements table', { timeout: 8000 }).catch(() => {});
+  const shc = await text(b.page, `#statements tr[data-line="OrdinarySharesNumber"] td[data-y="${sh.asOf.slice(0, 4)}"]`), note = await text(b.page, '#statements .note');
+  ok('V24', shc === (sh.v * 1500 / 1e9).toFixed(1) && /Class B/.test(note) && /1,500/.test(note) && b.errors.length === 0, `BRK.B shares in Class B equivalents (${shc}; note: ${note.slice(-160)})`);
+  await b.ctx.close();
+}
+
 /* V18 — phone header and record facts */
 for (const pg of ['today.html', 'value.html', 'value.html?sym=MSFT', 'record.html', 'method.html']) {
   const { page, ctx } = await open(pg, { width: 390 });
@@ -391,6 +410,19 @@ for (const width of [1440, 390]) {
   const vis2 = await u.page.$$eval('#universe tbody tr:not([hidden])', (t) => t.map((r) => r.getAttribute('data-sym')).sort());
   ok('V21', vis2.join() === 'AAPL,MSFT', `starring in the table updates the filter (${vis2})`);
   await u.page.select('#fkind', ''); await u.page.click('#universe tr[data-sym="XLK"] [data-watch]').catch(() => {});
+  // V25: the previous stored list is planted — MSFT ranked 5 there, so its row says where it was
+  const PREV = '2026-12-01', wroutes = [[/data\/fin\/index\.json/, { dates: [PREV, DATA.date] }],
+    [new RegExp('top10/' + PREV + '-stocks\\.json'), { date: PREV, kind: 'stocks', ranked: [{ sym: 'MSFT', rank: 5, score: 60 }], rows: [], notRanked: [] }], [new RegExp('top10/' + PREV + '-etfs\\.json'), null]];
+  for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
+    const td = await open('today.html', { ctx, width, theme, routes: wroutes });
+    await td.page.waitForSelector('#watch [data-watch-move]', { timeout: 8000 }).catch(() => {});
+    const mv = await text(td.page, '#watch li[data-watch-row="MSFT"] [data-watch-move]'), rkNow = (DATA.stocks.ranked || []).find((x) => x.sym === 'MSFT');
+    ok('V25', mv === (rkNow ? (rkNow.rank < 5 ? '▲ ' + (5 - rkNow.rank) : rkNow.rank > 5 ? '▼ ' + (rkNow.rank - 5) : 'same') + ' since 1 Dec' : 'was 5 on 1 Dec'), `${width} ${theme}: MSFT move against the previous stored list (${mv})`);
+    ok('V25', (await text(td.page, '#watch li[data-watch-row="XLK"] [data-watch-move]')) === '', `${width} ${theme}: no previous ETF list → no move, no error (${td.errors.slice(0, 1)})`);
+    const geo = await td.page.$$eval('#watch li', (l) => l.map((x) => { const d = x.querySelector('[data-watch-detail]'), k = x.querySelector('[data-watch-rank]'); return d && k ? Math.round(k.getBoundingClientRect().height) + ':' + Math.round(parseFloat(getComputedStyle(k).lineHeight) || 18) : 'missing'; }));
+    ok('V25', geo.length === 3 && geo.every((g) => g !== 'missing' && +g.split(':')[0] <= +g.split(':')[1] + 2), `${width} ${theme}: each watch row has a one-line rank and a detail line (${geo.join(' ')})`);
+    await td.page.close();
+  }
   for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
     const td = await open('today.html', { ctx, width, theme });
     await td.page.waitForSelector('#watch li', { timeout: 8000 }).catch(() => {});
