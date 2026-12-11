@@ -39,6 +39,16 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.129.0 — 2026-12-11 — Finance: record on one line, words in the text face
+
+- Today, Market context and Measured record: a value such as "+0.72 % · hit 65 % · n 4" no longer breaks between its parts in the
+  desktop sidebar; when it does not fit beside its label it moves under it whole. New law T8 in
+  `tools/test-fin-today.mjs` (failed 2 of 61 on v3.128.1, record; extended to context, failed 2 more on
+  "SPY holdings file, 10-Dec-2026", which broke inside the date).
+- Compare: word cells (name, kind, sector, class, placement, data date) use the text face at every width, numbers stay
+  mono. Law added to V26 in `tools/test-fin-value.mjs` (failed 2 of 387 on v3.128.1).
+- Docs: PRD_FIN_FAIR_VALUE v3.129.0 note, FIN_ENGINE Compare bullet.
+
 ## v3.128.1 — 2026-12-10 — DC AI: no empty area; one card per subject
 
 **Owner: "Continue improve more. Dan hilangkan dan optimize agar g ada area kosong"**

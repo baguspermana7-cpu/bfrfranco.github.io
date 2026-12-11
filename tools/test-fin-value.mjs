@@ -467,6 +467,8 @@ for (const width of [1440, 390]) {
     ok('V26', fit <= 1, `${width} ${theme}: three tickers fit the panel, no sideways scroll inside it (${fit} px over)`);
     const split = await page.$$eval('#cmp td', (tds) => { const bad = []; for (const td of tds) { const t = td.firstChild; if (!t || t.nodeType !== 3) continue; const re = /\S+/g; let m; while ((m = re.exec(t.data))) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))); if (lines.size > 1) bad.push(m[0]); } } return bad; });
     ok('V26', split.length === 0, `${width} ${theme}: no word broken across lines (${split.slice(0, 4)})`);
+    const fonts = await page.$$eval('#cmp td.w', (tds) => [...new Set(tds.map((td) => getComputedStyle(td).fontFamily === getComputedStyle(document.body).fontFamily ? 'sans' : 'mono:' + td.parentNode.getAttribute('data-m')))]);   // v3.129.0: words read in the text face at every width, numbers stay mono
+    ok('V26', fonts.join() === 'sans' && (await page.$$eval('#cmp td.num:not(.w)', (tds) => tds.every((td) => getComputedStyle(td).fontFamily !== getComputedStyle(document.body).fontFamily))), `${width} ${theme}: word cells in the text face, number cells mono (${fonts.slice(0, 3)})`);
     laws10(`compare ${width} ${theme}`, await layout(page), errors);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/compare-${width}-${theme}.png`, fullPage: true });
     await ctx.close();

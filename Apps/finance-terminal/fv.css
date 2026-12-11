@@ -60,6 +60,8 @@ a{color:var(--fs-acc2)}
 .facts{list-style:none;margin:0;padding:4px 14px 10px}
 .facts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--fs-bd2);font-size:13px}
 .facts li:last-child{border-bottom:0}
+#ctx li,#rec li{flex-wrap:wrap;row-gap:2px}   /* v3.129.0: a long context or record value moves under its label whole, never broken between its parts */
+#ctx li span:last-child,#rec li span:last-child{margin-left:auto}
 .facts span:first-child{color:var(--fs-t3);white-space:nowrap;flex:0 0 auto}
 .facts span:last-child{min-width:0}
 .facts span:last-child{font-family:var(--fs-mono);color:var(--fs-t1);text-align:right}
@@ -189,6 +191,7 @@ td .btn.star[aria-pressed="true"]{border-color:transparent}
 table.cmp th.lab{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:400;color:var(--fs-t3);white-space:normal;min-width:150px}
 table.cmp thead th.num a{color:var(--fs-t1);font-size:13px;letter-spacing:0}
 table.cmp td.num{white-space:normal;min-width:110px}
+table.cmp td.w{font-family:var(--fs-sans)}   /* v3.129.0: words in the text face at every width; numbers stay mono */
 @media (max-width:720px){
   .rlist li{grid-template-columns:52px minmax(0,1fr);row-gap:2px}
   .rlist .rtxt{grid-column:1/-1;text-align:left}

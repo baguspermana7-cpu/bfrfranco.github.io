@@ -846,4 +846,8 @@ list is one grid row with its note under it (V19 fit law, 2 red).
 (status 200, content type text/csv, body `<!DOCTYPE html>`), Invesco answers 406, Schwab 403. A nightly job cannot
 read them without a browser session; the ETF list stays on the one issuer whose files a script can read.
 
+**v3.129.0 — reading polish (laws T8, V26).** Today's Measured record value ("+0.72 % · hit 65 % · n 4") broke between its
+parts in the 1440 sidebar, and the context's "SPY holdings file, 10-Dec-2026" broke inside the date; each now moves under its label whole when it does not fit. Compare word cells use the text
+face at desktop as on the phone; numbers stay mono. Both laws failed on v3.128.1 (2 + 2 findings) before the fix.
+
 **Not done yet:** other ETF issuers (blocked, above).

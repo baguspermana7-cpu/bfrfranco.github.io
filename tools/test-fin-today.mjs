@@ -78,6 +78,10 @@ for (const width of [1440, 390]) for (const theme of ['dark', 'light']) {
   ok('T4', s.skel === 0 && s.banner === '', `${tag}: no skeleton and no banner on a fresh list (${s.skel}, "${s.banner}")`);
   { const lv = DATA.stocks.rankVersion, rv = DATA.rankVersion, note = /made with rank/.test(s.text);
     ok('T7', lv && rv && (lv !== rv ? note && s.text.includes('rank ' + lv) && s.text.includes('rank ' + rv) : !note), `${tag}: list rank ${lv}, run rank ${rv}, note shown ${note}`); }
+  { // T8 (v3.129.0): each Measured record value reads on one line beside its label
+    const rec = await page.$$eval('#ctx li, #rec li', (lis) => lis.map((li) => { const v = li.lastElementChild, r = document.createRange(); r.selectNodeContents(v); return { k: li.firstElementChild.textContent, v: v.textContent, lines: new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size }; }));
+    const two = rec.filter((r) => r.lines > 1);
+    ok('T8', rec.length >= 3 && two.length === 0, `${tag}: context and record values on one line (${two.map((r) => r.k + ' = ' + r.v).join(' | ') || rec.length + ' rows'})`); }
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `today-${width}-${theme}-stocks.png`), fullPage: true });
   await page.click('#b-etfs'); s = await read(page);
   ok('T2', s.rows.length === DATA.etfs.rows.length && s.rows.every((r, i) => r.sym === DATA.etfs.rows[i].sym) && s.pressed.join() === 'false,true', `${tag}: ETF list shown (${s.rows.length} rows, pressed ${s.pressed})`);

@@ -300,6 +300,8 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   in the URL; CSV through `FVX.csv`. Entry points: "Compare" on the ticker page, "Compare these" in the Today
   watchlist, "Use the watchlist" on the page. Phone: three tickers fit 390 px with no inner sideways scroll and no
   word broken across lines.
+  Word cells (name, kind, sector, class, placement, data date) use the text face at every width, number cells mono
+  (v3.129.0, V26). Today's Market context and Measured record values read on one line: a long value moves under its label whole (law T8).
 - **TTM statements** (v3.125.0, laws V22/V23, value-page laws V15/V18): the runner asks one fundamentals-timeseries
   request for `annual<Line>`, `trailing<Line>` (flows) and `quarterly<Line>` (balance) and stores `ttm = { asOf, flows,
   balanceAsOf, balance }` (newest point per line, only lines dated like net income / equity). `models.statements.normalise`
