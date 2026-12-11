@@ -39,6 +39,38 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.128.1 — 2026-12-10 — DC AI: no empty area; one card per subject
+
+**Owner: "Continue improve more. Dan hilangkan dan optimize agar g ada area kosong"**
+
+### Changed
+- `datahallAI.html`: the spec-card grids (Room Layout, Rack, Cooling, Electrical, Network, Fire, BMS) flow down
+  balanced columns (same ≥ 280 px width). A grid row was as tall as its tallest card and a half-full last row left a
+  hole: Rack 600 × 240 px, Cooling 920 × 200 px at 1440 × 900, cards up to 189 px empty at the bottom. A long card
+  may now continue at the top of the next column, between two rows.
+- `datahallAI.html` Electrical: the Overview printed 16 spec cards for 9 subjects (Transformers, Generator Pool, UPS
+  System, Auxiliary Basis, Cooling Basis and Metering & SCADA twice; MV Switchgear beside MV Customer Substation), and
+  the facility cards also printed under every hall sheet. One card per subject now, on the Overview only; every figure
+  of a removed copy moved into the kept card from the same engine field (Generator sharing, ATS and bank count; UPS
+  loading to one decimal; Cooling total; 2N path). MV Switchgear's fixed "8× VCB: 4 from Bus A + 4 from Bus B" is gone;
+  MV Customer Substation's feeder count follows the engine hall count (16 × VCB). A hall sheet prints its own 7 cards.
+- `datahallAI.html` DC Dashboard: the picture took the photo's aspect height and left an empty band under the page
+  (160 px at 1440 × 900, 78 px at 1920 × 1080, 118 px at 1280 × 800) and the right rail ended 58 px above the picture.
+  The panel now fills the scroll area; the rail's cards share the height in proportion to their rows. No new text.
+- `css/datahall-ai-operator.css`: a detail box is as tall as its text (the 72 px minimum left the Electrical 2N summary
+  and event list mostly empty). `.gr` is `auto-fit`: the three Room Layout budget boxes span the row (308 px were empty).
+- New `tools/test-dcai-no-empty-area.mjs`: NE1 no 240 × 100 px hole in an open spec grid and no card > 24 px empty
+  below its last row (1440 × 900, 1280 × 800); NE2 one card per subject on the Electrical Overview (9) and DH-01 (7);
+  NE3 the moved figures = engine; NE4 the Dashboard leaves ≤ 12 px at 1440, 1920 and 1280 wide, callouts inside the
+  picture; NE5 detail boxes fit their text; NE6 the budget row spans; NE7 0 page errors. 39 checks; red before: 24.
+- `tools/test-dcai-spine-tooltips.mjs` TS1 counted a rail value cell as wrapped when the cell was taller than one
+  line; the rail rows now share the picture's height, so 19 single-line cells read as wrapped. TS1 counts the text's own
+  line boxes (all 58 are one line); a planted wrap (`#dkTx` at 60 px) still fails it.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-18-NO-EMPTY-AREA.md`. `standarization/DATAHALL_AI_STANDARD.md`: no empty area, one
+  card per subject. `UIUX_AUDIT_LEDGER.md`: DCAI-L32.
+
 ## v3.128.0 — 2026-12-10 — Finance: Compare, 2 to 4 tickers side by side
 
 **Owner: "Continue improve more lebih powerfull"**

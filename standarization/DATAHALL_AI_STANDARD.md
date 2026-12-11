@@ -457,6 +457,11 @@ compares across the hall.
   closed on a fresh load at 800 px and under (was 480 px). Whenever a tab becomes active, by a tap, a link or a
   script, its button is centred in the tab strip with `scrollLeft` (never `scrollIntoView`: the page must not
   move). Gate: `tools/test-dcai-alarm-filters-phone.mjs` AF9 and AF10.
+* **No empty area; one card per subject (v3.128.1).** Spec cards flow down balanced columns
+  (`.dh-specwrap > .gr`, ≥ 280 px), never a grid row as tall as its tallest card; a card may continue in the next
+  column between two rows. A subject has one card on a tab; when two builders describe it, keep one and move every
+  figure the other held. The DC Dashboard fills the scroll area. A detail box is as tall as its text. Gate:
+  `tools/test-dcai-no-empty-area.mjs`.
 * **One figure per telemetry-spine row (v3.126.3).** A rail value cell (left rail, Dashboard right rail)
   prints one figure on one line: a count over a count, a count × rating, or a facility count. Duty, redundancy,
   model and per-hall breakdowns are the cell's `title` tooltip, from the same engine fields; the cell stays a basis

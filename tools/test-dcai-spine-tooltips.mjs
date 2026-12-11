@@ -64,7 +64,8 @@ const read = () => {
   const D = window.DHE;
   const g = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const c = (id) => { const e = document.getElementById(id); return e ? { t: e.textContent.trim(), tip: e.getAttribute('title') || '', btn: e.getAttribute('role') === 'button' && e.hasAttribute('data-basis-param') } : null; };
-  const lines = (e) => { const r = e.getBoundingClientRect(); if (r.height < 1) return 0; const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3; return Math.round(r.height / lh); };
+  /* A18: rail rows may be taller than one line (the rail fills the picture's height), so count the text's own line boxes, not the cell height */
+  const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter((r) => r.width > 0 && r.height > 0).map((r) => Math.round(r.top))).size; };
   const cells = [...document.querySelectorAll('aside.side .rw .v'), ...document.querySelectorAll('.ai-dashboard-rail table td:last-child')]
     .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   const wrapped = cells.filter((e) => lines(e) > 1).map((e) => '#' + (e.id || e.className) + ' "' + e.textContent.trim() + '"');
@@ -84,6 +85,7 @@ const has = (s, ...parts) => parts.every((p) => String(s).includes(String(p)));
 
 for (const W of [1440, 1280]) {
   const pg = await open(W);
+  if (process.env.TS1_MUTATE) await pg.evaluate(() => { const e = document.getElementById('dkTx'); e.style.whiteSpace = 'normal'; e.style.fontSize = '60px'; });
   const r = await pg.evaluate(read);
   const D = r.D, C = r.c;
   ok('TS1', r.wrapped.length === 0, `${W}: ${r.wrapped.length} of ${r.n} rail value cells wrap: ${r.wrapped.slice(0, 7).join(' | ')}`);
