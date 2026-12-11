@@ -39,6 +39,32 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.129.1 — 2026-12-11 — DC AI: a continued card says what it is; fabric and filters fill their space
+
+**Owner: "Continue improve more"** (standing: "hilangkan dan optimize agar g ada area kosong")
+
+### Changed
+- `datahallAI.html`: since v3.128.1 a long spec card may continue at the top of the next column; that part had no
+  title (8 cards at 1440 × 900: Transformers and UPS System on Electrical, three on Rack, CDU Unit Data, NVLink5
+  Intra-Domain, Transformer Rooms A / B). Each continued part now starts with a heading row carrying the card's title
+  (hidden from screen readers, the card is read once). Balanced columns re-balanced after every inserted row and a
+  title could make its own break vanish, so the grid is held at its balanced height (`column-fill: auto`) while the
+  rows go in, in reading order; it grows only if the last column overflows.
+- `js/datahall-ai/hmi-sheets.js` DH-N-101 compute fabric: the six cores, spines and leaves stood in the left 430 px of
+  the 1240 px sheet (fixed 86 px pitch). The pitch now spreads them over the sheet less the tier note (164 px); the
+  off-sheet links leave from CORE-06's own x. Same nodes, links and counts.
+- `css/datahall-ai-operator.css`: the Alarms filter buttons fill the six empty tracks beside Action and Search (they
+  took a row of their own) at ≥ 1181 px; a toolbar button group takes its own width, so the Fire point-list filters
+  stand on one line with their buttons at 1440 (two lines and a 340 × 60 px gap before).
+- `tools/test-dcai-no-empty-area.mjs` +NE8–NE11: every continued part starts with its title and no title row sits
+  elsewhere (1440 × 900, 1280 × 800, every spec tab); the fabric spans ≥ 60 % of its sheet, all text inside; the alarm
+  buttons share the Search row at 1440 and 1280, keep their own at 1024 and 390; the fire filters share one row.
+  62 checks; red before: 15.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-19-CONTINUED-CARDS-AND-SHEETS.md`. `standarization/DATAHALL_AI_STANDARD.md`: a
+  continued card repeats its title. `UIUX_AUDIT_LEDGER.md`: DCAI-L33.
+
 ## v3.129.0 — 2026-12-11 — Finance: record on one line, words in the text face
 
 - Today, Market context and Measured record: a value such as "+0.72 % · hit 65 % · n 4" no longer breaks between its parts in the

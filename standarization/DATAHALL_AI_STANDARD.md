@@ -462,6 +462,11 @@ compares across the hall.
   column between two rows. A subject has one card on a tab; when two builders describe it, keep one and move every
   figure the other held. The DC Dashboard fills the scroll area. A detail box is as tall as its text. Gate:
   `tools/test-dcai-no-empty-area.mjs`.
+* **A continued card says what it is (v3.129.1).** When a spec card breaks across columns, each
+  continued part starts with a heading row carrying the card's title (`tr.dh-cont`, aria-hidden). Insert such rows
+  with the grid held at its balanced height (`column-fill: auto`), never into balanced columns (they re-balance and
+  the break can vanish). A drawing's repeated members spread over the sheet; a button group beside filters takes its
+  own width. Gate: `tools/test-dcai-no-empty-area.mjs` NE8–NE11.
 * **One figure per telemetry-spine row (v3.126.3).** A rail value cell (left rail, Dashboard right rail)
   prints one figure on one line: a count over a count, a count × rating, or a facility count. Duty, redundancy,
   model and per-hall breakdowns are the cell's `title` tooltip, from the same engine fields; the cell stays a basis

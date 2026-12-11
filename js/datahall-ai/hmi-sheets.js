@@ -577,7 +577,9 @@
     var cores = need(snap, 'network.cores_per_hall'), spines = need(snap, 'network.spines_per_hall'), leaves = need(snap, 'network.leaves_per_hall'), radix = need(snap, 'network.leaf_radix');
     var lsLinks = need(snap, 'network.leaf_spine_links_per_hall'), scLinks = need(snap, 'network.spine_core_links_per_hall'), gpuLinks = need(snap, 'network.gpu_downlinks_per_hall'), gpuRack = need(snap, 'compute.gpu_per_rack');
     var tier = function (o) {   // o: {prefix, n, drawn, y, cls, label, sym}
-      var ids = [], dx = 86, x0 = 120;
+      /* Amendment 19: the drawn members spread over the sheet (a fixed 86 px pitch left the right 40 % empty); 300 px stay
+         for the tier note beside the last member */
+      var ids = [], x0 = 120, dx = Math.floor((W - x0 - 300) / Math.max(1, o.drawn - 1));
       for (var k = 1; k <= o.drawn; k++) ids.push(s.n({ id: (o.prefix + pad(k)).toLowerCase(), tag: o.prefix + pad(k), sym: o.sym, x: x0 + (k - 1) * dx, y: o.y, size: 34, cls: o.cls, eqId: String(k), tagAt: 'below', label: o.label + ' ' + pad(k) + ' — ' + radix + ' × ' + portG(snap) + ' ports', values: [{ k: 'util', dx: 0, dy: -24, anchor: 'middle', lod: 2 }] }));
       // no icon grid: the tier's range and count print beside its last drawn member (owner R149: no odd boxes)
       s.notes.push({ x: x0 + (o.drawn - 1) * dx + 40, y: o.y + 4, text: '… ' + o.prefix + o.n, role: 'tag' });
@@ -603,7 +605,8 @@
     var rack = s.n({ id: 'rack-r07', tag: 'R07', box: [150, 44], x: 195, y: 730, cls: 'rack-ns', eqId: 'R07', tagAt: 'none', boxSym: 'rack', text: 'R07 · ' + gpuRack + ' × ' + portG(snap), textRole: 'tag', label: 'Rack R07 NIC rail: one ' + portG(snap) + ' rail per GPU to its leaf' });
     s.e(rack + '.top', L[0] + '.down', 'data', { w: 'main', line: gpuRack + ' × ' + portG(snap) });
     s.notes.push({ x: 320, y: 734, text: 'GPU DL ' + gpuLinks.toLocaleString('en-US'), role: 'value' });
-    ['DH-N-102 WAN', 'DH-N-103 OOB/BMS', 'DH-N-104 Security'].forEach(function (t, i) { var id = s.n({ id: 'os-n' + i, tag: t.split(' ')[0].replace('DH-', ''), sym: 'offSheet', x: 1000 + i * 80, y: 730, size: 20, rot: 90, tagAt: 'below', label: t.replace(/^DH-N-\d+ /, '') + ' network (sheet ' + t.split(' ')[0] + ')' }); s.e(C[5] + '.down', id + '.port', 'data', { w: 'branch', via: [[550, 700], [1000 + i * 80, 700]] }); });
+    var coreX = s.nodes.filter(function (n) { return n.id === C[5]; })[0].x;
+    ['DH-N-102 WAN', 'DH-N-103 OOB/BMS', 'DH-N-104 Security'].forEach(function (t, i) { var id = s.n({ id: 'os-n' + i, tag: t.split(' ')[0].replace('DH-', ''), sym: 'offSheet', x: 1000 + i * 80, y: 730, size: 20, rot: 90, tagAt: 'below', label: t.replace(/^DH-N-\d+ /, '') + ' network (sheet ' + t.split(' ')[0] + ')' }); s.e(C[5] + '.down', id + '.port', 'data', { w: 'branch', via: [[coreX, 700], [1000 + i * 80, 700]] }); });
     return finish(s);
   }
 

@@ -165,7 +165,7 @@ body>.rz-manual-link,.scroll-top-btn{display:none!important}
 .dh-specwrap>.gr{display:block;column-width:280px;column-gap:4px}
 .dh-specwrap>.gr .cd{display:block;margin-bottom:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 /* a long card may continue at the top of the next column, between two rows, never mid-row and never right after its title */
-.dh-specwrap>.gr .cd tr{break-inside:avoid}.dh-specwrap>.gr .cd>h4,.dh-specwrap>.gr .cd>.su{break-after:avoid}
+.dh-specwrap>.gr .cd tr{break-inside:avoid}.dh-specwrap>.gr .cd tr.dh-cont{break-after:avoid}.dh-specwrap>.gr .cd tr.dh-cont>td{font-family:inherit;font-size:9px;font-weight:600;color:var(--t2);text-align:left;padding-bottom:2px}.dh-specwrap>.gr .cd>h4,.dh-specwrap>.gr .cd>.su{break-after:avoid}
 .dh-specwrap>.gr>.dh-spec-part{display:contents}
 /* A18: the DC Dashboard fills the scroll area. The picture grid took the photo's aspect height and left a band
    under it (160 px at 1440 x 900); now the panel takes what the legal line leaves, the picture covers it and the
@@ -807,7 +807,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261211-a2f7b052" defer></script>
+</style>    <script src="js/rz-version.js?v=20261211-4f4bc413" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -905,7 +905,7 @@ body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:no
     <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6">
     <!-- v2.11.0 — the one navigation language shared with the Conventional hub (owner comment 18) -->
     <link rel="stylesheet" href="css/rz-cockpit-nav.css?v=20260920-8e948f05">
-    <link rel="stylesheet" href="css/datahall-ai-operator.css?v=20261210-282bb31d">
+    <link rel="stylesheet" href="css/datahall-ai-operator.css?v=20261211-c496825b">
     <link rel="stylesheet" href="css/rz-design-studio.css?v=20260920-972eff8b">
     <script src="js/datahall-ai/operator-ui.js?v=20261204-5a468510" defer></script>
     <script src="js/datahall-ai/equipment-inspector.js?v=20261126-526a1577" defer></script>
@@ -15866,9 +15866,76 @@ if(faqBtn){ faqBtn.addEventListener('click',openFaqDialog); }
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
     <script src="js/rz-elec-voltage.js?v=20261122-84c5c299"></script>
     <script src="js/rz-hmi-sheet.js?v=20261201-20138fbf"></script>
-    <script src="js/datahall-ai/hmi-sheets.js?v=20261206-8da9b7e5"></script>
+    <script src="js/datahall-ai/hmi-sheets.js?v=20261211-81d7c5a7"></script>
     <script src="js/conv/vfx.js?v=20261123-3fd25115"></script>
     <script src="js/datahall-ai/hmi-v2.js?v=20261204-e1b827c5"></script>
     <script src="js/rz-el-iso.js?v=20261123-243f32ae"></script>
     <script src="js/datahall-ai/el-iso.js?v=20261123-97534f31"></script>
+<script>
+/* PRD-DCAI-HALL-DEPTH Amendment 19 (NE8): a spec card that continues at the top of the next column (A18 columns)
+   starts that part with a heading row carrying its title. Balanced columns re-balance after every inserted row (a
+   title could make the break vanish and reappear), so the grid is frozen at its balanced height with column-fill:auto
+   and the rows go in, in reading order, in one pass; the height grows only if the last column overflows. Recomputed
+   when a grid's size or content changes. */
+(function () {
+  function left(e) { return e.getBoundingClientRect().left; }
+  function strip(gr) { var old = gr.querySelectorAll('tr.dh-cont'); for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]); }
+  function insert(gr) {
+    var cards = gr.querySelectorAll('.cd'), n = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], h = c.querySelector('h4');
+      if (!h || !c.getClientRects().length) continue;
+      var rows = [].filter.call(c.querySelectorAll('tr'), function (r) { return r.getClientRects().length; });
+      for (var k = 1; k < rows.length; k++) {
+        var r = rows[k];
+        if (Math.abs(left(r) - left(rows[k - 1])) <= 40) continue;
+        var t = document.createElement('tr'), td = document.createElement('td');
+        t.className = 'dh-cont'; t.setAttribute('aria-hidden', 'true');
+        td.colSpan = Math.max(1, r.cells.length); td.textContent = h.textContent.trim();
+        t.appendChild(td); r.parentNode.insertBefore(t, r); n++;
+        if (Math.abs(left(t) - left(r)) > 40) t.style.breakBefore = 'column';   // the title fell at the foot of the column
+        rows = [].filter.call(c.querySelectorAll('tr'), function (x) { return x.getClientRects().length; }); k++;
+      }
+    }
+    return n;
+  }
+  function overflow(gr) {
+    var R = gr.getBoundingClientRect().right + 1, cs = gr.querySelectorAll('.cd');
+    for (var i = 0; i < cs.length; i++) { var rs = cs[i].getClientRects(); for (var j = 0; j < rs.length; j++) if (rs[j].right > R) return true; }
+    return false;
+  }
+  function mark(gr) {
+    strip(gr); gr.style.height = ''; gr.style.columnFill = '';
+    if (!gr.getClientRects().length || getComputedStyle(gr).columnWidth === 'auto') return;
+    var broken = [].some.call(gr.querySelectorAll('.cd'), function (c) { return c.getClientRects().length > 1; });
+    if (!broken) return;
+    var H = Math.ceil(gr.getBoundingClientRect().height);
+    for (var tries = 0; tries < 12; tries++) {
+      gr.style.columnFill = 'auto'; gr.style.height = H + 'px';
+      insert(gr);
+      if (!overflow(gr)) return;
+      strip(gr); H += 16;
+    }
+    gr.style.height = ''; gr.style.columnFill = '';   // give up: plain balanced columns, no titles
+  }
+  var busy = false, queued = [], seen = [];
+  var mo = new MutationObserver(function (ms) {
+    ms.forEach(function (m) { var e = m.target.nodeType === 1 ? m.target : m.target.parentElement; var g = e && e.closest('.dh-specwrap > .gr'); if (g) want(g); });
+  });
+  var ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { if (Math.abs(e.contentRect.width - (e.target.__dhW || 0)) > 0.5 || !e.target.style.height) { e.target.__dhW = e.contentRect.width; want(e.target); } }); }) : null;
+  function watch() { seen.forEach(function (g) { mo.observe(g, { childList: true, subtree: true, characterData: true }); }); }
+  function run() { busy = false; var g = queued; queued = []; mo.disconnect(); g.forEach(mark); mo.takeRecords(); watch(); }
+  function want(gr) { if (queued.indexOf(gr) < 0) queued.push(gr); if (!busy) { busy = true; requestAnimationFrame(run); } }
+  function init() {
+    [].forEach.call(document.querySelectorAll('.dh-specwrap > .gr'), function (g) {
+      if (seen.indexOf(g) < 0) { seen.push(g); if (ro) ro.observe(g); }
+      want(g);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('load', init);
+  /* sub-tab sheets may be built after load (hall clones): pick up new grids on any tab click */
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[role="tab"], #tabs [data-t], [data-ep]')) setTimeout(init, 60); });
+})();
+</script>
 </body></html>

@@ -298,6 +298,12 @@
 }
 
 .rz-ops-toolbar .rz-ops-select { max-width: 310px; }
+/* Amendment 19: a button group takes its own width, so the filters beside it stay on one line when they fit
+   (Fire point list: five filters wrapped to two lines with a 340 x 60 px gap before the buttons) */
+.rz-ops-toolbar__group.rz-ops-actions { flex: 0 0 auto; }
+/* Amendment 19: the alarm buttons fill the six tracks Action and Search leave in the last filter row
+   (they took a row of their own); below 1181 px the fields are wider and the buttons keep their own row */
+@media (min-width: 1181px) { #alarmFilterForm .rz-ops-actions { grid-column: span 6; } }
 /* PRD-ELECTRICAL-BMS E5: a summary in a flex group took its shrink-to-fit width (26 px at 1440 x 900, text unreadable);
    it fills the group and wraps, never narrower than 240 px */
 .rz-ops-toolbar__group > .rz-ops-detail { flex: 1 1 240px; min-width: min(240px, 100%); }

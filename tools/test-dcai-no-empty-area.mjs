@@ -10,7 +10,14 @@
    NE5  Electrical head: the 2N-path summary and the events box are <= 12 px taller than their text
    NE6  Room Layout: the three budget boxes span their row (<= 12 px empty at the right)
    NE7  0 page errors
-   Red on a63fa890f: Rack/Cooling/Electrical holes, 7 duplicate titles, 165 px dashboard band, 72 px boxes, 320 px. */
+   Red on a63fa890f: Rack/Cooling/Electrical holes, 7 duplicate titles, 165 px dashboard band, 72 px boxes, 320 px.
+   Amendment 19:
+   NE8  a spec card that continues in the next column starts that part with a heading row carrying its title
+        (tr.dh-cont); no heading row anywhere else (1440 x 900, 1280 x 800, every spec tab)
+   NE9  DH-N-101: CORE-01..06 span >= 60 % of the sheet width; every text of the sheet inside its viewBox
+   NE10 Alarms at 1440 and 1280: the filter buttons share the Search field's row; at 1024 and 390 they sit below it
+   NE11 Fire point list at 1440: the five filters and three buttons share one row
+   Red on 3a4d28f8c: 8 continued cards without a title, fabric 35 %, buttons on their own row, fire filters on 2 rows. */
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -100,12 +107,32 @@ const gridHoles = () => {
   return out;
 };
 
+const contRows = () => {
+  const out = [];
+  for (const g of document.querySelectorAll('.pn.on .dh-specwrap[open] > .gr')) {
+    for (const c of g.querySelectorAll('.cd')) {
+      if (!c.getClientRects().length) continue;
+      const title = ((c.querySelector('h4') || {}).textContent || '').trim();
+      const rows = [...c.querySelectorAll('tr')].filter((r) => r.getClientRects().length);
+      rows.forEach((r, i) => {
+        const jump = i > 0 && Math.abs(r.getBoundingClientRect().left - rows[i - 1].getBoundingClientRect().left) > 40;
+        const isCont = r.classList.contains('dh-cont');
+        if (jump && !(isCont && r.textContent.trim() === title)) out.push(`"${title}" continues at row "${r.textContent.trim().slice(0, 30)}" with no title`);
+        if (isCont && !jump) out.push(`"${title}" has a heading row that does not start a column`);
+      });
+    }
+  }
+  return out;
+};
+
 for (const [W, H] of [[1440, 900], [1280, 800]]) {
   const pg = await open(W, H);
   for (const t of ['over', 'rack', 'cool', 'elec', 'net', 'fire']) {
     await tab(pg, t);
     const holes = await pg.evaluate(gridHoles);
     ok('NE1', holes.length === 0, `${W}x${H} ${t}: ${holes.slice(0, 4).join(' | ')}`);
+    const cont = await pg.evaluate(contRows);
+    ok('NE8', cont.length === 0, `${W}x${H} ${t}: ${cont.length} continued card part(s): ${cont.slice(0, 4).join(' | ')}`);
     if (SHOTS && W === 1440 && ['rack', 'cool', 'elec'].includes(t)) {
       await pg.evaluate(() => { const g = document.querySelector('.pn.on .dh-specwrap[open] > .gr'); if (g) g.scrollIntoView({ block: 'start' }); });
       await wait(300); await pg.screenshot({ path: `${SHOTS}/ne-${t}-${W}.png` });
@@ -147,6 +174,22 @@ for (const [W, H] of [[1440, 900], [1280, 800]]) {
     ok('NE3', e.mv.path && /independent A\+B/.test(e.mv.path), `MV Customer Substation 2N Path row "${e.mv.path}"`);
     ok('NE5', e.slack.summary != null && e.slack.summary <= 12, `2N-path summary box is ${e.slack.summary} px taller than its text`);
     ok('NE5', e.slack.events != null && e.slack.events <= 12, `events box is ${e.slack.events} px taller than its text`);
+    /* NE9 compute fabric */
+    await tab(pg, 'net');
+    const f = await pg.evaluate(() => {
+      const svg = document.getElementById('hmiNetSvg');
+      if (!svg) return null;
+      const vb = svg.viewBox.baseVal; const tx = [...svg.querySelectorAll('text')];
+      const cores = tx.filter((t) => /^CORE-0[1-6]$/.test(t.textContent.trim())).map((t) => { const b = t.getBBox(); return b.x + b.width / 2; });
+      const outside = tx.filter((t) => t.textContent.trim() && t.getClientRects().length).map((t) => ({ t: t.textContent.trim(), b: t.getBBox() })).filter((o) => o.b.x < vb.x - 1 || o.b.x + o.b.width > vb.x + vb.width + 1 || o.b.y < vb.y - 1 || o.b.y + o.b.height > vb.y + vb.height + 1).map((o) => o.t);
+      return { n: cores.length, span: cores.length ? (Math.max(...cores) - Math.min(...cores)) / vb.width : 0, outside };
+    });
+    ok('NE9', f && f.n === 6 && f.span >= 0.6, `DH-N-101: ${f && f.n} cores drawn spanning ${f && Math.round(f.span * 100)} % of the sheet (want >= 60 %)`);
+    ok('NE9', f && f.outside.length === 0, `DH-N-101: text outside the sheet: ${f && f.outside.slice(0, 4).join(' | ')}`);
+    /* NE11 fire filters */
+    await tab(pg, 'fire');
+    const fr = await pg.evaluate(() => { const tb = document.querySelector('#fp-points .rz-ops-toolbar'); if (!tb) return null; const cs = [...tb.querySelectorAll('select, input, button')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()); return { n: cs.length, top: Math.max(...cs.map((r) => r.top)), bot: Math.min(...cs.map((r) => r.bottom)) }; });
+    ok('NE11', fr && fr.n === 8 && fr.top < fr.bot, `fire filters: ${fr && fr.n} controls, ${fr && fr.top < fr.bot ? 'one row' : 'more than one row'}`);
     /* NE6 */
     await tab(pg, 'over');
     const bud = await pg.evaluate(() => { const g = document.querySelector('[aria-labelledby="hallBudgetTitle"] .gr'); if (!g) return null; const gr = g.getBoundingClientRect(); const right = Math.max(...[...g.children].map((c) => c.getBoundingClientRect().right)); return Math.round(gr.right - right); });
@@ -175,6 +218,17 @@ for (const [W, H] of [[1440, 900], [1920, 1080], [1280, 800]]) {
   console.log(`  · NE4 ${W}x${H}: band ${d.band} px, rail gap ${d.rail} px, callouts ${d.callouts}`);
   if (SHOTS) await pg.screenshot({ path: `${SHOTS}/ne-dash-${W}.png` });
   ok('NE7', pg.errors.length === 0, `dash ${W}x${H}: page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
+  await pg.close();
+}
+
+/* NE10: the alarm filter buttons fill the last filter row */
+for (const [W, H, want] of [[1440, 900, 'same'], [1280, 800, 'same'], [1024, 800, 'below'], [390, 844, 'below']]) {
+  const pg = await open(W, H);
+  await tab(pg, 'alarms');
+  const a = await pg.evaluate(() => { const act = document.querySelector('#alarmFilterForm .rz-ops-actions'); const txt = document.getElementById('alarmText'); if (!act || !txt) return null; return { act: Math.round(act.getBoundingClientRect().top), txt: Math.round(txt.closest('.rz-ops-field').getBoundingClientRect().top) }; });
+  const same = a && Math.abs(a.act - a.txt) <= 2;
+  ok('NE10', a && (want === 'same' ? same : a.act > a.txt + 2), `${W}x${H}: buttons at ${a && a.act}, Search field at ${a && a.txt} (want ${want})`);
+  ok('NE7', pg.errors.length === 0, `alarms ${W}x${H}: page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
   await pg.close();
 }
 
