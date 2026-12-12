@@ -135,6 +135,10 @@
 
     var edgesSvg = '', flowSvg = '', arrowSvg = '', lineSvg = '', nodeSvg = '', textSvg = '', areaSvg = '', graph = [], shadowSvg = '', hiSvg = '';
     var keySvg = '';
+    /* PRD-DCAI-HALL-DEPTH Amendment 20: a sheet that asks (sheet.dodge, the DC AI sheets) gets its words off the lines —
+       a tag, name, rating or note whose letters a drawn edge crosses is set beside its symbol, or nudged along, to the
+       first place no line, symbol body or other word occupies (dodgeAll below). Other sheets render exactly as before. */
+    var DODGE = !!sheet.dodge && !!root.RZDiagramMetrics, dItems = [], dFixed = [], segAll = [];
     (sheet.keys || []).forEach(function (g) {
       var pts = g.members.map(function (m) { return nodes[m]; }).filter(Boolean);
       if (pts.length < 2) return;
@@ -146,7 +150,8 @@
     });
     (sheet.areas || []).forEach(function (a) {
       areaSvg += '<rect class="' + (a.kind === 'box' ? 'hmi-box' : 'hmi-zone') + '" x="' + a.x + '" y="' + a.y + '" width="' + a.w + '" height="' + a.h + '"/>';
-      if (a.label) areaSvg += '<text class="hmi-area-label" data-role="tag" x="' + (a.x + 6) + '" y="' + (a.y + 12) + '">' + esc(a.label) + '</text>';
+      if (a.label && DODGE) dItems.push({ area: a, x: a.x + 6, y: a.y + 12, anchor: 'start', lines: [{ role: 'tag', text: a.label, off: 0, a: ' class="hmi-area-label" data-role="tag"' }] });
+      else if (a.label) areaSvg += '<text class="hmi-area-label" data-role="tag" x="' + (a.x + 6) + '" y="' + (a.y + 12) + '">' + esc(a.label) + '</text>';
     });
     function endNode(ref) {
       if (!ref || Array.isArray(ref)) return null;
@@ -175,6 +180,8 @@
         var obs = obstacles.filter(function (o) { return o.id !== na && o.id !== nb; });
         if (hits(pts, obs)) { var rr = LAY.route(a, b, { obstacles: obs, clearance: 8, radius: 0 }); if (rr && !rr.transit) { pts = rr.points; routed = ' data-routed="1"'; } }
       }
+      /* clearance = half the drawn tube (with its deep-shade shadow, css/rz-hmi.css) + a 1.5 unit gap */
+      if (DODGE) for (var q = 1; q < pts.length; q++) segAll.push([pts[q - 1], pts[q], { bus: 4.5, main: 4, signal: 2, inst: 2 }[e.w] || 3.5]);
       var dAttr = pathD(pts);
       if (e.w !== 'signal' && e.w !== 'inst') shadowSvg += '<path class="hmi-edge-shadow ' + w + '" data-edge-shadow="' + esc(id) + '" d="' + dAttr + '"/>';
       edgesSvg += '<path class="hmi-edge ' + m + ' ' + w + '" data-edge="' + esc(id) + '" data-ends="' + esc((na || '') + '|' + (nb || '')) + '"' + routed + (e.loop ? ' data-loop="' + esc(e.loop) + '"' : '') + ' data-flow="running" d="' + dAttr + '"/>';
@@ -218,6 +225,14 @@
         if (at === 'at' && n.tagXY) { tx = n.x + n.tagXY[0]; ty = n.y + n.tagXY[1]; anchor = n.tagXY[2] || 'middle'; }
         if (at === 'belowV') {
           textSvg += '<text data-role="tag" data-tag-of="' + esc(n.id) + '"' + (n.lod ? ' data-lod="' + n.lod + '"' : '') + ' text-anchor="end" transform="translate(' + r1(n.x + 3) + ' ' + r1(n.y + h + 4) + ') rotate(-90)">' + esc(n.tag) + '</text>';
+        } else if (DODGE) {
+          var lod = n.lod ? ' data-lod="' + n.lod + '"' : '', gl = [{ role: 'tag', text: n.tag, a: ' data-role="tag" data-tag-of="' + esc(n.id) + '"' + lod }];
+          if (n.name) gl.push({ role: 'name', text: n.name, a: ' data-role="name" data-name-of="' + esc(n.id) + '"' + lod });
+          if (n.rating) gl.push({ role: 'value', text: n.rating, a: ' data-role="value" data-rating-of="' + esc(n.id) + '"' + (isBrk(n) ? ' data-brk-tag-of="' + esc(n.id) + '"' : '') });
+          var gstep = at === 'above' ? -12 : 12;
+          gl.forEach(function (l, q) { l.off = gstep * q; });
+          dItems.push({ node: n, h: h, x: tx, y: ty, anchor: anchor, lines: gl });
+          if (n.values && n.values.length && (n.name || n.rating)) ty = ty + gstep * (gl.length - 1);
         } else {
           textSvg += '<text data-role="tag" data-tag-of="' + esc(n.id) + '"' + (n.lod ? ' data-lod="' + n.lod + '"' : '') + ' x="' + r1(tx) + '" y="' + r1(ty) + '" text-anchor="' + anchor + '">' + esc(n.tag) + '</text>';
           /* R149: the equipment name (short, upper case) and its rating sit under the tag — a reader finds the CRAH, the
@@ -235,6 +250,7 @@
           if (!v.point && v.const) pa += ' data-const="' + esc(v.const) + '"';   // a setting, not a process reading (point-coverage gate)
           if (isBrk(n) && j === n.values.length - 1) pa += ' data-brk-tag-of="' + esc(n.id) + '"';   // a breaker's own live reading line is its value tag
           textSvg += '<text data-role="value" data-lod="' + (v.lod || 2) + '" data-val="' + esc(n.id) + ':' + esc(v.k) + '"' + pa + ' x="' + r1(vx) + '" y="' + r1(vy) + '" text-anchor="' + (v.anchor || anchor) + '">—</text>';
+          if (DODGE) dFixed.push(dodgeBox('—·—·—', 'value', vx, vy, v.anchor || anchor).full);
         });
       }
     });
@@ -246,8 +262,13 @@
         vt = root.RZElecVoltage.label(root.RZElecVoltage.underLoad(t.volt));
         va = ' data-volt="' + esc(JSON.stringify(t.volt)) + '" data-volt-at="' + esc(t.at || '') + '" data-volt-pre="' + esc(t.text) + '"';
       }
+      if (DODGE) { dItems.push({ note: t, x: t.x, y: t.y, anchor: t.anchor || 'start', lines: [{ role: t.role || 'label', text: t.text + vt, off: 0, a: va }] }); return; }
       textSvg += '<text data-role="' + (t.role || 'label') + '"' + va + ' x="' + t.x + '" y="' + t.y + '"' + (t.anchor ? ' text-anchor="' + t.anchor + '"' : '') + (t.lod ? ' data-lod="' + t.lod + '"' : '') + '>' + esc(t.text + vt) + '</text>';
     });
+    if (DODGE) {
+      sheet.nodes.forEach(function (n) { if (n.box && n.text) dFixed.push(dodgeBox(n.text, n.textRole || 'label', n.x - n.box[0] / 2 + 4, n.textAt === 'top' ? n.y - n.box[1] / 2 + 12 : n.y + 3.2, 'start').full); });
+      textSvg += dodgeAll(dItems, segAll, sheet.nodes, dFixed, W, H);
+    }
     // R149 loop legend: one stroke sample per medium with its loop name (FWS vs TCS vs CHW ...), top-right of the sheet
     var lg = '';
     (sheet.legend || []).forEach(function (it, i) {
@@ -830,6 +851,109 @@
       out += '<text data-role="value" data-lod="' + (v.lod || 1) + '" data-val="' + esc(n.id) + ':' + esc(v.k) + '" x="' + r1(flat ? x + n.box[0] - 4 : x + 4) + '" y="' + r1(ly) + '"' + (flat ? ' text-anchor="end"' : '') + '>—</text>'; ly += 12;
     });
     return out;
+  }
+
+  /* PRD-DCAI-HALL-DEPTH Amendment 20 — words off the lines (sheet.dodge).
+     The faces of css/rz-hmi.css per text role: [size, face, tracking em, upper case]. A box is measured with the RZ
+     diagram metrics (per-character budget, loose by design): `full` holds the whole line (descenders included) for
+     word-on-word and word-on-symbol tests, `ink` the cap height over the baseline for the line test — a rule that runs
+     under the baseline, in the descender gap, does not cross a letter. */
+  var DODGE_FACE = { tag: [10, 'mono', 0, false], name: [9, 'sans', 0.04, true], value: [9.5, 'mono', 0, false], label: [9.5, 'sans', 0, false] };
+  function dodgeBox(text, role, x, y, anchor) {
+    var f = DODGE_FACE[role] || DODGE_FACE.label, t = f[3] ? String(text).toUpperCase() : String(text);
+    var w = root.RZDiagramMetrics.textWidth(t, f[0], f[1], { tracking: f[2] }) * (f[1] === 'sans' ? 1.1 : 1) + 2;   // Plex caps run wider than the mixed-case average
+    var x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+    return { full: { x: x0, y: y - f[0] * 0.98, w: w, h: f[0] * 1.25 }, ink: { x: x0 + 1, y: y - f[0] * 0.72, w: w - 2, h: f[0] * 0.74 } };
+  }
+  function dodgeSegHit(sg, b) {
+    var a = sg[0], c = sg[1], x0 = Math.min(a.x, c.x), x1 = Math.max(a.x, c.x), y0 = Math.min(a.y, c.y), y1 = Math.max(a.y, c.y), p = sg[2] || 1.5;
+    if (x1 - x0 < 0.5) return a.x > b.x - p && a.x < b.x + b.w + p && y1 > b.y && y0 < b.y + b.h;
+    if (y1 - y0 < 0.5) return a.y > b.y - p && a.y < b.y + b.h + p && x1 > b.x && x0 < b.x + b.w;
+    return false;   // the renderer draws orthogonal runs only
+  }
+  function dodgeOver(a, b) { return Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5; }
+  /* item: { node?|note?, x, y, anchor, lines: [{role, text, off, a}] } -> its boxes at (x, y, anchor, offs) */
+  function dodgeBoxes(it, x, y, anchor, offs, split, lines) {
+    if (split) return split.map(function (t, q) { return dodgeBox(t, it.lines[0].role, x, y + offs[q], anchor); });
+    return (lines || it.lines).map(function (l, q) { return dodgeBox(l.text, l.role, x, y + offs[q], anchor); });
+  }
+  function dodgeAll(items, segs, nodes, fixed, W, H) {
+    var bodies = nodes.filter(function (n) { return n.sym !== 'junction' && !n.box; }).map(function (n) {
+      var sz = n.size || 32; return { x: n.x - sz / 2, y: n.y - sz / 2, w: sz, h: sz };
+    });
+    var at = items.map(function (it) { return { x: it.x, y: it.y, anchor: it.anchor, offs: it.lines.map(function (l) { return l.off; }), moved: '' }; });
+    var boxesOf = function (k) { var p = at[k]; return dodgeBoxes(items[k], p.x, p.y, p.anchor, p.offs, p.split, p.lines); };
+    var cur = items.map(function (it, k) { return boxesOf(k); });
+    var crossed = function (bx) { return bx.some(function (b) { return segs.some(function (sg) { return dodgeSegHit(sg, b.ink); }); }); };
+    var free = function (k, bx) {
+      for (var q = 0; q < bx.length; q++) {
+        var f = bx[q].full;
+        if (f.x < 1 || f.y < 1 || f.x + f.w > W - 1 || f.y + f.h > H - 1) return false;
+        if (segs.some(function (sg) { return dodgeSegHit(sg, bx[q].ink); })) return false;
+        if (bodies.some(function (b) { return dodgeOver(f, b); })) return false;
+        if (fixed.some(function (b) { return dodgeOver(f, b); })) return false;
+        for (var m = 0; m < items.length; m++) if (m !== k && cur[m].some(function (o) { return dodgeOver(f, o.full); })) return false;
+      }
+      return true;
+    };
+    var NUDGE = [[0, 0], [0, 6], [0, -6], [6, 0], [-6, 0], [0, 12], [0, -12], [12, 0], [-12, 0], [20, 0], [-20, 0], [0, 20], [0, -20], [30, 0], [-30, 0]];
+    var NOTE = []; [4, 8, 12, 16, 24, 32, 48, 64, 80].forEach(function (d) { NOTE.push([d, 0], [-d, 0]); });
+    [6, -6, 12, -12].forEach(function (dy) { [0, 8, -8, 16, -16, 32, -32].forEach(function (dx) { NOTE.push([dx, dy]); }); });
+    items.forEach(function (it, k) {
+      if (!crossed(cur[k])) return;
+      var cands = [];
+      if (it.node) {
+        /* beside its own symbol first (a vertical run leaves the symbol through the tag below it), then above, then the
+           drawn place; each nudged a little before the next side is tried. The stack reads downward on every side. */
+        var n = it.node, h = it.h;
+        /* the stack as drawn, then (a tight drawing) with a several-word name set one word per line */
+        var wordy = [];
+        it.lines.forEach(function (l) { if (l.role === 'name' && / /.test(l.text)) l.text.split(' ').forEach(function (w) { wordy.push({ role: l.role, text: w, a: l.a }); }); else wordy.push(l); });
+        [it.lines].concat(wordy.length > it.lines.length ? [wordy] : []).forEach(function (ls) {
+        var offs = [], o = 0;
+        ls.forEach(function () { offs.push(o); o += 12; });
+        var span = offs[offs.length - 1];
+        var sides = [['right', n.x + h + 5, n.y + 3 - Math.round(span / 2), 'start'], ['left', n.x - h - 5, n.y + 3 - Math.round(span / 2), 'end'],
+          ['above', n.x, n.y - h - 5 - span, 'middle'], ['below', n.x, n.y + h + 10, 'middle'],
+          ['below', n.x - h, n.y + h + 10, 'start'], ['below', n.x + h, n.y + h + 10, 'end'], ['above', n.x - h, n.y - h - 5 - span, 'start'], ['above', n.x + h, n.y - h - 5 - span, 'end']];
+        sides.forEach(function (sd) { NUDGE.forEach(function (d) { cands.push({ x: sd[1] + d[0], y: sd[2] + d[1], anchor: sd[3], offs: offs, moved: sd[0], lines: ls === it.lines ? null : ls }); }); });
+        });
+      } else if (it.area) {
+        /* a zone's name: along its top edge first; then split at its ' · ' into two lines, over the zone's top edge
+           (outside) or inside it, so the line that enters the zone passes beside the words; two 10 px lines stand 13 apart
+           (geometry gate G1) */
+        var a = it.area, parts = String(it.lines[0].text).split(' · ');
+        var aw = dodgeBox(it.lines[0].text, 'tag', 0, 0, 'start').full.w;
+        NOTE.forEach(function (d) { if (!d[1] && it.x + d[0] >= a.x + 2 && it.x + d[0] + aw <= a.x + a.w - 2) cands.push({ x: it.x + d[0], y: it.y, anchor: 'start', offs: [0], moved: 'nudge' }); });
+        if (parts.length > 1) {
+          var two = [parts[0], parts.slice(1).join(' · ')];
+          [[a.y + 12, 'split'], [a.y - 17, 'above']].forEach(function (yy) {
+            [0, 4, 8, 12, 16, 24, 32].forEach(function (dx) { cands.push({ x: a.x + 6 + dx, y: yy[0], anchor: 'start', offs: [0, 13], moved: yy[1], split: two }); });
+          });
+        }
+      } else {
+        NOTE.forEach(function (d) { cands.push({ x: it.x + d[0], y: it.y + d[1], anchor: it.anchor, offs: [0], moved: 'nudge' }); });
+      }
+      for (var c = 0; c < cands.length; c++) {
+        var p = cands[c];
+        var bx = dodgeBoxes(it, p.x, p.y, p.anchor, p.offs, p.split, p.lines);
+        if (free(k, bx)) { at[k] = p; cur[k] = bx; return; }
+      }
+    });
+    return items.map(function (it, k) {
+      var p = at[k], mv = p.moved ? ' data-dodged="' + p.moved + '"' + (it.node ? ' data-dodge-grp="' + esc(it.node.id) + '"' : '') : '';
+      if (p.split) return p.split.map(function (t, q) { return '<text' + it.lines[0].a + mv + ' x="' + r1(p.x) + '" y="' + r1(p.y + p.offs[q]) + '">' + esc(t) + '</text>'; }).join('');
+      if (it.area && !p.moved) return '<text' + it.lines[0].a + ' x="' + it.x + '" y="' + it.y + '">' + esc(it.lines[0].text) + '</text>';
+      if (it.area) return '<text' + it.lines[0].a + mv + ' x="' + r1(p.x) + '" y="' + r1(p.y) + '">' + esc(it.lines[0].text) + '</text>';
+      return (p.lines || it.lines).map(function (l, q) {
+        if (it.note) {
+          var t = it.note, moved = !!p.moved;
+          return '<text data-role="' + (t.role || 'label') + '"' + l.a + mv + ' x="' + (moved ? r1(p.x) : t.x) + '" y="' + (moved ? r1(p.y) : t.y) + '"' +
+            (t.anchor ? ' text-anchor="' + t.anchor + '"' : '') + (t.lod ? ' data-lod="' + t.lod + '"' : '') + '>' + esc(l.text) + '</text>';
+        }
+        return '<text' + l.a + mv + ' x="' + r1(p.x) + '" y="' + r1(p.y + p.offs[q]) + '" text-anchor="' + p.anchor + '">' + esc(l.text) + '</text>';
+      }).join('');
+    }).join('');
   }
 
   /* PRD-ELECTRICAL-BMS E3 (decision 2): a breaker reads its state without the word. IEC 60617 practice: a filled square =

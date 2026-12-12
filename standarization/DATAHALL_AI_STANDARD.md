@@ -467,6 +467,10 @@ compares across the hall.
   with the grid held at its balanced height (`column-fill: auto`), never into balanced columns (they re-balance and
   the break can vanish). A drawing's repeated members spread over the sheet; a button group beside filters takes its
   own width. Gate: `tools/test-dcai-no-empty-area.mjs` NE8–NE11.
+* **A drawn line never runs through a word (v3.130.1).** A DC AI sheet sets `dodge`; the shared renderer
+  (`js/rz-hmi-sheet.js` `dodgeAll`) moves a tag stack, note or zone name that an edge crosses or touches (clearance:
+  half the drawn tube with its shadow + 1.5 units) to the first free place beside its symbol; lines and symbols never
+  move. Draw a tier's tags on one side. Gate: `tools/test-dcai-line-clear.mjs` LC1–LC6.
 * **One figure per telemetry-spine row (v3.126.3).** A rail value cell (left rail, Dashboard right rail)
   prints one figure on one line: a count over a count, a count × rating, or a facility count. Duty, redundancy,
   model and per-hall breakdowns are the cell's `title` tooltip, from the same engine fields; the cell stays a basis

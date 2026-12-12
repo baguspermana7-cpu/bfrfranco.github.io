@@ -39,6 +39,30 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.130.1 — 2026-12-12 — DC AI: a drawn line never runs through a word
+
+**Owner: "continue"** (standing: "Continue improve more", less visible text)
+
+### Changed
+- `js/rz-hmi-sheet.js`: on the DC AI drawings pipes, links and conductors ran through 143 words on 11 of 23 sheets
+  (every CORE / SPINE / LEAF tag of the compute fabric, each selector valve and control module on the fire sheets,
+  the UPS block name and STATIC BYPASS on the eight hall SLDs, the dry coolers and CDUs on the cooling overview, the
+  BMS ring switches, bus and zone tags). The renderer printed a tag under its symbol, where the symbol's own link
+  leaves. A sheet that sets `dodge` now has every crossed word moved, never the line: a tag with its name and rating
+  goes right of its symbol, else left, above, below or a corner, nudged ≤ 30 units, to the first place that touches no
+  line (clearance half the drawn tube + 1.5), symbol or other word; a long name may go one word per line; notes slide
+  along their line; a zone name splits at its " · ". Sheets that do not ask render byte for byte as before
+  (Conventional cockpits).
+- `js/datahall-ai/hmi-sheets.js`: every DC AI sheet sets `dodge`; DH-N-101 tags stand right of every switch so a tier
+  reads one way, the tier note starts after the last tag.
+- New gate `tools/test-dcai-line-clear.mjs` LC1–LC6: no word crossed or touched by a line on any DC AI sheet in any
+  tab or sub-tab, moved words on nothing and inside the sheet, a moved tag ≤ 40 units from its symbol, each tag once,
+  nothing moved on a Conventional sheet, 0 page errors. 95 checks; red before: 143 crossed words, 18 failed checks.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-20-LINES-CLEAR-OF-WORDS.md`. `standarization/DATAHALL_AI_STANDARD.md`: words move,
+  lines stay. `UIUX_AUDIT_LEDGER.md`: DCAI-L34.
+
 ## v3.130.0 — 2026-12-12 — Finance: DCF growth not dragged below sales growth by a capex year
 
 - Fair-value engine 1.5.0 (rank 1.5.0): the DCF's explicit growth is the 3-year free-cash-flow trend held between

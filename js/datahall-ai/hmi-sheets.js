@@ -40,6 +40,7 @@
   var ITEMS = root.RZDhSldItems = root.RZDhSldItems || {};
   function finish(s) {
     delete s.n; delete s.j; delete s.e; delete s.chain;
+    s.dodge = true;   // Amendment 20: the renderer sets a word a line would cross beside its symbol (js/rz-hmi-sheet.js dodgeAll)
     if (/^dh-e-/.test(s.id)) s.nodes.forEach(function (n) {
       if (n.cls || n.sym === 'junction') return;
       n.cls = 'sld-item'; n.eqId = s.id + '~' + n.id;
@@ -580,10 +581,12 @@
       /* Amendment 19: the drawn members spread over the sheet (a fixed 86 px pitch left the right 40 % empty); 300 px stay
          for the tier note beside the last member */
       var ids = [], x0 = 120, dx = Math.floor((W - x0 - 300) / Math.max(1, o.drawn - 1));
-      for (var k = 1; k <= o.drawn; k++) ids.push(s.n({ id: (o.prefix + pad(k)).toLowerCase(), tag: o.prefix + pad(k), sym: o.sym, x: x0 + (k - 1) * dx, y: o.y, size: 34, cls: o.cls, eqId: String(k), tagAt: 'below', label: o.label + ' ' + pad(k) + ' — ' + radix + ' × ' + portG(snap) + ' ports', values: [{ k: 'util', dx: 0, dy: -24, anchor: 'middle', lod: 2 }] }));
+      for (var k = 1; k <= o.drawn; k++) ids.push(s.n({ id: (o.prefix + pad(k)).toLowerCase(), tag: o.prefix + pad(k), sym: o.sym, x: x0 + (k - 1) * dx, y: o.y, size: 34, cls: o.cls, eqId: String(k), tagAt: 'right', label: o.label + ' ' + pad(k) + ' — ' + radix + ' × ' + portG(snap) + ' ports', values: [{ k: 'util', dx: 0, dy: -24, anchor: 'middle', lod: 2 }] }));
       // no icon grid: the tier's range and count print beside its last drawn member (owner R149: no odd boxes)
-      s.notes.push({ x: x0 + (o.drawn - 1) * dx + 40, y: o.y + 4, text: '… ' + o.prefix + o.n, role: 'tag' });
-      s.notes.push({ x: x0 + (o.drawn - 1) * dx + 40, y: o.y + 19, text: o.label.toUpperCase().replace(/ \(.*\)/, '') + ' ×' + o.n + ' · ' + radix + '×' + portG(snap), role: 'value' });
+      /* Amendment 20: every member's tag stands to its right (the links leave through the top and bottom), so the tier's
+         range starts after the last member's tag */
+      s.notes.push({ x: x0 + (o.drawn - 1) * dx + 80, y: o.y + 4, text: '… ' + o.prefix + o.n, role: 'tag' });
+      s.notes.push({ x: x0 + (o.drawn - 1) * dx + 80, y: o.y + 19, text: o.label.toUpperCase().replace(/ \(.*\)/, '') + ' ×' + o.n + ' · ' + radix + '×' + portG(snap), role: 'value' });
       return ids;
     };
     var C = tier({ prefix: 'CORE-', n: cores, drawn: 6, y: 130, cls: 'net-core', label: 'Core switch', sym: 'netSwitch' });
