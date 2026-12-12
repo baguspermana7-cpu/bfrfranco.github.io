@@ -154,6 +154,14 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   const JUMP = JSON.parse(JSON.stringify(STEADY)); JUMP.annual.FreeCashFlow = ser([40, 90, 141]);
   const g1 = mod(M.fairValue.run(M.statements.normalise(JUMP), mkt(20, 0.25)), 'dcf').inputs.g1, rev3 = Math.pow(1160 / 1000, 1 / 2) - 1;
   ok('V6b', g1 <= rev3 + 0.03 + 1e-12, `explicit growth ${(g1 * 100).toFixed(1)} % is held to sales growth + 3 points (${((rev3 + 0.03) * 100).toFixed(1)} %)`);
+  // V6c (engine 1.5.0): a cash-flow trend below sales growth is a capex year or a one-off, not the earning power (MSFT capex 28 → 116 bn, KO one-off payment)
+  { const LOW = JSON.parse(JSON.stringify(STEADY)); LOW.annual.FreeCashFlow = ser([141, 120, 100]);
+    const sL = M.statements.normalise(LOW), fvL = M.fairValue.run(sL, mkt(20, 0.25)), d = mod(fvL, 'dcf'), rev3 = Math.pow(1160 / 1000, 1 / 2) - 1;
+    ok('V6c', sL.growth.fcf3 < 0 && d.fit && Math.abs(d.inputs.g1 - rev3) < 1e-12, `FCF trend ${(sL.growth.fcf3 * 100).toFixed(1)} % under sales ${(rev3 * 100).toFixed(1)} %: DCF growth = sales growth (${d.fit ? (d.inputs.g1 * 100).toFixed(1) : 'off'} %)`);
+    ok('V6c', fvL.implied && Math.abs(fvL.implied.actualGrowth - d.inputs.g1) < 1e-12, `the implied block's trend is the DCF's growth (${fvL.implied && fvL.implied.actualGrowth} vs ${d.inputs && d.inputs.g1})`);
+    const cg = M.growth && M.growth.cash;
+    ok('V6c', typeof cg === 'function' && cg({ fcf3: 0.05, revenue3: null }) === 0.05 && cg({ fcf3: null, revenue3: 0.04 }) === 0.04 && Math.abs(cg({ fcf3: 0.20, revenue3: 0.05 }) - 0.08) < 1e-12 && cg({ fcf3: -0.30, revenue3: -0.20 }) === -0.10 && cg({ fcf3: null, revenue3: null }) === null,
+      'cashGrowth: FCF only, sales only, capped at sales + 3 pt, clamped at the floor, nothing → null'); }
   // steady growth is not a cycle
   const GROW = JSON.parse(JSON.stringify(STEADY)); GROW.annual.EBIT = ser([100, 300, 900]);
   const DIP = JSON.parse(JSON.stringify(STEADY)); DIP.annual.EBIT = ser([900, 100, 600]);
@@ -349,7 +357,7 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V19', /Beneish M above -1\.78/.test(M.daily.whyNot({ ...base, fair: { ...base.fair, m: -1.5 } }, 'stock') || ''), 'M -1.5 is not ranked, with the reason');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: -2.2 } }, 'stock') === null, 'M -2.2 passes');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: null } }, 'stock') === null, 'no M (not computable) passes');
-  ok('V19', F.VERSION === '1.4.0' && F.data.dailyScore.rankVersion === '1.4.0', `engine 1.4.0, rank 1.4.0 (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
+  ok('V19', F.VERSION === '1.5.0' && F.data.dailyScore.rankVersion === '1.5.0', `engine 1.5.0, rank 1.5.0 (DCF growth not below sales growth) (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
 }
 
 /* ── V20: feed gaps (8 Dec 2026 the feed stopped sending annualTotalRevenue and annualEBITDA) ── */

@@ -850,4 +850,44 @@ read them without a browser session; the ETF list stays on the one issuer whose 
 parts in the 1440 sidebar, and the context's "SPY holdings file, 10-Dec-2026" broke inside the date; each now moves under its label whole when it does not fit. Compare word cells use the text
 face at desktop as on the phone; numbers stay mono. Both laws failed on v3.128.1 (2 + 2 findings) before the fix.
 
+**v3.130.0 — DCF growth: the cash-flow trend is not let fall below sales growth (engine 1.5.0).**
+Owner, 2026-12-12: "continue" on the open candidate "normalise capex in the DCF" (MSFT base 141 against a price of 458).
+
+*Measured first (scratch run on fresh statements, 2026-12-12, 40 largest non-financial names, 37 with a fitted DCF).*
+Three DCF variants against the price; the closeness to the price is a symptom check, not the target.
+
+| variant | free cash flow (year 0) | growth, years 1–5 | median \|ln(DCF ÷ price)\| | within 2× of price |
+|---|---|---|---|---|
+| now (1.4.0) | reported | FCF 3-year trend, at most sales growth + 3 pt | 0.671 | 19 |
+| value driver (Koller et al., *Valuation*: FCF = NOPAT (1 − g ÷ RONIC), terminal RONIC = WACC) | NOPAT less reinvestment | sales growth | 0.649 | 21 |
+| sales only | reported | sales growth | 0.478 | 25 |
+| **chosen** | reported | FCF 3-year trend, **not below sales growth**, at most sales growth + 3 pt | **0.436** | **25** |
+
+What the numbers say:
+- MSFT's level of free cash flow is not the fault: the value-driver cash flow is 63.5 bn against the reported 60.0 bn.
+  The fault is the growth input: a 3-year FCF trend of 4.0 % while sales grew 16.1 % a year, because capex rose from
+  28 to 116 bn. KO shows the same fault from a one-off payment: FCF trend −17.8 % (held at −10 %) on sales +3.7 %.
+- The value driver repairs MSFT and GOOGL but breaks names whose trailing ROIC is low from acquisition goodwill or
+  insurance float (JNJ 247 → 89, AMD, PANW, PLTR, BRK.B 1,215, UNH 463). It is not adopted.
+- The chosen rule changes only the names whose FCF trend sits below their sales growth. Sources for the rule: cash
+  flow grows from sales growth and margin (Damodaran, *Investment Valuation*, ch. 11; Koller et al., *Valuation*,
+  ch. 3); a lumpy capex year or a one-off moves the trend, not the earning power. The cap at sales + 3 pt stays.
+
+*Whole universe (stored statements, prices of the 10 Dec run, 501 names with a range):* the blended base moves on 85
+names, 64 closer to the price and 21 farther; median |ln(base ÷ price)| 0.700 → 0.657; within 2× of the price 248 →
+259; DCF fitted 407 → 415. Names whose models disagree by more than 100 % rise 264 → 272: a DCF that newly fits on a
+heavily indebted firm gives a small equity value (CHTR 12 against residual income 535; URI 130), and the weighted
+median can pick it. That is the model's answer on those balance sheets, shown, not tuned away.
+
+*Engine change.* `cashGrowth(st)` = clamp(min(max(fcf3, revenue3), revenue3 + 3 pt)) when both exist, else whichever
+exists. The DCF's explicit growth and the "growth on its trend" behind the implied gap use the same number, so the
+page never says "priced far above the trend" against a trend the DCF did not use. Engine VERSION 1.5.0 and rankVersion 1.5.0 (the
+DCF base and the implied gap feed the daily score); the stored lists say which engine and rank made them. The lists
+already stored stay as made (1.4.0); the first 1.5.0 list is the next scheduled run (Mon 2026-12-14, 22:30 UTC), and
+the Today page names the rank of an older list (law T7).
+
+*Laws (test-fin-fairvalue V6c, red on 1.4.0):* an FCF trend below sales growth gives sales growth (KO shape); one
+above sales + 3 pt stays capped (ZTS shape, V6b kept); no sales series keeps the FCF trend; the implied block's
+trend equals the DCF's growth.
+
 **Not done yet:** other ETF issuers (blocked, above).

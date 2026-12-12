@@ -292,6 +292,10 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   placement and gap under it. The statements growth column is "Per year <first>–<last>": the compound rate between the
   first and last fiscal year (TTM not in it), never a signed zero; share rows apply `DATA.shareClass` (BRK.B in
   Class B equivalents) like the engine does.
+- **DCF growth** (engine 1.5.0, rank 1.5.0, v3.130.0, law V6c): the explicit growth is `cashGrowth` = the 3-year FCF
+  trend held between sales growth and sales growth + 3 pt, clamped to the growth band; the implied block's "trend" is
+  the same number. Measured on 37 large names before adoption: median |ln(DCF ÷ price)| 0.671 → 0.436; a value-driver
+  DCF (NOPAT (1 − g ÷ RONIC)) was measured and rejected (breaks low-ROIC acquirers and insurers). PRD v3.130.0 note.
 - **Compare** (v3.128.0, value-page law V26): `Apps/finance-terminal/compare.html?s=A,B,C` puts 2 to 4 tickers of the
   stored run side by side: one log axis of base ÷ price and range ÷ price (price = 1), and a table of 31 measures
   (price, range, base, gap σ, placement, today's rank, screening, F-score, class, implied vs actual growth, ke, beta,

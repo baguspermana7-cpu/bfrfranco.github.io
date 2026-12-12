@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -44,7 +44,7 @@
     shareClass: { 'BRK.B': 1500 },
     vol: { garchMinReturns: 250, garchStarts: [0.95, 0.80], horizons: [21, 63, 252], boundary: { minParam: 0.001, maxPersistence: 0.999 }, regimeDays: 63, regime: [0.8, 1.25] },
     beneish: { c: -4.84, dsri: 0.920, gmi: 0.528, aqi: 0.404, sgi: 0.892, depi: 0.115, sgai: -0.172, tata: 4.679, lvgi: -0.327 },
-    dailyScore: { rankVersion: '1.4.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
+    dailyScore: { rankVersion: '1.5.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
     eligibility: { statementMonths: 15, fiscalYears: 3, priceDays: 250, mcap: 2e9, dollarVol: 1e7, confidence: 0.4, fittedModels: 2,
       beneishM: -1.78, piotroskiF: 4, etfAum: 5e8, maxVp: 4, maxDispersion: 1.0 },
@@ -52,7 +52,7 @@
       erp: { source: 'Damodaran, country risk premiums table: United States (Aa1), total equity risk premium', asOf: '2026-01-05' },
       defaultTax: { source: 'US federal statutory corporate rate, IRC §11(b); used only when the statements give no rate', asOf: '2026-12-05' },
       terminalGrowth: { source: 'ASSUMED design default: long-run nominal growth 2 / 3 / 4 %, always held below the 10-year yield and at least 3 points under the discount rate (a smaller spread makes the terminal value explode)', asOf: '2026-12-05' },
-      bands: { source: 'ASSUMED design default: low and high cases move growth 3 points, the discount rate 1 point, ROE 10 % of itself; explicit cash-flow growth is held to sales growth + 3 points', asOf: '2026-12-05' },
+      bands: { source: 'ASSUMED design default: low and high cases move growth 3 points, the discount rate 1 point, ROE 10 % of itself; explicit cash-flow growth is held to sales growth + 3 points and, from 1.5.0, not below sales growth (Damodaran, Investment Valuation ch. 11; Koller et al., Valuation ch. 3)', asOf: '2026-12-12' },
       years: { source: 'ASSUMED design default: 5 explicit years, 5 fade years (three-stage DCF); 10 years of excess return', asOf: '2026-12-05' },
       beta: { source: 'Blume (1971) adjustment 0.67 own + 0.33 market; clamp ASSUMED', asOf: '2026-12-05' },
       costOfDebt: { source: 'ASSUMED bounds: cost of debt within 6 points of the risk-free rate, effective tax at most 35 %', asOf: '2026-12-05' },
@@ -427,6 +427,14 @@
     });
     return out;
   }
+  // The explicit cash-flow growth (engine 1.5.0, PRD v3.130.0). Cash flow cannot outgrow sales for long, so the 3-year
+  // FCF trend is held to sales growth + 3 points; and a trend BELOW sales growth is a capex year or a one-off payment, not
+  // the earning power (MSFT: capex 28 -> 116 bn put the trend at 4 % on sales +16 %), so it is not let fall under sales growth.
+  function cashGrowth(g) {
+    var B = DATA.bands, f = g && g.fcf3, r = g && g.revenue3;
+    var raw = isNum(f) ? (isNum(r) ? Math.min(Math.max(f, r), r + B.overSales) : f) : (isNum(r) ? r : null);
+    return isNum(raw) ? clamp(raw, B.growthMin, B.growthMax) : null;
+  }
   function tri(a, b, c) { var v = [a, b, c].filter(isNum).sort(function (x, y) { return x - y; }); return v.length === 3 ? { low: v[0], base: v[1], high: v[2] } : null; }
   function run(st, mkt) {
     var L = st.latest, C = costOfCapital(st, mkt), B = DATA.bands, TG = DATA.terminalGrowth, isFin = st.class === 'bank' || st.class === 'insurer_fin';
@@ -435,9 +443,7 @@
     var on = function (id, t, inputs) { if (!t || !(t.base > 0)) return off(id, 'the model gives no positive value on these statements'); models.push({ id: id, fit: true, weight: 0, reason: null, missing: [], low: Math.max(t.low, 0), base: t.base, high: t.high, inputs: inputs }); };
 
     // DCF
-    // Cash flow cannot outgrow sales for long: the explicit growth is the cash-flow trend, held to sales growth + 3 points.
-    var gRaw = isNum(st.growth.fcf3) ? (isNum(st.growth.revenue3) ? Math.min(st.growth.fcf3, st.growth.revenue3 + B.overSales) : st.growth.fcf3) : st.growth.revenue3;
-    var g1 = isNum(gRaw) ? clamp(gRaw, B.growthMin, B.growthMax) : null;
+    var g1 = cashGrowth(st.growth);
     if (isFin) off('dcf', 'not fit: a ' + (st.class === 'bank' ? 'bank' : 'financial firm') + ' is not valued on free cash flow');
     else if (!isNum(L.fcf)) off('dcf', 'input missing', ['FreeCashFlow']);
     else if (st.class === 'capital_heavy' || !(L.fcf > 0) || g1 == null) off('dcf', 'not fit: free cash flow is not positive');
@@ -503,8 +509,9 @@
 
     var ig = isFin ? null : impliedGrowth({ price: mkt.price, fcf0: L.fcf, gT: gT(TG.base, C.wacc), k: C.wacc, debt: L.debt, cash: L.cash, shares: L.shares });
     var ir = st.flags.indexOf('buyback_distorted') >= 0 ? null : impliedRoe({ price: mkt.price, bvps: L.bvps, ke: C.ke, payout: L.payout });
-    var gap = (isNum(ig) && isNum(st.growth.fcf3)) ? ig - st.growth.fcf3 : (isNum(ir) && isNum(L.roe) ? ir - L.roe : null), LB = DATA.labels;
-    out.implied = { growth: ig, actualGrowth: st.growth.fcf3, roe: ir, actualRoe: L.roe, gap: gap,
+    var trend = cashGrowth(st.growth);   // the same growth the DCF uses (1.5.0)
+    var gap = (isNum(ig) && isNum(trend)) ? ig - trend : (isNum(ir) && isNum(L.roe) ? ir - L.roe : null), LB = DATA.labels;
+    out.implied = { growth: ig, actualGrowth: trend, roe: ir, actualRoe: L.roe, gap: gap,
       words: !isNum(gap) ? null : gap <= LB.impliedBelow ? 'priced below the trend' : gap <= LB.impliedAbove ? 'priced on the trend' : gap <= LB.impliedFarAbove ? 'priced above the trend' : 'priced far above the trend' };
 
     if (isFin) { out.credit = null; out.creditReason = 'not applicable: ' + (st.class === 'bank' ? 'bank' : 'financial firm') + ' (deposits and funding are its business, not its default point)'; }
@@ -680,6 +687,7 @@
       options: { normCdf: normCdf, d1d2: d1d2, bsCall: bsCall, bsPut: bsPut, greeks: greeks, impliedVol: impliedVol },
       valuation: { dcf3: dcf3, equityPerShare: equityPerShare, residualIncome: residualIncome, ddm2: ddm2, epv: epv, graham: graham },
       implied: { growth: impliedGrowth, roe: impliedRoe },
+      growth: { cash: cashGrowth },
       credit: { merton: merton },
       vol: { hist: volHist, ewma: volEwma, garch: volGarch, regime: volRegime, beta: beta },
       distribution: { quantile: quantile, probBelow: probBelow },

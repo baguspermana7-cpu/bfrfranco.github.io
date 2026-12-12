@@ -12,7 +12,7 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261210-5724a787"></script>
+<script src="../../fin-fairvalue.js?v=20261212-9d0ddc41"></script>
 </head>
 <body>
 <div class="wrap">
@@ -26,7 +26,7 @@
       <header><h2 id="h-range">The fair range</h2></header>
       <p style="margin-top:12px">Each company is valued from its last annual statements by up to five models. Each model gives a low, base and high case by moving its two most uncertain inputs one step each way. The fair range is the weighted median of the fitting models; it is never one number.</p>
       <ul>
-        <li><b>Discounted cash flow, 3 stages:</b> free cash flow grows at the explicit rate for <span data-d="years.stage1"></span> years, fades for <span data-d="years.fade"></span> years, then grows at the terminal rate (<span data-d="tg"></span>), never closer than <span data-d="tg.minSpread"></span> to the discount rate.</li>
+        <li><b>Discounted cash flow, 3 stages:</b> free cash flow grows at the explicit rate for <span data-d="years.stage1"></span> years, fades for <span data-d="years.fade"></span> years, then grows at the terminal rate (<span data-d="tg"></span>), never closer than <span data-d="tg.minSpread"></span> to the discount rate. The explicit rate is the 3-year free-cash-flow trend, held between sales growth and sales growth + <span data-d="overSales"></span>: cash flow cannot outgrow sales for long, and a trend below sales growth is a heavy capex year or a one-off payment, not the earning power (engine 1.5.0).</li>
         <li><b>Residual income:</b> book value plus the profit above the cost of equity; return on equity fades to the cost of equity over <span data-d="years.residualIncome"></span> years.</li>
         <li><b>Dividend discount, 2 stages:</b> only for a company that pays a dividend.</li>
         <li><b>Earnings power value:</b> the operating profit after tax, held flat, capitalised at the cost of capital.</li>
@@ -81,7 +81,7 @@
     'tg': pc(D.terminalGrowth.low) + ' to ' + pc(D.terminalGrowth.high) + ', base ' + pc(D.terminalGrowth.base), 'tg.minSpread': pc(D.terminalGrowth.minSpread),
     'erp': pc(D.erp.US), 'beta.blumeOwn': String(D.beta.blumeOwn), 'beta.blumeMarket': String(D.beta.blumeMarket), 'beta.min': String(D.beta.min), 'beta.max': String(D.beta.max),
     'credit.longTermDebtShare': pc(D.credit.longTermDebtShare), 'rankVersion': S.rankVersion, 'wScreening': String(S.wScreening), 'wIntrinsic': String(S.wIntrinsic),
-    'part': String(S.part), 'sectorCap': String(S.sectorCap), 'keepRank': String(S.keepRank)
+    'overSales': (D.bands.overSales * 100).toFixed(0) + ' points', 'part': String(S.part), 'sectorCap': String(S.sectorCap), 'keepRank': String(S.keepRank)
   };
   [].forEach.call(document.querySelectorAll('[data-d]'), function (s) { s.textContent = V[s.getAttribute('data-d')]; });
   var tb = $('fit').tBodies[0];

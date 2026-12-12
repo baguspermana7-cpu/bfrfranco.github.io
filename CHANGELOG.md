@@ -39,6 +39,20 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.130.0 — 2026-12-12 — Finance: DCF growth not dragged below sales growth by a capex year
+
+- Fair-value engine 1.5.0 (rank 1.5.0): the DCF's explicit growth is the 3-year free-cash-flow trend held between
+  sales growth and sales growth + 3 points. Before, a heavy capex year or a one-off payment set the growth (MSFT: capex
+  28 → 116 bn, trend 4 % on sales +16 %, base 142 on a price of 440; KO: trend −17.8 %, held at −10 %). The implied
+  gap now compares the price with the same growth the DCF uses.
+- Measured before adoption on the 40 largest non-financial names (37 with a DCF): median |ln(DCF ÷ price)| 0.671 →
+  0.436, names within 2× of the price 19 → 25. A value-driver DCF was measured too (0.649, 21) and not adopted.
+- Whole universe (501 names): blended base moves on 85 (64 closer to the price, 21 farther); median 0.700 → 0.657;
+  within 2× 248 → 259; names whose models disagree by over 100 % 264 → 272 (a newly fitted DCF on heavy debt, e.g. CHTR).
+- New law V6c in `tools/test-fin-fairvalue.mjs` (red 3 of 478 on 1.4.0); V19 now pins engine and rank 1.5.0.
+- Method page states the rule; ticker page says "Its trend"; Compare row "Cash-flow growth on its trend".
+- Stored lists stay as made with 1.4.0; the first 1.5.0 list is the next scheduled run (Mon 14 Dec, 22:30 UTC).
+
 ## v3.129.1 — 2026-12-11 — DC AI: a continued card says what it is; fabric and filters fill their space
 
 **Owner: "Continue improve more"** (standing: "hilangkan dan optimize agar g ada area kosong")

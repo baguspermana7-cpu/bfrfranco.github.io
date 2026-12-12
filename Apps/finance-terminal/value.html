@@ -12,7 +12,7 @@
 <script>
 (function(){var t=null;try{t=localStorage.getItem('rz_admin_theme')||localStorage.getItem('ft_theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
 </script>
-<script src="../../fin-fairvalue.js?v=20261210-5724a787"></script>
+<script src="../../fin-fairvalue.js?v=20261212-9d0ddc41"></script>
 <script src="fv-extra.js?v=20261210-c61d47ec"></script>
 </head>
 <body>
@@ -64,7 +64,7 @@
     var lead = el('div', 'lead'), ranked = (d.stocks.ranked || []).filter(function (x) { return x.sym === r.sym; })[0], nr = (d.stocks.notRanked || []).filter(function (x) { return x.sym === r.sym; })[0];
     var p1 = el('p'); p1.appendChild(el('strong', null, 'Price is ' + (r.label || 'not placed'))); p1.appendChild(document.createTextNode(' · fair range ' + n(r.low, 2) + ' to ' + n(r.high, 2) + ', base ' + n(r.base, 2) + ' · price ' + n(r.price, 2) + ' (' + sig(r.gapSigma) + ')'));
     lead.appendChild(p1);
-    if (isNum(r.impliedGrowth)) lead.appendChild(el('p', null, 'The price needs free cash flow to grow ' + (r.impliedGrowth * 100).toFixed(1) + ' % a year for 5 years. The last 3 years: ' + (isNum(r.actualGrowth) ? (r.actualGrowth * 100).toFixed(1) + ' %' : 'not available') + '.'));
+    if (isNum(r.impliedGrowth)) lead.appendChild(el('p', null, 'The price needs free cash flow to grow ' + (r.impliedGrowth * 100).toFixed(1) + ' % a year for 5 years. Its trend: ' + (isNum(r.actualGrowth) ? (r.actualGrowth * 100).toFixed(1) + ' %' : 'not available') + '.'));
     else if (r.words) lead.appendChild(el('p', null, 'What the price implies: ' + r.words + ' (return on equity; free cash flow does not apply to this class).'));
     lead.appendChild(el('p', 'muted', ranked ? 'Score ' + n(ranked.score, 1) + ', rank ' + ranked.rank + ' of ' + d.stocks.eligible + ' eligible on ' + day(d.date) + '.' : 'Not ranked on ' + day(d.date) + (nr ? ': ' + nr.why + '.' : '.')));
     s.appendChild(lead);
