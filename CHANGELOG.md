@@ -39,6 +39,18 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.131.0 — 2026-12-14 — Finance: dividend model only where dividends are most of the payout
+
+- Fair-value engine 1.6.0 (rank 1.6.0): the dividend discount model fits a non-financial firm only when it pays out at
+  least 40 % (ASSUMED) of its profit as dividends; banks and insurers keep it. A firm that returns cash mostly by
+  buybacks was valued on a fraction of what it returns: on the 11 Dec run DDM was the lowest model in 104 of the 106
+  low-payout names removed for "models disagree by more than 100 %".
+- Measured on the stored statements of 502 names: names over the disagreement limit 392 → 324, DDM fitted 345 → 154,
+  median |ln(base ÷ price)| 0.553 → 0.455, within 2× of the price 299 → 330. Floors 25 % and 50 % measured too.
+- Law V6d in `tools/test-fin-fairvalue.mjs` (red 2 of 482 on 1.5.0); V19 pins engine and rank 1.6.0.
+- Method page states the floor; the reason shows on the ticker page ("pays out N % of its profit as dividends").
+- Lists already stored stay as made; the first 1.6.0 list is the next scheduled run (Mon 14 Dec, 22:30 UTC).
+
 ## v3.130.1 — 2026-12-12 — DC AI: a drawn line never runs through a word
 
 **Owner: "continue"** (standing: "Continue improve more", less visible text)

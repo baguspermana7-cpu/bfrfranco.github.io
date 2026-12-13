@@ -162,6 +162,15 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
     const cg = M.growth && M.growth.cash;
     ok('V6c', typeof cg === 'function' && cg({ fcf3: 0.05, revenue3: null }) === 0.05 && cg({ fcf3: null, revenue3: 0.04 }) === 0.04 && Math.abs(cg({ fcf3: 0.20, revenue3: 0.05 }) - 0.08) < 1e-12 && cg({ fcf3: -0.30, revenue3: -0.20 }) === -0.10 && cg({ fcf3: null, revenue3: null }) === null,
       'cashGrowth: FCF only, sales only, capped at sales + 3 pt, clamped at the floor, nothing → null'); }
+  // V6d (engine 1.6.0): the dividend model only where dividends are most of the payout (DDM was the lowest model in 104 of 106 low-payout names over the disagreement limit)
+  { const pay = (base, d) => { const x = JSON.parse(JSON.stringify(base)); x.annual.CashDividendsPaid = ser(d); return x; };
+    const lowS = M.statements.normalise(pay(STEADY, [-28, -30, -32])), low = mod(M.fairValue.run(lowS, mkt(20, 0.25)), 'ddm');
+    ok('V6d', !low.fit && /pays out 20 % of its profit/.test(low.reason || ''), `payout ${(lowS.latest.payout * 100).toFixed(0)} %: DDM off with the reason in words ("${low.reason}")`);
+    const hi = mod(M.fairValue.run(M.statements.normalise(pay(STEADY, [-90, -94, -97])), mkt(20, 0.25)), 'ddm');
+    ok('V6d', hi.fit, `payout 60 %: DDM fits (${hi.reason})`);
+    const bk = mod(M.fairValue.run(M.statements.normalise(pay(BANK, [-36, -38, -40])), mkt(20, 0.25)), 'ddm');
+    ok('V6d', bk.fit, `a bank paying out 30 % keeps DDM (${bk.reason})`);
+    ok('V6d', F.data.classRules.ddmMinPayout === 0.4, `the floor is data, 40 % (${F.data.classRules.ddmMinPayout})`); }
   // steady growth is not a cycle
   const GROW = JSON.parse(JSON.stringify(STEADY)); GROW.annual.EBIT = ser([100, 300, 900]);
   const DIP = JSON.parse(JSON.stringify(STEADY)); DIP.annual.EBIT = ser([900, 100, 600]);
@@ -357,7 +366,7 @@ ok('V6', fvS.implied && typeof fvS.implied.growth === 'number' && typeof fvS.imp
   ok('V19', /Beneish M above -1\.78/.test(M.daily.whyNot({ ...base, fair: { ...base.fair, m: -1.5 } }, 'stock') || ''), 'M -1.5 is not ranked, with the reason');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: -2.2 } }, 'stock') === null, 'M -2.2 passes');
   ok('V19', M.daily.whyNot({ ...base, fair: { ...base.fair, m: null } }, 'stock') === null, 'no M (not computable) passes');
-  ok('V19', F.VERSION === '1.5.0' && F.data.dailyScore.rankVersion === '1.5.0', `engine 1.5.0, rank 1.5.0 (DCF growth not below sales growth) (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
+  ok('V19', F.VERSION === '1.6.0' && F.data.dailyScore.rankVersion === '1.6.0', `engine 1.6.0, rank 1.6.0 (DDM only at payout >= 40 %) (${F.VERSION}, ${F.data.dailyScore.rankVersion})`);
 }
 
 /* ── V20: feed gaps (8 Dec 2026 the feed stopped sending annualTotalRevenue and annualEBITDA) ── */

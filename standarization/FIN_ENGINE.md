@@ -292,6 +292,9 @@ Spec and research: `documentation/prd/PRD_FIN_FAIR_VALUE.md`. Scope: US stocks a
   placement and gap under it. The statements growth column is "Per year <first>–<last>": the compound rate between the
   first and last fiscal year (TTM not in it), never a signed zero; share rows apply `DATA.shareClass` (BRK.B in
   Class B equivalents) like the engine does.
+- **DDM payout floor** (engine 1.6.0, rank 1.6.0, v3.131.0, law V6d): the dividend model fits a non-financial firm
+  only when dividends are at least `classRules.ddmMinPayout` (ASSUMED 40 %) of net income; banks and insurers keep
+  it. Measured on 502 names: models-disagree 392 → 324, median |ln(base ÷ price)| 0.553 → 0.455. PRD v3.131.0 note.
 - **DCF growth** (engine 1.5.0, rank 1.5.0, v3.130.0, law V6c): the explicit growth is `cashGrowth` = the 3-year FCF
   trend held between sales growth and sales growth + 3 pt, clamped to the growth band; the implied block's "trend" is
   the same number. Measured on 37 large names before adoption: median |ln(DCF ÷ price)| 0.671 → 0.436; a value-driver

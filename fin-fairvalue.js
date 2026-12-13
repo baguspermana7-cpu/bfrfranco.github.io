@@ -15,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : (typeof self !== 'undefined' ? self : null), function () {
   'use strict';
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.6.0';
   var DISCLAIMER = 'Educational analysis from published statements and prices. Not investment advice, not an offer, not a forecast. Model outputs depend on the stated assumptions.';
 
   var DATA = {
@@ -26,7 +26,7 @@
     years: { stage1: 5, fade: 5, residualIncome: 10, horizon: 1 },
     beta: { blumeOwn: 0.67, blumeMarket: 0.33, min: 0.4, max: 2.0 },
     costOfDebt: { maxSpread: 0.06, maxTax: 0.35 },
-    classRules: { bankNiiShare: 0.5, buybackRoe: 0.6, cyclicalCv: 0.5 },
+    classRules: { bankNiiShare: 0.5, buybackRoe: 0.6, cyclicalCv: 0.5, ddmMinPayout: 0.40 },
     fairValueFit: {
       bank: { dcf: 0, ri: 0.50, ddm: 0.25, epv: 0, multiples: 0.25 },
       insurer_fin: { dcf: 0, ri: 0.50, ddm: 0.25, epv: 0, multiples: 0.25 },
@@ -44,7 +44,7 @@
     shareClass: { 'BRK.B': 1500 },
     vol: { garchMinReturns: 250, garchStarts: [0.95, 0.80], horizons: [21, 63, 252], boundary: { minParam: 0.001, maxPersistence: 0.999 }, regimeDays: 63, regime: [0.8, 1.25] },
     beneish: { c: -4.84, dsri: 0.920, gmi: 0.528, aqi: 0.404, sgi: 0.892, depi: 0.115, sgai: -0.172, tata: 4.679, lvgi: -0.327 },
-    dailyScore: { rankVersion: '1.5.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
+    dailyScore: { rankVersion: '1.6.0', wScreening: 0.5, wIntrinsic: 0.5, part: 25, value: [0.8, 1.3], expectations: [0.10, -0.05],
       significance: [0, 1], agreement: [1.0, 0.3], sectorCap: 3, size: 10, keepRank: 15 },
     eligibility: { statementMonths: 15, fiscalYears: 3, priceDays: 250, mcap: 2e9, dollarVol: 1e7, confidence: 0.4, fittedModels: 2,
       beneishM: -1.78, piotroskiF: 4, etfAum: 5e8, maxVp: 4, maxDispersion: 1.0 },
@@ -56,7 +56,7 @@
       years: { source: 'ASSUMED design default: 5 explicit years, 5 fade years (three-stage DCF); 10 years of excess return', asOf: '2026-12-05' },
       beta: { source: 'Blume (1971) adjustment 0.67 own + 0.33 market; clamp ASSUMED', asOf: '2026-12-05' },
       costOfDebt: { source: 'ASSUMED bounds: cost of debt within 6 points of the risk-free rate, effective tax at most 35 %', asOf: '2026-12-05' },
-      classRules: { source: 'ASSUMED from the shape of 24 probed statements (banks carry deposits and no EBIT); ROE over 60 % marks a book shrunk by repurchases', asOf: '2026-12-05' },
+      classRules: { source: 'ASSUMED from the shape of 24 probed statements (banks carry deposits and no EBIT); ROE over 60 % marks a book shrunk by repurchases. ddmMinPayout ASSUMED 40 % (engine 1.6.0): the dividend model only where dividends are most of the payout (Damodaran, Investment Valuation ch. 13); measured on 502 names, PRD v3.131.0', asOf: '2026-12-14' },
       fairValueFit: { source: 'ASSUMED design default weights by statement class; banks are not valued on free cash flow (Damodaran, valuing financial service firms)', asOf: '2026-12-05' },
       labels: { source: 'ASSUMED design default thresholds for the wording of gaps', asOf: '2026-12-05' },
       uncertainty: { source: 'ASSUMED design default bands; the idea of an uncertainty-scaled range follows the Morningstar uncertainty rating', asOf: '2026-12-05' },
@@ -461,6 +461,7 @@
     // Dividends
     if (!(L.dps > 0)) off('ddm', 'not fit: no dividend paid');
     else if (L.payout > 1) off('ddm', 'not fit: the dividend is larger than the earnings');
+    else if (!isFin && L.payout < DATA.classRules.ddmMinPayout) off('ddm', 'not fit: pays out ' + Math.round(L.payout * 100) + ' % of its profit as dividends; a dividend model would miss the rest it returns (buybacks, reinvestment)');
     else {
       var gd = isNum(st.growth.dividend3) ? clamp(st.growth.dividend3, B.growthMin, B.growthMax) : TG.base;
       var dd = function (g, ke, t) { return ddm2({ dps: L.dps, g1: clamp(g, B.growthMin, B.growthMax), gT: gT(t, ke), ke: ke }); };

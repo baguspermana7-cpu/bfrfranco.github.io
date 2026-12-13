@@ -890,4 +890,33 @@ the Today page names the rank of an older list (law T7).
 above sales + 3 pt stays capped (ZTS shape, V6b kept); no sales series keeps the FCF trend; the implied block's
 trend equals the DCF's growth.
 
+**v3.131.0 — the dividend model only where dividends are most of the payout (engine 1.6.0).**
+Owner, 2026-12-14: "Continue". Finding on the stored run of 11 Dec (engine 1.5.0): 413 of 503 stocks were not ranked,
+374 of them because "models disagree by more than 100 % of the base value". The spread is (highest model − lowest
+model) ÷ blended base, so one model that is wrong for a firm removes the firm.
+
+*Which model is the outlier (383 names over the limit):* lowest model DDM 181, residual income 113, EPV 68; the
+farthest from the blend DCF 122, DDM 97, multiples 89. By payout ratio (dividends ÷ net income), on names where DDM
+fits: payout under 25 %, DDM is the lowest model in 104 of the 106 names over the limit; 25–40 %, in 59 of 82. A US
+firm that returns cash by buybacks and pays a small dividend is valued by a dividend model on a fraction of what it
+returns. Damodaran (*Investment Valuation*, ch. 13): the dividend discount model suits firms whose dividends are close
+to the cash they can pay out; for a low-payout firm it understates value.
+
+*Measured (engine on the stored statements of all 502 names with a range, DDM off below a payout floor; banks and
+insurers keep DDM, a standard model for them):*
+
+| payout floor | models disagree | DDM fitted | median \|ln(base ÷ price)\| | within 2× of price |
+|---|---|---|---|---|
+| none (1.5.0) | 392 | 345 | 0.553 | 299 |
+| 25 % | 353 | 240 | 0.510 | 313 |
+| **40 % (chosen, ASSUMED)** | **324** | **154** | **0.455** | **330** |
+| 50 % | 313 | 114 | 0.446 | 336 |
+
+40 % takes most of the gain; 50 % adds little and drops 40 more dividend payers. The floor is a design value (ASSUMED),
+stated on the method page. The DDM weight of a class goes to the other fitted models (weights are renormalised).
+The disagreement rule itself is unchanged; 324 names stay over it, which is the next item to measure.
+
+*Laws (test-fin-fairvalue V6d, red on 1.5.0):* a non-financial firm paying out under 40 % has DDM off with the reason in
+words; at 60 % it fits; a bank paying out 30 % keeps DDM. V19 pins engine and rank 1.6.0.
+
 **Not done yet:** other ETF issuers (blocked, above).
