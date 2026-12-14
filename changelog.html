@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1141 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1142 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1141,
+        "numberOfItems": 1142,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.132.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.0"},
-        {"@type":"ListItem","position":3,"name":"v3.131.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.131.0"},
-        {"@type":"ListItem","position":4,"name":"v3.130.1 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.1"},
-        {"@type":"ListItem","position":5,"name":"v3.130.0 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.0"},
-        {"@type":"ListItem","position":6,"name":"v3.129.1 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.1"},
-        {"@type":"ListItem","position":7,"name":"v3.129.0 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.0"},
-        {"@type":"ListItem","position":8,"name":"v3.128.1 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.1"},
-        {"@type":"ListItem","position":9,"name":"v3.128.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.0"},
-        {"@type":"ListItem","position":10,"name":"v3.127.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.127.0"}
+        {"@type":"ListItem","position":2,"name":"v3.132.1 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.1"},
+        {"@type":"ListItem","position":3,"name":"v3.132.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.0"},
+        {"@type":"ListItem","position":4,"name":"v3.131.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.131.0"},
+        {"@type":"ListItem","position":5,"name":"v3.130.1 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.1"},
+        {"@type":"ListItem","position":6,"name":"v3.130.0 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.0"},
+        {"@type":"ListItem","position":7,"name":"v3.129.1 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.1"},
+        {"@type":"ListItem","position":8,"name":"v3.129.0 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.0"},
+        {"@type":"ListItem","position":9,"name":"v3.128.1 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.1"},
+        {"@type":"ListItem","position":10,"name":"v3.128.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.0"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261214-b25e0493" defer></script>
+  <script src="js/rz-version.js?v=20261214-9c1fe540" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1141 releases</span>
+        <span class="cl-count-badge">1142 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -533,6 +533,24 @@
       </div>
     </article>
 
+    <article class="changelog-entry" id="v3.132.1" data-version-tier="patch" data-version="v3.132.1">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.132.1</span>
+        <span class="changelog-tier-pill tier-patch">PATCH</span>
+        <time class="changelog-date" datetime="2026-12-14">December 14, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Second Brain: the v3.132.0 note on the root gate, corrected</p>
+<h3 class="cl-subhead">Changed</h3>
+<ul>
+  <li>The v3.132.0 entry said a forged localStorage session unlocks the Second Brain pages. The live check after the push</li>
+</ul>
+<p>showed otherwise: <code>auth.js</code> rejects the forged session and shows Sign In in 11 of 12 loads, and one load stayed</p>
+<p>open because of a race. The entry and SECOND-BRAIN-STANDARD §5a now say that. No code changed.</p>
+      </div>
+    </article>
+
     <article class="changelog-entry" id="v3.132.0" data-version-tier="minor" data-version="v3.132.0">
       <div class="changelog-meta">
         <span class="changelog-version-badge">v3.132.0</span>
@@ -578,10 +596,11 @@
 </ul>
 <h3 class="cl-subhead">Not changed (recorded)</h3>
 <ul>
-  <li>The root gate on these pages unlocks from the <code>rz_premium_session</code> localStorage entry, which a visitor can write.</li>
+  <li>The root gate on these pages first unlocks from the <code>rz_premium_session</code> localStorage entry, which a visitor can</li>
 </ul>
-<p>The pages and their data are public static files, so the gate hides nothing. It is a convenience screen, not access</p>
-<p>control. Real access needs a Supabase check like rz-ops (<code>test-rz-ops-access.mjs</code>).</p>
+<p>write. <code>auth.js</code> then rejects a forged session and shows Sign In. On the live site that happened in 11 of 12 loads;</p>
+<p>one load stayed open, a race between the two checks (corrected in v3.132.1). The pages and their data are public</p>
+<p>static files either way, so the gate is a screen, not access control.</p>
 <ul>
   <li>The live <code>vector-index.html</code> shows its empty state. <code>vector-index.json</code> (24.7 MB, exported from local memory by</li>
 </ul>

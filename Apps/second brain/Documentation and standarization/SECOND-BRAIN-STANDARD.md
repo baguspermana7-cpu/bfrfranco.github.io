@@ -146,7 +146,8 @@ Position: between "Future Forward" and the separator before "All Insights".
   afterwards if you want more.
 - A new CDN script needs an exact version and an `integrity` hash:
   `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
-- The root gate on these pages is cosmetic (localStorage). Do not put anything here that must stay private:
+- The root gate is a screen, not access control: it unlocks from localStorage until `auth.js` rejects a forged
+  session, and that race can leave it open, while the files are public anyway. Do not put anything here that must stay private:
   `vector-index.json` stays gitignored for that reason.
 
 ---

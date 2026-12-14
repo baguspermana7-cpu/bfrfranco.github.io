@@ -39,6 +39,13 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.132.1 — 2026-12-14 — Second Brain: the v3.132.0 note on the root gate, corrected
+
+### Changed
+- The v3.132.0 entry said a forged localStorage session unlocks the Second Brain pages. The live check after the push
+  showed otherwise: `auth.js` rejects the forged session and shows Sign In in 11 of 12 loads, and one load stayed
+  open because of a race. The entry and SECOND-BRAIN-STANDARD §5a now say that. No code changed.
+
 ## v3.132.0 — 2026-12-14 — Second Brain: every button works, scripts pinned, the vault matches the graph
 
 **Owner audit request (R197): check Second Brain and every menu in it, prove it works, patch and update**
@@ -68,9 +75,10 @@ release sections rather than semver.
 - Red on v3.131.0 with 11 of 37 failing; green after the fix with 37 of 37.
 
 ### Not changed (recorded)
-- The root gate on these pages unlocks from the `rz_premium_session` localStorage entry, which a visitor can write.
-  The pages and their data are public static files, so the gate hides nothing. It is a convenience screen, not access
-  control. Real access needs a Supabase check like rz-ops (`test-rz-ops-access.mjs`).
+- The root gate on these pages first unlocks from the `rz_premium_session` localStorage entry, which a visitor can
+  write. `auth.js` then rejects a forged session and shows Sign In. On the live site that happened in 11 of 12 loads;
+  one load stayed open, a race between the two checks (corrected in v3.132.1). The pages and their data are public
+  static files either way, so the gate is a screen, not access control.
 - The live `vector-index.html` shows its empty state. `vector-index.json` (24.7 MB, exported from local memory by
   `rzmem-viz.timer`) is gitignored on purpose, so the memory corpus is never published.
 
