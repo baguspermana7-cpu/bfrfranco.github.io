@@ -39,6 +39,41 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.132.0 — 2026-12-14 — Second Brain: every button works, scripts pinned, the vault matches the graph
+
+**Owner audit request (R197): check Second Brain and every menu in it, prove it works, patch and update**
+
+### Fixed
+- `Apps/second brain/index.html`: the sidebar close button threw "closeSB is not defined" on every click. The page
+  code runs in an IIFE and the button's inline `onclick` runs in global scope. `closeSB` is now on `window`, like
+  `focN`, `hilit` and the other handlers the sidebar uses.
+- `Apps/second brain/sync-graph.py`: node labels and descriptions are read as JS strings with escapes. The old
+  pattern stopped at an escaped quote, so the report showed "Art-22: NVIDIA\".
+- The Obsidian vault lacked a note for 26 graph nodes (articles 1-23, 28-30). `sync-graph.py --fix` now writes each
+  note from what the graph holds: description, page link and the node's graph neighbours as wikilinks. It writes no
+  placeholder text. The YAML label is quoted, because labels contain colons. The 26 notes were generated.
+
+### Security
+- `vector-index.html` loaded `d3@7`, a moving version, with no integrity hash. It now loads `d3@7.9.2`, the exact
+  file `d3@7` served on 2026-12-14 (same sha256), with SRI. three.js 0.128.0 (core and OrbitControls) and
+  vis-network 9.1.9 on `index.html` carry SRI hashes too.
+
+### Added
+- `tools/test-second-brain.mjs`:
+  - SB1: every inline handler on the three pages names a global function;
+  - SB2: every visible button is clicked at 390 and 1440 with a root test session and writes blocked, with 0 page
+    errors and no sideways scroll;
+  - SB3: every CDN script has an exact version and an integrity hash;
+  - SB4: `sync-graph.py --strict` passes, no label is cut, and 0 nodes lack a note.
+- Red on v3.131.0 with 11 of 37 failing; green after the fix with 37 of 37.
+
+### Not changed (recorded)
+- The root gate on these pages unlocks from the `rz_premium_session` localStorage entry, which a visitor can write.
+  The pages and their data are public static files, so the gate hides nothing. It is a convenience screen, not access
+  control. Real access needs a Supabase check like rz-ops (`test-rz-ops-access.mjs`).
+- The live `vector-index.html` shows its empty state. `vector-index.json` (24.7 MB, exported from local memory by
+  `rzmem-viz.timer`) is gitignored on purpose, so the memory corpus is never published.
+
 ## v3.131.0 — 2026-12-14 — Finance: dividend model only where dividends are most of the payout
 
 - Fair-value engine 1.6.0 (rank 1.6.0): the dividend discount model fits a non-financial firm only when it pays out at

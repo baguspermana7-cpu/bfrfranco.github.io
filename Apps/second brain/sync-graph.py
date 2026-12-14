@@ -10,7 +10,7 @@ Reads index.html RAW node array and cross-checks against:
 
 Run from: rz-work/Apps/second brain/
 """
-import os, re, sys, json
+import datetime, os, re, sys, json
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 RZ   = os.path.abspath(os.path.join(BASE, '../../'))
@@ -83,10 +83,17 @@ raw_block = re.search(r'const RAW=\[(.*?)\];', src, re.DOTALL)
 if not raw_block:
     print("❌  Could not find RAW array in index.html"); sys.exit(1)
 
-nodes = re.findall(
-    r'\{id:\'([^\']+)\'.*?label:\'([^\']+)\'.*?group:\'([^\']+)\'.*?url:(null|\'[^\']*\').*?desc:\'([^\']*?)\'',
-    raw_block.group(1), re.DOTALL
-)
+# label and desc are JS single-quoted strings that may hold an escaped quote (Art-22: NVIDIA\'s …);
+# [^']+ stopped at it and gave "Art-22: NVIDIA\" (v3.132.0). Read escapes whole, then unescape.
+_JS_STR = r"((?:\\.|[^'\\])*)"
+def _unjs(t):
+    return re.sub(r'\\(.)', r'\1', t)
+nodes = [
+    (m[0], _unjs(m[1]), m[2], m[3], _unjs(m[4])) for m in re.findall(
+        r"\{id:'([^']+)'.*?label:'" + _JS_STR + r"'.*?group:'([^']+)'.*?url:(null|'[^']*').*?desc:'" + _JS_STR + r"'",
+        raw_block.group(1), re.DOTALL
+    )
+]
 edges_block = re.search(r'const E=\[(.*?)\];', src, re.DOTALL)
 edge_pairs = re.findall(r"\['([^']+)','([^']+)'\]", edges_block.group(1)) if edges_block else []
 
@@ -214,26 +221,31 @@ if FIX_MODE and no_note:
     for nid, label, group in no_note:
         url = next((n[3].strip("'") for n in nodes if n[0]==nid), '')
         desc_txt = next((n[4] for n in nodes if n[0]==nid), '')
+        # A note carries what the graph knows: description, page and its graph neighbours as wikilinks
+        # (Obsidian draws the same graph). No "add details here" placeholder (v3.132.0).
+        labels = {n[0]: n[1] for n in nodes}
+        nbrs = sorted({b for a, b in edge_pairs if a == nid} | {a for a, b in edge_pairs if b == nid})
+        noted = vault_files | {x[0].lower() for x in no_note}   # a wikilink only where a note exists or is being made
+        links = '\n'.join((f"- [[{n}|{labels.get(n, n)}]]" if n.lower() in noted else f"- {labels.get(n, n)} (no note: local node)") for n in nbrs) or '- none in the graph'
+        page = f"[{url}](https://resistancezero.com/{url})" if url and url != 'null' else 'local only'
         stub = f"""---
 id: {nid}
-label: {label}
+label: {json.dumps(label, ensure_ascii=False)}
 group: {group}
 url: {url}
-tags: []
-last_updated: 2026-04-11
+tags: [{group}]
+last_updated: {datetime.date.today().isoformat()}
 ---
 
 # {label}
 
 > {desc_txt}
 
-## Notes
-
-_Add details here._
+Page: {page}
 
 ## Connections
 
-_Add `[[wikilinks]]` to related nodes._
+{links}
 """
         # Place in correct hub folder
         folder_map = {

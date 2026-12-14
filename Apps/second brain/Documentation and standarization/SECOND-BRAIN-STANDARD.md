@@ -134,6 +134,21 @@ Position: between "Future Forward" and the separator before "All Insights".
 | Data source updated | Update `07-Reports/` vault notes |
 | Q2 2026 | Refresh CBRE H2 2025 + T&T 2026 DCCI data |
 
+### 5a. Gate and vault notes (v3.132.0)
+
+- Run `node tools/test-second-brain.mjs` after any change to the three pages or to `sync-graph.py`. It checks:
+  - inline handlers resolve to global functions;
+  - every button clicked at 390/1440 gives 0 page errors;
+  - CDN scripts are pinned with SRI;
+  - the graph is in sync and no note is missing.
+- After adding a node, run `python3 sync-graph.py --fix`. It writes the node's vault note from the graph:
+  description, page link, and neighbours as `[[id|label]]`. It never writes placeholder text. Edit the note by hand
+  afterwards if you want more.
+- A new CDN script needs an exact version and an `integrity` hash:
+  `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
+- The root gate on these pages is cosmetic (localStorage). Do not put anything here that must stay private:
+  `vector-index.json` stays gitignored for that reason.
+
 ---
 
 ## 6. GitHub Repository

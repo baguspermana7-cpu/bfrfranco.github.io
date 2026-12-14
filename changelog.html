@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1140 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1141 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1140,
+        "numberOfItems": 1141,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.131.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.131.0"},
-        {"@type":"ListItem","position":3,"name":"v3.130.1 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.1"},
-        {"@type":"ListItem","position":4,"name":"v3.130.0 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.0"},
-        {"@type":"ListItem","position":5,"name":"v3.129.1 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.1"},
-        {"@type":"ListItem","position":6,"name":"v3.129.0 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.0"},
-        {"@type":"ListItem","position":7,"name":"v3.128.1 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.1"},
-        {"@type":"ListItem","position":8,"name":"v3.128.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.0"},
-        {"@type":"ListItem","position":9,"name":"v3.127.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.127.0"},
-        {"@type":"ListItem","position":10,"name":"v3.126.3 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.126.3"}
+        {"@type":"ListItem","position":2,"name":"v3.132.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.0"},
+        {"@type":"ListItem","position":3,"name":"v3.131.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.131.0"},
+        {"@type":"ListItem","position":4,"name":"v3.130.1 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.1"},
+        {"@type":"ListItem","position":5,"name":"v3.130.0 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.0"},
+        {"@type":"ListItem","position":6,"name":"v3.129.1 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.1"},
+        {"@type":"ListItem","position":7,"name":"v3.129.0 — 2026-12-11","url":"https://resistancezero.com/changelog.html#v3.129.0"},
+        {"@type":"ListItem","position":8,"name":"v3.128.1 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.1"},
+        {"@type":"ListItem","position":9,"name":"v3.128.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.128.0"},
+        {"@type":"ListItem","position":10,"name":"v3.127.0 — 2026-12-10","url":"https://resistancezero.com/changelog.html#v3.127.0"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261213-4623f5f2" defer></script>
+  <script src="js/rz-version.js?v=20261214-b25e0493" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1140 releases</span>
+        <span class="cl-count-badge">1141 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,62 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.132.0" data-version-tier="minor" data-version="v3.132.0">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.132.0</span>
+        <span class="changelog-tier-pill tier-minor">MINOR</span>
+        <time class="changelog-date" datetime="2026-12-14">December 14, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Second Brain: every button works, scripts pinned, the vault matches the graph</p>
+<p><strong>Owner audit request (R197): check Second Brain and every menu in it, prove it works, patch and update</strong></p>
+<h3 class="cl-subhead">Fixed</h3>
+<ul>
+  <li><code>Apps/second brain/index.html</code>: the sidebar close button threw "closeSB is not defined" on every click. The page</li>
+</ul>
+<p>code runs in an IIFE and the button's inline <code>onclick</code> runs in global scope. <code>closeSB</code> is now on <code>window</code>, like</p>
+<p><code>focN</code>, <code>hilit</code> and the other handlers the sidebar uses.</p>
+<ul>
+  <li><code>Apps/second brain/sync-graph.py</code>: node labels and descriptions are read as JS strings with escapes. The old</li>
+</ul>
+<p>pattern stopped at an escaped quote, so the report showed "Art-22: NVIDIA\".</p>
+<ul>
+  <li>The Obsidian vault lacked a note for 26 graph nodes (articles 1-23, 28-30). <code>sync-graph.py --fix</code> now writes each</li>
+</ul>
+<p>note from what the graph holds: description, page link and the node's graph neighbours as wikilinks. It writes no</p>
+<p>placeholder text. The YAML label is quoted, because labels contain colons. The 26 notes were generated.</p>
+<h3 class="cl-subhead">Security</h3>
+<ul>
+  <li><code>vector-index.html</code> loaded <code>d3@7</code>, a moving version, with no integrity hash. It now loads <code>d3@7.9.2</code>, the exact</li>
+</ul>
+<p>file <code>d3@7</code> served on 2026-12-14 (same sha256), with SRI. three.js 0.128.0 (core and OrbitControls) and</p>
+<p>vis-network 9.1.9 on <code>index.html</code> carry SRI hashes too.</p>
+<h3 class="cl-subhead">Added</h3>
+<ul>
+  <li><code>tools/test-second-brain.mjs</code>:</li>
+  <li class="cl-sub-item">SB1: every inline handler on the three pages names a global function;</li>
+  <li class="cl-sub-item">SB2: every visible button is clicked at 390 and 1440 with a root test session and writes blocked, with 0 page</li>
+</ul>
+<p>errors and no sideways scroll;</p>
+<ul>
+  <li class="cl-sub-item">SB3: every CDN script has an exact version and an integrity hash;</li>
+  <li class="cl-sub-item">SB4: <code>sync-graph.py --strict</code> passes, no label is cut, and 0 nodes lack a note.</li>
+  <li>Red on v3.131.0 with 11 of 37 failing; green after the fix with 37 of 37.</li>
+</ul>
+<h3 class="cl-subhead">Not changed (recorded)</h3>
+<ul>
+  <li>The root gate on these pages unlocks from the <code>rz_premium_session</code> localStorage entry, which a visitor can write.</li>
+</ul>
+<p>The pages and their data are public static files, so the gate hides nothing. It is a convenience screen, not access</p>
+<p>control. Real access needs a Supabase check like rz-ops (<code>test-rz-ops-access.mjs</code>).</p>
+<ul>
+  <li>The live <code>vector-index.html</code> shows its empty state. <code>vector-index.json</code> (24.7 MB, exported from local memory by</li>
+</ul>
+<p><code>rzmem-viz.timer</code>) is gitignored on purpose, so the memory corpus is never published.</p>
       </div>
     </article>
 

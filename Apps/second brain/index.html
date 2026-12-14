@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js" integrity="sha384-yxKDWWf0wwdUj/gPeuL11czrnKFQROnLgY8ll7En9NYoXibgg3C6NK/UDHNtUgWJ" crossorigin="anonymous"></script>
 <style>
 :root{
   --ink:#010209; --surf:#060a14; --panel:rgba(6,10,20,0.95);
@@ -1817,6 +1817,8 @@ if(localStorage.getItem('sb-theme')==='light'){
   const ico=document.getElementById('themeIco');
   if(ico)ico.innerHTML='<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
 }
+/* inline onclick="closeSB()" in the sidebar runs in global scope; this IIFE hid it (threw on every click until v3.132.0) */
+window.closeSB=closeSB;
 readHash();
 build();
 document.getElementById('focbanner').addEventListener('click',exitFocus);
