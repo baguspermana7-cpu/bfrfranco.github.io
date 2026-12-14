@@ -144,6 +144,8 @@ gate "DC AI basis cells filled (PRD-DCAI-HALL-DEPTH Amendment 16 BF1-BF4 EP1-EP3
 gate "DC AI telemetry spine tooltips (PRD-DCAI-HALL-DEPTH Amendment 17 TS1-TS6) — one figure per rail row, the rest in its tooltip, no cell wraps" node tools/test-dcai-spine-tooltips.mjs
 gate "DC AI no empty area (PRD-DCAI-HALL-DEPTH Amendments 18-19 NE1-NE11) — balanced spec columns, one card per subject, continued cards titled, the dashboard fills the viewport" node tools/test-dcai-no-empty-area.mjs
 gate "DC AI line clear (PRD-DCAI-HALL-DEPTH Amendment 20 LC1-LC6) — no drawn line through a word on any DC AI sheet; Conventional sheets unchanged" node tools/test-dcai-line-clear.mjs
+gate "DC AI spec values (PRD-DCAI-HALL-DEPTH Amendment 21 SV1-SV6) — label column fits its words, a wrapped value reads left-aligned, the evidence dot never wraps alone" node tools/test-dcai-spec-values.mjs
+gate "Second Brain (handlers, buttons 390/1440, SRI pins, graph+vault)" node tools/test-second-brain.mjs
 gate "DC AI dashboard photo chips (UIUX ledger DCAI-L17) — at 1440, 768, 390 and 360 px no two chips overlap, every chip is inside the photo and shows its whole value; a chip without a state is not red" node tools/test-dcai-dash-callouts.mjs
 gate "DC AI light theme contrast (UIUX ledger DCAI-L18) — light theme at 1440 and 390 px, first screen of each of the 10 tabs: no HTML text on a solid surface under 4.5:1 (3:1 large)" node tools/test-dcai-light-contrast.mjs
 gate "DC AI dark theme contrast (UIUX ledger DCAI-L19) — dark theme at 1440 and 390 px, all rendered text of each of the 10 tabs: no HTML text on a solid surface under 4.5:1 (3:1 large)" node tools/test-dcai-light-contrast.mjs --theme=dark

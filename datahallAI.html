@@ -167,6 +167,16 @@ body>.rz-manual-link,.scroll-top-btn{display:none!important}
 /* a long card may continue at the top of the next column, between two rows, never mid-row and never right after its title */
 .dh-specwrap>.gr .cd tr{break-inside:avoid}.dh-specwrap>.gr .cd tr.dh-cont{break-after:avoid}.dh-specwrap>.gr .cd tr.dh-cont>td{font-family:inherit;font-size:9px;font-weight:600;color:var(--t2);text-align:left;padding-bottom:2px}.dh-specwrap>.gr .cd>h4,.dh-specwrap>.gr .cd>.su{break-after:avoid}
 .dh-specwrap>.gr>.dh-spec-part{display:contents}
+/* PRD-DCAI-HALL-DEPTH A21: a spec value reads as text. The label column is as wide as its words (it was 40 % of the
+   card and pushed 58 values onto two to four ragged right-aligned lines at 1440); a value that still wraps is a
+   left-aligned block (inline-block: one line shrinks to its text and stays right, a wrapped one fills the cell); the
+   evidence dot leaves the text flow and rides the value's first line (on the value, not the cell: a phone gives a
+   role=button cell 44 px and top padding), so it never wraps alone. */
+.dh-specwrap>.gr .cd tr:not(.dh-cont)>td{vertical-align:top}.dh-specwrap>.gr .cd tr:not(.dh-cont)>td:first-child{width:1%;white-space:nowrap;padding-right:8px}.dh-specwrap>.gr .cd tr:not(.dh-cont)>td:last-child{width:99%}
+.dh-specwrap>.gr .cd td>.dh-v{display:inline-block;text-align:left;vertical-align:top}
+.dh-specwrap>.gr .cd td[data-basis-param]{padding-right:8px}.dh-specwrap>.gr .cd td[data-basis-param]::after{content:none}
+.dh-specwrap>.gr .cd td[data-basis-param]>.dh-v{position:relative}
+.dh-specwrap>.gr .cd td[data-basis-param]>.dh-v::after{content:'';position:absolute;right:-7px;top:4px;width:5px;height:5px;border-radius:50%;background:var(--rz-ev,#8fa2b8)}
 /* A18: the DC Dashboard fills the scroll area. The picture grid took the photo's aspect height and left a band
    under it (160 px at 1440 x 900); now the panel takes what the legal line leaves, the picture covers it and the
    rail's cards share the extra height in proportion to their rows. */
@@ -807,7 +817,7 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261214-9c1fe540" defer></script>
+</style>    <script src="js/rz-version.js?v=20261214-e0940175" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
@@ -2126,7 +2136,7 @@ function mc(c,t,su,rows,o){
     if(ro&&ro.basis){var ev=(window.RZSvgBasis?RZSvgBasis.evidenceOf(ro.basis):'UNAVAILABLE'),col=(window.RZEvidence?RZEvidence.color(ev):'#8fa2b8');
       td='<td data-basis-param="'+ro.basis+'"'+(ro.params?' data-basis-params="'+[ro.basis].concat(ro.params).join(' ')+'"':'')+' data-evidence="'+ev+'" tabindex="0" role="button" style="--rz-ev:'+col+'" title="'+ro.basis+' \u00B7 '+ev+'">';}
     else if(ro&&ro.declared){td='<td data-rz-authored-basis="'+String(ro.declared).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">';}
-    h+='<tr><td>'+r[0]+'</td>'+td+r[1]+'</td></tr>'});
+    h+='<tr><td>'+r[0]+'</td>'+td+'<span class="dh-v">'+r[1]+'</span></td></tr>'});   // A21: the value in a span, so a wrapped one reads left-aligned
   return h+'</table></div>'}
 
 // ===== BUILDING OVERVIEW — 3D ISOMETRIC + FLOOR PLANS =====

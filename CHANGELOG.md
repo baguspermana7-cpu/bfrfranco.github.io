@@ -39,6 +39,30 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.132.2 — 2026-12-14 — DC AI: a spec value reads as text, not as a ragged right edge
+
+**Owner: "continue" / "Finish all"** (standing: less visible text; named as the next defect in the v3.130.1 report)
+
+### Changed
+- `datahallAI.html` spec cards (`.dh-specwrap`): the label column was fixed at 40 % of the card, so 58 values at
+  1440 x 900 wrapped onto two to four right-aligned lines with a ragged left edge (Electrical 39, Cooling 8, Rack 8,
+  Room Layout 2, Network 1). The label column is now as wide as its words and never wraps; the value sits in a
+  left-aligned inline-block (`.dh-v`): one line stays on the right edge as before, a wrapped value reads as a
+  left-aligned block, top-aligned with its label. 36 values still wrap (the long prose ones), none over 4 lines.
+- The evidence dot moved from the cell's text flow onto the value's first line (absolute, on `.dh-v`), so it can no
+  longer wrap onto a line of its own. The DC Dashboard rail, the side bar and Conventional cards are unchanged.
+- New gate `tools/test-dcai-spec-values.mjs` SV1–SV6 at 1440, 1280 and 390 on Room Layout, Electrical, Cooling, Rack
+  and Network: no label wraps or is wider than the card's widest label, every wrapped value left-aligned, one-line
+  values on the right edge, the dot on the first line inside the cell, ≤ 36 wrapped at 1440 and ≤ 4 lines, no empty
+  value, 0 page errors. 109 checks; red before: 58 ragged wrapped values, every dot in the text flow.
+
+- `tools/ship-gate.sh`: wires `tools/test-second-brain.mjs` (CLAUDE.md named it mandatory in v3.132.0; `test-gate-wiring`
+  was red on main).
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-21-SPEC-VALUES-READ-AS-TEXT.md`. `standarization/DATAHALL_AI_STANDARD.md`: spec value
+  layout. `UIUX_AUDIT_LEDGER.md`: DCAI-L35.
+
 ## v3.132.1 — 2026-12-14 — Second Brain: the v3.132.0 note on the root gate, corrected
 
 ### Changed

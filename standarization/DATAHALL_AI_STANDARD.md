@@ -467,6 +467,10 @@ compares across the hall.
   with the grid held at its balanced height (`column-fill: auto`), never into balanced columns (they re-balance and
   the break can vanish). A drawing's repeated members spread over the sheet; a button group beside filters takes its
   own width. Gate: `tools/test-dcai-no-empty-area.mjs` NE8–NE11.
+* **A spec value reads as text (v3.132.2).** In a spec card the label column is as wide as its words and never
+  wraps; the value is a left-aligned inline-block (`.dh-v`) so a wrapped value reads as a block and a one-line value
+  stays on the right; the evidence dot rides the value's first line, outside the text flow. Gate:
+  `tools/test-dcai-spec-values.mjs` SV1–SV6.
 * **A drawn line never runs through a word (v3.130.1).** A DC AI sheet sets `dodge`; the shared renderer
   (`js/rz-hmi-sheet.js` `dodgeAll`) moves a tag stack, note or zone name that an edge crosses or touches (clearance:
   half the drawn tube with its shadow + 1.5 units) to the first free place beside its symbol; lines and symbols never
