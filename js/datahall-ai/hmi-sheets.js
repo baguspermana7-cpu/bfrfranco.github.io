@@ -104,8 +104,8 @@
     var tic = s.n({ id: P + 'tic', tag: 'TIC', sym: 'instPanel', x: X + 200, y: Y + 400, size: 44, tagAt: 'none', inst: 'TIC', label: 'TCS supply temperature control, ' + t('TIC1') });
     /* A22: a signal that leaves upward starts at the bubble's top, never at its process port under it (the line ran
        up through TT and TIC); a panel bubble holding three letters at 8.5 px is 44 units (rz-hmi-sheet fitInst) */
-    s.e([disX + 54, py0 + pumps * pdy + 50 - 13], tic + '.process', 'line', { w: 'signal', via: [[disX + 54, Y + 444], [X + 200, Y + 444]] });
-    s.e([X + 200, Y + 400 - 22], tv + '.signal', 'line', { w: 'signal', vfirst: true });
+    s.e(tt3 + '.top', tic + '.process', 'line', { w: 'signal', via: [[disX + 54, Y + 444], [X + 200, Y + 444]] });
+    s.e(tic + '.top', tv + '.signal', 'line', { w: 'signal', vfirst: true });
     // TCS return in -> expansion vessel tee + air vent -> HX cold in
     var jr = s.j(P + 'jr', X + 300, o.retY), jet = s.j(P + 'jet', X + 280, o.retY);
     var et = s.n({ id: P + 'et', tag: t('PU1'), name: 'PRESSURISATION UNIT', sym: 'tankExpansion', x: X + 280, y: o.retY - 40, size: 30, tagAt: 'above', label: 'TCS pressurisation unit: expansion vessel, make-up pump, fill from treated water' });
@@ -718,7 +718,7 @@
     (M.ldc || []).forEach(function (d, i) {
       var x = 140 + i * 230, id = s.n({ id: 'ldc-' + d.id.toLowerCase(), tag: d.id, sym: 'instPanel', x: x, y: 330, size: 44, cls: 'bms-ldc', eqId: d.id, tagAt: 'right', inst: 'HMI', label: d.id + ' local display at ' + d.at + ' — ' + d.panel + ' (IEC 62443 L2)' });
       var near = sw[Math.min(sw.length - 1, Math.round((x - rx0) / rdx))];
-      s.e(near + '.down', [x, 330 - 22], 'data', { w: 'branch' });   // A22: into the panel's top edge, not through its HMI
+      s.e(near + '.down', id + '.top', 'data', { w: 'branch' });   // A22: into the panel's top edge, not through its HMI
     });
     // L1: controllers under their ring switch, gateways as interface modules on a fieldbus trunk
     var ctlY = 440, plc = M.plc || [];

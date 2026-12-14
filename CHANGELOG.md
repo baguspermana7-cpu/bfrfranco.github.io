@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.1 — 2026-12-14 — DC AI: the letters inside a symbol stay clear and inside it
+
+**Owner: "continue"** (the open item of the v3.130.1 / v3.132.2 reports)
+
+### Changed
+- `js/datahall-ai/hmi-sheets.js`: lines met a symbol at its centre or left through the port under it, so 9 letters
+  drawn inside symbols were crossed: HMI on the five BMS local displays (DH-B-101), the ANSI 51 of both MV incomer
+  relays (DH-E-001), TT and TIC on the CDU line (DH-M-103). A line now meets a symbol at the edge that faces it (the
+  ring link ends on the panel's top edge, the TIC signal leaves the bubble's top, the trip line leaves the relay's
+  input side). The local-display and TIC panels are 44 units: at 26-28 the renderer could not fit three letters at its
+  8.5 px floor and they spilled over the circle.
+- `js/rz-hmi-sheet.js`: a symbol port that the symbol does not define (`top`, `bottom`, `left`, `right`) now resolves to
+  that face of the symbol, as it already did for a box. The A22 lines stay node to node, so the sheet graph and the
+  D11 loop law (`tools/test-dcai-setpoints.mjs`: TT -> TIC -> TV joined by signal lines, any port) still see the loop.
+  An undefined port returned null before, so no existing sheet changes.
+- `tools/test-dcai-line-clear.mjs`: LC1 now includes the letters inside a symbol; new LC7: an ISA bubble's letters
+  stay inside its circle, a panel's above its control-room line. 118 checks; red before: 9 crossed letters, 6 spilled bubbles.
+
+### Docs
+- `PRD-DCAI-HALL-DEPTH/AMENDMENT-22-LETTERS-INSIDE-THEIR-SYMBOL.md`. `standarization/DATAHALL_AI_STANDARD.md`: a line
+  meets a symbol at the edge facing it. `UIUX_AUDIT_LEDGER.md`: DCAI-L36.
+
 ## v3.133.0 — 2026-12-15 — Second Brain: one gate that only proven root opens; Apps pages get current tokens
 
 **Owner (R197): "Continue, improve more, buat robust"**

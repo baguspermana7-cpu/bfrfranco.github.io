@@ -43,7 +43,10 @@
       return bp ? { x: bp[0], y: bp[1] } : null;
     }
     var p = lib().ports(n.sym, { x: n.x, y: n.y, size: n.size || 32, rot: n.rot || 0 })[pn];
-    return p ? { x: p.x, y: p.y } : null;
+    if (p) return { x: p.x, y: p.y };
+    /* a symbol without that port: its sheet faces, as a box has (a line meets the edge that faces it, DC AI A22) */
+    var h = (n.size || 32) / 2, f = { top: [n.x, n.y - h], bottom: [n.x, n.y + h], left: [n.x - h, n.y], right: [n.x + h, n.y] }[pn];
+    return f ? { x: f[0], y: f[1] } : null;
   }
   /* orthogonal route: through the via points; between two points that are not aligned, one elbow
      (horizontal first unless the edge says vfirst) */

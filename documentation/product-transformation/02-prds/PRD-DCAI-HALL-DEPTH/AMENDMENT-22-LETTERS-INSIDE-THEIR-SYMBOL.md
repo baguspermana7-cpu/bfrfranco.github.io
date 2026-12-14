@@ -17,7 +17,11 @@ its law. With them included:
    above ends at the panel's top edge; the relay's trip line leaves from its input side.
 2. A panel bubble with three letters is 44 units (the renderer's fit keeps 8.5 px as the floor and needs R >= 11.3),
    the same rule the Conventional sheets follow (test-conv-sheet-ink-clear K4).
-3. No renderer change: the fixes are in `js/datahall-ai/hmi-sheets.js`; Conventional sheets unchanged.
+3. One additive renderer change only (decision 4); Conventional sheets unchanged.
+4. A line stays node to node: it meets a symbol by a face port (`top`/`bottom`/`left`/`right`), never by a bare
+  coordinate. `js/rz-hmi-sheet.js` resolves a face port the symbol does not define to that face (as for a box), so
+  the sheet graph keeps the TT -> TIC -> TV loop (D11 of `test-dcai-setpoints`, which went red when the first cut
+  used coordinates).
 
 ## Laws (`tools/test-dcai-line-clear.mjs`)
 - LC1 now includes the letters inside a symbol (HMI, TT, TIC, ANSI numbers): no line crosses or touches their ink.

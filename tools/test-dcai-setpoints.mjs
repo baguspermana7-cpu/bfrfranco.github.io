@@ -77,9 +77,10 @@ let fails = 0; const law = (c, m) => { if (!c) { fails++; console.log('FAIL ' + 
     const row = SPI.rows(r.equipment).find((x) => x.id === id), A = sb.RZControlPoints.authority(row && row.loop, D.snapshot);
     law(A && A.out === Math.round(eng * 10) / 10 && A.left === Math.round((100 - A.out) * 10) / 10 && A.sat === (eng >= 98), `D11 ${id}: authority ${JSON.stringify(A)} vs engine ${eng}`);
   }
-  /* D11 a loop that names a sheet is drawn there: DH-M-103 joins TT-nn3 -> TIC-nn1 -> TV-nn1 with signal lines */
+  /* D11 a loop that names a sheet is drawn there: DH-M-103 joins TT-nn3 -> TIC-nn1 -> TV-nn1 with signal lines, node to node
+     (any port: A22 meets each bubble at the face toward the line, so the law is the topology, not the port name) */
   { const hs = fs.readFileSync(path.join(ROOT, 'js/datahall-ai/hmi-sheets.js'), 'utf8');
-    const drawn = /inst: 'TIC'[^\n]*t\('TIC1'\)/.test(hs) && /s\.e\(tt3 \+ '\.process', tic \+ '\.process', 'line', \{ w: 'signal'/.test(hs) && /s\.e\(tic \+ '\.process', tv \+ '\.signal', 'line', \{ w: 'signal'/.test(hs);
+    const drawn = /inst: 'TIC'[^\n]*t\('TIC1'\)/.test(hs) && /s\.e\(tt3 \+ '\.\w+', tic \+ '\.\w+', 'line', \{ w: 'signal'/.test(hs) && /s\.e\(tic \+ '\.\w+', tv \+ '\.\w+', 'line', \{ w: 'signal'/.test(hs);
     const L = (reg.find((x) => x.id === 'dcai.cdu/tcs_supply_c') || { sp: {} }).sp.loop;
     law(!L || L.sheet !== 'DH-M-103' || drawn, 'D11 dcai.cdu/tcs_supply_c names DH-M-103 but the sheet does not draw TT-nn3 -> TIC-nn1 -> TV-nn1'); }
   if (!fails) console.log(`PASS D0 inspector core: ${reg.length} DC AI setpoints have rows; what-if = engine on 12 cases; live model untouched`);

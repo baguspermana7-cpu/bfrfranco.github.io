@@ -467,6 +467,9 @@ compares across the hall.
   with the grid held at its balanced height (`column-fill: auto`), never into balanced columns (they re-balance and
   the break can vanish). A drawing's repeated members spread over the sheet; a button group beside filters takes its
   own width. Gate: `tools/test-dcai-no-empty-area.mjs` NE8–NE11.
+* **A line meets a symbol at the edge that faces it (v3.133.1).** Never at its centre and never through the
+  port on its far side: the letters drawn inside it (HMI, TT, TIC, an ANSI number) stay clear. A panel bubble with three
+  letters is 44 units. Gate: `tools/test-dcai-line-clear.mjs` LC1 + LC7.
 * **A spec value reads as text (v3.132.2).** In a spec card the label column is as wide as its words and never
   wraps; the value is a left-aligned inline-block (`.dh-v`) so a wrapped value reads as a block and a one-line value
   stays on the right; the evidence dot rides the value's first line, outside the text flow. Gate:
