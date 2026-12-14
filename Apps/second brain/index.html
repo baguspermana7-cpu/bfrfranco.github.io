@@ -1827,32 +1827,8 @@ setTimeout(()=>document.getElementById('ldr').classList.add('gone'),850);
 })();
 </script>
 
-<script src="../../js/rz-feature-flags.js?v=2026-07-21" defer></script>
-<script src="../../auth.js?v=2026-08-26-h1h2" defer></script>
-<script>
-  /* ===== Root-only access gate ===== */
-  (function(){
-    function ag(){
-      if(window._rzAuth&&typeof window._rzAuth.enforceTierFeatureAccess==='function'){
-        window._rzAuth.enforceTierFeatureAccess('second-brain');
-      }
-      /* Always re-check root directly and UNLOCK — never depend solely on enforce() (a cached auth.js
-         used to return true for root without removing 'locked', trapping root behind the gate). */
-      try{
-        var s=JSON.parse(localStorage.getItem('rz_premium_session')||'null');
-        if(s&&s.expires&&new Date(s.expires)<new Date())s=null; /* honor session expiry (parity with auth.js getSession) */
-        var r=s&&s.role, e=(s&&s.email||'').toLowerCase();
-        var isRoot=!!s&&(r==='root'||e==='bagus@resistancezero.com'||e==='admin@resistancezero.com');
-        if(isRoot)document.body.classList.remove('locked');
-        else if(!window._rzAuth)document.body.classList.add('locked');
-      }catch(x){if(!window._rzAuth)document.body.classList.add('locked');}
-    }
-    var b=document.getElementById('rootLoginBtn');
-    if(b)b.addEventListener('click',function(){if(window._rzAuth&&typeof window._rzAuth.showModal==='function')window._rzAuth.showModal();});
-    window.addEventListener('rz-auth-change',function(){setTimeout(ag,50);});
-    window.addEventListener('storage',function(e){if(e.key==='rz_premium_session')ag();});
-    ag();setTimeout(ag,60);setTimeout(ag,550);setTimeout(ag,1600);
-  })();
-</script>
+<script src="../../js/rz-feature-flags.js?v=20261116-9dddc1c8" defer></script>
+<script src="../../auth.js?v=20261119-da7c4afa" defer></script>
+<script src="sb-gate.js?v=20261214-7f7f1da5" data-page-key="second-brain" defer></script>
 </body>
 </html>

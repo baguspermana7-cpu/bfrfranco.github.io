@@ -55,7 +55,12 @@ const pinned = new Set();
    `?v=20260908-editorial` on 76 of them and `auth.js` on 43 — the same class of defect as the
    stale auth.min.js that once made the HOMEPAGE run old code. A gate that walks one directory
    reports a clean site by not looking at it. */
-const VENDORED = /^(standarization|prompts|Automation|Article|Apps|Data|dcmoc|games|Dunia-Emosi|worktrees|backups|node_modules|my-video|TestEA|Documents|cf-worker|obsidian-knowledge-vault)\//;
+/* v3.133.0 — Apps/ is in scope: Second Brain and the Finance Terminal are live pages that load the SHARED
+   auth.js, rz-feature-flags.js and rz-explain*.js through ../../, and with all of Apps/ excluded they served
+   auth.js?v=2026-07-24a and 2026-08-26-h1h2 while 204 pages served 20261119-da7c4afa: a visitor could run the
+   auth.js from before privileged roles needed proof. Only the stock screener PROTOTYPE stays out (its own
+   assets, never linked from the site, not this gate's owner to re-stamp). */
+const VENDORED = /^(standarization|prompts|Automation|Article|Apps\/stock_screener\/prototype|Data|dcmoc|games|Dunia-Emosi|worktrees|backups|node_modules|my-video|TestEA|Documents|cf-worker|obsidian-knowledge-vault)\//;
 // --others: a NEW page is untracked until its commit, and the commit is exactly when its tokens must be right
 // (v3.43.0 shipped compare.html with ?v=x placeholders because this list could not see it).
 const pages = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.html'], { cwd: ROOT, encoding: 'utf8' })

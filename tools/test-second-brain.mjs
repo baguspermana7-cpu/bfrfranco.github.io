@@ -9,6 +9,13 @@
 //        (vector-index loaded d3@7, a moving target, with no hash).
 //   SB4  sync-graph.py --strict passes, reads labels with escaped quotes whole ("Art-22: NVIDIA\" was cut at
 //        the apostrophe) and finds a vault note for every node.
+//   SB5  a FORGED root session ({role:'root'} typed into localStorage) never unlocks a page, not for one frame:
+//        the old inline gates read localStorage directly and opened the page until auth.js re-locked it (live,
+//        1 of 12 loads stayed open, 2026-12-14). One gate file (sb-gate.js) decides from the role auth.js has
+//        PROVEN; the codebase-graph generator emits that gate too, and no page or generator reads the session
+//        record itself.
+//   SB6  the lock is not a trap: a proven root (auth.js stubbed to report it) opens the page on rz-auth-change,
+//        and losing the proof closes it again.
 // The page code is served from this checkout; third-party CDNs are reached as the page asks.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -35,7 +42,16 @@ for (const pg of PAGES) {
     law(/@\d+\.\d+\.\d+/.test(url), `SB3 ${pg}: ${url} names no exact version`);
     law(/\sintegrity="sha(256|384|512)-/.test(tag), `SB3 ${pg}: ${url} carries no integrity hash`);
   }
+  law(!/rz_premium_session/.test(src), `SB5 ${pg}: reads the session record itself (the gate must ask auth.js)`);
+  law(/<script[^>]*\ssrc="sb-gate\.js\?v=[^"]+"[^>]*>/.test(src), `SB5 ${pg}: does not load sb-gate.js`);
+  law(/<body[^>]*class="[^"]*\blocked\b/.test(src), `SB5 ${pg}: <body> does not start locked (content shows before the gate runs)`);
   handlerNames[pg] = [...new Set([...src.matchAll(/\son[a-z]+="\s*([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1]))];
+}
+
+{
+  const gen = fs.readFileSync(path.join(DIR, 'rebuild-codebase-graph.py'), 'utf8');
+  law(!/rz_premium_session/.test(gen), 'SB5 rebuild-codebase-graph.py writes a gate that reads the session record itself');
+  law(/sb-gate\.js/.test(gen), 'SB5 rebuild-codebase-graph.py does not emit sb-gate.js');
 }
 
 // SB4
@@ -66,9 +82,31 @@ try {
     p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
     await p.setRequestInterception(true);
     p.on('request', (r) => (['GET', 'HEAD', 'OPTIONS'].includes(r.method()) ? r.continue() : r.abort()));
-    await p.evaluateOnNewDocument(() => { try { localStorage.setItem('rz_premium_session', JSON.stringify({ email: 'gate@test.localhost', tier: 'root', role: 'root', expires: new Date(Date.now() + 864e5).toISOString() })); } catch (e) { /* storage off */ } });
+    await p.evaluateOnNewDocument(() => {
+      try { localStorage.setItem('rz_premium_session', JSON.stringify({ email: 'gate@test.localhost', tier: 'root', role: 'root', expires: new Date(Date.now() + 864e5).toISOString() })); } catch (e) { /* storage off */ }
+      // SB5 probe: record every moment <body> exists without the locked class
+      window.__sbOpen = 0;
+      const look = () => { if (document.body && !document.body.classList.contains('locked')) window.__sbOpen++; };
+      new MutationObserver(look).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      const t = setInterval(look, 20); setTimeout(() => clearInterval(t), 6000);
+    });
     await p.goto(BASE + pg, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await new Promise((r) => setTimeout(r, 4000));
+    const open = await p.evaluate(() => window.__sbOpen);
+    law(open === 0, `SB5 ${pg} ${W}: a forged root session left the page unlocked in ${open} sample(s)`);
+    // SB6: the lock is not a trap. When auth.js reports a PROVEN root (stubbed here: no real account is used)
+    // and announces it, the page opens; when the proof goes away, it closes again.
+    const sb6 = await p.evaluate(async () => {
+      const A = window._rzAuth; if (!A) return 'no _rzAuth';
+      const real = A.getRoleFromSession;
+      const wait = () => new Promise((r) => setTimeout(r, 200));
+      A.getRoleFromSession = () => 'root'; window.dispatchEvent(new Event('rz-auth-change')); await wait();
+      const opened = !document.body.classList.contains('locked');
+      A.getRoleFromSession = real; window.dispatchEvent(new Event('rz-auth-change')); await wait();
+      const closed = document.body.classList.contains('locked');
+      return opened && closed ? 'ok' : `opened ${opened} closed ${closed}`;
+    });
+    law(sb6 === 'ok', `SB6 ${pg} ${W}: proven root ${sb6}`);
     const undef = await p.evaluate((names) => names.filter((n) => typeof window[n] !== 'function'), handlerNames[pg]);
     law(undef.length === 0, `SB1 ${pg}: inline handler names no global function: ${undef.join(', ')}`);
     const n = await p.evaluate(() => {

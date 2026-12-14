@@ -84,10 +84,11 @@
   .cbg-nav{position:fixed;top:0;left:0;right:0;z-index:8000;display:flex;align-items:center;gap:.8rem;padding:.5rem 1rem;background:rgba(3,7,16,.9);border-bottom:1px solid rgba(255,255,255,.1);font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#93a1b0}
   .cbg-nav a{color:#0e7490;text-decoration:none} .cbg-nav b{color:#e7edf3}
 </style>
-<script src="../../js/rz-feature-flags.js?v=2026-07-21" defer></script>
-<script src="../../auth.js?v=2026-07-24a" defer></script>
+<script src="../../js/rz-feature-flags.js?v=20261116-9dddc1c8" defer></script>
+<script src="../../auth.js?v=20261119-da7c4afa" defer></script>
+<script src="sb-gate.js?v=20261214-7f7f1da5" data-page-key="second-brain" defer></script>
 </head>
-<body>
+<body class="locked">
 <nav class="cbg-nav"><a href="index.html">← Second Brain</a><span>·</span><b>Codebase Graph</b><span>· rz-work code knowledge graph (graphify · codebase-memory-mcp)</span></nav>
 <div class="root-gate" id="rootGate" aria-live="polite"><div class="root-gate-card"><div class="lock">&#128274;</div><h2>Root access required</h2><p>The codebase knowledge graph is restricted to root accounts. Sign in with a root account to continue.</p><div class="root-gate-actions"><button class="login" id="rootLoginBtn" type="button">Sign In</button><a class="back" href="index.html">Back</a></div></div></div>
 <div id="graph"></div>
@@ -488,6 +489,5 @@ network.on('afterDrawing', function(ctx) {
     });
 });
 </script>
-<script>(function(){function isRoot(){try{var s=JSON.parse(localStorage.getItem("rz_premium_session")||"null");if(!s)return false;var r=s.role,e=(s.email||"").toLowerCase();return r==="root"||e==="bagus@resistancezero.com"||e==="admin@resistancezero.com";}catch(x){return false;}}function ag(){try{if(window._rzAuth&&typeof window._rzAuth.enforceTierFeatureAccess==="function"){window._rzAuth.enforceTierFeatureAccess("second-brain");}}catch(e){}if(isRoot())document.body.classList.remove("locked");else document.body.classList.add("locked");}var b=document.getElementById("rootLoginBtn");if(b)b.addEventListener("click",function(){if(window._rzAuth&&typeof window._rzAuth.showModal==="function")window._rzAuth.showModal();});window.addEventListener("rz-auth-change",function(){setTimeout(ag,50);});window.addEventListener("storage",function(e){if(e.key==="rz_premium_session")ag();});ag();setTimeout(ag,60);setTimeout(ag,550);setTimeout(ag,1600);setInterval(function(){if(!isRoot()&&!document.body.classList.contains("locked"))document.body.classList.add("locked");},1000);})();</script>
 </body>
 </html>

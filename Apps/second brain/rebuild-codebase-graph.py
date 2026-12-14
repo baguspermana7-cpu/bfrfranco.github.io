@@ -13,8 +13,20 @@ Run:  python3 "Apps/second brain/rebuild-codebase-graph.py"
 Deps: ~/.venvs/graphify (graphifyy), ~/.local/bin/codebase-memory-mcp
 """
 import os
+import re
 import subprocess
 import sys
+
+# The feature-flags, auth and gate tags are COPIED from index.html at build time (v3.133.0): this file used to
+# hardcode auth.js?v=2026-07-24a and its own localStorage gate, so every rebuild shipped a stale auth.js and a
+# gate a forged session could open. sb-gate.js is the one gate (test-second-brain SB5).
+def _shared_tags():
+    idx = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"), encoding="utf-8").read()
+    tags = re.findall(r'<script src="(?:\.\./\.\./js/rz-feature-flags\.js|\.\./\.\./auth\.js|sb-gate\.js)\?v=[^"]+"[^>]*></script>', idx)
+    if len(tags) != 3:
+        sys.exit("rebuild-codebase-graph: index.html must load rz-feature-flags.js, auth.js and sb-gate.js")
+    return "\n".join(tags)
+SHARED_TAGS = _shared_tags()
 
 SB = os.path.dirname(os.path.abspath(__file__))
 RZ = os.path.abspath(os.path.join(SB, "../../"))
@@ -53,8 +65,7 @@ def inject_gate(graph_html, out_path):
             '  .cbg-nav{position:fixed;top:0;left:0;right:0;z-index:8000;display:flex;align-items:center;gap:.8rem;padding:.5rem 1rem;background:rgba(3,7,16,.9);border-bottom:1px solid rgba(255,255,255,.1);font-family:\'JetBrains Mono\',monospace;font-size:.78rem;color:#93a1b0}\n'
             '  .cbg-nav a{color:#0e7490;text-decoration:none} .cbg-nav b{color:#e7edf3}\n'
             '</style>\n'
-            '<script src="../../js/rz-feature-flags.js?v=2026-07-21" defer></script>\n'
-            '<script src="../../auth.js?v=2026-07-24a" defer></script>')
+            + SHARED_TAGS)
     body = ('<nav class="cbg-nav"><a href="index.html">← Second Brain</a><span>·</span><b>Codebase Graph</b>'
             '<span>· rz-work code knowledge graph (graphify · codebase-memory-mcp)</span></nav>\n'
             '<div class="root-gate" id="rootGate" aria-live="polite"><div class="root-gate-card">'
@@ -62,20 +73,8 @@ def inject_gate(graph_html, out_path):
             '<p>The codebase knowledge graph is restricted to root accounts. Sign in with a root account to continue.</p>'
             '<div class="root-gate-actions"><button class="login" id="rootLoginBtn" type="button">Sign In</button>'
             '<a class="back" href="index.html">Back</a></div></div></div>')
-    script = ('<script>(function(){'
-              'function isRoot(){try{var s=JSON.parse(localStorage.getItem("rz_premium_session")||"null");if(!s)return false;'
-              'var r=s.role,e=(s.email||"").toLowerCase();return r==="root"||e==="bagus@resistancezero.com"||e==="admin@resistancezero.com";}catch(x){return false;}}'
-              'function ag(){try{if(window._rzAuth&&typeof window._rzAuth.enforceTierFeatureAccess==="function"){window._rzAuth.enforceTierFeatureAccess("second-brain");}}catch(e){}'
-              'if(isRoot())document.body.classList.remove("locked");else document.body.classList.add("locked");}'
-              'var b=document.getElementById("rootLoginBtn");if(b)b.addEventListener("click",function(){if(window._rzAuth&&typeof window._rzAuth.showModal==="function")window._rzAuth.showModal();});'
-              'window.addEventListener("rz-auth-change",function(){setTimeout(ag,50);});'
-              'window.addEventListener("storage",function(e){if(e.key==="rz_premium_session")ag();});'
-              'ag();setTimeout(ag,60);setTimeout(ag,550);setTimeout(ag,1600);'
-              'setInterval(function(){if(!isRoot()&&!document.body.classList.contains("locked"))document.body.classList.add("locked");},1000);'
-              '})();</script>')
     src = src.replace("</head>", head + "\n</head>", 1)
-    src = src.replace("<body>", "<body>\n" + body, 1)
-    src = src.replace("</body>", script + "\n</body>", 1)
+    src = src.replace("<body>", '<body class="locked">\n' + body, 1)
     src = src.replace("<title>graphify", "<title>Codebase Graph — Second Brain · graphify", 1)
     open(out_path, "w", encoding="utf-8").write(src)
     print(f"  wrote {out_path} ({len(src)//1024} KB, root-gated)")

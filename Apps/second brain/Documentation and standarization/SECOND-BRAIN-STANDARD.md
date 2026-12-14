@@ -146,8 +146,11 @@ Position: between "Future Forward" and the separator before "All Insights".
   afterwards if you want more.
 - A new CDN script needs an exact version and an `integrity` hash:
   `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
-- The root gate is a screen, not access control: it unlocks from localStorage until `auth.js` rejects a forged
-  session, and that race can leave it open, while the files are public anyway. Do not put anything here that must stay private:
+- The root gate is `sb-gate.js` (v3.133.0), one file loaded by all three pages after `auth.js`
+  (`data-page-key` = the feature-flag page). It opens only for root as auth.js has PROVEN it
+  (`_rzAuth.getRoleFromSession`). It fails closed and every page's `<body>` starts `locked`. Never read
+  `rz_premium_session` on these pages or in `rebuild-codebase-graph.py`: gate SB5 fails on it. The files are still
+  public static files, so do not put anything here that must stay private.
   `vector-index.json` stays gitignored for that reason.
 
 ---

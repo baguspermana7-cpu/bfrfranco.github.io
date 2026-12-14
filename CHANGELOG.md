@@ -39,6 +39,44 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.0 — 2026-12-15 — Second Brain: one gate that only proven root opens; Apps pages get current tokens
+
+**Owner (R197): "Continue, improve more, buat robust"**
+
+### Security
+- `Apps/second brain/sb-gate.js` is now the one root gate for `index.html`, `codebase-graph.html` and
+  `vector-index.html`. The page opens only when `_rzAuth.getRoleFromSession()` returns `root`, the role auth.js grants
+  only to an account Supabase proved on this load. The old inline gates read `rz_premium_session` themselves.
+  - A forged `{role:'root'}` opened `index.html` for 11 to 12 samples (20 ms apart) after load, and
+    `codebase-graph.html` for 18 to 21.
+  - Live, one load in twelve stayed open.
+  - With the new gate: 0 samples at 390 and 1440.
+- If auth.js is missing or throws, the page stays locked. `codebase-graph.html` now starts with `<body class="locked">`.
+  It used to show the graph until its gate ran.
+- `rebuild-codebase-graph.py` used to write its own localStorage gate and `auth.js?v=2026-07-24a` into every rebuild.
+  It now copies the flags, auth and gate tags from `index.html`, so a rebuild cannot bring back a stale token or the
+  old gate.
+- The three pages loaded `auth.js` with tokens `2026-07-24a` and `2026-08-26-h1h2`. The other 204 pages load
+  `20261119-da7c4afa`. A cached browser could therefore run the auth.js from before privileged roles needed proof
+  (v3.64.0). The tokens are now current. `rz-feature-flags.js` was stale the same way.
+
+### Fixed
+- `Apps/finance-terminal/index.html`: `rz-explain.js`, `rz-explain-db.js` and `fin-engine.min.js` were loaded under
+  July tokens. `fin-engine.min.js` was checked equal to a fresh terser build of `fin-engine.js` before re-stamping.
+
+### Changed
+- `tools/test-asset-cache-tokens.mjs` now scans `Apps/` and finds 329 pages. All of `Apps/` was excluded as vendored,
+  which is why none of the stale tokens above was caught. Only the stock-screener prototype stays out: it has its own
+  assets, is not linked from the site, and is not mine to re-stamp. Its 6 stale tokens are reported here, not changed.
+
+### Added
+- `tools/test-second-brain.mjs` gains two laws:
+  - SB5: no page and no generator reads the session record, every page loads `sb-gate.js` and starts locked, and a
+    forged root session leaves the page unlocked in 0 samples. Red 13 of 54 on v3.132.2.
+  - SB6: the lock is not a trap. A proven root (auth.js stubbed) opens the page on `rz-auth-change`, and losing the
+    proof closes it. Red 6 of 60 when the gate is mutated never to open.
+- The gate now runs 60 checks, all green.
+
 ## v3.132.2 — 2026-12-14 — DC AI: a spec value reads as text, not as a ragged right edge
 
 **Owner: "continue" / "Finish all"** (standing: less visible text; named as the next defect in the v3.130.1 report)
