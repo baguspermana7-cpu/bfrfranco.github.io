@@ -101,9 +101,11 @@
       label: 'TCS supply temperature (controlled), ' + t('TT3'), values: [{ k: 'tcsS', dx: 18, dy: 4, anchor: 'start' }] });
     s.e(tt3 + '.process', [disX, py0 + pumps * pdy + 63], 'line', { w: 'inst' });
     // TIC: TCS supply temperature -> primary control valve (ISA-5.1 electrical signal)
-    var tic = s.n({ id: P + 'tic', tag: 'TIC', sym: 'instPanel', x: X + 200, y: Y + 400, size: 28, tagAt: 'none', inst: 'TIC', label: 'TCS supply temperature control, ' + t('TIC1') });
-    s.e(tt3 + '.process', tic + '.process', 'line', { w: 'signal', via: [[disX + 54, Y + 444], [X + 200, Y + 444]] });
-    s.e(tic + '.process', tv + '.signal', 'line', { w: 'signal', vfirst: true });
+    var tic = s.n({ id: P + 'tic', tag: 'TIC', sym: 'instPanel', x: X + 200, y: Y + 400, size: 44, tagAt: 'none', inst: 'TIC', label: 'TCS supply temperature control, ' + t('TIC1') });
+    /* A22: a signal that leaves upward starts at the bubble's top, never at its process port under it (the line ran
+       up through TT and TIC); a panel bubble holding three letters at 8.5 px is 44 units (rz-hmi-sheet fitInst) */
+    s.e([disX + 54, py0 + pumps * pdy + 50 - 13], tic + '.process', 'line', { w: 'signal', via: [[disX + 54, Y + 444], [X + 200, Y + 444]] });
+    s.e([X + 200, Y + 400 - 22], tv + '.signal', 'line', { w: 'signal', vfirst: true });
     // TCS return in -> expansion vessel tee + air vent -> HX cold in
     var jr = s.j(P + 'jr', X + 300, o.retY), jet = s.j(P + 'jet', X + 280, o.retY);
     var et = s.n({ id: P + 'et', tag: t('PU1'), name: 'PRESSURISATION UNIT', sym: 'tankExpansion', x: X + 280, y: o.retY - 40, size: 30, tagAt: 'above', label: 'TCS pressurisation unit: expansion vessel, make-up pump, fill from treated water' });
@@ -537,7 +539,7 @@
       if (feeders > 1) s.e([x - 48, mvY + 70], [x - 48 + (feeders - 1) * 24, mvY + 70], med, { w: 'branch' });
       s.n({ id: 'os-e101' + L, tag: 'DH-E-101 ' + L, sym: 'offSheet', x: x, y: mvY + 92, size: 20, rot: 90, tagAt: 'below', hall: L === 'A' ? 'DH-01' : null, label: 'Unit substations and UPS of DH-01, feed ' + L + ' (sheet DH-E-101)' });
       s.e([x, mvY + 70], 'os-e101' + L + '.port', med, { w: 'branch' });
-      s.e('pr-' + L, cb2, 'line', { w: 'signal' });
+      s.e('pr-' + L + '.input', cb2, 'line', { w: 'signal' });   // A22: from the relay's input side, not through its 51
     });
     var tie = s.n({ id: 'mv-tie', tag: 'Q-TIE', sym: 'cbDrawout', x: 300, y: mvY, size: 26, rot: 90, tagAt: 'above', label: mvKv + ' kV bus tie A / B of DH-01 (normally open)' });
     s.e('mv-A-r', tie + '.line', 'power', { w: 'main' }); s.e(tie + '.load', 'mv-B-l', 'power', { w: 'main' });
@@ -714,9 +716,9 @@
     var core = sw[Math.max(0, ring.map(function (r) { return r.id; }).indexOf('CORE'))];
     s.e(core + '.up', [rx0 + ring.map(function (r) { return r.id; }).indexOf('CORE') * rdx, lanY], 'data', { w: 'main' });
     (M.ldc || []).forEach(function (d, i) {
-      var x = 140 + i * 230, id = s.n({ id: 'ldc-' + d.id.toLowerCase(), tag: d.id, sym: 'instPanel', x: x, y: 330, size: 26, cls: 'bms-ldc', eqId: d.id, tagAt: 'right', inst: 'HMI', label: d.id + ' local display at ' + d.at + ' — ' + d.panel + ' (IEC 62443 L2)' });
+      var x = 140 + i * 230, id = s.n({ id: 'ldc-' + d.id.toLowerCase(), tag: d.id, sym: 'instPanel', x: x, y: 330, size: 44, cls: 'bms-ldc', eqId: d.id, tagAt: 'right', inst: 'HMI', label: d.id + ' local display at ' + d.at + ' — ' + d.panel + ' (IEC 62443 L2)' });
       var near = sw[Math.min(sw.length - 1, Math.round((x - rx0) / rdx))];
-      s.e(near + '.down', id, 'data', { w: 'branch' });
+      s.e(near + '.down', [x, 330 - 22], 'data', { w: 'branch' });   // A22: into the panel's top edge, not through its HMI
     });
     // L1: controllers under their ring switch, gateways as interface modules on a fieldbus trunk
     var ctlY = 440, plc = M.plc || [];

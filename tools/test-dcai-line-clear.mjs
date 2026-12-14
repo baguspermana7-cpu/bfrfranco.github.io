@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* PRD-DCAI-HALL-DEPTH Amendment 20 — a drawn line never runs through a word
    Every DC AI HMI sheet, every tab and sub-tab, 1440 x 900 (the drawing geometry does not change with the width):
-   LC1 no text of a sheet (tag, name, rating, note, label; not edge line labels, legend, title block, rotated text) has
+   LC1 no text of a sheet (tag, name, rating, note, label, and since Amendment 22 the letters inside a symbol: HMI, TT,
+       TIC, an ANSI 51; not edge line labels, legend, title block, rotated text) has
        its ink box (cap height over the baseline) crossed or touched by a drawn edge (path.hmi-edge): clearance = half the
        tube with its shadow + 1.5 units (bus 4.5, main 4, branch 3.5, signal/inst 2)
    LC2 a label the renderer moved (data-dodged) overlaps no other text and no symbol body, and lies inside the viewBox
@@ -10,8 +11,11 @@
    LC5 the shared renderer moves nothing on a sheet that does not ask for it (no data-dodged outside DC AI sheets);
        the Conventional cockpits are proven by their own release gates
    LC6 0 page errors
+   LC7 (Amendment 22) the letters of an ISA bubble (instField, instPanel) stay inside its circle, a panel's above its
+       control-room line; a bubble too small for its letters at 8.5 px is drawn larger
    Red on 93c5c422f: 143 crossed texts on 11 of 23 sheets (N-101 14, F-102 25, F-103 15, E-101..108 6 each, M-101 12,
-   M-102 7, B-101 8, M-103 4, E-001 4, A-101 4, N-102 2). */
+   M-102 7, B-101 8, M-103 4, E-001 4, A-101 4, N-102 2).
+   Amendment 22 red on aa2ff49ac: 9 symbol letters crossed (B-101 HMI x5, E-001 51 x2, M-103 TT + TIC). */
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -80,7 +84,7 @@ const probe = () => {
     const svg = f.querySelector('svg'); const id = f.getAttribute('data-sheet-frame');
     const vb = svg.viewBox.baseVal;
     const S = [...svg.querySelectorAll('path.hmi-edge:not(.hmi-flow)')].filter((p) => !p.closest('.hmi-legend')).flatMap((p) => { const w = (p.getAttribute('class').match(/\bw-(\w+)/) || [])[1]; const c = { bus: 4.5, main: 4, signal: 2, inst: 2 }[w] || 3.5; return segs(p.getAttribute('d') || '').map((s) => (s.c = c, s)); });
-    const T = [...svg.querySelectorAll('text')].filter((t) => !t.closest('.hmi-legend,[data-role="titleblock"]') && !/^(line|legend|inst)$/.test(t.getAttribute('data-role') || '') && !t.getAttribute('transform') && t.getAttribute('y') && t.textContent.trim() && t.textContent.trim() !== '—');
+    const T = [...svg.querySelectorAll('text')].filter((t) => !t.closest('.hmi-legend,[data-role="titleblock"]') && !/^(line|legend)$/.test(t.getAttribute('data-role') || '') && !t.getAttribute('transform') && t.getAttribute('y') && t.textContent.trim() && t.textContent.trim() !== '—');
     const crossed = [], bad = [], far = [];
     const boxOf = (t) => { const b = t.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
     for (const t of T) {
@@ -103,7 +107,20 @@ const probe = () => {
     }
     const tags = [...svg.querySelectorAll('.hmi-node[data-node]')].map((g) => g.getAttribute('data-node'));
     const dup = tags.filter((n) => svg.querySelectorAll('text[data-tag-of="' + CSS.escape(n) + '"]').length > 1);
-    out[id] = { crossed, bad, far, moved: moved.length, dup };
+    // LC7: an ISA bubble's letters stay inside its circle (panel letters above its control-room line)
+    const spill = [];
+    for (const t of svg.querySelectorAll('.hmi-node[data-sym="instField"] > text[data-role="inst"], .hmi-node[data-sym="instPanel"] > text[data-role="inst"]')) {
+      const c = t.parentNode.querySelector('circle'); if (!c || !t.textContent.trim()) continue;
+      const m = c.getCTM(), tm = t.getCTM(), ip = m.inverse().multiply(tm);
+      const cx = c.cx.baseVal.value, cy = c.cy.baseVal.value, r = c.r.baseVal.value - 0.6;
+      const fs = parseFloat(getComputedStyle(t).fontSize) || 10, by = +t.getAttribute('y'), b = t.getBBox();
+      const pts = [[b.x + 0.5, by - 0.72 * fs], [b.x + b.width - 0.5, by - 0.72 * fs], [b.x + 0.5, by], [b.x + b.width - 0.5, by]]
+        .map(([x, y]) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(ip); });
+      const out1 = pts.some((q) => Math.hypot(q.x - cx, q.y - cy) > r);
+      const below = t.parentNode.getAttribute('data-sym') === 'instPanel' && pts.some((q) => q.y > cy + 0.5);
+      if (out1 || below) spill.push(t.textContent.trim() + '@' + t.parentNode.getAttribute('data-node') + (out1 ? ' outside' : '') + (below ? ' under line' : '') + ' ' + fs + 'px');
+    }
+    out[id] = { crossed, bad, far, moved: moved.length, dup, spill };
   }
   return out;
 };
@@ -125,6 +142,7 @@ for (const id of ids) {
   ok('LC1', r.crossed.length === 0, `${id}: ${r.crossed.length} texts crossed by a line: ${r.crossed.slice(0, 6).join(' | ')}`);
   ok('LC2', r.bad.length === 0, `${id}: moved labels on something: ${r.bad.slice(0, 4).join(' | ')}`);
   ok('LC3', r.far.length === 0, `${id}: moved tags away from their symbol: ${r.far.slice(0, 4).join(' | ')}`);
+  ok('LC7', r.spill.length === 0, `${id}: ISA letters spill out of their bubble: ${r.spill.slice(0, 6).join(' | ')}`);
   ok('LC4', r.dup.length === 0, `${id}: a tag printed twice: ${r.dup.slice(0, 4).join(' ')}`);
 }
 ok('LC6', pg.errors.length === 0, `page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
