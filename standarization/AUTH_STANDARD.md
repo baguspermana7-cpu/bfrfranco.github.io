@@ -371,12 +371,19 @@ restricted-access overlay shows. This pattern replaced the legacy
 LTC labs.
 
 ```js
-// rz-feature-flags.js excerpt — DC pages converted to matrix gates:
+// rz-feature-flags.js excerpt — DC pages converted to matrix gates (pro: false — root + educator only,
+// educators admitted by EDUCATOR_ACCESS_PAGES in has(); corrected v3.133.2):
 'datahall-ai': {
-  'page-access':         { free: false, demo: false, pro: true, root: true },
+  'page-access':         { free: false, demo: false, pro: false, root: true },
   /* …other features… */
 },
 ```
+
+**The prompt names the account the page needs (v3.133.2).** `enforceTierFeatureAccess()` takes its line from
+`_rzAuth.gateMessage(pageKey, signedIn)`, which reads `_rzFeatures.requiredFor(pageKey)` from the shipped matrix:
+root-only rows say "Root access required", the root + educator pages (`EDUCATOR_ACCESS_PAGES`: datahall-ai,
+dc-conventional) "Educator or root access required", every row a pro account passes keeps "Pro or Educator". Never type
+an access line in a page; call `gateMessage`. Gate: `tools/test-gate-copy.mjs`.
 
 **Fail closed until `_rzAuth` decides (v3.63.2).** A page's inline gate starts with `body.locked` and calls
 `_rzAuth.enforceTierFeatureAccess(pageKey)` once auth.js has loaded. Until then — or when auth.js never loads — it keeps

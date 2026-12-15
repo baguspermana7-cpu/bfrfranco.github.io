@@ -659,6 +659,23 @@ window._rzFeatures = (function () {
   }
 
   /**
+   * The lowest account that passes a feature in the SHIPPED matrix, for copy only (auth.js gateMessage; v3.133.2):
+   * 'free' | 'demo' | 'pro' | 'educator' (the root + educator pages above) | 'root'. '' when the row is unknown.
+   * Access itself is decided by has(); never gate on this.
+   * @param  {string} pageKey
+   * @param  {string} [featureKey='page-access']
+   * @returns {string}
+   */
+  function requiredFor(pageKey, featureKey) {
+    var fk = featureKey || 'page-access';
+    var d = window.RZ_FEATURE_FLAGS && window.RZ_FEATURE_FLAGS[pageKey] && window.RZ_FEATURE_FLAGS[pageKey][fk];
+    if (!d) return '';
+    var order = ['free', 'demo', 'pro'];
+    for (var i = 0; i < order.length; i++) if (d[order[i]]) return order[i];
+    return fk === 'page-access' && EDUCATOR_ACCESS_PAGES[pageKey] ? 'educator' : 'root';
+  }
+
+  /**
    * Return all feature keys defined for a given page.
    * @param  {string} pageKey
    * @returns {string[]}
@@ -681,6 +698,7 @@ window._rzFeatures = (function () {
     getTier: getTier,
     has: has,
     canAccess: canAccess,
+    requiredFor: requiredFor,
     listFeatures: listFeatures,
     listPages: listPages,
     refresh: refresh,

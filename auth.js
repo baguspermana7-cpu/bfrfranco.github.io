@@ -1140,6 +1140,17 @@
          */
         ensureSupabase: ensureSupabase,
 
+        /* v3.133.2: the prompt names the account the page really needs. Root-only pages (Second Brain, DC
+           incidents, DCMOC) and the root + educator pages (DC AI, DC Conventional) said "Pro or Educator",
+           which a pro account cannot pass. Copy only: access is still decided by featureAllows(). */
+        gateMessage: function (pageKey, signedIn) {
+            var need = '';
+            try { if (window._rzFeatures && typeof window._rzFeatures.requiredFor === 'function') need = window._rzFeatures.requiredFor(pageKey, 'page-access'); } catch (e) { need = ''; }
+            if (need === 'root') return signedIn ? 'Root access required for this module.' : 'Please sign in with a root account to access this module.';
+            if (need === 'educator') return signedIn ? 'Educator or root access required for this module.' : 'Please sign in with an Educator or root account to access this module.';
+            return signedIn ? 'Pro or Educator access required for this module.' : 'Please sign in with a Pro or Educator account to access this module.';
+        },
+
         enforceTierFeatureAccess: function (pageKey) {
             var session = getSession();
             var role = getRoleFromSession(session);
@@ -1171,9 +1182,7 @@
             if (typeof document !== 'undefined' && document.body) {
                 document.body.classList.add('locked');
             }
-            var message = session
-                ? 'Pro or Educator access required for this module.'
-                : 'Please sign in with a Pro or Educator account to access this module.';
+            var message = this.gateMessage(pageKey, !!session);
             if (typeof this.showRootGatePrompt === 'function') {
                 this.showRootGatePrompt(message);
             } else if (typeof this.showModal === 'function') {

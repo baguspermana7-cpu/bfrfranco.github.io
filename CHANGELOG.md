@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.2 — 2026-12-15 — Sign-in prompt names the account the page really needs
+
+**Peer report** (Second Brain release), verified on v3.133.1.
+
+### Fixed
+- `auth.js`: every locked page said "Pro or Educator access required for this module." The flags matrix makes Second
+  Brain, Vector Index, the DC incident dossiers and DCMOC root only, and DC AI + DC Conventional root + educator (a plain
+  pro account is locked out). New `_rzAuth.gateMessage(pageKey, signedIn)`: root-only pages say "Root access required",
+  the root + educator pages "Educator or root access required", every other page keeps the old line.
+  `auth.min.js` rebuilt.
+- `js/rz-feature-flags.js`: new `_rzFeatures.requiredFor(pageKey, featureKey)`, the lowest account that passes in the
+  shipped matrix (copy only; access is still `has()`).
+- `dc-conventional.html`: its Sign-in button prompt says "Educator or root access required for DC Conventional."
+
+### Gates
+- New `tools/test-gate-copy.mjs` GC1-GC5: 93 checks over 42 page-access rows; a proven plain pro (Supabase stubbed
+  in-browser) on Second Brain, an incident dossier and DC AI. Red on v3.133.1: 8 of 10.
+
+### Docs
+- `PRD-AUTH-GATE-COPY/PRD.md`. `standarization/AUTH_STANDARD.md`: the prompt copy follows the matrix; the
+  `datahall-ai` excerpt corrected (page-access is root + educator). `UIUX_AUDIT_LEDGER.md`: AUTH-L1.
+
 ## v3.133.1 — 2026-12-14 — DC AI: the letters inside a symbol stay clear and inside it
 
 **Owner: "continue"** (the open item of the v3.130.1 / v3.132.2 reports)
