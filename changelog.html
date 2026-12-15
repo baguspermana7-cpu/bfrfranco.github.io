@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1146 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1147 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1146,
+        "numberOfItems": 1147,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.133.2 — 2026-12-15","url":"https://resistancezero.com/changelog.html#v3.133.2"},
-        {"@type":"ListItem","position":3,"name":"v3.133.1 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.133.1"},
-        {"@type":"ListItem","position":4,"name":"v3.133.0 — 2026-12-15","url":"https://resistancezero.com/changelog.html#v3.133.0"},
-        {"@type":"ListItem","position":5,"name":"v3.132.2 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.2"},
-        {"@type":"ListItem","position":6,"name":"v3.132.1 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.1"},
-        {"@type":"ListItem","position":7,"name":"v3.132.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.0"},
-        {"@type":"ListItem","position":8,"name":"v3.131.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.131.0"},
-        {"@type":"ListItem","position":9,"name":"v3.130.1 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.1"},
-        {"@type":"ListItem","position":10,"name":"v3.130.0 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.0"}
+        {"@type":"ListItem","position":2,"name":"v3.133.3 — 2026-12-15","url":"https://resistancezero.com/changelog.html#v3.133.3"},
+        {"@type":"ListItem","position":3,"name":"v3.133.2 — 2026-12-15","url":"https://resistancezero.com/changelog.html#v3.133.2"},
+        {"@type":"ListItem","position":4,"name":"v3.133.1 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.133.1"},
+        {"@type":"ListItem","position":5,"name":"v3.133.0 — 2026-12-15","url":"https://resistancezero.com/changelog.html#v3.133.0"},
+        {"@type":"ListItem","position":6,"name":"v3.132.2 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.2"},
+        {"@type":"ListItem","position":7,"name":"v3.132.1 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.1"},
+        {"@type":"ListItem","position":8,"name":"v3.132.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.132.0"},
+        {"@type":"ListItem","position":9,"name":"v3.131.0 — 2026-12-14","url":"https://resistancezero.com/changelog.html#v3.131.0"},
+        {"@type":"ListItem","position":10,"name":"v3.130.1 — 2026-12-12","url":"https://resistancezero.com/changelog.html#v3.130.1"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261214-f8424a5d" defer></script>
+  <script src="js/rz-version.js?v=20261215-6edd1316" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1146 releases</span>
+        <span class="cl-count-badge">1147 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,40 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.133.3" data-version-tier="patch" data-version="v3.133.3">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.133.3</span>
+        <span class="changelog-tier-pill tier-patch">PATCH</span>
+        <time class="changelog-date" datetime="2026-12-15">December 15, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— Sign-in prompt: no demo account offered where a demo account cannot pass</p>
+<p><strong>Open item of v3.133.2</strong> (AUTH-L1).</p>
+<h3 class="cl-subhead">Fixed</h3>
+<ul>
+  <li><code>auth.js</code>: the gate prompt on Second Brain, the DC incident dossiers, DCMOC, DC AI, DC Conventional and every page a</li>
+</ul>
+<p>demo account cannot open showed the "Demo Account" box with its sign-in. The gate now records what the page needs</p>
+<p>(<code>_rzAuth._gateNeed</code>, from <code>_rzFeatures.requiredFor</code>); <code>showModal()</code> hides the box unless a demo account passes;</p>
+<p>closing the modal clears it, so the ordinary Sign In still offers the demo account. `showRootGatePrompt(message,</p>
+<p>pageKey)<code>takes the page key (dc-conventional.html passes it).</code>auth.min.js` rebuilt.</p>
+<ul>
+  <li><code>js/rz-feature-flags.js</code>: the comment above the <code>datahall-ai</code> row said pro users pass; they do not (root + educator).</li>
+</ul>
+<h3 class="cl-subhead">Gates</h3>
+<ul>
+  <li><code>tools/test-gate-copy.mjs</code> GC6-GC8 (99 checks): the box is hidden on the gate prompt (Second Brain as pro and signed</li>
+</ul>
+<p>out, an incident dossier, DC AI), shown again on the ordinary Sign In after the prompt closes, shown on an ungated</p>
+<p>page. GC6 red on v3.133.2: 4.</p>
+<h3 class="cl-subhead">Docs</h3>
+<ul>
+  <li><code>PRD-AUTH-GATE-COPY/PRD.md</code> amendment 1. <code>standarization/AUTH_STANDARD.md</code>. <code>UIUX_AUDIT_LEDGER.md</code>: AUTH-L1 closed.</li>
+</ul>
       </div>
     </article>
 
@@ -635,7 +669,7 @@
 </ul>
 <p>It used to show the graph until its gate ran.</p>
 <ul>
-  <li><code>rebuild-codebase-graph.py</code> used to write its own localStorage gate and <code>auth.js?v=20261214-698b55bd</code> into every rebuild.</li>
+  <li><code>rebuild-codebase-graph.py</code> used to write its own localStorage gate and <code>auth.js?v=20261215-e6525d70</code> into every rebuild.</li>
 </ul>
 <p>It now copies the flags, auth and gate tags from <code>index.html</code>, so a rebuild cannot bring back a stale token or the</p>
 <p>old gate.</p>
@@ -25046,7 +25080,7 @@ root session  typeof window.pfasSetMode === &quot;undefined&quot;</code></pre>
 <ul>
   <li><strong>Login state "lepas" on navigation/back — real root cause.</strong> <code>auth.js getSession()</code> reads only the <code>rz_premium_session</code> localStorage mirror; when that mirror was missing/expired while the Supabase session token (<code>sb-*-auth-token</code>) was still valid, every page showed "Login" although the user was signed in (the Supabase→sitewide bridge was never implemented — rz-supabase.js "plan B4"). New <code>rehydrateFromSupabase()</code> in <code>init()</code>: when the mirror is absent but a Supabase token exists, it lazy-loads the shared client, reads <code>supabase.auth.getSession()</code>, rebuilds the mirror (tier from the profile when available, role via the allowlist), re-renders the auth UI and dispatches <code>rz-auth-change</code> (so page gates like the LTC lab unlock immediately). Async + fail-silent; skips entirely (no module load) when no Supabase token exists, so offline/demo flows are untouched.</li>
   <li><strong>Second real cause on the homepage:</strong> <code>index.html</code> loads <strong><code>auth.min.js</code></strong>, a minified twin that was a week stale (2026-07-16) — the homepage always ran old auth logic regardless of auth.js fixes. Rebuilt <code>auth.min.js</code> from the fixed <code>auth.js</code> (terser) and bumped its <code>?v=</code>.</li>
-  <li>Cache-bust: <code>auth.js?v=20261214-698b55bd</code> unified across ALL 156 pages (three divergent versions found: 2026-07-23 ×154, 2026-07-16b, 2026-07-14a).</li>
+  <li>Cache-bust: <code>auth.js?v=20261215-e6525d70</code> unified across ALL 156 pages (three divergent versions found: 2026-07-23 ×154, 2026-07-16b, 2026-07-14a).</li>
   <li>Verified headless: Supabase-token-only → mirror rebuilt in &lt;10ms (cached), user pill shows, LTC gate unlocks; navigation keeps state; logged-out still shows Login. 0 console errors.</li>
 </ul>
       </div>
@@ -25470,7 +25504,7 @@ root session  typeof window.pfasSetMode === &quot;undefined&quot;</code></pre>
       <div class="changelog-body">
         <h3 class="cl-subhead">Fixed</h3>
 <ul>
-  <li><strong>Login button wrongly shown on pages after logging in</strong> (recurring; the earlier <code>?v=</code> cache-bust fixed a real drift but not this). TRUE root cause in <code>auth.js</code>: pages that carry their OWN hardcoded nav auth markup (<code>#navAuthWrap</code> with <code>navLoginBtn</code>/<code>navUserBtn</code>) — calculators, <strong>spares-readiness-calculator.html</strong>, dc-market-tracker, etc. — make <code>injectAuthButton()</code> skip injecting the shared <code>rzLoginBtn</code>/<code>rzUserBtn</code> (line 543), and then <code>updateAuthUI()</code> early-returned because those shared buttons don't exist (line 634) → the page's own Login button was <strong>never</strong> switched to the account widget even with a valid <code>localStorage.rz_premium_session</code>. Calculators masked it with their own local sync; spares had the markup but no sync, so it always showed "Login". Fix: <code>updateAuthUI()</code> now falls back to the page-local <code>nav*</code> button/avatar/email/badge/dropdown IDs when the shared <code>rz*</code> ones are absent — one additive change that syncs auth state on every page carrying <code>#navAuthWrap</code>, permanently (idempotent + safe on pages that also self-sync). Verified headless on spares + a manual page + tco. Cache-bust: <code>auth.js?v=20261214-698b55bd → 2026-07-23</code> unified across all 155 pages that load it.</li>
+  <li><strong>Login button wrongly shown on pages after logging in</strong> (recurring; the earlier <code>?v=</code> cache-bust fixed a real drift but not this). TRUE root cause in <code>auth.js</code>: pages that carry their OWN hardcoded nav auth markup (<code>#navAuthWrap</code> with <code>navLoginBtn</code>/<code>navUserBtn</code>) — calculators, <strong>spares-readiness-calculator.html</strong>, dc-market-tracker, etc. — make <code>injectAuthButton()</code> skip injecting the shared <code>rzLoginBtn</code>/<code>rzUserBtn</code> (line 543), and then <code>updateAuthUI()</code> early-returned because those shared buttons don't exist (line 634) → the page's own Login button was <strong>never</strong> switched to the account widget even with a valid <code>localStorage.rz_premium_session</code>. Calculators masked it with their own local sync; spares had the markup but no sync, so it always showed "Login". Fix: <code>updateAuthUI()</code> now falls back to the page-local <code>nav*</code> button/avatar/email/badge/dropdown IDs when the shared <code>rz*</code> ones are absent — one additive change that syncs auth state on every page carrying <code>#navAuthWrap</code>, permanently (idempotent + safe on pages that also self-sync). Verified headless on spares + a manual page + tco. Cache-bust: <code>auth.js?v=20261215-e6525d70 → 2026-07-23</code> unified across all 155 pages that load it.</li>
 </ul>
       </div>
     </article>
@@ -25514,7 +25548,7 @@ root session  typeof window.pfasSetMode === &quot;undefined&quot;</code></pre>
 </ul>
 <h3 class="cl-subhead">Fixed</h3>
 <ul>
-  <li><strong>Auth login state not persisting on <code>manual/*</code> pages</strong> (recurring): all 40 <code>manual/*.html</code> loaded a stale cache-busted <code>auth.js?v=20261214-698b55bd</code> while the rest of the site loaded the current <code>?v=2026-07-16b</code> (Supabase-primary login + updated session handling). Returning users ran the old cached auth.js on manual pages → the nav showed "Login" even when logged in. Re-stamped all 40 to <code>?v=2026-07-16b</code>; headless-verified the account widget shows and Login hides with a seeded session. Root cause was cache-bust drift, not the injection logic.</li>
+  <li><strong>Auth login state not persisting on <code>manual/*</code> pages</strong> (recurring): all 40 <code>manual/*.html</code> loaded a stale cache-busted <code>auth.js?v=20261215-e6525d70</code> while the rest of the site loaded the current <code>?v=2026-07-16b</code> (Supabase-primary login + updated session handling). Returning users ran the old cached auth.js on manual pages → the nav showed "Login" even when logged in. Re-stamped all 40 to <code>?v=2026-07-16b</code>; headless-verified the account widget shows and Login hides with a seeded session. Root cause was cache-bust drift, not the injection logic.</li>
 </ul>
       </div>
     </article>

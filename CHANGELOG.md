@@ -39,6 +39,26 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.3 — 2026-12-15 — Sign-in prompt: no demo account offered where a demo account cannot pass
+
+**Open item of v3.133.2** (AUTH-L1).
+
+### Fixed
+- `auth.js`: the gate prompt on Second Brain, the DC incident dossiers, DCMOC, DC AI, DC Conventional and every page a
+  demo account cannot open showed the "Demo Account" box with its sign-in. The gate now records what the page needs
+  (`_rzAuth._gateNeed`, from `_rzFeatures.requiredFor`); `showModal()` hides the box unless a demo account passes;
+  closing the modal clears it, so the ordinary Sign In still offers the demo account. `showRootGatePrompt(message,
+  pageKey)` takes the page key (dc-conventional.html passes it). `auth.min.js` rebuilt.
+- `js/rz-feature-flags.js`: the comment above the `datahall-ai` row said pro users pass; they do not (root + educator).
+
+### Gates
+- `tools/test-gate-copy.mjs` GC6-GC8 (99 checks): the box is hidden on the gate prompt (Second Brain as pro and signed
+  out, an incident dossier, DC AI), shown again on the ordinary Sign In after the prompt closes, shown on an ungated
+  page. GC6 red on v3.133.2: 4.
+
+### Docs
+- `PRD-AUTH-GATE-COPY/PRD.md` amendment 1. `standarization/AUTH_STANDARD.md`. `UIUX_AUDIT_LEDGER.md`: AUTH-L1 closed.
+
 ## v3.133.2 — 2026-12-15 — Sign-in prompt names the account the page really needs
 
 **Peer report** (Second Brain release), verified on v3.133.1.

@@ -25,8 +25,9 @@ Sign-in button prompt with the same wrong line. The copy promised access a Pro a
    required …" / "Please sign in with an Educator or root account …"; anything a pro account passes → the old line,
    unchanged. `enforceTierFeatureAccess()` uses it.
 3. `dc-conventional.html` Sign-in button: "Educator or root access required for DC Conventional."
-4. Out of scope (recorded): the modal's demo-account box still shows on pages a demo account cannot open; the stale
-   comment above the `datahall-ai` row ("pro users pass").
+4. Amendment 1 (v3.133.3): a gate prompt for a page a demo account cannot open hides the modal's demo-account box
+   (`_rzAuth._gateNeed`, set by the gate or by `showRootGatePrompt(message, pageKey)`, cleared on close); the ordinary
+   Sign In still shows it. The stale comment above the `datahall-ai` row ("pro users pass") is corrected.
 
 ## Laws (`tools/test-gate-copy.mjs`)
 - GC1 every page-access row: `gateMessage(key, true|false)` is the copy of its class.
@@ -34,5 +35,7 @@ Sign-in button prompt with the same wrong line. The copy promised access a Pro a
 - GC3 a proven plain pro on Second Brain and an incident dossier sees the root line; on DC AI the educator-or-root line.
 - GC4 signed out on Second Brain: the root sign-in line or no prompt, never the Pro line.
 - GC5 `dc-conventional.html` no longer types the Pro line.
+- GC6 the gate prompt on Second Brain (pro and signed out), an incident dossier and DC AI hides the demo-account box;
+  GC7 after it closes the ordinary Sign In shows it; GC8 an ungated page's Sign In shows it. GC6 red on v3.133.2 (4).
 
 Red on v3.133.1: GC1, GC2, GC3 x3, GC4, GC5 (8 of 10). Green: 93 checks over 42 rows.

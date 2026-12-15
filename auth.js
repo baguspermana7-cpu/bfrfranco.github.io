@@ -872,6 +872,10 @@
             if (form) form.style.display = 'block';
             if (success) success.className = 'rz-success';
             if (error) error.className = 'rz-error';
+            /* v3.133.3: a gate prompt for a page a demo account cannot open does not offer the demo account;
+               the ordinary Sign In (no gate) still does. _gateNeed is set by the gate and cleared on close. */
+            var demo = document.querySelector('#rzModalOverlay .rz-demo-hint');
+            if (demo) demo.style.display = this._gateNeed && this._gateNeed !== 'free' && this._gateNeed !== 'demo' ? 'none' : '';
             if (overlay) overlay.classList.add('show');
             this._prevFocus = document.activeElement;
             setTimeout(function () {
@@ -897,13 +901,15 @@
         },
 
         hideModal: function () {
+            this._gateNeed = '';
             var overlay = document.getElementById('rzModalOverlay');
             if (overlay) overlay.classList.remove('show');
             if (this._trapHandler) document.removeEventListener('keydown', this._trapHandler);
             if (this._prevFocus) { try { this._prevFocus.focus(); } catch(e){} }
         },
 
-        showRootGatePrompt: function (message) {
+        showRootGatePrompt: function (message, pageKey) {
+            if (pageKey) this._gateNeed = gateNeed(pageKey);
             this.showModal();
             var error = document.getElementById('rzModalError');
             if (error) {
@@ -1144,8 +1150,7 @@
            incidents, DCMOC) and the root + educator pages (DC AI, DC Conventional) said "Pro or Educator",
            which a pro account cannot pass. Copy only: access is still decided by featureAllows(). */
         gateMessage: function (pageKey, signedIn) {
-            var need = '';
-            try { if (window._rzFeatures && typeof window._rzFeatures.requiredFor === 'function') need = window._rzFeatures.requiredFor(pageKey, 'page-access'); } catch (e) { need = ''; }
+            var need = gateNeed(pageKey);
             if (need === 'root') return signedIn ? 'Root access required for this module.' : 'Please sign in with a root account to access this module.';
             if (need === 'educator') return signedIn ? 'Educator or root access required for this module.' : 'Please sign in with an Educator or root account to access this module.';
             return signedIn ? 'Pro or Educator access required for this module.' : 'Please sign in with a Pro or Educator account to access this module.';
@@ -1183,6 +1188,7 @@
                 document.body.classList.add('locked');
             }
             var message = this.gateMessage(pageKey, !!session);
+            this._gateNeed = gateNeed(pageKey);   // v3.133.3: showModal hides the demo-account box when demo cannot pass
             if (typeof this.showRootGatePrompt === 'function') {
                 this.showRootGatePrompt(message);
             } else if (typeof this.showModal === 'function') {
@@ -1198,6 +1204,12 @@
             return false;
         }
     };
+
+    /* the lowest account that passes a page in the shipped matrix ('' unknown): copy and the demo hint only */
+    function gateNeed(pageKey) {
+        try { if (window._rzFeatures && typeof window._rzFeatures.requiredFor === 'function') return window._rzFeatures.requiredFor(pageKey, 'page-access') || ''; } catch (e) { /* flags not loaded */ }
+        return '';
+    }
 
     /* page-access resolution through the rz-feature-flags.js matrix (+ server overrides). */
     function featureAllows(pageKey) {

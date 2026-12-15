@@ -218,9 +218,9 @@ window.RZ_FEATURE_FLAGS = {
 
   /* ── DataHall AI ──────────────────────────────────────────────────────── */
   /* ── DatahallAI (BMS simulation, lowercase kebab canonical key) ─────────
-     `page-access` is the page-level access gate (see file header). Educator
-     users (role=educator, tier=pro) and pro users pass; demo and free do
-     not. Root always passes. Replaces the legacy ROOT_ONLY_PATHS hard block. */
+     `page-access` is the page-level access gate (see file header). Root and
+     educators pass (educators through EDUCATOR_ACCESS_PAGES in has()); plain
+     pro, demo and free do not. Replaces the legacy ROOT_ONLY_PATHS hard block. */
   'datahall-ai': {
     'page-access':             { free: false, demo: false, pro: false, root: true  },
     'pro-views':               { free: false, demo: false, pro: true, root: true  },

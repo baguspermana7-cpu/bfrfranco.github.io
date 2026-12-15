@@ -15,8 +15,10 @@
  *       no locked page says "Pro or Educator" where a pro account cannot pass.
  *   GC4 signed out (stubbed Supabase, nobody signed in): Second Brain asks for a root account.
  *   GC5 dc-conventional.html's own Sign-in button copy is not the Pro copy.
+ *   GC6 a gate prompt does not show the demo-account box where a demo account cannot pass (v3.133.3);
+ *   GC7 once that prompt closes, the ordinary Sign In shows it again; GC8 an ungated page's Sign In shows it.
  *
- * Red on 5d1a73cd8 (v3.133.1): GC1/GC2 (no gateMessage, no requiredFor), GC3, GC4, GC5.
+ * Red on 5d1a73cd8 (v3.133.1): GC1/GC2 (no gateMessage, no requiredFor), GC3, GC4, GC5. GC6 red on v3.133.2.
  */
 import fs from 'fs';
 import http from 'http';
@@ -76,6 +78,7 @@ async function openAs(page, who) {
   await new Promise((r) => setTimeout(r, 4500));
   return p;
 }
+const demoShown = (p) => p.evaluate(() => { const d = document.querySelector('#rzModalOverlay .rz-demo-hint'); return !!d && d.getClientRects().length > 0 && getComputedStyle(d).display !== 'none'; });
 const modalText = (p) => p.evaluate(() => { const e = document.getElementById('rzModalError'); return e && e.classList.contains('show') ? e.textContent.trim() : ''; });
 
 try {
@@ -85,14 +88,26 @@ try {
   law(got !== null, 'GC1 _rzAuth.gateMessage is not a function');
   for (const [k, i, o] of got || []) { const c = copyFor(expectNeed(k)); law(i === c.in && o === c.out, `GC1 ${k} (${expectNeed(k)}): "${i}" / "${o}"`); }
   // GC3 signed-in plain pro on real pages
-  const sb = await modalText(p0); await p0.close();
+  const sb = await modalText(p0);
   law(sb === ROOT_COPY.in, `GC3 Second Brain as pro: "${sb}" (want "${ROOT_COPY.in}")`);
+  // GC6 the gate prompt does not offer the demo account where a demo account cannot pass; GC7 once closed, the
+  // ordinary Sign In (no page gate) offers it again
+  law(await demoShown(p0) === false, 'GC6 Second Brain gate prompt shows the demo-account box (a demo account cannot open it)');
+  const g7 = await p0.evaluate(async () => { const A = window._rzAuth; A.hideModal(); A.showModal(); await new Promise((r) => setTimeout(r, 150)); return true; });
+  law(g7 && await demoShown(p0) === true, 'GC7 after the gate prompt closes, the ordinary Sign In hides the demo-account box');
+  await p0.close();
   for (const [page, want] of [['incident-ovhcloud-sbg2-fire-2021.html', ROOT_COPY.in], ['datahallAI.html', EDU_COPY.in]]) {
-    const p = await openAs(page, 'pro'); const t = await modalText(p); await p.close();
+    const p = await openAs(page, 'pro'); const t = await modalText(p); const d = await demoShown(p); await p.close();
     law(t === want, `GC3 ${page} as pro: "${t}" (want "${want}")`);
+    law(d === false, `GC6 ${page} gate prompt shows the demo-account box`);
   }
   // GC4 signed out
-  const p4 = await openAs('Apps/second%20brain/index.html', 'out'); const t4 = await modalText(p4); await p4.close();
+  const p4 = await openAs('Apps/second%20brain/index.html', 'out'); const t4 = await modalText(p4); const d4 = await demoShown(p4); await p4.close();
+  law(!t4 || d4 === false, 'GC6 Second Brain signed-out prompt shows the demo-account box');
+  // GC8 a page with no gate: the nav Sign In still offers the demo account
+  const p8 = await openAs('pue-calculator.html', 'out');
+  const s8 = await p8.evaluate(async () => { const A = window._rzAuth; if (!A) return 'no _rzAuth'; A.showModal(); await new Promise((r) => setTimeout(r, 150)); return 'ok'; });
+  law(s8 === 'ok' && await demoShown(p8) === true, `GC8 pue-calculator Sign In does not show the demo-account box (${s8})`); await p8.close();
   law(t4 === ROOT_COPY.out || t4 === '', `GC4 Second Brain signed out: "${t4}" (want "${ROOT_COPY.out}" or no prompt)`);
   law(t4 !== PRO_COPY.out, 'GC4 Second Brain signed out asks for a Pro or Educator account');
 } finally { await browser.close(); server.close(); }

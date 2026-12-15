@@ -385,6 +385,11 @@ root-only rows say "Root access required", the root + educator pages (`EDUCATOR_
 dc-conventional) "Educator or root access required", every row a pro account passes keeps "Pro or Educator". Never type
 an access line in a page; call `gateMessage`. Gate: `tools/test-gate-copy.mjs`.
 
+**No demo account where a demo account cannot pass (v3.133.3).** A gate prompt hides the modal's demo-account
+box when the page needs more than a demo account (`_rzAuth._gateNeed`, set by `enforceTierFeatureAccess()` or
+`showRootGatePrompt(message, pageKey)`, cleared by `hideModal()`). A page that opens the prompt itself passes its key.
+Gate: `tools/test-gate-copy.mjs` GC6-GC8.
+
 **Fail closed until `_rzAuth` decides (v3.63.2).** A page's inline gate starts with `body.locked` and calls
 `_rzAuth.enforceTierFeatureAccess(pageKey)` once auth.js has loaded. Until then — or when auth.js never loads — it keeps
 the lock. It never reads `rz_premium_session` (or any other client-written record) to unlock: anyone can write that key
