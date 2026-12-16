@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.6 — 2026-12-16 — Text inside the HMI drawings measured; fuel level controller tags readable
+
+**Open item of DCAI-L21 (text inside drawings).**
+
+### Fixed
+- `css/conv-hmi-depth.css` (dark): the specular highlight of a round instrument bubble (`--hd-s2`) was white at .34
+  and sat under the tag letters; on the fuel day-tank level controllers (LIC, FU-M-101) the tag read 4.24 to 4.41:1.
+  Now .22: 4.5:1 or more, the bubble keeps its shading (screenshot read).
+
+### Gates
+- New `tools/test-hmi-text-contrast.mjs` HT1-HT3: every visible svg label in an `.hmi-svg` drawing, measured against
+  what is painted under it (text hidden, viewport captured, median pixel by luminance inside the label box), 4.5:1
+  (3:1 large). DC AI all 10 tabs in both themes; chiller, water, fuel, fire and EPMS (dark: these pages have no light
+  theme). 854 labels a run; at least 40 per page (HT2), 0 page errors (HT3). Red on v3.133.5: fuel 6 labels.
+  Wired twice in `tools/ship-gate.sh` so the DC AI and Conventional release runners each pick their half.
+  First draft took the most common pixel as the backdrop; that let a frame or a tray mark decide it (EPMS 87L
+  "2.14", DC AI tray tags) and was replaced by the median.
+
+### Docs
+- `standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md`, `DATAHALL_AI_STANDARD.md`, `UIUX_AUDIT_LEDGER.md`
+  (DCAI-L21: drawings closed; text over pictures still open).
+
 ## v3.133.5 — 2026-12-16 — DC AI rack dialog carries the opened rack's own tags
 
 **Open item of DCAI-L23.**

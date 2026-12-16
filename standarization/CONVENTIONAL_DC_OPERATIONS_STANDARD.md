@@ -320,6 +320,8 @@ Before release:
     sheen line (a tube, not a stroke), liquid level fills that deepen toward the bottom of a tank with a surface band,
     and ONE contact shadow filter on the whole node layer — never a filter per symbol (headless and phones stall on
     hundreds of filters). Colours are tokens (`--hd-s1..s3`, `--hd-case`, `--hd-shadow`, `--hd-surf`) per theme.
+    A highlight never lifts the body under a tag below 4.5:1 (dark `--hd-s2` .22, v3.133.6); gate
+    `tools/test-hmi-text-contrast.mjs` measures every drawing label against the pixels painted under it.
     Depth never moves geometry: tags, values and hit targets are the renderer's.
     Materials (v3.63): insulated chilled water is drawn as aluminium cladding (wider jacket, seam ring every 22 units),
     bare painted steel (fire water, fuel, condenser water) as a dark tube wall, and welded storage tanks show two

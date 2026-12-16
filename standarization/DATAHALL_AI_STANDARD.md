@@ -505,6 +505,9 @@ compares across the hall.
   GB300 NVL72 rack" on the whole elevation, never a part's dialog. A drawing that is one typical unit says
   "typical" in the title. Gate: `tools/test-dcai-dialog-contrast.mjs` DX5. The drawing inside carries that rack's
   own tags (LD-R01-22, R01-22-CT-01 …; v3.133.5, DX6); only the Rack tab draws the typical rack, R07.
+* **Text inside the drawings meets 4.5:1 too (v3.133.6).** Every svg label of every tab, both themes, is measured
+  against the pixels painted under it (`tools/test-hmi-text-contrast.mjs --only=dc-ai`). Text over a picture is
+  not measured yet (DCAI-L21).
 * **A dialog opens on its item (v3.117.34).** When a dialog selects one item of a drawing, that item is scrolled
   to the centre of the drawing's box (`scrollIntoView` with `inline: 'center'`), never `nearest`: on a phone
   `nearest` stops with the item on the box edge. Gate: `tools/test-dcai-dialog-contrast.mjs` DX4 at 390 px.
