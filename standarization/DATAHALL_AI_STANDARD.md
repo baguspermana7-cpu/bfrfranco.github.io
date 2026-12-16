@@ -503,7 +503,8 @@ compares across the hall.
   (green). No count on the page is typed. Gate: `tools/test-dcai-dash-state-colour.mjs` DS1 to DS4.
 * **A dialog is titled with the item that opened it (v3.117.35).** A rack opens "Rack R<row>-<position> — typical
   GB300 NVL72 rack" on the whole elevation, never a part's dialog. A drawing that is one typical unit says
-  "typical" in the title. Gate: `tools/test-dcai-dialog-contrast.mjs` DX5.
+  "typical" in the title. Gate: `tools/test-dcai-dialog-contrast.mjs` DX5. The drawing inside carries that rack's
+  own tags (LD-R01-22, R01-22-CT-01 …; v3.133.5, DX6); only the Rack tab draws the typical rack, R07.
 * **A dialog opens on its item (v3.117.34).** When a dialog selects one item of a drawing, that item is scrolled
   to the centre of the drawing's box (`scrollIntoView` with `inline: 'center'`), never `nearest`: on a phone
   `nearest` stops with the item on the box edge. Gate: `tools/test-dcai-dialog-contrast.mjs` DX4 at 390 px.

@@ -289,10 +289,12 @@
   }
 
   /* ── DH-R-101: GB300 NVL72 rack, front and rear elevation (true U scale) ─────────────────────────────── */
-  function dhR101(snap) {
+  function dhR101(snap, o) {
+    /* the rack it is opened for names every tag on it (DCAI-L23); the Rack tab draws the typical rack, R07 */
+    var RK = o && /^R\d\d-\d\d$/.test(String(o.rack)) ? String(o.rack) : 'R07';
     var ct = need(snap, 'compute.gpu_per_rack') / 4, ns = need(snap, 'compute.nvswitch_per_rack') / 2, psu = need(snap, 'power.psu_per_rack'), shelves = psu / 6;
     var U = 13, W = 1000, H = 48 * U + 140, top = 60;
-    var s = Sheet({ id: 'dh-r-101', no: 'DH-R-101', title: 'GB300 NVL72 RACK', size: [W, H], svgId: 'rackSvg' });
+    var s = Sheet({ id: 'dh-r-101', no: 'DH-R-101', title: RK === 'R07' ? 'GB300 NVL72 RACK' : 'RACK ' + RK + ' · GB300 NVL72', size: [W, H], svgId: 'rackSvg' });
     var layout = [];   // [kind, index, units]
     var half = shelves / 2, ctTop = 10;
     for (var i = 1; i <= half; i++) layout.push(['ps', i, 1]);
@@ -313,7 +315,7 @@
           if (kind === 'ct') { marks.push([8, 3, 40, h - 6], [52, 3, 40, h - 6], [100, 3, 26, h - 6], [130, 3, 26, h - 6]); }
           if (kind === 'ns') { marks.push([30, 3, 70, h - 6], [120, 3, 70, h - 6]); }
         }
-        s.n({ id: (rear ? 'r-' : 'f-') + id.toLowerCase(), tag: id, box: [fw, h], x: x0 + fw / 2, y: y + h / 2 + 1, cls: cls, eqId: 'R07-' + id, tagAt: 'none',
+        s.n({ id: (rear ? 'r-' : 'f-') + id.toLowerCase(), tag: id, box: [fw, h], x: x0 + fw / 2, y: y + h / 2 + 1, cls: cls, eqId: RK + '-' + id, tagAt: 'none',
           text: rear ? '' : id, textRole: 'tag', boxSym: 'slot-' + kind, marks: marks,
           label: { ps: 'Power shelf ' + k + ' (6 PSU, 48 V DC)', ct: 'Compute tray ' + k + ' (4 × B300, 2 × Grace)', ns: 'NVLink switch tray ' + k + ' (2 × NVSwitch)' }[kind],
           standby: kind === 'ps' && k > shelves - 3 });
@@ -325,7 +327,7 @@
     var rx = 480, right = elevation(rx, true);
     // rear: 48 V DC busbar (centre), liquid manifolds (sides), QD pairs per compute and switch tray
     var by0 = top + Math.floor(spare / 2) * U, by1 = by0 + used * U;
-    var bb = s.n({ id: 'busbar', tag: 'BUSBAR 48 V', box: [10, used * U], x: rx + 120, y: (by0 + by1) / 2, cls: 'rack-busbar', eqId: 'R07', tagAt: 'none', boxSym: 'busbar', label: '48 V DC busbar, vertical, fused tap per tray' });
+    var bb = s.n({ id: 'busbar', tag: 'BUSBAR 48 V', box: [10, used * U], x: rx + 120, y: (by0 + by1) / 2, cls: 'rack-busbar', eqId: RK, tagAt: 'none', boxSym: 'busbar', label: '48 V DC busbar, vertical, fused tap per tray' });
     var ms = s.j('man-s-top', rx + 24, top - 30), mr = s.j('man-r-top', rx + 216, top - 30);
     var osS = s.n({ id: 'os-tcs-s', tag: 'TCS SUPPLY', sym: 'offSheet', x: rx + 24, y: top - 46, size: 20, rot: 270, tagAt: 'left', label: 'TCS supply from the row header (DH-M-104)' });
     var osR = s.n({ id: 'os-tcs-r', tag: 'TCS RETURN', sym: 'offSheet', x: rx + 216, y: top - 46, size: 20, rot: 90, tagAt: 'right', label: 'TCS return to the row header (DH-M-104)' });
@@ -344,8 +346,8 @@
     });
     for (var q = rows.length - 1; q > 0; q--) s.e(rows[q], rows[q - 1], 'tcs_r', { w: 'main' });
     s.e(rows[0], mr, 'tcs_r', { w: 'main' });
-    var mf = s.n({ id: 'manifold', tag: 'MANIFOLD', box: [6, 6], x: rx + 24, y: by1 + 10, cls: 'rack-manifold', eqId: 'R07', tagAt: 'none', boxSym: 'manifold', label: 'Rack liquid manifold, supply + return, SS316L' });
-    var lk = s.n({ id: 'leak', tag: 'LD-R07', sym: 'leakSensor', x: rx + 120, y: top + 48 * U + 24, size: 22, cls: 'rack-leak', eqId: 'R07', tagAt: 'right', label: 'Rack leak detection: drip tray rope + QD point sensors' });
+    var mf = s.n({ id: 'manifold', tag: 'MANIFOLD', box: [6, 6], x: rx + 24, y: by1 + 10, cls: 'rack-manifold', eqId: RK, tagAt: 'none', boxSym: 'manifold', label: 'Rack liquid manifold, supply + return, SS316L' });
+    var lk = s.n({ id: 'leak', tag: 'LD-' + RK, sym: 'leakSensor', x: rx + 120, y: top + 48 * U + 24, size: 22, cls: 'rack-leak', eqId: RK, tagAt: 'right', label: 'Rack leak detection: drip tray rope + QD point sensors' });
     // feeds into the busbar from the power shelves are internal; the cords come from the SLD
     var osA = s.n({ id: 'os-fa', tag: 'FEED A', sym: 'offSheet', x: right + 60, y: by0 + 6, size: 20, rot: 180, tagAt: 'right', label: 'Feed A cord from busway tap TAP-A07 (DH-E-101)' });
     var osB = s.n({ id: 'os-fb', tag: 'FEED B', sym: 'offSheet', x: right + 60, y: by1 - 6, size: 20, rot: 180, tagAt: 'right', label: 'Feed B cord from busway tap TAP-B07 (DH-E-101)' });

@@ -39,6 +39,23 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.5 — 2026-12-16 — DC AI rack dialog carries the opened rack's own tags
+
+**Open item of DCAI-L23.**
+
+### Fixed
+- `js/datahall-ai/hmi-sheets.js` DH-R-101, `js/datahall-ai/hmi-v2.js`: "Open equipment HMI" on rack R01-22 drew the
+  elevation of the typical rack R07: leak sensor LD-R07, every tray and shelf R07-…, 74 R07 references and none of
+  R01-22. The rack dialog now passes the rack (`{ rack: id }`) and the sheet takes its tags from it: sheet head
+  "RACK R01-22 · GB300 NVL72", LD-R01-22, R01-22-CT-01 … The Rack tab still draws the typical rack, R07.
+
+### Gates
+- `tools/test-dcai-dialog-contrast.mjs` DX6 (1440 and 390 px): the drawing in a rack's dialog has 0 R07 references,
+  5 or more equipment ids of that rack and its LD- tag. Red on v3.133.4: 74 R07, 0 own (2 of 127).
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`, `UIUX_AUDIT_LEDGER.md` (DCAI-L23 closed).
+
 ## v3.133.4 — 2026-12-16 — DC AI contrast measured over the whole tab, closed folds included
 
 **Open items of DCAI-L18 and DCAI-L19.**

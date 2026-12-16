@@ -8,6 +8,8 @@
    DX4  a dialog that opens on one item of a drawing wider than its box shows that item in the middle half of
         the box, or the drawing is at its scroll limit on that side (v3.117.34)
    DX5  the dialog opened for a rack names that rack in its title, not one of its parts (v3.117.35)
+   DX6  that dialog's drawing carries the rack's own tags (LD-<rack>, equipment ids <rack>-…), never the typical
+        rack R07's (UIUX ledger DCAI-L23)
    DX1 to DX5 run at 1440 px and at 390 px.
    A see-through surface is composited over what lies behind it. Not measured: text over a picture or a
    gradient, and text inside drawings (svg, canvas).
@@ -131,7 +133,11 @@ for (const t of tabs) {
           if (!p || p === top) return null;
           const b = p.getBoundingClientRect(), q = g.getBoundingClientRect(), c = (q.left + q.right) / 2 - b.left, max = p.scrollWidth - p.clientWidth;
           return { c: Math.round(c), w: Math.round(b.width), sl: Math.round(p.scrollLeft), max, good: Math.abs(c - b.width / 2) <= b.width * 0.25 || (p.scrollLeft <= 1 && c < b.width / 2) || (p.scrollLeft >= max - 1 && c > b.width / 2) }; }, top);
-        if (cls === 'rack-unit') { const title = await pg.evaluate((sel) => { const h = document.querySelector(sel + ' #rackModalTitle'); return h ? h.textContent.trim() : ''; }, top); ok('DX5', title.indexOf(ref.split(':')[1]) >= 0, `${W}px the dialog of ${ref} is titled "${title}"`); }
+        if (cls === 'rack-unit') { const title = await pg.evaluate((sel) => { const h = document.querySelector(sel + ' #rackModalTitle'); return h ? h.textContent.trim() : ''; }, top); ok('DX5', title.indexOf(ref.split(':')[1]) >= 0, `${W}px the dialog of ${ref} is titled "${title}"`);
+          const rk = ref.split(':')[1], d6 = await pg.evaluate((sel, rk) => { const svg = document.querySelector(sel + ' .hmi-host[data-hmi-sheet="rack-l3"] svg'); if (!svg) return { none: 1 };
+            const txt = [...svg.querySelectorAll('text')].map((t) => t.textContent).join(' '), eq = [...svg.querySelectorAll('[data-rz-equipment]')].map((g) => g.getAttribute('data-rz-equipment'));
+            return { r07: (txt.match(/R07/g) || []).length + eq.filter((e) => /:R07/.test(e)).length, own: eq.filter((e) => e.indexOf(':' + rk) > 0).length, ld: txt.indexOf('LD-' + rk) >= 0 }; }, top, rk);
+          ok('DX6', !d6.none && (rk === 'R07' || d6.r07 === 0) && d6.own >= 5 && d6.ld, `${W}px the drawing of ${ref}: ${JSON.stringify(d6)}`); }
         if (f) ok('DX4', f.good, `${W}px panel ${top} of ${ref}: the opened item sits at ${f.c} px of a ${f.w} px box (scroll ${f.sl} of ${f.max})`);
         if (SHOTS) await pg.screenshot({ path: `${SHOTS}/dx-${THEME}-${W}-${cls}.png` });
         await pg.keyboard.press('Escape'); await wait(250);
@@ -147,4 +153,4 @@ CLASSES += seen.size; PANELS += panels.size; TEXTS += texts;
 }
 await browser.close(); srv.close();
 if (fails.length) { console.log(`DC AI ${THEME.toUpperCase()} DIALOG CONTRAST — ${checks - fails.length}/${checks}, ${fails.length} FAILED`); fails.forEach((f) => console.log('  FAIL ' + f)); process.exit(1); }
-console.log(`PASS DC AI ${THEME} theme inspector and dialog contrast — ${checks} checks (DX1-DX5 at 1440 and 390 px; ${CLASSES} classes, ${PANELS} panels, ${TEXTS} texts)`);
+console.log(`PASS DC AI ${THEME} theme inspector and dialog contrast — ${checks} checks (DX1-DX6 at 1440 and 390 px; ${CLASSES} classes, ${PANELS} panels, ${TEXTS} texts)`);
