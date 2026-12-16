@@ -164,6 +164,31 @@ that does not load `css/rz-article-dark.css`.
 
 ---
 
+### Motion kit (owner 2026-12-17, v3.135.0)
+
+Owner: "Add these 10 high-craft transitions … spring physics and cubic-bezier easing, no instant jumps … Tailwind +
+Framer Motion if available". The site is zero-build vanilla, so neither is used: `js/rz-motion-kit.js` ports the
+principles (one module, `window.RZMotionKit`, self-injected CSS on the tokens above). Lab: `motion-lab.html` (noindex).
+
+| # | hook | what moves | ingredients |
+|---|---|---|---|
+| 1 | `[data-rz-toggle]` role=switch | knob stretches with speed, squashes at the end | spring (0.45 s, bounce 0.25); track colour 200 ms `--rz-ease-out` |
+| 2 | `[data-rz-hold]` | fill while held, drain on release | clip-path, hold linear (data-rz-hold-ms, 1.5 s), release 200 ms `--rz-ease-out`; Space/Enter hold too |
+| 3 | `[data-rz-magnetic]` | button leans ≤ 6 px toward a mouse within 28 px | spring (0.5, 0.2); only `(hover: hover) and (pointer: fine)`; **rejected pattern 4 in CLAUDE.md — lab only until the owner places it** |
+| 4 | `[data-rz-seg]` radiogroup | leading edge first, trailing edge catches up | clip-path on one indicator; leading spring (0.3, 0.15), trailing (0.5, 0.1) |
+| 5 | `[data-rz-skeleton]` + `RZMotionKit.reveal()` | each real part flies from its skeleton block | WAAPI FLIP 280 ms `--rz-ease-in-out`, 40 ms stagger; shimmer off under reduced motion |
+| 6 | `[data-rz-progress]` + `RZMotionKit.progress()` | label steps aside, button surface becomes the bar | scaleX spring (0.5, 0): never shows more than done |
+| 7 | `[data-rz-menu-trigger]` | menu grows from the click point | transform-origin = pointer, scale .96 → 1 + opacity 200 ms in, 150 ms out; keyboard open instant, focus first item |
+| 8 | `[data-rz-search]` | icon opens into the field | clip-path 200 ms `--rz-ease-out`; keyboard open instant; Escape clears and closes |
+| 9 | `[data-rz-slider]` role=slider | thumb tilts with drag velocity (≤ 18°) | tilt spring (0.4, 0.25); arrow keys move the value without tilt |
+| 10 | `[data-rz-heart]` | liquid rises, the surface sloshes and settles | level spring (0.6, 0.2), slosh amplitude (0.9, 0.3), wave loop runs only while sloshing |
+
+Springs: (duration, bounce) → k = (2π/d)², c = (1 − bounce)·4π/d, mass 1 (damping ratio = 1 − bounce, never above 1).
+One rAF loop runs only while a spring moves (measured: kit work < 4 ms a frame, 0 frames when idle). Gate
+`node tools/test-rz-motion-kit.mjs` (K0–K14, 92 checks; desktop browser launched with hover/fine-pointer settings,
+because headless Chrome otherwise reports `hover: none`). It failed first on a real defect: the menu measured its
+origin on the scaled closed box and missed the click point by 3 px.
+
 ### Owner exception 2026-11-19 — cockpit primary CTA
 
 "on hovering, change the text to something that feels like a win, and animate the send icon in a loop transition where the plane flies away and repeats". Only while hovered or focused: ring rotation through a registered `@property` angle, ~4 s linear; plane

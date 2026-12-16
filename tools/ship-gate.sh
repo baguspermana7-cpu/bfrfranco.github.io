@@ -82,6 +82,7 @@ gate "LTC plant model — energy balance, 100 MW hand checks, faults, practition
 gate "LTC diagram connectors — leave and enter blocks perpendicular, never along a border" node tools/test-rzd-ports.mjs
 gate "CSS structure — no rule silently discarded" node tools/audit-css-structure.mjs
 gate "motion — toast and sheet move the way the standard says" node tools/test-rz-motion.mjs --strict
+gate "motion kit — ten transitions by real input, springs stop at rest, reduced motion, touch (v3.135.0)" node tools/test-rz-motion-kit.mjs
 gate "flatten ratchet — washes and card stripes may fall, never rise" node tools/test-flatten-ratchet.mjs --strict
 gate "incident pages — generated pages match the builder" python3 tools/build-incidents.py --check
 gate "incident FMEA — grounded, scored with reasons, rendered" python3 tools/test-incidents-fmea.py --strict --require-all

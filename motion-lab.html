@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motion lab — ten interaction transitions | ResistanceZero</title>
+<meta name="description" content="Component lab for js/rz-motion-kit.js: toggle, hold to confirm, magnetic button, segmented pill, skeleton morph, progress button, menu, search, slider and heart, on springs and the site's easing tokens.">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.setAttribute('data-theme',t)})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="js/rz-version.js?v=20261216-f2a2f9a5" defer></script>
+<style>
+/* the site register: graphite, one amber accent, 1px hairlines, radius <= 4px (pills are the controls' own shape) */
+:root{--rz-ease-out:cubic-bezier(.23,1,.32,1);--rz-ease-in-out:cubic-bezier(.77,0,.175,1);--rz-dur-press:120ms;--rz-dur-tip:160ms;--rz-dur-menu:200ms;
+  --bg:#F5F7FA;--panel:#FFFFFF;--line:rgba(17,24,39,.12);--text:#2A2F36;--strong:#111418;--muted:#5B626C;--accent:#92400E;
+  --rzm-line:rgba(17,24,39,.16);--rzm-off:rgba(17,24,39,.12);--rzm-on:#B7791F;--rzm-seg:rgba(183,121,31,.16);--rzm-panel:#FFFFFF;
+  --rzm-hold:rgba(180,35,24,.18);--rzm-bar:rgba(183,121,31,.28);--rzm-skel:rgba(17,24,39,.08);--rzm-strong:#111418;--heart:#C8322A;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+[data-theme="dark"]{--bg:#0E0F12;--panel:#16181D;--line:rgba(255,255,255,.10);--text:#D4D8DE;--strong:#F2F4F7;--muted:#8C939D;--accent:#E8B563;
+  --rzm-line:rgba(255,255,255,.16);--rzm-off:rgba(255,255,255,.14);--rzm-on:#E8B563;--rzm-seg:rgba(232,181,99,.18);--rzm-panel:#16181D;
+  --rzm-hold:rgba(229,83,75,.30);--rzm-bar:rgba(232,181,99,.32);--rzm-skel:rgba(255,255,255,.08);--rzm-strong:#F2F4F7;--heart:#E5534B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 var(--sans)}
+img{max-width:100%;height:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+h1{font:600 24px/1.2 var(--sans);color:var(--strong);margin:0 0 6px}
+.lead{margin:0;color:var(--muted);max-width:78ch;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;min-width:0}
+.card h2{font:600 14px/1.3 var(--sans);color:var(--strong);margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.card h2 b{font:500 11px/1 var(--mono);color:var(--muted)}
+.card p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.stage{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px}
+.btn{font:500 14px/1 var(--sans);color:var(--strong);background:transparent;border:1px solid var(--rzm-line);border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer}
+.btn:focus-visible,.rzm-toggle:focus-visible,.rzm-heart:focus-visible,.rzm-search-btn:focus-visible,.rzm-seg [role=radio]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{background:var(--strong);color:var(--bg);border-color:transparent}
+.btn[data-confirmed]{border-color:var(--heart)}
+.out{font:400 12px/1.4 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.anchor{position:relative}
+.prod{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;width:100%;max-width:340px;padding:12px;border:1px solid var(--line);border-radius:4px}
+.prod .ph{width:72px;height:72px;border-radius:4px;background:linear-gradient(135deg,var(--rzm-on),transparent);opacity:.8}
+.prod .t{font:600 14px/1.3 var(--sans);color:var(--strong);margin:0 0 4px}
+.prod .s{font-size:13px;color:var(--muted);margin:0 0 6px}
+.prod .pr{font:500 13px/1 var(--mono);color:var(--strong)}
+.rzm-skels .k1{left:12px;top:12px;width:72px;height:72px}
+.rzm-skels .k2{left:96px;top:18px;width:58%;height:14px}
+.rzm-skels .k3{left:96px;top:42px;width:44%;height:12px}
+.rzm-skels .k4{left:96px;top:64px;width:24%;height:12px}
+.slider-row{display:flex;align-items:center;gap:14px;width:100%}
+.slider-row .rzm-slider{flex:1}
+.list{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.list li[hidden]{display:none}
+.note{margin-top:24px;font-size:12px;color:var(--muted);max-width:90ch}
+/* v1.8.0 — mobile responsive patch */
+@media (max-width:768px){html,body{overflow-x:hidden;max-width:100vw}img{max-width:100%;height:auto;display:block}
+  .grid{grid-template-columns:minmax(0,1fr)}button,a.btn,[role="button"]{min-height:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Motion lab</h1>
+  <p class="lead">Ten interaction transitions from <code>js/rz-motion-kit.js</code>. Springs for anything the hand drives or can interrupt; the site's <code>--rz-ease-*</code> curves for entrances and morphs. Only transform, opacity and clip-path move per frame. With reduced motion the states still change, without travel. Keyboard use is instant.</p>
+</header>
+<main class="grid">
+  <section class="card"><h2><b>01</b>Toggle, squash and stretch</h2><p>The knob stretches with its speed and squashes against the end it hits.</p>
+    <div class="stage"><button type="button" class="rzm-toggle" data-rz-toggle role="switch" aria-checked="false" aria-label="Alerts" id="t1"><span class="rzm-knob"></span></button><span class="out" id="t1o">off</span></div></section>
+
+  <section class="card"><h2><b>02</b>Hold to confirm</h2><p>Press and hold 1.5 s. Letting go early drains the fill in 200 ms.</p>
+    <div class="stage"><button type="button" class="btn rzm-hold" data-rz-hold data-rz-hold-ms="1500" data-rz-hold-done="Deleted" id="h1" aria-describedby="h1d"><span class="rzm-hold-fill"></span><span class="rzm-hold-label">Hold to delete</span></button><span class="out" id="h1d">hold 1.5 s (Space or Enter work too)</span></div></section>
+
+  <section class="card"><h2><b>03</b>Magnetic button</h2><p>With a mouse, the button leans up to 6 px toward the pointer on a spring. Touch: no lean.</p>
+    <div class="stage"><button type="button" class="btn btn-primary" data-rz-magnetic id="m1">Get the report</button></div></section>
+
+  <section class="card"><h2><b>04</b>Segmented pill</h2><p>The edge in the direction of travel moves first; the other catches up.</p>
+    <div class="stage"><div class="rzm-seg" data-rz-seg role="radiogroup" aria-label="Range" id="s1"><span class="rzm-seg-ind"></span><button type="button" role="radio" aria-checked="true" data-value="day">1 day</button><button type="button" role="radio" aria-checked="false" data-value="week">1 week</button><button type="button" role="radio" aria-checked="false" data-value="month">1 month</button><button type="button" role="radio" aria-checked="false" data-value="year">1 year</button></div></div></section>
+
+  <section class="card"><h2><b>05</b>Skeleton to card</h2><p>Each real part starts at the box of its skeleton block and moves into place.</p>
+    <div class="stage" style="flex-direction:column;align-items:flex-start">
+      <div class="prod" data-rz-skeleton id="k1">
+        <div class="rzm-skels" aria-hidden="true"><span class="rzm-skel k1" data-rz-skel-for="img"></span><span class="rzm-skel k2" data-rz-skel-for="t"></span><span class="rzm-skel k3" data-rz-skel-for="s"></span><span class="rzm-skel k4" data-rz-skel-for="p"></span></div>
+        <div class="rzm-real" style="display:contents"><div class="ph" data-rz-skel-id="img"></div><div><p class="t" data-rz-skel-id="t">CDU 1.2 MW, liquid to liquid</p><p class="s" data-rz-skel-id="s">Rear-door ready, N+1 pumps</p><p class="pr" data-rz-skel-id="p">Spec sheet</p></div></div>
+      </div>
+      <button type="button" class="btn" id="k1b">Load</button></div></section>
+
+  <section class="card"><h2><b>06</b>Button to progress bar</h2><p>The label steps aside and the button's own surface becomes the bar (simulated job).</p>
+    <div class="stage"><button type="button" class="btn rzm-progress" data-rz-progress id="p1" style="min-width:170px"><span class="rzm-bar"></span><span class="rzm-label">Export PDF</span><span class="rzm-pct" aria-hidden="true">0 %</span><span class="rzm-done" aria-hidden="true">Ready</span></button></div></section>
+
+  <section class="card"><h2><b>07</b>Menu from the click point</h2><p>The menu grows out of where you pressed, not out of the button's centre.</p>
+    <div class="stage anchor"><button type="button" class="btn" data-rz-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="menu1" id="mt1" style="min-width:200px">Actions ▾</button>
+      <div class="rzm-menu" id="menu1" role="menu" hidden style="top:52px;left:0"><button type="button" role="menuitem">Duplicate</button><button type="button" role="menuitem">Rename</button><button type="button" role="menuitem">Move to…</button><button type="button" role="menuitem">Archive</button></div>
+      <span class="out" id="mt1o"></span></div></section>
+
+  <section class="card"><h2><b>08</b>Search icon into input</h2><p>The field opens out of the icon. Escape clears and closes.</p>
+    <div class="stage" style="flex-direction:column;align-items:flex-start"><div class="rzm-search" data-rz-search id="q1"><input type="search" aria-label="Filter equipment" placeholder="Filter equipment" tabindex="-1" autocomplete="off"><button type="button" class="rzm-search-btn" aria-label="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
+      <ul class="list" id="q1l"><li>Chiller CH-01</li><li>CRAH-14</li><li>UPS 2N-A</li><li>Genset G-03</li></ul></div></section>
+
+  <section class="card"><h2><b>09</b>Slider thumb tilt</h2><p>Drag fast and the thumb leans into the move, then rights itself.</p>
+    <div class="stage"><div class="slider-row"><div class="rzm-slider" data-rz-slider role="slider" tabindex="0" aria-label="Supply temperature" aria-valuemin="18" aria-valuemax="27" aria-valuenow="22" data-step="0.5" id="sl1"><span class="rzm-fill"></span><span class="rzm-thumb"></span></div><span class="out"><span class="rzm-value" id="sl1v">22</span> °C</span></div></div></section>
+
+  <section class="card"><h2><b>10</b>Heart with liquid</h2><p>Liquid rises on a spring and its surface sloshes, then settles.</p>
+    <div class="stage"><button type="button" class="rzm-heart" data-rz-heart aria-pressed="false" aria-label="Save" id="hz">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="hzc"><path d="M24 41 8.6 26.2C4.5 22.2 4.4 15.6 8.4 11.7c3.8-3.7 9.9-3.6 13.6.2L24 14l2-2.1c3.7-3.8 9.8-3.9 13.6-.2 4 3.9 3.9 10.5-.2 14.5Z"/></clipPath></defs>
+        <g clip-path="url(#hzc)"><g class="rzm-liquid"><g class="rzm-wave"><g class="rzm-wave-run"><path d="M0 7 Q6 3 12 7 T24 7 T36 7 T48 7 T60 7 T72 7 T84 7 T96 7 V11 H0Z" fill="var(--heart)"/></g></g><rect x="0" y="10.5" width="96" height="48" fill="var(--heart)"/></g></g>
+        <path d="M24 41 8.6 26.2C4.5 22.2 4.4 15.6 8.4 11.7c3.8-3.7 9.9-3.6 13.6.2L24 14l2-2.1c3.7-3.8 9.8-3.9 13.6-.2 4 3.9 3.9 10.5-.2 14.5Z" fill="none" stroke="var(--heart)" stroke-width="2.2" stroke-linejoin="round"/></svg></button><span class="out" id="hzo">not saved</span></div></section>
+</main>
+<p class="note">Lab page, not indexed. Springs are Apple-style (duration, bounce) converted to stiffness and damping; curves and durations are the tokens in standarization/MOTION_STANDARD.md. Owner note: the magnetic button was withdrawn on 2026-10-15 (CLAUDE.md rejected pattern 4) and is shown here only; it goes on a live page only on the owner's word.</p>
+</div>
+<script src="js/rz-motion-kit.js?v=20261216-1b543194" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('t1').addEventListener('rz-toggle', function (e) { $('t1o').textContent = e.detail.on ? 'on' : 'off'; });
+  $('mt1').addEventListener('rz-menu-pick', function (e) { $('mt1o').textContent = 'picked: ' + e.detail.value; });
+  $('hz').addEventListener('rz-heart', function (e) { $('hzo').textContent = e.detail.on ? 'saved' : 'not saved'; });
+  $('q1').addEventListener('rz-search', function (e) {
+    var q = e.detail.q.toLowerCase();
+    [].forEach.call($('q1l').children, function (li) { li.hidden = q && li.textContent.toLowerCase().indexOf(q) < 0; });
+  });
+  $('k1b').addEventListener('click', function () {
+    var k = $('k1');
+    if (k.hasAttribute('data-loaded')) { k.removeAttribute('data-loaded'); [].forEach.call(k.querySelectorAll('.rzm-skel'), function (s) { s.getAnimations && s.getAnimations().forEach(function (a) { a.cancel(); }); }); this.textContent = 'Load'; return; }
+    RZMotionKit.reveal(k); this.textContent = 'Reset';
+  });
+  var busy = false;
+  $('p1').addEventListener('click', function () {
+    var b = this; if (busy) return; busy = true;
+    var steps = [0.12, 0.31, 0.46, 0.72, 0.9], i = 0;
+    RZMotionKit.progress(b, 0.02);
+    (function next() {
+      if (i < steps.length) { RZMotionKit.progress(b, steps[i++]); setTimeout(next, 420); return; }
+      RZMotionKit.progress(b, 'done');
+      setTimeout(function () { RZMotionKit.progress(b, null); busy = false; }, 1400);
+    }());
+  });
+});
+</script>
+</body>
+</html>

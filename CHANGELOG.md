@@ -39,6 +39,32 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.135.0 — 2026-12-17 — Motion kit: ten interaction transitions on springs and the easing tokens
+
+**Owner request (2026-12-17): "Add these 10 high-craft transitions … spring physics and cubic-bezier easing, no
+instant jumps … responsive, fast (60fps), Tailwind + Framer Motion if available".** Neither library fits a zero-build
+vanilla site, so the principles are ported into one module.
+
+### Added
+- `js/rz-motion-kit.js` (`window.RZMotionKit`): toggle squash-and-stretch, hold to confirm (fill, drain on release),
+  magnetic button, segmented pill with the leading edge first, skeleton-to-card morph, button-to-progress-bar,
+  menu from the click point, search icon into input, slider thumb tilt by drag velocity, heart with sloshing liquid.
+  Springs from (duration, bounce), one rAF loop that stops when everything rests, transform / opacity / clip-path
+  only, `--rz-ease-*` tokens, reduced motion keeps the states without travel, keyboard use instant.
+- `motion-lab.html` (noindex): all ten, both themes, 390 and 1440.
+
+### Gates
+- New `tools/test-rz-motion-kit.mjs` K0-K14, 92 checks by real input (computed transforms, clip-paths, aria),
+  in `tools/ship-gate.sh`. Red without the kit; its first green run found a real defect (menu origin measured on
+  the scaled box, 3 px off the click point), fixed.
+
+### Not placed on live pages
+- The magnetic button is CLAUDE.md rejected pattern 4 (2026-10-15); it stays in the lab until the owner says where.
+  The other nine are hooks ready for adoption; no existing page changes behaviour in this release.
+
+### Docs
+- `standarization/MOTION_STANDARD.md` §Motion kit, `CLAUDE.md` audit list.
+
 ## v3.134.0 — 2026-12-17 — Full SEO, GEO and security audit; site hygiene gate; lessons learned standard
 
 **Owner request (2026-12-16): full SEO/GEO and security audit, check that no page or engine is missing from the
