@@ -373,3 +373,18 @@ The earlier Content Linkage Playbook note about manually adding nested Network H
   reload, an input changed, a result moved, Chart.js built its charts. Puppeteer request interception bypasses the service
   worker, so this gate must not use it.
 
+## Site hygiene (2026-12-16, v3.134.0)
+
+`tools/test-site-hygiene.py` (ship gate) holds four laws over every reachable page — every tracked `*.html` outside
+the robots `Disallow` folders, not a registry of pages:
+
+- **H1** every local `href`/`src` resolves to a tracked file (a folder link needs its own `index.html`; GitHub Pages
+  serves no folder listing).
+- **H2** every external `<script src>` carries `integrity` + `crossorigin`; only `www.googletagmanager.com` is
+  exempt, by name.
+- **H3** every reachable page is in `sitemap.xml`, says `noindex`, or is listed in `INDEX_EXEMPT` with a reason. A
+  fragment without `<head>` goes under a robots `Disallow`.
+- **H4** every `target="_blank"` link carries `rel` noopener or noreferrer.
+
+robots.txt is not access control: whatever is in the tree is public (LESSONS_LEARNED_STANDARD L1).
+

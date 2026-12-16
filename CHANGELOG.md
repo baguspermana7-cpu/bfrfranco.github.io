@@ -39,6 +39,39 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.134.0 — 2026-12-17 — Full SEO, GEO and security audit; site hygiene gate; lessons learned standard
+
+**Owner request (2026-12-16): full SEO/GEO and security audit, check that no page or engine is missing from the
+sitemap and robots, a fix plan, and lessons learned as a standard.** Report:
+`standarization/Audit result/FULL_AUDIT_2026-12-16.md`.
+
+### Fixed
+- `tier-advisor.html`: "Technical manual and methodology" linked `manual/tier-advisor.html`, which never existed
+  (live 404); now `manual/tier.html`.
+- `ai-engineering-maintenance.html`: the CSV seed link pointed at a folder GitHub Pages cannot list (live 404); now
+  the folder on GitHub.
+- `embed/capex-widget.html`, `embed/carbon-widget.html`, `embed/pue-widget.html`: `noindex` (iframe widgets were
+  crawlable on their own).
+- `robots.txt`: `Disallow: /assets/email-signature` in both groups (four fragments without a `<head>`).
+
+### Security
+- `index.html`: gsap 3.15.0 (three files) and lenis 1.3.27 from jsDelivr now carry sha384 `integrity` +
+  `crossorigin="anonymous"`; hashes computed twice, browser run at 1440 and 390 loads all four with 0 errors.
+- `setup-supabase.html`: two `target="_blank"` links get `rel="noopener noreferrer"`.
+
+### Gates
+- New `tools/test-site-hygiene.py` H1-H4 over every reachable page (tracked html outside robots Disallow, 304):
+  local links resolve, CDN scripts carry SRI, every page is in the sitemap or noindex or exempt with a reason,
+  `_blank` has noopener. `--self-test` plants each defect plus the `data-src=` near-miss that fooled its first draft.
+  Red on v3.133.7: 15 (H1 2, H2 4, H3 7, H4 2). In `tools/ship-gate.sh`.
+
+### Docs
+- New `standarization/LESSONS_LEARNED_STANDARD.md` (L1-L8, each with its enforcement).
+- `SEO_AUDIT_LEDGER.md` re-measured (rows 11, 14, 20, 23; row 25 closed), `SEO_OPTIMIZATION_STANDARD.md` §Site
+  hygiene, `CLAUDE.md` audit list.
+- Owner actions open: restrict or rotate the Firebase web key (secret baseline, open since 2026-11-11), Enforce HTTPS
+  in GitHub Pages (open since 2026-09-20), Supabase Security Advisor list.
+
 ## v3.133.7 — 2026-12-16 — DC AI dashboard photo callouts measured against the photo
 
 UIUX ledger DCAI-L21, last open item: text over pictures.

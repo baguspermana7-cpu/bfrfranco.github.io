@@ -549,6 +549,8 @@ gate "slop render scan — 14 computed tells per page, light AND dark, STRICT (a
 # X-DEFECTS + Q06 laws (v3.41.0): crawler suite, owner-decision CLI, defect law runner (X7.2 report mode), secret gate,
 # FAQ fixture self-test, provenance laws already green (L2/L4 join when Q06 T-14/T-15 land).
 gate "crawler SEO suite — 36 tests (X7.1)" python3 tools/test-crawler-seo.py
+gate "site hygiene — every reachable page: local links resolve, CDN scripts carry SRI, in sitemap or noindex, _blank has noopener (audit 2026-12-16)" \
+  bash -c "python3 tools/test-site-hygiene.py --self-test && python3 tools/test-site-hygiene.py"
 gate "owner_decisions CLI — 8 laws" python3 tools/test-owner-decisions.py
 gate "X-DEFECTS laws — X7.1 X12.1a X18.1 X19.1 blocking, X7.2 report" \
   node tools/test-x-defects.mjs --strict --blocking X7.1,X12.1a,X18.1,X19.1
