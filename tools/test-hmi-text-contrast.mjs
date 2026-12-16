@@ -9,6 +9,9 @@
         or >= 14 px bold) on DC AI (every tab) and the five Conventional HMI cockpits.
    HT2  each page measures >= 40 labels (a law over nothing proves nothing).
    HT3  0 page errors.
+   HT4  text painted over a picture (an img, canvas or video under the text's centre: the DC AI dashboard photo
+        callouts) is measured the same way at 1440 AND 390 px, under the HT1 limit; on DC AI >= 5 such texts are
+        found at each width (v3.133.7; red on a planted transparent callout chip: 1.00 to 4.39:1).
    Text drawn see-through (opacity < 1 on it or an ancestor) is counted and reported, not measured. */
 import fs from 'fs';
 import http from 'http';
@@ -66,9 +69,35 @@ async function open(file, key, theme) {
   return pg;
 }
 
+/* HTML text painted over a picture (img, canvas, video under it at the text's centre): the CSS backdrop is not what
+   the reader sees, so it is measured the same way as the svg labels (HT4). Each element is tagged and its text box is
+   the range of its own content. */
+function picLabels() {
+  const res = [];
+  const W = innerWidth, H = innerHeight;
+  document.querySelectorAll('body *').forEach((el) => {
+    if (el.closest('.hmi-svg') || /^(SCRIPT|STYLE|svg|IMG|CANVAS|VIDEO)$/i.test(el.tagName)) return;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const r = rg.getBoundingClientRect();
+    if (r.width < 3 || r.height < 4 || r.top < 0 || r.left < 0 || r.bottom > H || r.right > W) return;
+    const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const i = under.indexOf(el); const pic = under.slice(i < 0 ? 0 : i + 1).find((u) => /^(IMG|CANVAS|VIDEO)$/.test(u.tagName));
+    if (!pic) return;
+    let op = 1; for (let a = el; a && a.nodeType === 1; a = a.parentElement) op *= +getComputedStyle(a).opacity;
+    const cs = getComputedStyle(el), m = (cs.color || '').match(/rgba?\(([^)]+)\)/); if (!m) return;
+    const v = m[1].split(',').map(Number); if (v[3] !== undefined && v[3] < 0.99) op *= v[3];
+    const px = parseFloat(cs.fontSize);
+    el.setAttribute('data-ht-pic', '');
+    res.push({ k: 'pic|' + el.textContent.trim().slice(0, 24) + '|' + Math.round(r.left) + ',' + Math.round(r.top + scrollY), x: r.left, y: r.top, w: r.width, h: r.height, fill: v.slice(0, 3), op, big: px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700), role: 'pic:' + (el.id || el.className || el.tagName), text: el.textContent.trim().slice(0, 18), pic: true });
+  });
+  return res;
+}
+
 /* one view: walk the page a screen at a time, measure the labels wholly on screen */
-async function measureView(pg, seen) {
-  const out = { n: 0, faint: 0, bad: [] };
+async function measureView(pg, seen, picOnly) {
+  const out = { n: 0, faint: 0, bad: [], pic: 0 };
   const H = await pg.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < H; y += 800) {
     await pg.evaluate((y) => window.scrollTo(0, y), y); await wait(250);
@@ -86,9 +115,11 @@ async function measureView(pg, seen) {
       });
       return res;
     });
+    if (picOnly) labels.length = 0;
+    labels.push(...await pg.evaluate(picLabels));
     const fresh = labels.filter((l) => !seen.has(l.k)); if (!fresh.length) continue;
     fresh.forEach((l) => seen.add(l.k));
-    await pg.addStyleTag({ content: '.hmi-svg text, .hmi-svg tspan { visibility: hidden !important; }' }).then((h) => pg.evaluate((s) => { s.id = '__htHide'; }, h));
+    await pg.addStyleTag({ content: '.hmi-svg text, .hmi-svg tspan { visibility: hidden !important; } [data-ht-pic] { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }' }).then((h) => pg.evaluate((s) => { s.id = '__htHide'; }, h));
     await wait(60);
     const png = await pg.screenshot({ type: 'png' });
     await pg.evaluate(() => { const s = document.getElementById('__htHide'); if (s) s.remove(); });
@@ -105,7 +136,7 @@ async function measureView(pg, seen) {
       px.sort((a, b) => lum(a) - lum(b));
       const best = px[px.length >> 1];
       const bg = best, cr = ratio(l.fill, bg);
-      out.n++;
+      out.n++; if (l.pic) out.pic++;
       if (cr < (l.big ? 3 : 4.5)) out.bad.push({ pair: hex(l.fill) + ' on ' + hex(bg), cr, ex: l.role + ':' + l.text });
     }
   }
@@ -117,17 +148,26 @@ for (const theme of ['dark', 'light']) {
     const pg = await open(file, key, theme);
     if (theme === 'light' && await pg.evaluate(() => document.documentElement.getAttribute('data-theme') !== 'light')) { console.log(`  light ${file}: the page has no light theme, not measured`); await pg.close(); continue; }
     const tabs = await pg.evaluate(() => [...document.querySelectorAll('#tabs [data-t]')].map((b) => b.getAttribute('data-t')));
-    const seen = new Set(); let n = 0, faint = 0; const bad = {};
+    const seen = new Set(); let n = 0, faint = 0; const bad = {}; const pics = { 1440: 0, 390: 0 };
+    const keep = (t, w) => (b) => { const g = bad[b.pair] = bad[b.pair] || { cr: b.cr, n: 0, ex: [] }; g.n++; if (g.ex.length < 2) g.ex.push((w === 390 ? '390 ' : '') + (t ? t + ' ' : '') + b.ex); g.cr = Math.min(g.cr, b.cr); };
+    const tabClick = async (t) => { if (t) { await pg.evaluate((t) => { document.querySelector('#tabs [data-t="' + t + '"]').click(); window.scrollTo(0, 0); }, t); await wait(2200); } };
     for (const t of (tabs.length ? tabs : [null])) {
-      if (t) { await pg.evaluate((t) => { document.querySelector('#tabs [data-t="' + t + '"]').click(); window.scrollTo(0, 0); }, t); await wait(2200); }
-      const r = await measureView(pg, seen); n += r.n; faint += r.faint;
-      r.bad.forEach((b) => { const g = bad[b.pair] = bad[b.pair] || { cr: b.cr, n: 0, ex: [] }; g.n++; if (g.ex.length < 2) g.ex.push((t ? t + ' ' : '') + b.ex); g.cr = Math.min(g.cr, b.cr); });
+      await tabClick(t);
+      const r = await measureView(pg, seen); n += r.n; faint += r.faint; pics[1440] += r.pic;
+      r.bad.forEach(keep(t, 1440));
     }
+    /* HT4: text over a picture is re-measured at 390 px, where the callouts move over a different part of the photo */
+    if (pics[1440]) {
+      await pg.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 }); await wait(1200);
+      const seen390 = new Set();
+      for (const t of (tabs.length ? tabs : [null])) { await tabClick(t); const r = await measureView(pg, seen390, true); pics[390] += r.pic; r.bad.forEach(keep(t, 390)); }
+    }
+    if (key === 'dc-ai') ok('HT4', pics[1440] >= 5 && pics[390] >= 5, `${theme} ${file}: text over the dashboard photo measured ${pics[1440]} at 1440, ${pics[390]} at 390 (>= 5 each)`);
     const groups = Object.entries(bad).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => `${k} ${g.cr.toFixed(2)} x${g.n} e.g. ${g.ex.join(' | ')}`);
     ok('HT1', groups.length === 0, `${theme} ${file}: drawing text under 4.5:1 (3:1 large): ${groups.slice(0, 8).join(' ; ')}`);
     ok('HT2', n >= 40, `${theme} ${file}: only ${n} labels measured`);
     ok('HT3', pg.errors.length === 0, `${theme} ${file}: page errors: ${pg.errors.slice(0, 2).join(' | ')}`);
-    console.log(`  ${theme} ${file}: ${n} labels measured, ${faint} see-through not measured, ${Object.values(bad).reduce((s, g) => s + g.n, 0)} under`);
+    console.log(`  ${theme} ${file}: ${n} labels measured (${pics[1440]} over a picture; ${pics[390]} at 390), ${faint} see-through not measured, ${Object.values(bad).reduce((s, g) => s + g.n, 0)} under`);
     await pg.close();
   }
 }

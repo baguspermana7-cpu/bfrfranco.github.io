@@ -39,6 +39,23 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.7 — 2026-12-16 — DC AI dashboard photo callouts measured against the photo
+
+UIUX ledger DCAI-L21, last open item: text over pictures.
+
+### Gate
+- `tools/test-hmi-text-contrast.mjs` HT4: any HTML text with an img, canvas or video painted under its centre is
+  measured like the drawing labels (text made transparent, screenshot, median pixel by luminance in the text box),
+  4.5:1 (3:1 large), at 1440 AND 390 px. On DC AI the 12 dashboard photo callouts (24 texts) are found at each
+  width, both themes; all at 4.5:1 or more, so no page change.
+- Red on a planted mutation (callout chips made transparent): 25 dark and 33 light texts under the limit,
+  1.00 to 4.39:1 (CUE_IT label 1.00:1 on the roof).
+- Screenshots read: dashboard at 1440 and 390, dark and light.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md` (a callout keeps its own dark chip, never bare text on the photo),
+  `UIUX_AUDIT_LEDGER.md` (DCAI-L21 closed), ship-gate label.
+
 ## v3.133.6 — 2026-12-16 — Text inside the HMI drawings measured; fuel level controller tags readable
 
 **Open item of DCAI-L21 (text inside drawings).**
