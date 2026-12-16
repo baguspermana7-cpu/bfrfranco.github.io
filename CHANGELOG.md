@@ -39,6 +39,20 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.133.4 — 2026-12-16 — DC AI contrast measured over the whole tab, closed folds included
+
+**Open items of DCAI-L18 and DCAI-L19.**
+
+### Gates
+- `tools/test-dcai-light-contrast.mjs` LC3 (both themes, 1440 and 390 px, all 10 tabs): the 4.5:1 (3:1 large) law
+  now runs a second time after each tab is scrolled to its end (lazy builders run) and every closed fold
+  (`<details>`) is opened. LC1 measured only what was rendered, so text inside a closed fold was never read.
+  42 checks per theme, green on both: no text under the limit in any fold. Red on a planted mutation (grey text
+  inside the closed Dashboard "Details" fold): LC1 green, LC3 red at 1.24:1 in both widths.
+
+### Docs
+- `standarization/DATAHALL_AI_STANDARD.md`, `UIUX_AUDIT_LEDGER.md` (DCAI-L18, DCAI-L19 open items closed).
+
 ## v3.133.3 — 2026-12-15 — Sign-in prompt: no demo account offered where a demo account cannot pass
 
 **Open item of v3.133.2** (AUTH-L1).

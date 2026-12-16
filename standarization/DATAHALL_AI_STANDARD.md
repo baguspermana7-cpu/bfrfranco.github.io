@@ -522,12 +522,14 @@ compares across the hall.
   `#7b8ba1`, chosen against the lightest dark surface (`--bg3` `#1d1f24`, 4.75:1). A dark token used for text is
   checked on all four dark surfaces (`#0b0c0e`, `#0f1012`, `#15171a`, `#1d1f24`). Gate:
   `tools/test-dcai-light-contrast.mjs --theme=dark` (same law as the light run; it measures all rendered text of
-  each tab, not closed folds, dialogs or drawings).
+  each tab; LC3 (v3.133.4) repeats it with the tab scrolled to its end and every closed fold open. Dialogs
+  are `tools/test-dcai-dialog-contrast.mjs`; drawings are not measured).
 * **Light theme text meets 4.5:1 (v3.117.26).** The light theme tokens in `datahallAI.html`
   (`[data-theme="light"]{…}`) are chosen against the darkest light surface they sit on (`--bg3` `#e2e8f0`), not
   against white: `--p` `#566579` (4.82:1) and `--c` `#0c6d88` (4.79:1). A new light token is checked on all four
   surfaces (`#ffffff`, `#f8fafc`, `#f1f5f9`, `#e2e8f0`) before use. Gate: `tools/test-dcai-light-contrast.mjs`
-  LC1 (computed colour against the nearest solid background, first screen of every tab at 1440 and 390 px).
+  LC1 (computed colour against the nearest solid background, all rendered text of every tab at 1440 and 390 px)
+  and LC3 (the same with the tab scrolled to its end and every closed fold open, v3.133.4).
 * **Chips over a picture are laid out in groups (v3.117.24).** A chip placed alone in percent takes no account of
   its neighbour's size, so a narrow picture puts one chip under the next. The DC Dashboard photo has three groups
   (`.dc-col--l`, `.dc-col--r`, `.dc-row` in `#dcCallouts`); at 600 px or narrower the right column hangs from the
