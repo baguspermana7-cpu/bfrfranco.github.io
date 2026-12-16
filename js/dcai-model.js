@@ -448,13 +448,21 @@
       //         cduLineDepthM); that aisle is the walkway along the row ends, and the TCS headers and
       //         busway feeders run overhead above it. Was 4.6 m (v3.21.7). ADOPTED
       crossAisleM: 0,
+      // source: rowEndAisleM checked v3.135.1 (UIUX ledger DCAI-L25), primary text read:
+      //         NFPA 101 (2012) 7.3.4.1(2): any means of egress not less than 36 in (915 mm) where its
+      //         chapter sets no other width. Indonesia, Permen PU 26/PRT/M/2008 Lamp. 3.10.3.3.1(2):
+      //         not less than 915 mm; capacity 5 mm per person on level ground (Tabel 3.10.3.1,
+      //         "Lain-lainnya") = 260 mm for 52. Permen PUPR 14/PRT/M/2017 Lamp. II A.3.a: a corridor
+      //         takes one wheelchair user at 92 cm (1.12 m clears it); its 152 cm (one wheelchair user
+      //         and one walker passing) is for a corridor between two walls, and evacuation widths
+      //         follow the fire regulation (A.3.a.16), so it is not applied to this walkway.
+      //         Not checked: the NFPA 101 occupancy chapter a real site is classed under (business or
+      //         industrial) and the local authority's own reading.
       // source: Amendment 11 (owner 2026-12-05 "kmu yg putuskan"): the walkway along the row ends.
       //         IBC 2021 ch. 10: an aisle is not narrower than the corridor width (§1018.5); the
       //         corridor table gives 44 in (1,118 mm) for an occupant load of 50 or more. This hall
       //         is 15,400 ft2 at 300 ft2 gross per occupant (Table 1004.5, mechanical equipment) =
-      //         52 occupants. 1.12 m clears 1,118 mm. Was 1 m, ASSUMED (Amendment 9). Figures from
-      //         state and local adoptions of the model code; NFPA 101 and the local adoption of a
-      //         real site are not checked. ADOPTED
+      //         52 occupants. 1.12 m clears 1,118 mm. Was 1 m, ASSUMED (Amendment 9). ADOPTED
       rowEndAisleM: 1.12,
       // source: the CDU line south of the service corridor: CoolIT CHx1000 class 1.9 m deep with
       //         the 1.12 m row-end aisle on its north face and 1 m of access on its south face

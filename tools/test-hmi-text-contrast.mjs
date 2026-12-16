@@ -173,4 +173,4 @@ for (const theme of ['dark', 'light']) {
 }
 await browser.close(); srv.close();
 if (fails.length) { console.log(`HMI DRAWING TEXT CONTRAST — ${checks - fails.length}/${checks}, ${fails.length} FAILED`); fails.forEach((f) => console.log('  ✗ ' + f)); process.exit(1); }
-console.log(`PASS HMI drawing text contrast — ${checks} checks (HT1-HT3)`);
+console.log(`PASS HMI drawing text contrast — ${checks} checks (HT1-HT4)`);

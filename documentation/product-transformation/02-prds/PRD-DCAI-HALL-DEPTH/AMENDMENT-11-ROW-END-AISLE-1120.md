@@ -62,5 +62,11 @@ Building plate, fire detector counts, the electrical wing and PDF sheets follow 
 
 ## 5. Not done
 
-- NFPA 101 and local adoptions are not checked.
+- ~~NFPA 101 and local adoptions are not checked.~~ Checked v3.135.1 (UIUX ledger DCAI-L25), primary text read:
+  NFPA 101 (2012) 7.3.4.1(2) 36 in (915 mm) where the occupancy chapter sets no other width; Permen PU 26/PRT/M/2008
+  Lampiran 3.10.3.3.1(2) 915 mm, capacity 5 mm per person on level ground (260 mm for 52); Permen PUPR
+  14/PRT/M/2017 Lampiran II A.3.a 92 cm for one wheelchair user. 1.12 m clears all three; nothing moves. Its
+  152 cm (one wheelchair user and one walker) is for a corridor between two walls, and A.3.a.16 sends evacuation
+  widths to the fire regulation, so it is not applied. Still not checked: the NFPA 101 occupancy chapter of a real
+  site and the local authority's reading. Gate: `test-dcai-engine` RA2.
 - The 1 m south access aisle and the 1.9 m CDU depth stay typed in the Drawing view placement (they were before).

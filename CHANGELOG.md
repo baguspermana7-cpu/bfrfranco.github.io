@@ -39,6 +39,31 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.135.1 — 2026-12-16 — DC AI row-end aisle checked against NFPA 101 and the Indonesian egress rules
+
+UIUX ledger DCAI-L25, last open item: NFPA 101 and the local adoption were not checked for the 1.12 m walkway
+along the rack row ends (Amendment 11).
+
+### Checked (primary text read)
+- NFPA 101 (2012) 7.3.4.1(2): a means of egress not less than 36 in (915 mm) where its chapter sets no other width
+  (quoted in the Florida Building Commission comparison of the 2012 NFPA 101 and IBC).
+- Permen PU 26/PRT/M/2008, Lampiran 3.10.3.3.1(2): not less than 915 mm; Tabel 3.10.3.1: 5 mm per person on
+  level ground, 260 mm for the hall's 52 occupants.
+- Permen PUPR 14/PRT/M/2017, Lampiran II A.3.a: a corridor takes one wheelchair user at 92 cm. Its 152 cm (one
+  wheelchair user and one walker) is for a corridor between two walls, and A.3.a.16 sends evacuation widths to the
+  fire regulation: not applied to this walkway, written down in the source note.
+- 1.12 m clears every rule read; the engine and every drawing are unchanged. Not checked: the NFPA 101 occupancy
+  chapter a real site is classed under, and the local authority's reading.
+
+### Gate
+- `tools/test-dcai-engine.mjs` RA2: the aisle clears 915 mm, 52 x 5 mm and 920 mm, and the `rowEndAisleM` source
+  note cites the three texts and no longer says they are not checked. Red on v3.133.7 (old note); red on a planted
+  0.9 m aisle.
+
+### Docs
+- `js/dcai-model.js` source note, Amendment 11 §5, `DATAHALL_AI_STANDARD.md`, `UIUX_AUDIT_LEDGER.md` (DCAI-L25 closed).
+- `tools/test-hmi-text-contrast.mjs` pass line names HT1-HT4 (it said HT1-HT3 after v3.133.7 added HT4).
+
 ## v3.135.0 — 2026-12-17 — Motion kit: ten interaction transitions on springs and the easing tokens
 
 **Owner request (2026-12-17): "Add these 10 high-craft transitions … spring physics and cubic-bezier easing, no

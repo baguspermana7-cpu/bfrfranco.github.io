@@ -301,6 +301,14 @@ approx(S.heat.liquid_hall_kwth * M.facility.halls, S.heat.liquid_kwth, 1e-6, 'ha
   /* RA1 (Amendment 11, owner 2026-12-05): the walkway along the row ends is the corridor width of an occupant load of 50 or
      more, 44 in = 1,118 mm; the CDU line = that aisle + 1.9 m CDU + 1 m south access */
   ok(Ge.row_end_aisle_m >= 1.118, 'RA1 row-end aisle >= 1.118 m (44 in corridor width)', Ge.row_end_aisle_m + ' m');
+  /* RA2 (UIUX ledger DCAI-L25): the aisle clears the egress minimums read in primary text, NFPA 101 (2012) 7.3.4.1(2) and
+     Permen PU 26/PRT/M/2008 3.10.3.3.1(2), 915 mm; Permen PU 26/2008 capacity, 5 mm per person x 52 occupants; Permen
+     PUPR 14/PRT/M/2017 one wheelchair user, 920 mm; and the model's source note names them and no longer says they
+     are not checked */
+  ok(Ge.row_end_aisle_m >= 0.915 && Ge.row_end_aisle_m >= 52 * 0.005 && Ge.row_end_aisle_m >= 0.92, 'RA2 row-end aisle clears NFPA 101 7.3.4.1 and Permen PU 26/2008 (915 mm) and Permen PUPR 14/2017 (920 mm)', Ge.row_end_aisle_m + ' m');
+  const raNote = (MODEL_SRC.match(/crossAisleM: 0,[\s\S]*?rowEndAisleM:/) || [''])[0];
+  ok(/NFPA 101 \(2012\) 7\.3\.4\.1/.test(raNote) && /Permen PU 26\/PRT\/M\/2008/.test(raNote) && /Permen PUPR 14\/PRT\/M\/2017/.test(raNote) && !/NFPA 101 and the local adoption[\s\S]*not checked/.test(raNote),
+    'RA2 rowEndAisleM source note cites NFPA 101 7.3.4.1, Permen PU 26/2008 and Permen PUPR 14/2017', raNote.slice(0, 80));
   approx(Ge.cdu_line_depth_m, Ge.row_end_aisle_m + 2.9, 1e-9, 'RA1 CDU line depth = row-end aisle + 1.9 m CDU + 1 m south access');
   approx(Ge.hall_width_m, 23.22, 1e-9, 'RA1 hall width 23.22 m');
   ok(Ge.length_stack_fits === true && Ge.length_stack_m <= M.geometry.lengthM + 1e-9, 'the rows close along the length', Ge.length_stack_m.toFixed(1) + ' of ' + M.geometry.lengthM + ' m');
