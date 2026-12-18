@@ -1,10 +1,10 @@
 {
  "page": "datahallAI.html",
- "sha256": "76617db426b0d68e",
+ "sha256": "134e9a518ac51ade",
  "blocks": [
   {
    "id": "B1",
-   "line": 815,
+   "line": 860,
    "bytes": 387,
    "defines": [],
    "reads": [
@@ -24,7 +24,33 @@
   },
   {
    "id": "B2",
-   "line": 1454,
+   "line": 982,
+   "bytes": 4001,
+   "defines": [
+    "rzPaintPublicBrief"
+   ],
+   "reads": [
+    "MutationObserver",
+    "RZ_DCAI_PARAMETERS",
+    "String",
+    "document",
+    "isFinite",
+    "window"
+   ],
+   "implicit": [],
+   "uses": {},
+   "external": [
+    "MutationObserver",
+    "RZ_DCAI_PARAMETERS",
+    "String",
+    "document",
+    "isFinite",
+    "window"
+   ]
+  },
+  {
+   "id": "B3",
+   "line": 1599,
    "bytes": 6487,
    "defines": [],
    "reads": [
@@ -51,9 +77,9 @@
    ]
   },
   {
-   "id": "B3",
-   "line": 1573,
-   "bytes": 918801,
+   "id": "B4",
+   "line": 1718,
+   "bytes": 921464,
    "defines": [
     "$",
     "BMS_MODEL",
@@ -74,12 +100,18 @@
     "RZ_ALM",
     "RZ_HMI_P",
     "RZ_SIM",
+    "WAN_NODES",
+    "ZONES",
     "__dhFontFloor",
+    "__hallIsoGeo",
+    "__hallPointSim",
+    "__hallRH",
     "__hallZones",
     "__hpFlashT",
     "__rzFireInv",
     "__rzSvgPanMoved",
     "__rzTickElec",
+    "__rzTickHall",
     "bo",
     "bp",
     "bx",
@@ -92,13 +124,15 @@
     "fireN",
     "fl",
     "hallHeat",
+    "hallPointSim",
     "lv",
     "mc",
+    "nz",
+    "nzf",
     "renderHall",
     "rzB",
     "rzD",
     "rzElemOn",
-    "rzPaintPublicBrief",
     "rzPanelOn",
     "s",
     "symArrester",
@@ -124,11 +158,13 @@
     "symVESDA",
     "symValve",
     "tx",
-    "tx2"
+    "tx2",
+    "updateDashKPI"
    ],
    "reads": [
     "Array",
     "Boolean",
+    "CustomEvent",
     "DHModal",
     "Date",
     "Math",
@@ -149,9 +185,9 @@
     "RZDiagramLayout",
     "RZDiagramMetrics",
     "RZEvidence",
+    "RZHallIso",
     "RZLineModel",
     "RZSvgBasis",
-    "RZ_DCAI_PARAMETERS",
     "ResizeObserver",
     "String",
     "addEventListener",
@@ -173,23 +209,23 @@
     "setInterval",
     "setTimeout",
     "undefined",
-    "updateDashKPI",
     "window"
    ],
    "implicit": [
     {
      "name": "s",
-     "line": 7530
+     "line": 7508
     }
    ],
    "uses": {
-    "B5": [
+    "B6": [
      "DHModal"
     ]
    },
    "external": [
     "Array",
     "Boolean",
+    "CustomEvent",
     "Date",
     "Math",
     "MouseEvent",
@@ -209,9 +245,9 @@
     "RZDiagramLayout",
     "RZDiagramMetrics",
     "RZEvidence",
+    "RZHallIso",
     "RZLineModel",
     "RZSvgBasis",
-    "RZ_DCAI_PARAMETERS",
     "ResizeObserver",
     "String",
     "addEventListener",
@@ -233,26 +269,21 @@
     "setInterval",
     "setTimeout",
     "undefined",
-    "updateDashKPI",
     "window"
    ]
   },
   {
-   "id": "B4",
-   "line": 12377,
-   "bytes": 4567,
+   "id": "B5",
+   "line": 12512,
+   "bytes": 3550,
    "defines": [
     "RZDatahallAIMotion"
    ],
    "reads": [
-    "Date",
-    "JSON",
     "MutationObserver",
-    "String",
     "_rzAuth",
     "addEventListener",
     "document",
-    "localStorage",
     "matchMedia",
     "setTimeout",
     "window"
@@ -260,23 +291,19 @@
    "implicit": [],
    "uses": {},
    "external": [
-    "Date",
-    "JSON",
     "MutationObserver",
-    "String",
     "_rzAuth",
     "addEventListener",
     "document",
-    "localStorage",
     "matchMedia",
     "setTimeout",
     "window"
    ]
   },
   {
-   "id": "B5",
-   "line": 12479,
-   "bytes": 18178,
+   "id": "B6",
+   "line": 12586,
+   "bytes": 19671,
    "defines": [
     "DHModal",
     "__rzLastEquipmentTrigger"
@@ -289,6 +316,8 @@
     "Object",
     "RZDatahallAIFireWorkstation",
     "RZDatahallCurrentAuthority",
+    "RZHallIso",
+    "String",
     "clearInterval",
     "console",
     "document",
@@ -303,7 +332,7 @@
    ],
    "implicit": [],
    "uses": {
-    "B3": [
+    "B4": [
      "DHE",
      "rzPanelOn"
     ]
@@ -315,6 +344,8 @@
     "Object",
     "RZDatahallAIFireWorkstation",
     "RZDatahallCurrentAuthority",
+    "RZHallIso",
+    "String",
     "clearInterval",
     "console",
     "document",
@@ -328,8 +359,8 @@
    ]
   },
   {
-   "id": "B6",
-   "line": 12831,
+   "id": "B7",
+   "line": 12950,
    "bytes": 239436,
    "defines": [],
    "reads": [
@@ -355,7 +386,7 @@
    ],
    "implicit": [],
    "uses": {
-    "B3": [
+    "B4": [
      "DHE"
     ]
    },
@@ -381,9 +412,9 @@
    ]
   },
   {
-   "id": "B7",
-   "line": 15693,
-   "bytes": 4074,
+   "id": "B8",
+   "line": 15812,
+   "bytes": 4473,
    "defines": [],
    "reads": [
     "HALL_LAYOUT",
@@ -394,7 +425,7 @@
    ],
    "implicit": [],
    "uses": {
-    "B3": [
+    "B4": [
      "HALL_LAYOUT"
     ]
    },
@@ -402,6 +433,36 @@
     "RZSvgLegible",
     "addEventListener",
     "document",
+    "window"
+   ]
+  },
+  {
+   "id": "B9",
+   "line": 15889,
+   "bytes": 4253,
+   "defines": [],
+   "reads": [
+    "Math",
+    "MutationObserver",
+    "ResizeObserver",
+    "addEventListener",
+    "document",
+    "getComputedStyle",
+    "requestAnimationFrame",
+    "setTimeout",
+    "window"
+   ],
+   "implicit": [],
+   "uses": {},
+   "external": [
+    "Math",
+    "MutationObserver",
+    "ResizeObserver",
+    "addEventListener",
+    "document",
+    "getComputedStyle",
+    "requestAnimationFrame",
+    "setTimeout",
     "window"
    ]
   }

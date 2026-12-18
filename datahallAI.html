@@ -817,8 +817,8 @@ body[data-datahall-authority="unavailable"] #tabs,
 body[data-datahall-authority="unavailable"] .wrap{display:none !important}
 body[data-datahall-authority="unavailable"] .hdr-r>.dot,body[data-datahall-authority="unavailable"] [data-cv="clock"]>.dot{background:#64748b !important;box-shadow:none !important;animation:none !important}
 body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:none}
-</style>    <script src="js/rz-version.js?v=20261216-3abe795f" defer></script>
-    <script src="js/rz-mobile-nav.js?v=20261103-1b7d3ed8" defer></script>
+</style>    <script src="js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <!-- v3.5.0 — hold the 8.5px legibility floor by SCALE, not by font size. Five of this page's
          fifteen diagrams were already clear; the dense ones (cooling P&ID, the four SLDs, the hall
          plan, the building isometric, the fire mimic) could not take a font lift without a new
@@ -963,6 +963,7 @@ body[data-datahall-authority="current"] #datahallAuthorityUnavailable{display:no
 <div class="hdr-r"><span data-rz-ask-slot></span><button class="dh-bod-trig" id="rzReplayTrig" type="button" aria-haspopup="dialog" aria-disabled="true" disabled title="Replay a recorded BMS trend file (CSV or JSON) in place of the simulation. The file stays in this browser; nothing is uploaded." data-core="js/datahall-ai/replay-core.js?v=20261114-8c19b6de" data-ui="js/datahall-ai/replay-ui.js?v=20261114-7381e72e" data-worker="js/datahall-ai/replay-worker.js?v=20261114-be3ddae2">Replay</button>&nbsp;<button class="dh-bod-trig" id="bodTrig" type="button" aria-haspopup="dialog" aria-disabled="true" disabled title="UNAVAILABLE until the current engine authority validates"><span aria-hidden="true">&#9432;</span> Basis of Design</button>&nbsp;<button class="dh-bod-trig" id="genDesignTrig" type="button" aria-haspopup="dialog" aria-disabled="true" disabled title="UNAVAILABLE until the current engine authority validates" data-cv="cta" data-cv-rest="Get my design" data-cv-win="Design ready in one click">Generate Design</button>&nbsp;<button class="dh-bod-trig" id="faqTrig" type="button" aria-haspopup="dialog" aria-disabled="true" disabled title="UNAVAILABLE until the current engine authority validates">FAQ</button>&nbsp;<button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme" data-cv="theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span data-cv="clock"><span class="dot"></span>&nbsp;<span id="clk">--:--:--</span> WIB</span></div>
 </header>
 <script src="js/conv/shell.js?v=20261121-76b03c2c"></script>
+<script src="js/datahall-ai/toolrow.js?v=20261218-6569c963"></script>
 <div class="rz-replay-bar" id="rzReplayBar" role="region" aria-label="Replay controls" hidden data-rz-authored-basis="replay controls: the cursor time and sample index of a recorded file the reader loaded into this browser (PRD-P05), never engine quantities"><span class="rz-replay-tag">REPLAY</span><span class="rz-replay-file" id="replayFileName"></span><button class="rz-ops-button rz-ops-button--compact" id="replayPlay" type="button" aria-pressed="false">Play</button><label class="rz-replay-speed"><select id="replaySpeed" aria-label="Replay speed"><option value="1">1&times;</option><option value="10">10&times;</option><option value="60">60&times;</option></select></label><input type="range" id="replayScrub" min="0" max="0" step="1" value="0" aria-label="Replay time"><output id="replayTime" for="replayScrub">&mdash;</output><button class="rz-ops-button rz-ops-button--compact" id="replayExit" type="button" title="Leave replay and return to the seeded simulation">Exit replay</button></div>
 
 <div class="root-gate" id="rootGate">
@@ -978,6 +979,80 @@ basis ids, that the interactive cockpit uses &mdash; so this brief cannot drift 
 
 <div class="rz-brief-grid" id="rzBriefGrid" data-rz-authored-basis="each figure is rendered from window.RZ_DCAI_PARAMETERS under the basis id named on the cell, so the brief and the cockpit cannot disagree">
 </div>
+<script>
+/* ===== Public brief figures (v3.11.9) =====
+   The brief renders ONLY from window.RZ_DCAI_PARAMETERS — the same registry twin the basis drawer
+   reads and the same ids the dashboard cells carry. Nothing is re-derived here and no number is
+   typed, so the brief cannot disagree with the cockpit; a wrong id renders an em dash rather than a
+   plausible figure, which is the page's fail-closed rule (see ACCURACY_VALIDATION Rule 4).
+   Each cell keeps its data-basis-param, so a public reader gets the full basis drawer on click. */
+(function(){
+  var FIGS=[
+    {id:'power.total_it_mw',    label:'Total IT load',   unit:'MW',     dp:2, tone:'derived'},
+    {id:'compute.racks_facility',label:'GB300 NVL72 racks',unit:'',     dp:0},
+    {id:'power.rack_it_kw',     label:'Per rack',        unit:'kW',     dp:0},
+    {id:'compute.gpu_facility', label:'Blackwell GPUs',  unit:'',       dp:0},
+    {id:'pue.design_day',       label:'PUE, design day', unit:'',       dp:3, tone:'derived'},
+    {id:'wue.l_per_kwh',        label:'WUE',             unit:'L/kWh',  dp:2, tone:'derived'},
+    {id:'heat.liquid_capture_ratio',label:'Liquid capture',unit:'%',    dp:0, pct:true},
+    {id:'distribution.hv_intake_kv',label:'Intake',      unit:'kV',     dp:0}
+  ];
+  function registry(){
+    var R=window.RZ_DCAI_PARAMETERS;
+    if(!R)return null;
+    var list=R.parameters||R;
+    if(!list||!list.length)return null;
+    var byId={};
+    for(var i=0;i<list.length;i++)if(list[i]&&list[i].id)byId[list[i].id]=list[i];
+    return byId;
+  }
+  function thou(t){return String(t).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function fmt(v,dp,pct){
+    if(v==null||typeof v!=='number'||!isFinite(v))return null;
+    if(pct)v=v*100;
+    var t=v.toFixed(dp);
+    var parts=t.split('.');
+    return thou(parts[0])+(parts[1]?'.'+parts[1]:'');
+  }
+  /* The page's own contract: nothing renders an engine quantity until the authority validates
+     (ACCURACY_VALIDATION, and the fail-closed fixtures in test-datahall-ai-authority.mjs). The brief
+     reads the registry twin rather than the engine, so it COULD paint while the cockpit is showing em
+     dashes — it must not, or a public reader would be shown figures the page itself refuses to stand
+     behind. Authority resolves asynchronously, so the observer below repaints when it flips. */
+  function authorityCurrent(){
+    return document.body&&document.body.getAttribute('data-datahall-authority')==='current';
+  }
+  function paint(){
+    var host=document.getElementById('rzBriefGrid');
+    if(!host)return;
+    var byId=authorityCurrent()?registry():null;
+    var html='';
+    for(var i=0;i<FIGS.length;i++){
+      var f=FIGS[i];
+      var rec=byId?byId[f.id]:null;
+      var txt=rec?fmt(rec.value,f.dp,f.pct):null;
+      /* fail closed: an id that does not resolve prints an em dash, never a guess */
+      var shown=txt==null?'\u2014':txt;
+      html+='<div class="rz-brief-fig" data-basis-param="'+f.id+'" tabindex="0" role="button"'
+          + ' aria-label="'+f.label+' \u2014 open basis record">'
+          + '<span class="rz-brief-k">'+f.label+'</span>'
+          + '<span class="rz-brief-v"'+(f.tone?' data-tone="'+f.tone+'"':'')+'>'+shown
+          + (f.unit&&txt!=null?'<span class="rz-brief-u">'+f.unit+'</span>':'')+'</span></div>';
+    }
+    host.innerHTML=html;
+  }
+  /* Amendment 23: this block sits right after the grid, so the cells exist (em dashes until authority is
+     current) at first paint and the text under the grid never moves when they are filled */
+  paint();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);
+  /* repaint when datahallPaintAuthority() flips the attribute, so the brief is em dashes until the
+     engine has validated and real figures immediately afterwards */
+  if(window.MutationObserver&&document.body){
+    new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['data-datahall-authority']});
+  }
+  window.rzPaintPublicBrief=paint;
+})();
+</script>
 
 <p class="rz-brief-eyebrow">How it is derived</p>
 <p>The thermal chain runs ambient &rarr; dry cooler &rarr; warm-water loop &rarr; row CDU &rarr; cold plate,
@@ -2792,76 +2867,6 @@ function rzPanelOn(id){var p=document.getElementById('p-'+id);return !!(p&&p.cla
 function rzElemOn(el){if(!el)return false;var p=el.closest?el.closest('.pn'):null;return p?p.classList.contains('on'):true;}
 window.rzPanelOn=rzPanelOn;window.rzElemOn=rzElemOn;
 
-/* ===== Public brief figures (v3.11.9) =====
-   The brief renders ONLY from window.RZ_DCAI_PARAMETERS — the same registry twin the basis drawer
-   reads and the same ids the dashboard cells carry. Nothing is re-derived here and no number is
-   typed, so the brief cannot disagree with the cockpit; a wrong id renders an em dash rather than a
-   plausible figure, which is the page's fail-closed rule (see ACCURACY_VALIDATION Rule 4).
-   Each cell keeps its data-basis-param, so a public reader gets the full basis drawer on click. */
-(function(){
-  var FIGS=[
-    {id:'power.total_it_mw',    label:'Total IT load',   unit:'MW',     dp:2, tone:'derived'},
-    {id:'compute.racks_facility',label:'GB300 NVL72 racks',unit:'',     dp:0},
-    {id:'power.rack_it_kw',     label:'Per rack',        unit:'kW',     dp:0},
-    {id:'compute.gpu_facility', label:'Blackwell GPUs',  unit:'',       dp:0},
-    {id:'pue.design_day',       label:'PUE, design day', unit:'',       dp:3, tone:'derived'},
-    {id:'wue.l_per_kwh',        label:'WUE',             unit:'L/kWh',  dp:2, tone:'derived'},
-    {id:'heat.liquid_capture_ratio',label:'Liquid capture',unit:'%',    dp:0, pct:true},
-    {id:'distribution.hv_intake_kv',label:'Intake',      unit:'kV',     dp:0}
-  ];
-  function registry(){
-    var R=window.RZ_DCAI_PARAMETERS;
-    if(!R)return null;
-    var list=R.parameters||R;
-    if(!list||!list.length)return null;
-    var byId={};
-    for(var i=0;i<list.length;i++)if(list[i]&&list[i].id)byId[list[i].id]=list[i];
-    return byId;
-  }
-  function thou(t){return String(t).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
-  function fmt(v,dp,pct){
-    if(v==null||typeof v!=='number'||!isFinite(v))return null;
-    if(pct)v=v*100;
-    var t=v.toFixed(dp);
-    var parts=t.split('.');
-    return thou(parts[0])+(parts[1]?'.'+parts[1]:'');
-  }
-  /* The page's own contract: nothing renders an engine quantity until the authority validates
-     (ACCURACY_VALIDATION, and the fail-closed fixtures in test-datahall-ai-authority.mjs). The brief
-     reads the registry twin rather than the engine, so it COULD paint while the cockpit is showing em
-     dashes — it must not, or a public reader would be shown figures the page itself refuses to stand
-     behind. Authority resolves asynchronously, so the observer below repaints when it flips. */
-  function authorityCurrent(){
-    return document.body&&document.body.getAttribute('data-datahall-authority')==='current';
-  }
-  function paint(){
-    var host=document.getElementById('rzBriefGrid');
-    if(!host)return;
-    var byId=authorityCurrent()?registry():null;
-    var html='';
-    for(var i=0;i<FIGS.length;i++){
-      var f=FIGS[i];
-      var rec=byId?byId[f.id]:null;
-      var txt=rec?fmt(rec.value,f.dp,f.pct):null;
-      /* fail closed: an id that does not resolve prints an em dash, never a guess */
-      var shown=txt==null?'\u2014':txt;
-      html+='<div class="rz-brief-fig" data-basis-param="'+f.id+'" tabindex="0" role="button"'
-          + ' aria-label="'+f.label+' \u2014 open basis record">'
-          + '<span class="rz-brief-k">'+f.label+'</span>'
-          + '<span class="rz-brief-v"'+(f.tone?' data-tone="'+f.tone+'"':'')+'>'+shown
-          + (f.unit&&txt!=null?'<span class="rz-brief-u">'+f.unit+'</span>':'')+'</span></div>';
-    }
-    host.innerHTML=html;
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);
-  else paint();
-  /* repaint when datahallPaintAuthority() flips the attribute, so the brief is em dashes until the
-     engine has validated and real figures immediately afterwards */
-  if(window.MutationObserver&&document.body){
-    new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['data-datahall-authority']});
-  }
-  window.rzPaintPublicBrief=paint;
-})();
 
 RZDefer.add('over',function(){renderOverview();renderOverviewCards();});
 
@@ -15878,7 +15883,7 @@ if(faqBtn){ faqBtn.addEventListener('click',openFaqDialog); }
     <script src="js/rz-hmi-sheet.js?v=20261214-73d0db54"></script>
     <script src="js/datahall-ai/hmi-sheets.js?v=20261216-d72f18df"></script>
     <script src="js/conv/vfx.js?v=20261123-3fd25115"></script>
-    <script src="js/datahall-ai/hmi-v2.js?v=20261216-5d2ed444"></script>
+    <script src="js/datahall-ai/hmi-v2.js?v=20261218-641cc21d"></script>
     <script src="js/rz-el-iso.js?v=20261123-243f32ae"></script>
     <script src="js/datahall-ai/el-iso.js?v=20261123-97534f31"></script>
 <script>

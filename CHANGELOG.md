@@ -39,6 +39,40 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.135.2 — 2026-12-18 — DC AI page no longer moves while it loads
+
+SEO ledger row 8 / full audit F6 (the DC AI page weight), handed over by the peer session; re-measured first, as
+the ledger asks. PRD-DCAI-HALL-DEPTH Amendment 23, UIUX ledger DCAI-L37.
+
+### Measured (v3.135.1, 4x CPU, signed out)
+- CLS 0.218 at 390 px (all 5 runs), 0.056 at 1440 px. The tool row was rebuilt by hmi-v2.js after
+  DOMContentLoaded: the header went from 100 to 53 px and the whole public brief moved. The brief's 8 figure cells
+  were filled late, so the text under them dropped 183-245 px.
+- Weight: `datahallAI.html` 1,391,408 B raw / 383,059 B gzip (inline script 1,204,378 B); 59 first-party scripts
+  2,560,558 B / 686,566 B gzip. LCP 1.5-1.8 s, TBT 1.4-1.7 s on the local harness.
+
+### Changed
+- `js/datahall-ai/toolrow.js` (new): builds the tool row while the page parses, right after the cockpit bar.
+  `hmi-v2.js` keeps only the layout without the bar.
+- The public brief painter moved from the 925 KB cockpit script to a small block right after its grid: the cells
+  exist at first paint (em dashes until the engine authority is current, as before).
+- `js/rz-mobile-nav.js`: a page tool row (`data-rz-shell-nav`) is never taken as the site navbar. Without this the
+  earlier row received the site burger.
+- CLS now 0.012 at 390 px and 0.003 at 1440 px. Nothing changes once the page has loaded (screenshots read at
+  390 dark and 1440 light, locked and open).
+
+### Gate
+- `tools/test-dcai-load-shift.mjs` LS1-LS4 (20 checks), in the ship gate: tool row and brief cells present during a
+  held parse, header and brief in place after load, CLS < 0.05 at both widths, tool row order, 0 page errors.
+  Red on v3.135.1: 10 of 20. The first cut failed LS4 (burger in the tool row).
+
+### Docs
+- Amendment 23 (measurement, decisions, budget proposal), `DATAHALL_AI_STANDARD.md`, `UIUX_AUDIT_LEDGER.md`
+  (DCAI-L37 fixed, DCAI-L38 open: lifted PRD/Manual links overlap Replay at 390 px while locked, unchanged from
+  v3.135.1), SEO ledger row 8 re-measured, P09 global map regenerated.
+- `tools/editorial-render-ratchet.json`: `motion-lab.html` added at 63 (a v3.135.0 page that the sitemap lists and the
+  ratchet did not, so `audit-editorial-render` failed on it).
+
 ## v3.135.1 — 2026-12-16 — DC AI row-end aisle checked against NFPA 101 and the Indonesian egress rules
 
 UIUX ledger DCAI-L25, last open item: NFPA 101 and the local adoption were not checked for the 1.12 m walkway

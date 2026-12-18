@@ -23,6 +23,10 @@
         ];
         for (var i = 0; i < selectors.length; i++) {
             var hit = document.querySelector(selectors[i]);
+            /* a page's own tool row (`[data-rz-shell-nav]`, DC AI) is not the site navbar: since it is built while
+               the page parses (PRD-DCAI-HALL-DEPTH Amendment 23) it exists at DOMContentLoaded and `header > nav`
+               claimed it, injecting a burger into the tool row */
+            if (hit && hit.hasAttribute('data-rz-shell-nav')) { continue; }
             /* a hidden shell is not the navbar a reader uses */
             if (hit && hit.getClientRects().length) { return hit; }
         }

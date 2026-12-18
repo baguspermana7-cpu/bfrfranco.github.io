@@ -1023,3 +1023,16 @@ Gate `tools/test-dcai-points.mjs`; the owner's table: `node tools/test-dcai-poin
 - Any hall item with `data-tip` shows its tooltip on hover, keyboard focus and a tap; the tooltip is clamped inside
   the window.
 Gate `tools/test-dh-hall.mjs` (DH1-DH4, DH6, DH9-DH11).
+
+## Nothing moves while the page loads (PRD-DCAI-HALL-DEPTH Amendment 23, v3.135.2)
+
+- Anything painted before the end of the document has its final shape when it first paints. The tool row is
+  built during parse by `js/datahall-ai/toolrow.js` (loaded synchronously right after `js/conv/shell.js`). The
+  public brief's figure cells are painted by the small inline block right after `#rzBriefGrid`: em dashes until
+  authority is `current`, the same cell box after. No builder at the end of the document may restructure the
+  header or the brief.
+- A page tool row carries `data-rz-shell-nav`; `js/rz-mobile-nav.js` never takes such a row as the site navbar.
+- Moving an inline block regenerates the global map (`node tools/report-datahall-globals.mjs`) in the same release.
+- Gate `tools/test-dcai-load-shift.mjs` LS1-LS4: during a held parse the row and the 8 cells exist; the header and
+  the brief do not move after load; CLS < 0.05 at 390 and 1440 px signed out at 4x CPU; tool row order and 0 page
+  errors. Re-measure the page's weight with the method in Amendment 23 §1 (SEO ledger row 8).
