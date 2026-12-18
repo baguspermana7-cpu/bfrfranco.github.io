@@ -159,3 +159,10 @@ tokens on my assets, ship-gate subset, push, live curl, IndexNow, R197 line, thi
   `tools/crawler_audit.py` and `tools/test-telemetry-discovery.mjs` red (both read page URLs from the old single
   file), so it ships next as v3.137.0 with those readers moved to the parts and `build-llms-full.py` retired.
 - 2026-12-18: **v3.137.0** ships Q2 (index 3,340 B + 27 parts, max 398,424 B; 213/213 URLs; readers moved). Remaining: M1 (PDF export progress), M2–M4 on owner word.
+- 2026-12-18: **M1 withdrawn by its own gate.** The premise "the export takes seconds" was wrong. Inventory: 50 pages
+  with an Export/Download PDF button, about 40 different handlers. Read, not assumed: the calculators
+  (`pue-calculator.html:1406` `exportPDF`) open a window and build the HTML synchronously, and the shared shell
+  `js/rz-pdf-export.js:228-240` builds synchronously and calls `print()` 600 ms after the new tab is already on
+  screen. No export has a working phase the button could report, so a progress bar would be an invented
+  percentage (§M1 rule) and fails the animate gate (no purpose). The button→progress transition stays in the lab
+  until a page has real long work (for example a server render). Next motion work needs M2–M4 owner word.
