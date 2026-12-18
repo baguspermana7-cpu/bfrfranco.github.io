@@ -277,6 +277,15 @@ Named crawlers and `*` share one rule group. Yandex keeps its separate crawl del
 
 Add to all human-authored articles + calc pages. Be honest — pages with AI-assisted content should declare `content="partially-ai-assisted"`.
 
+### Glossary schema (DefinedTermSet)
+
+`glossary.html`'s DefinedTermSet is generated, never hand-written: `python3 tools/build-glossary-schema.py --apply`
+after any change to a term. One DefinedTerm per visible `id="term-…"` entry, with `name`, `alternateName` (the
+`(…)` span), `url` (`#term-…`) and `description` = the first sentence of the visible definition, copied verbatim.
+Schema text that rewrites or adds to the visible text is the same defect as hidden FAQ (X7.2). `--check` (in
+`test-generator-freshness.py`) fails on a missing or orphan term, a description that is not a verbatim prefix,
+or a stale block.
+
 ### IndexNow workflow (Bing/Yandex/Seznam push indexing)
 
 After each git push touching `*.html`:

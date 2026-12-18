@@ -58,6 +58,7 @@ BUILDERS = [
     ("llms.txt", ["python3", "tools/build-llms-txt.py", "--check"]),
     ("llms-full.txt index + llms/full-*.txt parts", ["python3", "tools/build-llms-txt.py", "--check"]),
     ("search-sections.json", ["python3", "tools/build-search-sections.py", "--check"]),
+    ("glossary.html DefinedTermSet (every visible term)", ["python3", "tools/build-glossary-schema.py", "--check"]),
     ("data/nav-menu.json + nav float ?v= hashes", ["node", "tools/build-nav-menu.mjs", "--check"]),
     ("rz-explain-db.js + search-terms.json", ["python3", "tools/build-explain-db.py", "--check"]),
     ("Search Console indexing list", ["python3", "tools/build-indexing-list.py", "--check"]),
