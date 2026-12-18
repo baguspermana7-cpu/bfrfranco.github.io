@@ -10,4 +10,4 @@ Big Tech's nuclear bet for AI:
 
 11.8 GW committed. Zero SMRs running.
 
-resistancezero.com/article-21.html
+resistancezero.com/article-21.html?utm_source=x&utm_medium=social&utm_campaign=a21

@@ -6,4 +6,4 @@ A field study measured 17% of the charge lost to vapor in a year — ~$9,500/yr 
 
 3M exited PFAS manufacturing in 2025; the industry runs on stockpile.
 
-resistancezero.com/article-26.html
+resistancezero.com/article-26.html?utm_source=mastodon&utm_medium=social&utm_campaign=a26

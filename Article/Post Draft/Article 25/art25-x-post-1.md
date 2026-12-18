@@ -8,4 +8,4 @@ Capacity auction prices spiked 800%.
 
 This is not theoretical. It almost happened in 2022.
 
-resistancezero.com/article-25.html
+resistancezero.com/article-25.html?utm_source=x&utm_medium=social&utm_campaign=a25

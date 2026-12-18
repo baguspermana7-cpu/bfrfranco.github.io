@@ -11,6 +11,6 @@ BlackRock's Larry Fink: "We're going to run out of electricians."
 65% of DC operators can't find qualified staff. Salaries jumped 43% in 3 years. No degree required.
 
 Full analysis + salary calculator:
-resistancezero.com/article-24.html
+resistancezero.com/article-24.html?utm_source=mastodon&utm_medium=social&utm_campaign=a24
 
 #DataCenter #Careers #SkilledTrades #HVAC

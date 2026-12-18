@@ -15,6 +15,10 @@ was never wired into the ship gate. v2 (v3.24.1):
   * Every link to resistancezero.com inside a draft carries utm_source=<platform>, utm_medium
     (social, or syndication for Medium) and utm_campaign (SEO/GEO audit 2026-10-16, F16: 0 of 230
     drafts could be attributed). `--fix-utm` rewrites bare links in place.
+    A link counts with or without its scheme: `resistancezero.com/article-26.html` is
+    autolinked by every platform, and the https-only pattern missed 40 such links in 6
+    journal folders (2026-12-18). Trailing sentence punctuation and Markdown link text
+    `[resistancezero.com/…](…)` are not links.
   * A Medium draft states how it is published: "medium.com/p/import" (sets the canonical) or the
     word "canonical" (F16).
 
@@ -41,7 +45,7 @@ PLATFORMS = {
 }
 UTM_MEDIUM = {'medium': 'syndication', 'quora': 'social'}
 DRAFT_EXT = ('.md', '.txt')
-LINK_RE = re.compile(r'https?://resistancezero\.com/[^\s)\]>"\'<]*')
+LINK_RE = re.compile(r'(?<![\[\w.@/-])(?:https?://)?(?:www\.)?resistancezero\.com/(?:[^\s)\]>"\'<]*[^\s)\]>"\'<.,;:!?])?')
 ARTICLE_RE = re.compile(r'^(article|FF|geopolitics)-(\d+)\.html$')
 
 EXCLUDED = {

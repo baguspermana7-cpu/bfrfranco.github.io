@@ -8,6 +8,6 @@ Meanwhile, Dominion Energy has 30+ GW of DC requests queued — 1.5x its entire 
 
 The fundamental tension: everyone wants reliable power, nobody wants to pay for it.
 
-resistancezero.com/article-25.html
+resistancezero.com/article-25.html?utm_source=mastodon&utm_medium=social&utm_campaign=a25
 
 #ElectricityPrices #DataCenter #Grid

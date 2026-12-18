@@ -8,4 +8,4 @@ The industry already called it solved and moved on.
 
 We renamed the forever chemical. We didn't remove it.
 
-resistancezero.com/article-26.html
+resistancezero.com/article-26.html?utm_source=mastodon&utm_medium=social&utm_campaign=a26

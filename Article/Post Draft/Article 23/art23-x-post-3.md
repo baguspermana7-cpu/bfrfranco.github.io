@@ -10,4 +10,4 @@ xAI Colossus by the numbers:
 
 The fastest data center build in history. Full engineering analysis:
 
-resistancezero.com/article-23.html
+resistancezero.com/article-23.html?utm_source=x&utm_medium=social&utm_campaign=a23

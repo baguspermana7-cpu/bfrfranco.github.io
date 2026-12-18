@@ -4,4 +4,4 @@ Opteon 2P50 degrades into TFA — a persistent acid the EU moved to label a repr
 
 We replaced one forever chemical with another and called it progress.
 
-resistancezero.com/article-26.html
+resistancezero.com/article-26.html?utm_source=x&utm_medium=social&utm_campaign=a26

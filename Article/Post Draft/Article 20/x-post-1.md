@@ -8,4 +8,4 @@ The data:
 - Google's data centers take 29% of one Oregon city's water
 
 Fact-check from a DC engineer:
-resistancezero.com/article-20.html
+resistancezero.com/article-20.html?utm_source=x&utm_medium=social&utm_campaign=a20

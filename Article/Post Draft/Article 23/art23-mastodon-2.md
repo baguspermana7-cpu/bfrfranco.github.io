@@ -10,6 +10,6 @@ Inside xAI Colossus:
 Phase 2 targets 555K GPUs at 1.2 GW. Phase 3 adds a third building for 2 GW total. That's enough power for 1.5 million homes.
 
 Engineering breakdown:
-resistancezero.com/article-23.html
+resistancezero.com/article-23.html?utm_source=mastodon&utm_medium=social&utm_campaign=a23
 
 #AIInfrastructure #GPU #LiquidCooling #DataCenter

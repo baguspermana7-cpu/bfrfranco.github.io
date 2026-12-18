@@ -7,4 +7,4 @@ Only 16% are under 30.
 
 This is the biggest hiring crisis in tech that nobody talks about.
 
-resistancezero.com/article-24.html
+resistancezero.com/article-24.html?utm_source=x&utm_medium=social&utm_campaign=a24

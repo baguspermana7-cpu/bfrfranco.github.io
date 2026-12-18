@@ -41,6 +41,6 @@ Has your organization calculated its PFAS disposal liability — including proje
 
 If not, run the numbers before a regulator does.
 
-resistancezero.com/article-26.html
+resistancezero.com/article-26.html?utm_source=linkedin&utm_medium=social&utm_campaign=a26
 
 #DataCenter #Sustainability #PFAS #Infrastructure #AI #EnvironmentalRisk

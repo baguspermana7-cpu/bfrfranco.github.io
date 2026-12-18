@@ -11,6 +11,6 @@ As a data center engineer, I analyzed every deal:
 
 The bet is enormous. The engineering challenges are real.
 
-Full analysis: resistancezero.com/article-21.html
+Full analysis: resistancezero.com/article-21.html?utm_source=mastodon&utm_medium=social&utm_campaign=a21
 
 #Nuclear #DataCenters #AI #SMR #CleanEnergy

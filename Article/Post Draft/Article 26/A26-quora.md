@@ -16,4 +16,4 @@ There is also a deployment question worth raising. Two-phase PFAS cooling is jus
 
 The short answer: yes, data centers are contributing to PFAS contamination. The mechanism is not dramatic — no catastrophic spill, no visible leak. It's incremental, routine, largely invisible, and almost entirely unregulated at the operator level.
 
-Source and full investigation: resistancezero.com/article-26.html
+Source and full investigation: resistancezero.com/article-26.html?utm_source=quora&utm_medium=social&utm_campaign=a26

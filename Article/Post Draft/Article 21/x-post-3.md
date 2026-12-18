@@ -9,4 +9,4 @@ Vogtle: 7 years late, $14B to $35B.
 Big Tech is betting billions this time is different.
 
 An engineer's assessment:
-resistancezero.com/article-21.html
+resistancezero.com/article-21.html?utm_source=x&utm_medium=social&utm_campaign=a21

@@ -10,4 +10,4 @@ Specialist: $160K (year 8)
 Add liquid cooling skills and you're at the top of that range.
 
 Full breakdown + salary calculator:
-resistancezero.com/article-24.html
+resistancezero.com/article-24.html?utm_source=x&utm_medium=social&utm_campaign=a24

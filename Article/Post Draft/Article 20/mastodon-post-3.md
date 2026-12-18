@@ -8,6 +8,6 @@ Wrong: Calling all concerns "mostly fake" ignores 17 billion gallons of real con
 
 The truth requires nuance tech CEOs rarely offer and activists sometimes oversimplify.
 
-Full engineer's fact-check: resistancezero.com/article-20.html
+Full engineer's fact-check: resistancezero.com/article-20.html?utm_source=mastodon&utm_medium=social&utm_campaign=a20
 
 #AI #DataCenters #Water #FactCheck

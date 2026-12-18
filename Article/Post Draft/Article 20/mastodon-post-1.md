@@ -12,6 +12,6 @@ As a data center engineer with 12+ years experience, I fact-checked every claim:
 
 Some viral stats ARE misleading. But the trend is real.
 
-Full analysis: resistancezero.com/article-20.html
+Full analysis: resistancezero.com/article-20.html?utm_source=mastodon&utm_medium=social&utm_campaign=a20
 
 #DataCenters #AI #Water #Sustainability #FactCheck

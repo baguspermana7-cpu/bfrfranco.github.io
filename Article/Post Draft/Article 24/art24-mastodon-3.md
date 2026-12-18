@@ -10,6 +10,6 @@ The data center workforce has a serious diversity problem:
 This isn't sustainable. The industry needs a pipeline, not just individual hires. Community colleges, apprenticeships, and targeted recruitment — not just LinkedIn posts.
 
 Full analysis:
-resistancezero.com/article-24.html
+resistancezero.com/article-24.html?utm_source=mastodon&utm_medium=social&utm_campaign=a24
 
 #DiversityInTech #DataCenter #WorkforceDevelopment

@@ -10,6 +10,6 @@ Sam Altman says water concerns are "fake." These communities would disagree.
 
 I fact-checked his claims against peer-reviewed research and corporate sustainability reports.
 
-resistancezero.com/article-20.html
+resistancezero.com/article-20.html?utm_source=mastodon&utm_medium=social&utm_campaign=a20
 
 #DataCenters #WaterRights #AI #Infrastructure

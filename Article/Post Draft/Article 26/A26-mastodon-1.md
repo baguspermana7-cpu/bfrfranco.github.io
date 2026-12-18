@@ -8,4 +8,4 @@ A field study measured 17% of the fluid charge lost to vapor in one year — sev
 
 Nobody measures it. No mandatory reporting exists for DC operators.
 
-resistancezero.com/article-26.html
+resistancezero.com/article-26.html?utm_source=mastodon&utm_medium=social&utm_campaign=a26

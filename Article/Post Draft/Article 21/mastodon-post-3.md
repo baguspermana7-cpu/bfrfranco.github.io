@@ -10,6 +10,6 @@ Air-cooled nuclear + liquid-cooled DC = power AND water solved.
 
 If the engineering delivers.
 
-resistancezero.com/article-21.html
+resistancezero.com/article-21.html?utm_source=mastodon&utm_medium=social&utm_campaign=a21
 
 #Nuclear #Water #AI #DataCenters

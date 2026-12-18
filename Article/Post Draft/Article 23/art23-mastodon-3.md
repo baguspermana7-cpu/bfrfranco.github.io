@@ -8,6 +8,6 @@ The SELC called it "an illegal power plant." The EPA updated Clean Air Act rules
 
 Speed is not an excuse for environmental compliance shortcuts.
 
-resistancezero.com/article-23.html
+resistancezero.com/article-23.html?utm_source=mastodon&utm_medium=social&utm_campaign=a23
 
 #EnvironmentalJustice #Memphis #CleanAir #DataCenter

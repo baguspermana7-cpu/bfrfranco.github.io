@@ -8,6 +8,6 @@ Both deals are in PJM territory. Nuclear is the only zero-carbon baseload that r
 
 But FERC rejected the Amazon deal over cost-shifting concerns.
 
-resistancezero.com/article-25.html
+resistancezero.com/article-25.html?utm_source=mastodon&utm_medium=social&utm_campaign=a25
 
 #Nuclear #DataCenter #CleanEnergy

@@ -11,6 +11,6 @@ How to start a data center career in 2026:
 BlackRock just committed $100M to train 50,000 skilled trades workers.
 
 Full guide + salary estimator:
-resistancezero.com/article-24.html
+resistancezero.com/article-24.html?utm_source=mastodon&utm_medium=social&utm_campaign=a24
 
 #TechCareers #DataCenter #Apprenticeship

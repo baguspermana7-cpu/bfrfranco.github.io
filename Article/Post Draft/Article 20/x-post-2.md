@@ -7,4 +7,4 @@ In Arizona, communities under drought restrictions are fighting new data center 
 Sam Altman says water concerns are "fake."
 
 The communities disagree.
-resistancezero.com/article-20.html
+resistancezero.com/article-20.html?utm_source=x&utm_medium=social&utm_campaign=a20

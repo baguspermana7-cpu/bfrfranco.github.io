@@ -12,6 +12,6 @@ The industry's answer was to switch to "PFAS-free" alternatives. The leading rep
 
 And most data centers didn't even need PFAS cooling. Two-phase systems make sense above 100 kW per rack. Under 5% of facilities reach that. The rest adopted it during the AI boom, took on up to $1 million in disposal liability for large systems, and put nothing on the balance sheet.
 
-Full investigation: resistancezero.com/article-26.html
+Full investigation: resistancezero.com/article-26.html?utm_source=facebook&utm_medium=social&utm_campaign=a26
 
 What should the reporting requirement be for facilities handling these chemicals at scale?

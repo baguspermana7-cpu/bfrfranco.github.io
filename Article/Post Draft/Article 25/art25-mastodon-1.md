@@ -7,6 +7,6 @@ PJM Interconnection serves 65 million people across 13 states. By 2027, it faces
 In December 2022, PJM lost 46 GW during Winter Storm Elliott. Rolling blackouts were minutes away.
 
 Full engineering analysis + grid calculator:
-resistancezero.com/article-25.html
+resistancezero.com/article-25.html?utm_source=mastodon&utm_medium=social&utm_campaign=a25
 
 #PowerGrid #DataCenter #Energy #PJM

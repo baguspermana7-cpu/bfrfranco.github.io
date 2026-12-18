@@ -10,4 +10,4 @@ Grid queue: 2,600 GW waiting, 5+ years.
 
 Nuclear is the only 24/7 carbon-free option at scale.
 
-resistancezero.com/article-21.html
+resistancezero.com/article-21.html?utm_source=x&utm_medium=social&utm_campaign=a21

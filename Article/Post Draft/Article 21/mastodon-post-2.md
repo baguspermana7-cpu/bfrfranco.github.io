@@ -10,6 +10,6 @@ Vogtle: 7 years late, $14B to $35B.
 
 Big Tech argues they're different -- $300B+ cash, 20-year PPAs, and the cost of NOT having power exceeds any overrun.
 
-Are they right? resistancezero.com/article-21.html
+Are they right? resistancezero.com/article-21.html?utm_source=mastodon&utm_medium=social&utm_campaign=a21
 
 #Nuclear #SMR #Energy #Infrastructure
