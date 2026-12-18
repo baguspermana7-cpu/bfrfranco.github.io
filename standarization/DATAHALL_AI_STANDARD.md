@@ -1036,3 +1036,12 @@ Gate `tools/test-dh-hall.mjs` (DH1-DH4, DH6, DH9-DH11).
 - Gate `tools/test-dcai-load-shift.mjs` LS1-LS4: during a held parse the row and the 8 cells exist; the header and
   the brief do not move after load; CLS < 0.05 at 390 and 1440 px signed out at 4x CPU; tool row order and 0 page
   errors. Re-measure the page's weight with the method in Amendment 23 §1 (SEO ledger row 8).
+
+## Locked: the public PRD and Manual cover nothing (PRD-DCAI-HALL-DEPTH Amendment 24, v3.137.1)
+
+- While locked, `auth.js` lifts PRD and Manual above the sign-in gate. Where their slots are hidden in the closed More
+  menu (bar <= 1100 px), it parks them in a row under the chrome. A page tool row (`[data-rz-shell-nav]`) directly
+  under the bar counts as chrome, so the row goes 8 px under the tool row, not over Replay and Docs.
+- Gate `tools/test-public-links-clear.mjs` PL1-PL4 on datahallAI + dc-conventional at 390 / 800 / 1100 / 1440 px.
+  Covered controls are found by hit-testing with `inert` lifted for the measurement: inert nodes drop out of
+  `elementsFromPoint`, and the first cut of the gate passed the defect for that reason.

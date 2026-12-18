@@ -26,6 +26,7 @@ FAMILY='conv|Conventional|EPMS|epms|telemetry|ICT |ict-|ict\.|datahall|chiller|f
 EXCLUDE='datahall-ai|dcai|DC AI|pillar-fire|fire-calc|fire-ca|article|journal|incident|homepage|hub-tools'
 EXTRA=(
   'node tools/audit-a11y.mjs --strict'
+  'node tools/test-public-links-clear.mjs'   # auth.js parks PRD/Manual on both cockpits; the ship-gate line names DC AI
   'node tools/audit-dark-coverage.mjs --strict'
   'node tools/audit-responsive-layout.mjs --strict'
   'node tools/audit-editorial-render.mjs'

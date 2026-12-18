@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.137.1 — 2026-12-18 — DC AI: the public PRD and Manual no longer cover Replay and Docs while locked
+
+UIUX ledger DCAI-L38 (found during DCAI-L37). PRD-DCAI-HALL-DEPTH Amendment 24.
+
+### Measured (v3.135.2, signed out)
+- While the cockpit is locked, auth.js lifts PRD and Manual above the sign-in gate. Where their slots are hidden in
+  the closed More menu, it parks them in a row 8 px under the cockpit bar. On the DC AI page that band is the tool
+  row, so PRD painted over Replay and Manual over the Docs menu at 390, 800 and 1100 px (the ledger had 390 only).
+- dc-conventional parks in the same place, but its restricted overlay is opaque: nothing visible is covered.
+
+### Changed
+- `auth.js` (+ `auth.min.js` rebuilt with terser): a page tool row (`[data-rz-shell-nav]`) right under the bar
+  counts as chrome; parked links go 8 px under it. Widths where the slots are visible (1440 px), the unlocked
+  placement and the nine Conventional cockpits are unchanged.
+
+### Gate
+- `tools/test-public-links-clear.mjs` PL1-PL4 (56 checks): datahallAI and dc-conventional at 390 / 800 / 1100 /
+  1440 px, locked. No lifted link over a control painted at that point (translucent dims seen through, opaque
+  overlays not); in view, >= 44 px, topmost, clear of the other link and the sign-in dialog; unlocked, no link left
+  in the fixed layer; 0 page errors. The first cut passed the defect (inert nodes leave hit-testing); with inert
+  lifted for the measurement it was red 3 of 56 on v3.135.2, green 56/56 now. Wired in the ship gate (DC AI half)
+  and in `run-conv-release-gates.sh`.
 ## v3.137.0 — 2026-12-18 — llms-full.txt split into an index and 27 parts of at most 400 KB
 
 **Audit G-4 / ledger row 20 (PRD_SITE_QUALITY_2026_12 §Q2).** One 5.8 MB file was past what an answer engine loads in one go.

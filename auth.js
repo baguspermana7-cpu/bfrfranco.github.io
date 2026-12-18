@@ -126,6 +126,12 @@
             /* locked behind the sign-in gate, the More menu sits under the overlay: the public PRD / Manual links are
                the one thing a locked visitor may open, so they stand in a row just under the bar, right-aligned */
             var bar = (document.querySelector('.cv-bar') || config.header).getBoundingClientRect();
+            var bottom = Math.max(bar.bottom, 0);
+            /* a page tool row under the bar (datahallAI: Ask, Replay, Docs, data-rz-shell-nav) is part of that chrome:
+               park below it, or PRD paints over Replay and Manual over Docs (DCAI-L38, Amendment 24) */
+            var toolRow = document.querySelector('[data-rz-shell-nav]');
+            var rowBox = toolRow ? toolRow.getBoundingClientRect() : null;
+            if (rowBox && rowBox.height > 0 && rowBox.top < bottom + 16) bottom = Math.max(bottom, rowBox.bottom);
             var right = document.documentElement.clientWidth - 8;
             for (var i = parked.length - 1; i >= 0; i--) {
                 var link = parked[i].link;
@@ -133,7 +139,7 @@
                 link.style.width = '';
                 link.style.height = '44px';
                 link.style.boxSizing = 'border-box';
-                link.style.top = (Math.max(bar.bottom, 0) + 8) + 'px';
+                link.style.top = (bottom + 8) + 'px';
                 link.style.left = '0px';
                 var w = Math.max(link.getBoundingClientRect().width, 44);
                 right -= w;
