@@ -1048,3 +1048,13 @@ Gate `tools/test-dh-hall.mjs` (DH1-DH4, DH6, DH9-DH11).
 - Gate `tools/test-public-links-clear.mjs` PL1-PL4 on datahallAI + dc-conventional at 390 / 800 / 1100 / 1440 px.
   Covered controls are found by hit-testing with `inert` lifted for the measurement: inert nodes drop out of
   `elementsFromPoint`, and the first cut of the gate passed the defect for that reason.
+
+## Hidden drawings wait for their tab (PRD-DCAI-HALL-DEPTH Amendment 25, v3.138.0)
+
+- Any builder that draws into a hidden panel queues in `RZDefer` behind its tab, using the named-IIFE pattern
+  `__rzPaint_<name>`. This applies even when hmi-v2 retires that drawing later. Since v3.138.0 it covers the site
+  SLD overview `elecOvC`, the fire P&ID `fireC`, and the net views `secC` and `wanC`.
+- The fire inventory stays eager, because the sidebar counters need it.
+- Gate `tools/test-dcai-deferred-panels.mjs` checks 12 containers. Each one is empty at load and with no click, is
+  painted once when its tab opens, and its hidden panel does not mutate.
+- When a new hidden builder is added, add its container to `PANELS` in the same commit.

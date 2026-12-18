@@ -39,6 +39,35 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.0 — 2026-12-18 — DC AI: four hidden drawings are no longer built at load
+
+SEO ledger row 8 (TBT). PRD-DCAI-HALL-DEPTH Amendment 25.
+
+### Measured (v3.137.1, 390 px, 4x CPU, signed out)
+- A fresh trace puts the longest task at 714 ms: the parse and run of the cockpit's main inline script.
+- A CPU profile of that script names four builders that draw into panels nobody has opened:
+  - the site SLD overview (`elecOvC`), 143 ms;
+  - the fire P&ID (`fireC`), 40 ms;
+  - the security zones (`secC`), 12 ms;
+  - the WAN (`wanC`), 6 ms.
+  Together they wrote 298,496 characters of SVG. hmi-v2 retires each of these drawings for its DH sheet as soon as
+  the tab opens.
+
+### Changed
+- `datahallAI.html`: the four builders wait in `RZDefer` behind their tabs (elec, fire, net), the same pattern as
+  `__rzPaint_cool/rack/net/bms`. What a visitor sees after opening a tab is unchanged.
+- At load the DOM drops from 7,853 to 5,552 elements.
+
+### Measured after (interleaved A/B, local server, 4x CPU)
+- 390 px, 6 pairs: TBT median about 1,240 → 1,050 ms. The longest task went from 568–821 ms to 460–516 ms; every
+  new run is below every old run.
+- 1440 px, 4 pairs: TBT about 1,410 → 1,020 ms. The longest task went from 616–728 ms to 459–522 ms.
+- CLS is unchanged (0.010 / 0.003).
+
+### Gate
+- `tools/test-dcai-deferred-panels.mjs` now also checks `elecOvC`, `fireC`, `secC` and `wanC` (12 containers), and
+  it now activates the fire tab as well.
+- Red: 12 failures on v3.137.1 (D1, D2 and D3 for the four containers). Green after the change.
 ## v3.137.1 — 2026-12-18 — DC AI: the public PRD and Manual no longer cover Replay and Docs while locked
 
 UIUX ledger DCAI-L38 (found during DCAI-L37). PRD-DCAI-HALL-DEPTH Amendment 24.

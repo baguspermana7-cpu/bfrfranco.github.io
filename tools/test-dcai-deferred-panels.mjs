@@ -71,6 +71,13 @@ const PANELS = Object.freeze([
     { tab: 'rack', container: 'rackC' },
     { tab: 'net', container: 'netC' },
     { tab: 'bms', container: 'bmsC' },
+    /* v3.138.0 (PRD-DCAI-HALL-DEPTH Amendment 25) — four legacy drawings were still built eagerly inside the
+       714 ms inline-script task (CPU profile at 4x: site SLD overview 143 ms, fire P&ID 40 ms, security 12 ms,
+       WAN 6 ms), although hmi-v2 retires each of them the moment its tab opens. */
+    { tab: 'elec', container: 'elecOvC' },
+    { tab: 'fire', container: 'fireC' },
+    { tab: 'net', container: 'secC' },
+    { tab: 'net', container: 'wanC' },
 ]);
 
 const MIME = Object.freeze({ '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' });
@@ -140,7 +147,7 @@ const sizes = (tab) => tab.evaluate((ids) => {
     note(stillPending === null || stillPending.length > 0, 'D2 the queue emptied itself with no click — something drains it');
 
     /* D4 — activate every tab, then prove a second ensure() does not repaint */
-    for (const t of ['over', 'hall', 'elec', 'cool', 'rack', 'net', 'bms']) {
+    for (const t of ['over', 'hall', 'elec', 'cool', 'rack', 'net', 'fire', 'bms']) {
         await tab.click(`.tabs button[data-t="${t}"]`);
     }
     const after = await sizes(tab);
@@ -148,7 +155,7 @@ const sizes = (tab) => tab.evaluate((ids) => {
         note(after[container] > 0, `D4 ${container} (tab ${t}) is empty after its tab was activated`);
     }
     const again = await tab.evaluate(() => (window.RZDefer
-        ? ['over', 'hall', 'elec', 'cool', 'rack', 'net', 'bms'].map((id) => window.RZDefer.ensure(id))
+        ? ['over', 'hall', 'elec', 'cool', 'rack', 'net', 'fire', 'bms'].map((id) => window.RZDefer.ensure(id))
         : null));
     note(again !== null, 'D4 window.RZDefer is not defined — the deferred-paint queue is gone, so every panel paints eagerly');
     note(again === null || again.every((r) => r === false), `D4 RZDefer.ensure repainted an already-painted panel: ${JSON.stringify(again)}`);
@@ -167,7 +174,7 @@ const sizes = (tab) => tab.evaluate((ids) => {
     for (const { tab: t, container } of PANELS) {
         note(frozen[container] === 0, `D3 ${container} (tab ${t}) painted before any click`);
     }
-    for (const t of ['over', 'hall', 'elec', 'cool', 'rack', 'net', 'bms']) {
+    for (const t of ['over', 'hall', 'elec', 'cool', 'rack', 'net', 'fire', 'bms']) {
         await tab.click(`.tabs button[data-t="${t}"]`);
         const shown = await tab.evaluate((id) => {
             const panel = document.getElementById('p-' + id);
