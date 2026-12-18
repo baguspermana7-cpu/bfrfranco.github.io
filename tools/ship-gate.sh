@@ -560,6 +560,8 @@ gate "X-DEFECTS laws — X7.1 X7.2 X12.1a X18.1 X19.1 blocking (X7.2 since v3.13
 gate "secret gate — no hit outside the baseline (X1.2a) + self-test" \
   bash -c "node tools/test-no-client-secrets.mjs --law X1.2a && node tools/test-no-client-secrets.mjs --self-test"
 gate "FAQ visibility gate fixtures incl. --fix (X7.2 blocking above)" node tools/test-faq-visible.mjs --self-test
+gate "IndexNow workflow W1-W6 (SEO ledger row 23)" node tools/test-indexnow-workflow.mjs
+gate "IndexNow workflow gate fixtures" node tools/test-indexnow-workflow.mjs --self-test
 gate "provenance — L1 L3 L5 + unit U1-U14 (PRD-Q06)" node tools/test-provenance.mjs --law L1,L3,L5,U
 gate "elec voltage — W1-W8 bus voltage under load (PRD-ELECTRICAL-BMS E19 core)" node tools/test-elec-voltage.mjs
 # E6 (3D view: counts, lamp = one-line symbol state) and E7 (phone legibility) joined in v3.102.0

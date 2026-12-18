@@ -286,7 +286,9 @@ python3 tools/indexnow-submit.py --since HEAD~1
 
 Pushes changed URLs → Bing/Yandex re-crawl within minutes. Since v3.136.0 `.github/workflows/indexnow.yml` runs it on
 every push to main that touches `**/*.html` or `sitemap.xml` (key read from the tracked public key file; no secret);
-run it by hand only for a range the workflow did not cover. The IndexNow key lives at `/<keyhex>.txt` site root (Bing reads to verify ownership; the key only authorises submissions for THIS domain so leakage is low-impact).
+run it by hand only for a range the workflow did not cover. `tools/test-indexnow-workflow.mjs` (ship-gate) keeps the
+workflow honest: push-to-main trigger and path filter, `contents: read` only, `github.event` values passed through
+`env:` (never inlined in `run:`), the submit call, and the root key file. The IndexNow key lives at `/<keyhex>.txt` site root (Bing reads to verify ownership; the key only authorises submissions for THIS domain so leakage is low-impact).
 
 ### FAQPage schema placement
 
