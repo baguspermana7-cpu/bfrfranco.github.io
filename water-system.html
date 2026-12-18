@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="assets/Favicon.png">
 <link rel="apple-touch-icon" href="assets/Favicon.png">
 <title>Water Treatment System Dashboard | Facility Management</title>
-    <meta name="description" content="Water treatment room dashboard for facility management. Monitor water quality, pump status, filtration systems, and treatment processes in real-time.">
+    <meta name="description" content="Water treatment room dashboard for facility management. Monitor water quality, pump status, filtration systems, and treatment processes on a simulated model.">
     <meta name="ai-content-declaration" content="human-authored">
     <meta name="keywords" content="Water Treatment, Facility Management, Water Quality Monitoring, Pump Control, Data Center Utilities, CDFOM Certified">
     <meta name="author" content="Bagus Dwi Permana">
@@ -39,7 +39,7 @@
     <meta name="twitter:title" content="Water Treatment Dashboard">
     <meta name="twitter:description" content="Facility water treatment and quality monitoring system.">
     <meta name="twitter:image" content="https://resistancezero.com/assets/og/water-system.webp">
-    <meta name="twitter:image:alt" content="Water Treatment System Dashboard - Real-time Facility Monitoring">
+    <meta name="twitter:image:alt" content="Water Treatment System Dashboard - Simulated Facility Monitoring">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Water Treatment System Dashboard","applicationCategory":"MonitoringApplication","description":"Water treatment room dashboard for facility management with water quality and pump status monitoring.","url":"https://resistancezero.com/water-system.html","operatingSystem":"Web Browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"Bagus Dwi Permana","jobTitle":"Engineering Operations Manager"}}
 </script>
@@ -480,7 +480,7 @@
 /* PRD-COCKPIT-QUIET R5: the P&ID subtitle is the title's tooltip (kept for screen readers) */
 .ws-sub-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
-    <script src="js/rz-version.js?v=20261218-166f1ccb" defer></script>
+    <script src="js/rz-version.js?v=20261218-ba994ec5" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -683,6 +683,7 @@
         <div class="panel-title">Filter DP &amp; Cooling Makeup Flow — <span data-const>24 h</span> Trend
             <span class="sub">— thresholds shown; current marker right edge</span>
         </div>
+        <p class="rz-prov" id="rz-prov-water-trend" data-rz-provenance="simulated" data-rz-prov-basis="the daily curve is an illustrative shape around the model makeup flow; not historian data"><b>Simulated</b> · the daily curve is an illustrative shape around the model makeup flow; not historian data</p>
         <div class="trend-chart-frame">
             <canvas id="pressureTrend" aria-label="Filter differential pressure and cooling makeup 24-hour trend"></canvas>
             <div id="pressureTrendUnavailable" class="trend-unavailable">UNAVAILABLE &mdash; historian and current process authority required.</div>
@@ -1425,6 +1426,11 @@
                     b.textContent = 'Simulation Mode: OFF';
                     b.classList.remove('sim-on');
                     if (simTimer) { clearInterval(simTimer); simTimer = null; }
+                }
+                /* PRD-Q06 Amendment 1: the trend's provenance line says what the ripple is while it runs */
+                if (window.RZProvenance) {
+                    if (simOn) window.RZProvenance.mark('rz-prov-water-trend', { kind: 'simulated', basis: 'trend ripple is random noise around the model value; the model value does not move' });
+                    else window.RZProvenance.clear('rz-prov-water-trend');
                 }
             };
 

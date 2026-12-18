@@ -117,6 +117,24 @@ transparent light-theme background, 10 pages in flow).
     must remain non-empty. Property presence alone is insufficient; blank provenance fails closed,
     and status clocks/timestamps cannot continue advancing while authority is unavailable.
 
+## Provenance lines and the "live" ban (PRD-Q06 Amendment 1, v3.138.1)
+
+- `tools/test-provenance.mjs` L2: each panel in `tools/provenance-registry.json` has a `p.rz-prov` line on its page.
+  The line's attributes equal the registry record, and its text equals `RZProvenance.format()`.
+  - `datahall.html` `#rz-prov-dh-alarms` sits in the closed Assumptions disclosure. Under `#alarm-list` it pushed the
+    sidebar's first screen to 329 words (declutter DC1 budget 310), and the space gate (SP5) allows no sentence at rest.
+  - `water-system.html` `#rz-prov-water-trend` sits above `#pressureTrend`. Simulation Mode ON swaps its text to the
+    runtime copy with `RZProvenance.mark`, and OFF restores it with `clear`.
+- Registry copy must match the code. The dh excursion fires at fixed times (30 s, then every 2 min) into a random
+  zone. The water daily curve is an illustrative shape around the model makeup flow, not historian data.
+- A provenance line carries no number with a unit, because point coverage (PC1) would count it as an unclassified
+  reading. Write "daily", not "24 h", and "two minutes", not "2 min". The closed Assumptions disclosure still counts at 390 px.
+- L4: no page calls simulated values "live" or "real-time". This covers meta and OG copy, image alt text, `title`
+  attributes and JSON-LD descriptions. A negation must come before the word to exempt it. Curated
+  `search-index.json` entries and `llms*.txt` follow the page copy.
+- Open (other owners): `cdu-mini-bms.html` `#rz-prov-cdu-params`, `ltc-system-modelling-lab.html`
+  `#rz-prov-ltc-model`, and the 4 LTC lab L4 findings.
+
 ## Out of scope this standard
 
 - Live-data-staleness countdown timer (future v1.43.x).

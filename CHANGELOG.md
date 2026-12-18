@@ -39,6 +39,36 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.1 — 2026-12-19 — Conventional cockpits: no "live" claims; two missing provenance lines placed
+
+PRD-Q06 Amendment 1 (closeout of L2 and L4 on this session's pages).
+
+### Measured (v3.138.0)
+- `test-provenance --law L4` found 16 findings on 7 pages and 5 retired phrases in `llms.txt` and `search-index.json`:
+  - chiller-plant, water-system, fuel-system, EPMS_Telemetry and dc-conventional called simulated values "real-time"
+    or "live" in their meta and OG copy, image alt text and a title attribute;
+  - datahallAI said "Hover: live values".
+- `--law L2`: 17 of 21. The registry has declared `#rz-prov-dh-alarms` (datahall) and `#rz-prov-water-trend`
+  (water-system) since T-1, but neither line was ever placed on its page.
+- Two pieces of registry copy did not match the code:
+  - the dh excursion fires at fixed times (30 s, then every 2 min) into a random zone, not "at random times";
+  - the water trend is an illustrative curve around the model makeup flow, not "the model value".
+
+### Changed
+- The copy now reads "simulated" or "model". The EPMS JSON-LD description changed too, and the frequency tooltip
+  reads "a fixed value, not metered".
+- The curated entries in `search-index.json` and the `llms*.txt` files were rebuilt.
+- Both provenance lines are placed, with corrected registry copy. The datahall line sits in the closed Assumptions
+  disclosure: under the alarm list it broke the sidebar word budget (declutter DC1 329 > 310) and the no-sentence-at-rest
+  rule (SP5). The water line has no number with a unit (point coverage PC1). Simulation Mode ON on water-system swaps the trend
+  line to its runtime copy (`RZProvenance.mark`), and OFF restores it (`clear`).
+
+### Laws
+- L4: 16 → 4 findings. All 4 are on `ltc-system-modelling-lab.html`, which another session owns. Generated files went
+  from 5 to 0.
+- L2: 17 → 19 of 21. The 2 left are `cdu-mini-bms` and the LTC lab, both owned elsewhere.
+- Checked in the browser: water-system Simulation ON and OFF swap the line and restore it, with 0 page errors.
+  Screenshots of both lines were read.
 ## v3.138.0 — 2026-12-18 — DC AI: four hidden drawings are no longer built at load
 
 SEO ledger row 8 (TBT). PRD-DCAI-HALL-DEPTH Amendment 25.

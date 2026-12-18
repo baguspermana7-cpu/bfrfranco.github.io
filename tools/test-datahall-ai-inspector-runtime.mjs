@@ -123,7 +123,7 @@ try {
             seenClasses.add(hooks[0].ref.split(':')[0]);
             /* T2 — Deps navigation + basis cell round-trip on the first view that has them */
             if (ok) {
-                await tab.click('.rz-inspector-tab[data-tab="deps"]');
+                await tab.evaluate(() => { const b = document.querySelector('.rz-inspector-tab[data-tab="deps"]'); if (b) b.click(); });   /* find + click in one call: the 4 s re-render detaches a handle (flaked twice under load, 2026-12-18/19) */
                 await sleep(100);
                 const depCount = await tab.evaluate(() => document.querySelectorAll('.rz-inspector [data-rz-depid]').length);
                 if (depCount) {
@@ -143,7 +143,7 @@ try {
                     const afterNav = await inspectorState(tab);
                     note(afterNav.open && afterNav.payload && !afterNav.modalOpen, `${row.view}: deps navigation keeps the inspector open in payload mode`);
                 }
-                await tab.click('.rz-inspector-tab[data-tab="live"]');
+                await tab.evaluate(() => { const b = document.querySelector('.rz-inspector-tab[data-tab="live"]'); if (b) b.click(); });   /* find + click in one call: the 4 s re-render detaches a handle (flaked twice under load, 2026-12-18/19) */
                 await sleep(100);
                 /* query + click in one page turn: the inspector repaints its live rows on every sim tick, so a handle
                    taken in one round trip can be detached by the next ("Node is detached from document") */
