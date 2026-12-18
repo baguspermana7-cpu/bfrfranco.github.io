@@ -107,29 +107,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "How does the solver compute coolant mass flow?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Mass flow is derived from the thermal energy balance Q = m * Cp * deltaT, where Q is the liquid-side heat load (IT load × liquid capture fraction), Cp is the coolant specific heat (kJ/kg·K), and deltaT is the return-minus-supply temperature difference. The solver clamps deltaT to [3, 20] C and adjusts for rack density stress before computing flow in LPM." }
-            },
-            {
-                "@type": "Question",
-                "name": "How is pump power calculated?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Hydraulic power P_hyd = rho * g * H_eff * Q_m3s / 1000 (kW), where H_eff is the effective head after pipe-loss and density-stress corrections. Electrical pump power = P_hyd / pumpEff. The design flow adds redundancy factor, hydraulic margin, and pipe-loss multiplier before entering the hydraulic equation." }
-            },
-            {
-                "@type": "Question",
-                "name": "How is PUE computed?",
-                "acceptedAnswer": { "@type": "Answer", "text": "PUE = totalFacilityKw / itKw, where totalFacilityKw = IT + totalCooling (liquid + air + fan) + UPS loss + distribution loss + auxiliary (3% IT). UPS loss = itKw / upsEff - itKw; distLossKw = upsInputKw * distLoss%." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -551,7 +528,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

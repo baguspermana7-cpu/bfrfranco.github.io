@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.136.0 — 2026-12-18 — Audit plan: hidden FAQ removed, IndexNow on push, SEO title rule fixed
+
+**Owner (2026-12-18): "Kerjakan hasil audit, rancang PRD yang detail"; decision D-XDEF-1 = A.** PRD
+`documentation/prd/PRD_SITE_QUALITY_2026_12.md` (phases Q1–Q5, M1–M4, delegation).
+
+### Fixed
+- **G-3 / ledger row 11:** 263 FAQ questions that sat only in JSON-LD, never on the page, removed from 77 pages
+  (74 FAQPage blocks left empty and dropped) by the new `node tools/test-faq-visible.mjs --fix`. Visible text
+  identical on 77/77 pages; every remaining JSON-LD block parses; a second `--fix` changes 0 bytes.
+- **G-5:** `.github/workflows/indexnow.yml` submits changed public URLs on every push to main that touches HTML or
+  the sitemap; `tools/indexnow-submit.py` falls back to the public root key file and never makes a key in CI.
+- **G-7 / ledger row 21:** `tools/audit-seo.py` warns only when the title's subject is over 60 characters
+  (52 → 4 title warnings, all real).
+
+### Gates
+- X7.2 (FAQ visibility) moves from report mode to blocking; red before the fix (263 hidden), 0 after.
+- `test-faq-visible.mjs --self-test` 11/11 (4 new `--fix` fixtures: partial, whole block, `@graph`, untouched).
+
+### Docs
+- Decision recorded in `documentation/product-transformation/DECISIONS.md`; FULL_AUDIT G-3/G-5/G-7 FIXED;
+  SEO ledger rows 11, 21 CLOSED; SEO_OPTIMIZATION_STANDARD FAQ and IndexNow rules.
+
 ## v3.135.2 — 2026-12-18 — DC AI page no longer moves while it loads
 
 SEO ledger row 8 / full audit F6 (the DC AI page weight), handed over by the peer session; re-measured first, as

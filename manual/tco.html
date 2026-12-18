@@ -107,29 +107,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "How is the Build CAPEX calculated?",
-                "acceptedAnswer": { "@type": "Answer", "text": "CAPEX = IT_MW × buildCost_per_MW × tierMultiplier. The market build cost ($/MW) comes from CBRE/JLL data. Tier II = 0.85×, Tier III = 1.00×, Tier IV = 1.35×. All figures are sourced from MARKET_DATA in tco-calculator.html (inline, not the RZEngine)." }
-            },
-            {
-                "@type": "Question",
-                "name": "What drives the breakeven year calculation?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The calculator runs a year-by-year accumulator out to 15 years. In each year it adds Build OPEX (power + staff + maintenance + insurance + network + 4% other) to the running Build cumulative total, and adds Colo OPEX (kW/month lease × growth scale + staff + network + 3% other) to the Colo cumulative. The breakeven year is the first year Build cumulative falls below Colo cumulative." }
-            },
-            {
-                "@type": "Question",
-                "name": "How does the Monte Carlo work?",
-                "acceptedAnswer": { "@type": "Answer", "text": "10,000 iterations. Each draws a macro scenario (baseline 50%, AI boom 25%, recession 15%, power crisis 10%) and five stochastic variables: correlated construction/power shocks (ρ = 0.65, Box–Muller + Cholesky), occupancy uncertainty (uniform), colo price variance (uniform), and demand growth variance (uniform). The engine prefers RZEngine.models.sim.monteCarlo (seeded, reproducible, seed 20260705); falls back to inline Math.random(). Outputs P5/P50/P95 of the winning option's TCO." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -720,7 +697,7 @@
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
     <script src="../js/rz-manual-links.js?v=20261111-33875d8f" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

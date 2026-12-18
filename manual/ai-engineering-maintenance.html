@@ -107,29 +107,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What is the FMECA RPN formula?",
-                "acceptedAnswer": { "@type": "Answer", "text": "RPN = Severity × Occurrence × Detection, each rated 1–10. Severity reflects mission impact; Occurrence reflects failure likelihood given historical MTBF data (IEEE 493, CIGRE, OREDA); Detection reflects the probability that monitoring or inspection will miss the fault. Per MIL-STD-1629A, RPN ≥ 200 triggers mandatory corrective action." }
-            },
-            {
-                "@type": "Question",
-                "name": "How is Weibull reliability used in this advisor?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Weibull two-parameter reliability R(t) = exp(−(t/η)^β) models the survival probability of a component at mission time t, where η is the characteristic life (63.2% failure point) and β is the shape parameter (β < 1 = early-life; β ≈ 1 = random; β > 1 = wear-out). The advisor uses published β and η values from Telcordia SR-332 and IEEE 493 to rank components by projected reliability at the next planned outage window." }
-            },
-            {
-                "@type": "Question",
-                "name": "Is this a live ML model or a concept/demo?",
-                "acceptedAnswer": { "@type": "Answer", "text": "This is a concept and illustrative demonstration. The 109 fault modes and 834 Knowledge Graph rows are synthesised from published research (Lin & Ompusunggu 2026) and the RZ FMECA seed dataset. The ML advisor pathway is described as a proposed architecture — no live Random Forest or graph-inference model is deployed on this page. All numerical outputs are deterministic calculations from the FMECA formulas and reliability databooks, not predictions from a trained model." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -564,7 +541,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

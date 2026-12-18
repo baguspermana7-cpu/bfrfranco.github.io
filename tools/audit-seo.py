@@ -70,8 +70,11 @@ def check_file(filepath):
         t = m.group(1).strip()
         if len(t) < 30:
             warnings["title"] = f"SHORT ({len(t)} chars, want 30-60): {t!r}"
-        elif len(t) > 60:
-            warnings["title"] = f"LONG ({len(t)} chars, want 30-60): {t[:60]!r}..."
+        else:
+            # Subject = title text before the first " | " or " — " or " - "
+            subject = re.split(r'\s\|\s|\s—\s|\s-\s', t, maxsplit=1)[0]
+            if len(subject) > 60:
+                warnings["title"] = f"SUBJECT LONG ({len(subject)} chars, want <=60): {subject[:60]!r}..."
 
     # meta description
     # match the FULL attribute value: backreference the opening quote so an

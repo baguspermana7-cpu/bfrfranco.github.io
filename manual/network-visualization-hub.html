@@ -107,29 +107,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Is the hub a calculator or a teaching tool?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Primarily a teaching tool. Each lane animates the real on-wire frame structure, timing, and addressing for each protocol. The compare mode derives a small set of computed metrics (bit-rate, per-frame latency, header overhead) from the canonical protocol parameters, but does not attempt to size a network or perform traffic engineering — that is out of scope." }
-            },
-            {
-                "@type": "Question",
-                "name": "How is per-frame latency estimated in compare mode?",
-                "acceptedAnswer": { "@type": "Answer", "text": "For serial protocols: t_frame = frame_bytes × 8 / baud_rate (µs). For Ethernet-based protocols: t_frame = frame_bytes × 8 / link_rate_bps. Propagation delay = cable_length_m / (2×10^8 m/s). Both are display metrics derived from the fixed protocol constants in the visualization; they are not field measurements." }
-            },
-            {
-                "@type": "Question",
-                "name": "Which protocols have redundant-path or failure-scenario support?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The Lane B Industrial OT labs visualize: BACnet MS/TP token-loss recovery (pass-token retry, claim-token), DNP3 unsolicited response retry, EtherCAT distributed-clock fault detection, and PROFINET media-redundancy ring failover. Modbus RTU/TCP CRC error and MBAP transaction-ID mismatch are also demonstrated." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -611,7 +588,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

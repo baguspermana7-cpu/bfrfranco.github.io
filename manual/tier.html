@@ -108,29 +108,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What determines Uptime Institute Tier classification?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Tier classification is a prescriptive topology check, not a calculation. The weakest subsystem defines the tier. Tier I = single non-redundant path. Tier II = redundant capacity components but single distribution path. Tier III = multiple independent distribution paths (concurrently maintainable; only one path active at a time). Tier IV = active/active redundant paths — a single fault anywhere cannot cause downtime (fault tolerant)." }
-            },
-            {
-                "@type": "Question",
-                "name": "How does the Tier Advisor score power infrastructure?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The power subsystem score is a weighted sum: utilityFeeds (20%), genConfig (25%), upsConfig (20%), upsTopo (10%), atsConfig (10%), pduRedundancy (10%), fuelAutonomy (5%). Each input maps to a 0-100 raw score via a lookup table. For example, 2N UPS = 80, 2(N+1) = 100, N+1 = 50. Fuel autonomy uses a continuous ramp: 0-8 hrs maps 0-30, 8-24 hrs maps 30-60, 24-72 hrs maps 60-85, above 72 hrs asymptotes to 100." }
-            },
-            {
-                "@type": "Question",
-                "name": "What are the floor constraints that prevent over-classification?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Even if the composite score reaches 75+, Tier III requires: utility feeds must be dual (dual_same, dual_diverse, or on-site generation), generator N+1 or better, UPS N+1 or better, and cooling distribution must not be single loop. Tier IV additionally requires: dual diverse utility feeds from separate substations, 2N/2(N+1) generators, 2N/2(N+1) UPS, dual or triple PDU cords, 2N/2(N+1) cooling redundancy, and dual diverse or 3+ network entry paths. A composite score is capped at 74 if Tier III prerequisites are unmet, and capped at 89 if Tier IV prerequisites are unmet." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -771,7 +748,7 @@
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
     <script src="../js/rz-manual-links.js?v=20261111-33875d8f" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

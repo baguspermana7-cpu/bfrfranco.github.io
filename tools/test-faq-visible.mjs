@@ -7,7 +7,9 @@
  * sitemap.xml must appear in that page's visible text. Visible text = the HTML minus <script>, <style>, <template>,
  * <noscript> and comments, tags stripped, entities decoded, whitespace collapsed, curly quotes folded to straight.
  * A JSON-LD block that does not parse is a failure. Exit: 0 clean, 1 hidden questions or unparseable blocks, 2 usage.
- * --fix (FR-X7B.2) is deliberately absent until the owner decides D-XDEF-1.
+ * --fix (FR-X7B.2, owner decision D-XDEF-1 = A, 2026-12-18): removes every hidden question from its FAQPage block;
+ * a block left with no question is dropped, and a <script> left with nothing is removed with its line. Only blocks
+ * that change are re-serialised (2-space JSON); visible HTML is never touched. Idempotent.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,6 +69,57 @@ export function scanHtml(html) {
   return { questions, hidden, errors };
 }
 
+/* Remove hidden questions; return { html, removed, droppedBlocks }. A node that is not an FAQPage is kept as is. */
+function pruneFaq(node, keep, stat) {
+  if (Array.isArray(node)) {
+    const out = [];
+    for (const n of node) { const r = pruneFaq(n, keep, stat); if (r !== undefined) out.push(r); }
+    return out.length || !node.length ? out : undefined;
+  }
+  if (!node || typeof node !== 'object') return node;
+  const t = node['@type'];
+  if (t === 'FAQPage' || (Array.isArray(t) && t.includes('FAQPage'))) {
+    const me = node.mainEntity, list = Array.isArray(me) ? me : me ? [me] : [];
+    const kept = list.filter((q) => !(q && typeof q.name === 'string') || keep(q.name));
+    stat.removed += list.length - kept.length;
+    if (!kept.length) { stat.dropped++; return undefined; }
+    if (kept.length !== list.length) node = { ...node, mainEntity: Array.isArray(me) ? kept : kept[0] };
+  }
+  if (node['@graph']) {
+    const g = pruneFaq(node['@graph'], keep, stat);
+    if (g === undefined || (Array.isArray(g) && !g.length)) {
+      const rest = { ...node }; delete rest['@graph'];
+      return Object.keys(rest).filter((k) => k !== '@context').length ? rest : undefined;
+    }
+    if (g !== node['@graph']) node = { ...node, '@graph': g };
+  }
+  return node;
+}
+
+export function fixHtml(html) {
+  const text = visibleText(html);
+  const keep = (q) => text.includes(norm(q));
+  const stat = { removed: 0, dropped: 0 };
+  const re = /([ \t]*)<script([^>]*type=["']application\/ld\+json["'][^>]*)>([\s\S]*?)<\/script\s*>([ \t]*\r?\n)?/gi;
+  const out = html.replace(re, (whole, indent, attrs, body, eol) => {
+    let data; try { data = JSON.parse(body); } catch (e) { return whole; }
+    const before = stat.removed + stat.dropped;
+    const next = pruneFaq(data, keep, stat);
+    if (stat.removed + stat.dropped === before) return whole;
+    if (next === undefined || (Array.isArray(next) && !next.length)) return '';
+    const nl = body.includes('\n');
+    /* keep the block's own layout: its first-line indent and its indent step */
+    const lines = body.split('\n').filter((l) => l.trim());
+    const base = nl && lines.length ? lines[0].match(/^[ \t]*/)[0] : '';
+    const deeper = lines.map((l) => l.match(/^[ \t]*/)[0]).filter((w) => w.length > base.length);
+    const step = deeper.length ? deeper.reduce((a, w) => (w.length < a.length ? w : a)).slice(base.length) : '  ';
+    const json = nl ? JSON.stringify(next, null, step).replace(/\n/g, '\n' + base) : JSON.stringify(next);
+    const tail = nl ? (body.match(/\n[ \t]*$/) || ['\n' + indent])[0] : '';
+    return `${indent}<script${attrs}>${nl ? '\n' + base : ''}${json}${tail}</script>${eol || ''}`;
+  });
+  return { html: out, removed: stat.removed, dropped: stat.dropped };
+}
+
 function sitemapFiles() {
   const xml = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const files = [];
@@ -100,7 +153,21 @@ function selfTest() {
     if (!ok) fail++;
     console.log(`${ok ? 'PASS' : 'FAIL'} ${name}: hidden ${r.hidden.length}/${wantHidden}, errors ${r.errors.length}/${wantErr}`);
   }
-  console.log(`self-test: ${cases.length - fail}/${cases.length}`);
+  const fx = [
+    ['fix: one of two hidden', ld(faq('Seen?', 'Gone?')) + '<p>Seen?</p>', 1, 0, /Seen\?/, /Gone\?/],
+    ['fix: all hidden drops the script', '<head>\n  ' + ld(faq('Gone?')) + '\n</head><p>x</p>', 1, 1, /<head>\n<\/head>/, /ld\+json/],
+    ['fix: @graph keeps the WebPage', ld({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'W' }, faq('Gone?')] }), 1, 1, /WebPage/, /FAQPage/],
+    ['fix: visible question kept byte-identical', ld(faq('Seen?')) + '<p>Seen?</p>', 0, 0, /Seen\?/, /Gone/],
+  ];
+  for (const [name, html, wantRm, wantDrop, must, mustNot] of fx) {
+    const r = fixHtml(html), again = fixHtml(r.html);
+    const ok = r.removed === wantRm && r.dropped === wantDrop && must.test(r.html) && !mustNot.test(r.html)
+      && again.html === r.html && scanHtml(r.html).hidden.length === 0 && (wantRm || r.html === html);
+    if (!ok) fail++;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${name}: removed ${r.removed}/${wantRm}, dropped ${r.dropped}/${wantDrop}`);
+  }
+  const total = cases.length + fx.length;
+  console.log(`self-test: ${total - fail}/${total}`);
   return fail ? 1 : 0;
 }
 
@@ -108,11 +175,20 @@ function main(argv) {
   if (argv.includes('--self-test')) return selfTest();
   const json = argv.includes('--json');
   const fi = argv.indexOf('--file');
-  for (const a of argv) if (a.startsWith('--') && !['--json', '--file', '--self-test'].includes(a)) {
+  const fix = argv.includes('--fix');
+  for (const a of argv) if (a.startsWith('--') && !['--json', '--file', '--self-test', '--fix'].includes(a)) {
     console.error('usage: unknown argument ' + a); return 2;
   }
   const files = fi >= 0 ? argv.slice(fi + 1).filter((a) => !a.startsWith('--')) : sitemapFiles();
   const rows = [];
+  if (fix) {
+    let pages = 0, removed = 0, dropped = 0;
+    for (const f of files) {
+      const p = path.join(ROOT, f), html = fs.readFileSync(p, 'utf8'), r = fixHtml(html);
+      if (r.html !== html) { fs.writeFileSync(p, r.html); pages++; removed += r.removed; dropped += r.dropped; }
+    }
+    console.log(`test-faq-visible --fix: ${pages} pages changed, ${removed} hidden questions removed, ${dropped} empty FAQPage blocks dropped`);
+  }
   for (const f of files) {
     const r = scanHtml(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     if (r.hidden.length || r.errors.length) rows.push({ file: f, ...r });

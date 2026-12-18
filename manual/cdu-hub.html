@@ -108,29 +108,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "How many CDUs does a data hall need?",
-                "acceptedAnswer": { "@type": "Answer", "text": "CDU running count = ceil(liquid_heat_kW / CDU_rating_kW). Liquid heat = rack IT load × liquid-capture ratio (85% for the adopted GB300 direct-to-chip basis). For a 4-hall facility with 880 NVL72 racks/hall at 142 kW/rack (124,960 kW rack IT/hall × 0.85 = 106,216 kW liquid heat) with 1,000 kWth CoolIT CHx1000 CDUs, each hall needs ceil(106,216/1,000) = 107 running CDUs + 1 standby = 108 installed/hall; facility-wide that is 428 running + 4 standby = 432 installed." }
-            },
-            {
-                "@type": "Question",
-                "name": "What is the per-CDU secondary flow rate?",
-                "acceptedAnswer": { "@type": "Answer", "text": "First compute total hydronic flow: flow_m3h = liquid_heat_kW × 3600 / (rho_kg/m3 × Cp_kJ/kgK × deltaT_K). Using DCAI_CALC constants (rho = 1,000 kg/m³, Cp = 4.186 kJ/kgK, deltaT = 10 K), the total flow for 106,216 kW liquid heat per hall is 9,612.3 m³/h. Dividing by 107 CDUs gives ~89.8 m³/h per CDU. Then per-CDU load = 106,216 / 107 ≈ 992.7 kW per unit (99.3% of the 1,000 kW rating)." }
-            },
-            {
-                "@type": "Question",
-                "name": "What standards govern CDU installation and fluid handling?",
-                "acceptedAnswer": { "@type": "Answer", "text": "ISO 4413 (pneumatic and hydraulic fluid power) governs hydraulic safety and pressure-test requirements. ASHRAE 15 (Safety Standard for Refrigeration Systems) governs coolant containment and leak detection for refrigerant-adjacent systems. ASHRAE TC 9.9 provides data-center liquid-cooling best-practice, including secondary-loop water-quality (W-classes). OCP Thermal WG cold-plate and connector specifications set flow/pressure targets for direct-to-chip systems." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -605,7 +582,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

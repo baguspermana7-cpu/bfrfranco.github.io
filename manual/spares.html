@@ -108,34 +108,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What is the FMECA criticality number Cm?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Cm = (S_eff/10) × (D/10) × λ × N, where S_eff is severity reduced by redundancy (N+1 → ×0.65, 2N → ×0.40), D is detectability (1–10), λ is annual failure rate, and N is installed base. Tier thresholds: VITAL Cm ≥ 0.5; ESSENTIAL 0.1–0.5; DESIRABLE < 0.1. Source: MIL-STD-1629A." }
-            },
-            {
-                "@type": "Question",
-                "name": "What is the newsvendor critical ratio?",
-                "acceptedAnswer": { "@type": "Answer", "text": "CR = Cu / (Cu + Co), where Cu is the under-stock (stockout) cost per event and Co = carrying_rate × unit_cost × part_life_years is the over-stock cost over the part's service life. Q* is the smallest integer where P(X ≤ Q*) ≥ CR under Poisson(μ_LT) for slow movers (μ_LT < 5) or Normal for fast movers." }
-            },
-            {
-                "@type": "Question",
-                "name": "Why does the engine switch between Poisson and Normal distributions?",
-                "acceptedAnswer": { "@type": "Answer", "text": "M&E spare parts are typically slow movers (mean demand during lead time μ_LT < 5 units). At low μ_LT the Normal approximation distorts the left tail, so the engine uses exact Poisson CDF (partial sum up to k, normal-continuity-corrected only when λ > 200). For fast movers (μ_LT ≥ 5), Normal is a close match and computationally stable. The switchover threshold DATA.spares.poissonThresholdMuLt = 5." }
-            },
-            {
-                "@type": "Question",
-                "name": "What does the METRIC model add over a single-location newsvendor?",
-                "acceptedAnswer": { "@type": "Answer", "text": "METRIC (Sherbrooke 1968) is a two-echelon model that optimises stock across a regional hub and N sites jointly. It accounts for the depot's outstanding-orders queue: effective site lead time = base hub-to-site time + expected backorders at hub ÷ (N × λ). Marginal analysis then allocates each additional unit to the echelon where the fill-rate gain per dollar is greatest — producing a lower total investment than independent site-level stocking." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -669,7 +641,7 @@
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
     <script src="../js/rz-manual-links.js?v=20261111-33875d8f" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

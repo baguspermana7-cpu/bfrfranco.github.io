@@ -109,29 +109,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What is the alarm state machine used in this cockpit?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The cockpit uses the ISA-18.2 seven-state model: Normal, Unacknowledged (UNACK), Acknowledged (ACK), Returned-to-Normal-Unack (RTN), Shelved, Suppressed, and Out-of-Service (OOS). Red (alarm colour) is reserved exclusively for states where alarmActive = true — i.e. UNACK and ACK. All other states use their own colour. This colour discipline is enforced by RZAlarmState.resolveColor()." }
-            },
-            {
-                "@type": "Question",
-                "name": "How is the cockpit's rack-footprint context derived?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The cockpit binds to the current Conventional authority in conv-engine.js / CONV_CALC.snapshot: 30,000 kW site IT across four halls and 2,000 racks total. SITE_RACK_FOOTPRINT_CONTEXT_M3 = round(2,000 racks × 1.2 m² footprint × 3.0 m) gives 7,200 m³, but this is a site-wide rack-footprint proxy only — it is not a protected-enclosure or suppression-sizing volume. Gross enclosure volume must come from surveyed zone geometry and an AHJ-approved hydraulic or clean-agent calculation. The 32 × 20 × 4.2 m (2,688 m³) figure later in this manual is an illustrative worked example, not current-site sizing authority." }
-            },
-            {
-                "@type": "Question",
-                "name": "Why does the cockpit not use heavy math like the fire-calculator?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The control cockpit is a state-driven operational dashboard, not a sizing calculator. Agent quantity math (NFPA 2001 W = (V/s)·(C/(100-C))) lives in the fire-calculator (fire-calculator.html + js/fire-engine.js). The cockpit documents alarm progression, cause-effect actions, VESDA zone supervision, manual controls, and post-discharge lockout. The NFPA 2001 lookup table for FM-200 design concentration (5.1–5.5 kg/m³ at 7% Class-A) is referenced as an illustrative context, not recomputed." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -585,7 +562,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

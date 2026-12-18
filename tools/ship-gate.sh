@@ -554,11 +554,11 @@ gate "crawler SEO suite — 36 tests (X7.1)" python3 tools/test-crawler-seo.py
 gate "site hygiene — every reachable page: local links resolve, CDN scripts carry SRI, in sitemap or noindex, _blank has noopener (audit 2026-12-16)" \
   bash -c "python3 tools/test-site-hygiene.py --self-test && python3 tools/test-site-hygiene.py"
 gate "owner_decisions CLI — 8 laws" python3 tools/test-owner-decisions.py
-gate "X-DEFECTS laws — X7.1 X12.1a X18.1 X19.1 blocking, X7.2 report" \
-  node tools/test-x-defects.mjs --strict --blocking X7.1,X12.1a,X18.1,X19.1
+gate "X-DEFECTS laws — X7.1 X7.2 X12.1a X18.1 X19.1 blocking (X7.2 since v3.136.0, D-XDEF-1 = A)" \
+  node tools/test-x-defects.mjs --strict --blocking X7.1,X7.2,X12.1a,X18.1,X19.1
 gate "secret gate — no hit outside the baseline (X1.2a) + self-test" \
   bash -c "node tools/test-no-client-secrets.mjs --law X1.2a && node tools/test-no-client-secrets.mjs --self-test"
-gate "FAQ visibility gate fixtures (X7.2 runs in report mode above)" node tools/test-faq-visible.mjs --self-test
+gate "FAQ visibility gate fixtures incl. --fix (X7.2 blocking above)" node tools/test-faq-visible.mjs --self-test
 gate "provenance — L1 L3 L5 + unit U1-U14 (PRD-Q06)" node tools/test-provenance.mjs --law L1,L3,L5,U
 gate "elec voltage — W1-W8 bus voltage under load (PRD-ELECTRICAL-BMS E19 core)" node tools/test-elec-voltage.mjs
 # E6 (3D view: counts, lamp = one-line symbol state) and E7 (phone legibility) joined in v3.102.0

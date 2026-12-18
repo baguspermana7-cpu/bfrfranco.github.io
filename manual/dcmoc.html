@@ -109,29 +109,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What is the CAPEX base equation in DC MOC?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Each MEP category c has a base cost in $/kW (e.g. electrical 1 550, cooling 900, UPS 780) multiplied by category-specific dimensional multipliers (redundancy, cooling type, rack class, building type, seismic zone) and a location multiplier derived from the Turner & Townsend DCCI 2025 country construction-cost index, then summed. Soft costs (design fee, PM fee) and contingency are layered on top. Source: dcmoc/src/lib/CapexEngine.ts + capex-data.ts (A7 2025 rates)." }
-            },
-            {
-                "@type": "Question",
-                "name": "How does DC MOC compute annual OPEX?",
-                "acceptedAnswer": { "@type": "Answer", "text": "DC MOC delegates to RZEngine.models.opex.totalAnnual(itMw, pue, countryId, headcount, {capex, basisPreset:'dcContract'}). The DC-contract preset sets utilization=1.0 (100% committed load), scaling energy, water, and carbon lines. Power = MW × PUE × 8 760 h × regional $/kWh. Staffing = headcount × regional salary × 1.30 fully-loaded burden. Maintenance = capex × maintenancePct (default). Overhead is applied as a percentage of the core subtotal." }
-            },
-            {
-                "@type": "Question",
-                "name": "What does the Monte Carlo engine model in DC MOC?",
-                "acceptedAnswer": { "@type": "Answer", "text": "For commissioning cost, RZEngine.models.commissioning.monteCarlo() runs 10 000 stochastic paths, perturbing IT load by ±7.5% (Normal, Box-Muller) and applying cost noise ±5% clamped to [0.85, 1.15]. It returns P5/P25/P50/P75/P95 + mean, standard deviation, min, max, and CVaR95 (expected tail loss above P95). The broader sim.monteCarlo() driver supports normal, uniform, triangular, and categorical distributions with optional pairwise Pearson-ρ correlation (Cholesky-style Z-score injection)." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -667,7 +644,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

@@ -108,29 +108,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What is the adopted GB300 IT load per hall?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Adopted GB300 basis: 880 NVL72 racks per hall x 142 kW per rack = 124,960 kW rack IT per hall (499.84 MW facility rack IT). One rack IS one NVLink domain at GB300 — there is no split-domain footprint. Total IT including fabric switches, OOB and storage/mgmt electrical load is 134,763.2 kW per hall (539.05 MW facility) — this total-IT figure, not the rack-only figure, is the PUE denominator." }
-            },
-            {
-                "@type": "Question",
-                "name": "Why is the PUE 1.165 and not lower?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The PUE is derived bottom-up: chiller electrical input comes from a Carnot-fraction COP over the actual evaporator/condenser lift (never a nameplate figure), plus measured pump, fan, UPS-loss, distribution-loss and auxiliary terms. At the design-day ambient the largest non-IT term is the chillers (~25,811 kWe facility, ~29% of non-IT). Facility load / Total IT = 628,087 / 539,053 = PUE 1.165 design-day (1.158 annual bin-weighted, 1.250 at the 36 C worst bin). The 1.12 target is a design aspiration; the engine reports the +0.045 gap rather than closing it." }
-            },
-            {
-                "@type": "Question",
-                "name": "How is CDU count sized at GB300?",
-                "acceptedAnswer": { "@type": "Answer", "text": "CDU_running = ceil(liquid_heat_kW_per_hall / CDU_unit_kWth). Liquid heat per hall = 124,960 kW rack IT x 0.85 = 106,216 kW. CoolIT CHx1000 units are rated 1,000 kWth each, so 107 run per hall + 1 standby = 108 installed per hall, x 4 halls = 432 installed facility-wide." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -801,7 +778,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-explain-db.js?v=20261115-9c8be43f" defer></script>

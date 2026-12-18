@@ -45,7 +45,14 @@ def load_or_create_key():
         if key:
             return key
 
-    # Generate new 32-char hex key
+    # CI fallback: derive the key from the public root key file
+    # <32hex>.txt (the file whose content equals its basename).
+    # Never generate a new key in CI.
+    key = derive_key_from_root_file()
+    if key:
+        return key
+
+    # Local-only: generate a new 32-char hex key (never in CI)
     key = secrets.token_hex(16)  # 32 hex chars
     with open(KEY_STORE, "w") as fh:
         fh.write(key)
@@ -60,6 +67,29 @@ def load_or_create_key():
     print(f"Bing will verify ownership at: {SITE_URL}/{key}.txt")
     print(f"Register your site at: https://www.bing.com/indexnow")
     return key
+
+
+def derive_key_from_root_file():
+    """Derive the IndexNow key from the public root key file.
+
+    The key file is <32hex>.txt at site root, where the file content
+    equals its basename (without .txt). This is the CI fallback when
+    .indexnow-key is absent (it is not in git). Returns None if not found.
+    """
+    pattern = re.compile(r'^([0-9a-f]{32})\.txt$')
+    for fname in os.listdir(SITE_ROOT):
+        m = pattern.match(fname)
+        if not m:
+            continue
+        key_file = os.path.join(SITE_ROOT, fname)
+        try:
+            with open(key_file) as fh:
+                content = fh.read().strip()
+        except Exception:
+            continue
+        if content == m.group(1):
+            return content
+    return None
 
 
 def get_key_file_path(key):

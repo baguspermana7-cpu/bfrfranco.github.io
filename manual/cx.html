@@ -108,29 +108,6 @@
     </script>
 
     <!-- FAQPage Schema -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "What are L0–L6 in DC commissioning?",
-                "acceptedAnswer": { "@type": "Answer", "text": "L0 = Design & Cx Planning (OPR/BOD review, Cx plan, points list). L1 = Factory Witness Testing (FAT at manufacturer). L2 = Installation Verification (static testing, insulation resistance, piping pressure). L3 = Component Startup (first energization, OEM startup, BMS point-to-point). L4 = Functional Performance Testing (full-load systems, control sequences). L5 = Integrated Systems Testing (IST — failure scenarios across all systems). L6 = Turnover & Closeout (punchlist, training, final report). These are project-delivery levels, not ASHRAE-defined terms." }
-            },
-            {
-                "@type": "Question",
-                "name": "How does the engine compute Cx program cost?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The RICH engine (RZEngine.models.commissioning.programRich) scales equipment counts from IT load and rack density, computes per-level staffed durations (L0–L6) using 11 multiplier tables (cooling, redundancy, building, seismic, substation, BMS, delivery, scope, fire, UPS, generator), prices each level by the regional day-rate card (30 markets), and blends the level sum against a $/kW base using a geometric-mean normalization (^0.45). Contingency of 15% is added. The result is a budgetary estimate; the method and data are documented in DATA.commissioning.cx.rich (rz-engine.js)." }
-            },
-            {
-                "@type": "Question",
-                "name": "What does the Monte Carlo band represent?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The Monte Carlo runs N=10 000 trials: each trial samples IT load from a Normal(μ=base, σ=7.5%) distribution and applies independent cost noise Normal(0, 5%) clamped to ±15%. Results are sorted and percentile statistics (P5, P25, P50, P75, P95, CVaR-95) are returned. This represents budget uncertainty from scope variability, not schedule risk — contractor availability or regulatory delays are not modelled." }
-            }
-        ]
-    }
-    </script>
 
     <link rel="icon" type="image/png" href="../assets/Favicon.png">
     <link rel="apple-touch-icon" href="../assets/Favicon.png">
@@ -688,7 +665,7 @@
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
     <script src="../js/rz-manual-links.js?v=20261111-33875d8f" defer></script>
-    <script src="../js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="../js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

@@ -1,0 +1,38 @@
+name: IndexNow on push
+
+# Submits changed HTML URLs to Bing/Yandex/Seznam IndexNow on push to main.
+# The key is public by design: the verification file <32hex>.txt at the site
+# root (and .indexnow-key) are in git. indexnow-submit.py reads .indexnow-key,
+# else derives the key from the root file; it never generates a key in CI.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - 'sitemap.xml'
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Submit changed URLs to IndexNow
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          SINCE="$BEFORE"
+          # First push or force push: before is all zeros — fall back to HEAD~1
+          if [ -z "$SINCE" ] || echo "$SINCE" | grep -qE '^0+$'; then
+            SINCE="HEAD~1"
+          fi
+          python3 tools/indexnow-submit.py --since "$SINCE"

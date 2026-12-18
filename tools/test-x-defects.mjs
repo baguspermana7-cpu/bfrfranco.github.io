@@ -80,8 +80,8 @@ function lawX12_1a() {
   return bad.length ? { ok: false, reason: bad.length + ': ' + bad.join('; ') } : { ok: true, reason: '0 placeholders' };
 }
 
-/* X7.2 — every FAQPage question on every sitemap page is visible on that page (FR-X7B.1). Report mode until the
-   owner decides D-XDEF-1 (remove the hidden questions); then it joins --blocking. */
+/* X7.2 — every FAQPage question on every sitemap page is visible on that page (FR-X7B.1). Blocking since v3.136.0:
+   owner decision D-XDEF-1 = A (2026-12-18), hidden questions removed by `node tools/test-faq-visible.mjs --fix`. */
 function lawX7_2() {
   const r = spawnSync('node', ['tools/test-faq-visible.mjs'], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
   const sum = ((r.stdout || '').match(/test-faq-visible: .*/) || ['no summary line'])[0];

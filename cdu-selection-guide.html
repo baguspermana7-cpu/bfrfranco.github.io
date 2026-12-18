@@ -125,7 +125,7 @@
     <link rel="stylesheet" href="css/rz-hub.css?v=20261015-f49c6a25">
     <link rel="stylesheet" href="css/rz-tool.css?v=20261114-55710c32">
 
-    <script src="js/rz-version.js?v=20261218-49a49b22" defer></script>
+    <script src="js/rz-version.js?v=20261218-69b36ba8" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <link rel="stylesheet" href="css/rz-chrome.css?v=20261120-465b6836">
@@ -677,16 +677,68 @@
 
 </main>
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-        {"@type":"Question","name":"What's the difference between an L2L and an L2A CDU?","acceptedAnswer":{"@type":"Answer","text":"An L2L (liquid-to-liquid) CDU rejects chip-side heat to a facility water loop through a plate heat exchanger — highest capacity and efficiency, but needs a chilled/condenser-water plant. An L2A (liquid-to-air) CDU rejects to room air via an internal coil — no facility water, the retrofit enabler, but the room CRAH/CRAC must absorb the heat, capping density."}},
-        {"@type":"Question","name":"How do I size the coolant flow to my rack load?","acceptedAnswer":{"@type":"Answer","text":"From Q = m·cp·ΔT, for PG25: flow (L/min) ≈ 14.7 × Q(kW) / ΔT(°C). At ΔT ≈ 10 °C that is about 1.5 L/min per kW; OCP's band is 1.25–2.0 L/min/kW for a 7.5–12 °C rise. A 120 kW rack ≈ 180 L/min. Stay within the cold-plate minimum per-chip flow and the CDU dP window."}},
-        {"@type":"Question","name":"What coolant and water quality does a cold-plate loop need?","acceptedAnswer":{"@type":"Answer","text":"PG25 (25% propylene glycol) is the de-facto direct-to-chip fluid. The secondary TCS loop has OCP acceptance limits: pH 8.0–10.5, conductivity < 1,500 µS/cm, chloride < 50 ppm (304SS), hardness < 30 ppm, bacteria < 100 CFU/mL operational, inhibitor > 100 ppm. The facility loop has its own looser limits."}},
-        {"@type":"Question","name":"What filtration does the loop need?","acceptedAnswer":{"@type":"Answer","text":"Facility/primary 150–500 µm, secondary/TCS main filter 25–50 µm, and a cold-plate side-stream/polishing filter down to < 5–10 µm (some vendors 0.2 µm). Trend filter dP and replace at the vendor threshold."}},
-        {"@type":"Question","name":"Why must the supply temperature stay above the room dew point?","acceptedAnswer":{"@type":"Answer","text":"Running secondary supply below room dew point condenses moisture on cold plates, pipes and electronics. The CDU holds supply ≥ 2–3 °C above room dew point (re-setting upward if humidity rises). Warmer ASHRAE classes (W40/W45) keep clear of condensation and enable chiller-less free cooling."}},
-        {"@type":"Question","name":"What is a quick-disconnect standard like UQD / UQDB?","acceptedAnswer":{"@type":"Answer","text":"OCP UQD (Universal Quick Disconnect) and UQDB (blind-mate) standardise coupler dimensions and performance so different makers interoperate on single-phase water/glycol lines. Typical: 100 psi working / 300 psi burst, ≥ 5,000 mating cycles, dripless ~0.02–0.07 mL per connect; UQDB adds ±1 mm blind-mate tolerance. Never mix couplers."}},
-        {"@type":"Question","name":"In-row vs in-rack vs facility-scale — which should I pick?","acceptedAnswer":{"@type":"Answer","text":"In-rack is fastest and isolates one rack but multiplies units (more PM + leak surface). In-row is the density workhorse — fewer larger units feeding several racks, easier to service, but a central single-point-of-failure needing N+1. Facility-scale L2L gives economy of scale across many rows with the largest redundancy footprint."}},
-        {"@type":"Question","name":"Is direct-to-chip liquid cooling safe near electronics? What about leaks?","acceptedAnswer":{"@type":"Answer","text":"It is mainstream for AI/HPC. Leaks are the most-reported field issue, so the safety case uses dripless/blind-mate quick-disconnects, drip trays + secondary containment, leak-detection sensors at QDs/manifolds/low points, and an automatic response (alarm → isolate / pump-shutdown or bypass-standby). Two-phase dielectric systems make any leak non-conductive."}}
-    ]}
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What's the difference between an L2L and an L2A CDU?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "An L2L (liquid-to-liquid) CDU rejects chip-side heat to a facility water loop through a plate heat exchanger — highest capacity and efficiency, but needs a chilled/condenser-water plant. An L2A (liquid-to-air) CDU rejects to room air via an internal coil — no facility water, the retrofit enabler, but the room CRAH/CRAC must absorb the heat, capping density."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How do I size the coolant flow to my rack load?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "From Q = m·cp·ΔT, for PG25: flow (L/min) ≈ 14.7 × Q(kW) / ΔT(°C). At ΔT ≈ 10 °C that is about 1.5 L/min per kW; OCP's band is 1.25–2.0 L/min/kW for a 7.5–12 °C rise. A 120 kW rack ≈ 180 L/min. Stay within the cold-plate minimum per-chip flow and the CDU dP window."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What coolant and water quality does a cold-plate loop need?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "PG25 (25% propylene glycol) is the de-facto direct-to-chip fluid. The secondary TCS loop has OCP acceptance limits: pH 8.0–10.5, conductivity < 1,500 µS/cm, chloride < 50 ppm (304SS), hardness < 30 ppm, bacteria < 100 CFU/mL operational, inhibitor > 100 ppm. The facility loop has its own looser limits."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What filtration does the loop need?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Facility/primary 150–500 µm, secondary/TCS main filter 25–50 µm, and a cold-plate side-stream/polishing filter down to < 5–10 µm (some vendors 0.2 µm). Trend filter dP and replace at the vendor threshold."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Why must the supply temperature stay above the room dew point?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Running secondary supply below room dew point condenses moisture on cold plates, pipes and electronics. The CDU holds supply ≥ 2–3 °C above room dew point (re-setting upward if humidity rises). Warmer ASHRAE classes (W40/W45) keep clear of condensation and enable chiller-less free cooling."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "In-row vs in-rack vs facility-scale — which should I pick?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "In-rack is fastest and isolates one rack but multiplies units (more PM + leak surface). In-row is the density workhorse — fewer larger units feeding several racks, easier to service, but a central single-point-of-failure needing N+1. Facility-scale L2L gives economy of scale across many rows with the largest redundancy footprint."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is direct-to-chip liquid cooling safe near electronics? What about leaks?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "It is mainstream for AI/HPC. Leaks are the most-reported field issue, so the safety case uses dripless/blind-mate quick-disconnects, drip trays + secondary containment, leak-detection sensors at QDs/manifolds/low points, and an automatic response (alarm → isolate / pump-shutdown or bypass-standby). Two-phase dielectric systems make any leak non-conductive."
+                }
+            }
+        ]
+    }
     </script>
 
 <footer class="hub-foot">
