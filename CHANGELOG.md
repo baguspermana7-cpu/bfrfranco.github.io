@@ -39,6 +39,28 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.137.0 — 2026-12-18 — llms-full.txt split into an index and 27 parts of at most 400 KB
+
+**Audit G-4 / ledger row 20 (PRD_SITE_QUALITY_2026_12 §Q2).** One 5.8 MB file was past what an answer engine loads in one go.
+
+### Changed
+- `llms-full.txt` is now an index (3,340 B): one line per part with URL, size, section and page count.
+- `llms/full-<section>.txt`: 27 parts, cut on page boundaries; the largest is 398,424 B. Same 213 page URLs as the
+  single file (0 lost, 0 duplicated).
+- `tools/build-llms-txt.py` writes `llms.txt`, the index and the parts; `--check` compares all of them with a fresh
+  build and fails on a stray part. `tools/build-llms-full.py` stays as the page extractor; running it now delegates
+  instead of writing the old single file over the index.
+- Readers moved to the parts: `tools/crawler_audit.py` (URL set + freshness over every part),
+  `tools/test-telemetry-discovery.mjs`, `tools/test-generator-freshness.py`.
+
+### Proof
+- Red: a word added inside an article body makes `crawler_audit.py --strict` exit 1 ("stale"); a missing part exits 1.
+- Green: `build-llms-txt.py --check`, `crawler_audit.py --strict`, telemetry discovery, generator freshness,
+  crawler SEO, site hygiene, page metadata.
+
+### Delegation
+- Built by a subagent in its own worktree (owner: "leverage yang lain"); reviewed, reader fixes and release by this session.
+
 ## v3.136.0 — 2026-12-18 — Audit plan: hidden FAQ removed, IndexNow on push, SEO title rule fixed
 
 **Owner (2026-12-18): "Kerjakan hasil audit, rancang PRD yang detail"; decision D-XDEF-1 = A.** PRD

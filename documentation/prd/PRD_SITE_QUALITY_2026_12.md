@@ -158,3 +158,4 @@ tokens on my assets, ship-gate subset, push, live curl, IndexNow, R197 line, thi
   0.218 → 0.010 at 390 px; ledger row 8 re-measured with method and budget). Q2 built by subagent A; it turned
   `tools/crawler_audit.py` and `tools/test-telemetry-discovery.mjs` red (both read page URLs from the old single
   file), so it ships next as v3.137.0 with those readers moved to the parts and `build-llms-full.py` retired.
+- 2026-12-18: **v3.137.0** ships Q2 (index 3,340 B + 27 parts, max 398,424 B; 213/213 URLs; readers moved). Remaining: M1 (PDF export progress), M2–M4 on owner word.

@@ -67,11 +67,21 @@ def audit_llms(root, inventory):
         "llms.txt": r"^- \[(?:\\.|[^\]])*\]\((https://[^)]+)\)",
         "llms-full.txt": r"^={70}\n# [^\n]+ — (https://[^\s]+)\n",
     }
-    builders = {"llms.txt": "build-llms-txt.py", "llms-full.txt": "build-llms-full.py"}
     errors = []
+    spec = importlib.util.spec_from_file_location("crawler_export", Path(__file__).parent / "build-llms-txt.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
     for filename, pattern in patterns.items():
         try:
-            content = (root / filename).read_text(encoding="utf-8")
+            if filename == "llms-full.txt":
+                # v3.137.0: llms-full.txt is an index; the page sections live in llms/full-*.txt parts
+                parts = sorted((root / module.PART_DIR).glob("full-*.txt"))
+                content = "".join(p.read_text(encoding="utf-8") for p in parts)
+                if not parts:
+                    errors.append("llms-full.txt has no llms/full-*.txt parts")
+                    continue
+            else:
+                content = (root / filename).read_text(encoding="utf-8")
         except OSError as error:
             errors.append(f"{filename} unreadable: {error}")
             continue
@@ -79,11 +89,16 @@ def audit_llms(root, inventory):
         errors.extend(f"{filename} duplicate loc: {loc}" for loc, count in counts.items() if count > 1)
         errors.extend(f"{filename} missing loc: {loc}" for loc in sorted(expected - set(counts)))
         errors.extend(f"{filename} unexpected loc: {loc}" for loc in sorted(set(counts) - expected))
-        spec = importlib.util.spec_from_file_location("crawler_export", Path(__file__).parent / builders[filename])
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        if not inventory["errors"] and module.build_content(root, inventory) != content:
-            errors.append(f"{filename} stale content or unsafe body export; regenerate from shared inventory")
+        if inventory["errors"]:
+            continue
+        if filename == "llms.txt":
+            stale = module.build_content(root, inventory) != content
+        else:
+            built = module.build_full_parts(root, inventory)
+            on_disk = {f"{module.PART_DIR}/{p.name}" for p in (root / module.PART_DIR).glob("full-*.txt")} | {"llms-full.txt"}
+            stale = set(built) != on_disk or any((root / rel).read_text(encoding="utf-8") != text for rel, text in built.items())
+        if stale:
+            errors.append(f"{filename} stale content or unsafe body export; regenerate with tools/build-llms-txt.py")
     return errors
 
 

@@ -263,6 +263,7 @@ All new growth pages follow these standards:
 
 - `/llms.txt` — content map per https://llmstxt.org. Updated by `tools/build-llms-txt.py` after every batch of new pages.
 - `/llms-full.txt` — full-content variant for one-shot LLM context loading. Regenerated weekly or after any meaningful content change.
+- **Split (PRD_SITE_QUALITY_2026_12 §Q2):** `/llms-full.txt` is an index of at most 40 KB, one line per part with its URL, byte size and section. The page bodies live in `/llms/full-<section>.txt`, one per `categorize()` section, each at most 400 KB; a larger section is cut into `-1`, `-2`, … on page boundaries, never mid-page. `tools/build-llms-txt.py` writes `llms.txt`, the index and every part (it reuses the page extractor of `build-llms-full.py`), and its `--check` compares all of them with a fresh build and fails on a part the build no longer produces. `llms.txt` links the index. Do not run `build-llms-full.py --apply`: it would overwrite the index with the single 5.8 MB file.
 
 ### AI bot directives in robots.txt
 

@@ -56,7 +56,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILDERS = [
     ("sitemap.xml", ["python3", "tools/build-sitemap.py", "--check"]),
     ("llms.txt", ["python3", "tools/build-llms-txt.py", "--check"]),
-    ("llms-full.txt", ["python3", "tools/build-llms-full.py", "--check"]),
+    ("llms-full.txt index + llms/full-*.txt parts", ["python3", "tools/build-llms-txt.py", "--check"]),
     ("search-sections.json", ["python3", "tools/build-search-sections.py", "--check"]),
     ("data/nav-menu.json + nav float ?v= hashes", ["node", "tools/build-nav-menu.mjs", "--check"]),
     ("rz-explain-db.js + search-terms.json", ["python3", "tools/build-explain-db.py", "--check"]),

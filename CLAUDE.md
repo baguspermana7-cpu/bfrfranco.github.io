@@ -376,7 +376,7 @@ Music: `my-video/public/audio/intro-music.mp3` — currently a synthesized elect
 
 - **Sitemap**: `sitemap.xml` (103 URLs). Regen via `tools/build-sitemap.py --apply`.
 - **AI content map**: `/llms.txt` (140 lines, 98 pages, llmstxt.org spec). Regen via `tools/build-llms-txt.py --apply`.
-- **AI full-content**: `/llms-full.txt` (~1.9 MB Markdown extraction). Regen via `tools/build-llms-full.py --apply`.
+- **AI full-content**: `/llms-full.txt` is an index (~3 KB) over `/llms/full-<section>.txt` parts, each ≤ 400 KB (v3.137.0). Regen via `python3 tools/build-llms-txt.py --apply`; `--check` covers the index and every part. `tools/build-llms-full.py` is only the page extractor now; running it delegates.
 - **`robots.txt`**: 12 explicit AI-bot allows (GPTBot, ClaudeBot, anthropic-ai, ChatGPT-User, OAI-SearchBot, PerplexityBot, Google-Extended, Bingbot, cohere-ai, Diffbot, etc.).
 - **IndexNow**: key already verified at `/768683436ffdfcc2bb9140345660b139.txt` (2026-03). DO NOT generate new key — sync `.indexnow-key` to use this.
 - **Per-page schema**: every page gets at least Article/WebApplication + BreadcrumbList. Calc pages get +FAQPage + HowTo. Index gets +Person + Organization + WebSite + SearchAction.
@@ -398,7 +398,7 @@ Music: `my-video/public/audio/intro-music.mp3` — currently a synthesized elect
 | `tools/audit-seo.py` | per-page SEO meta health — non-strict |
 | `tools/build-sitemap.py` | regen sitemap.xml from filesystem |
 | `tools/build-llms-txt.py` | regen llms.txt |
-| `tools/build-llms-full.py` | regen llms-full.txt (concatenated Markdown) |
+| `tools/build-llms-full.py` | page extractor imported by build-llms-txt.py (running it delegates; v3.137.0) |
 | `tools/build-search-sections.py` | regen search-sections.json (palette deep search over h2 sections) — run `--apply` after adding/renaming article sections |
 | `tools/build-og-images.py` | generate per-page OG cards |
 | `tools/build-changelog-html.py` | regen public /changelog.html from CHANGELOG.md |

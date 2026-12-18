@@ -15,9 +15,11 @@ const slugs = Object.freeze([
 const read = (path) => readFileSync(resolve(ROOT, path), 'utf8');
 const sitemap = read('sitemap.xml');
 const llms = read('llms.txt');
-const llmsFull = read('llms-full.txt');
+/* v3.137.0: llms-full.txt is an index; the page text lives in llms/full-*.txt parts (each <= 400 KB). */
+const llmsFull = readdirSync(resolve(ROOT, 'llms')).filter((f) => /^full-.*\.txt$/.test(f)).sort()
+  .map((f) => read('llms/' + f)).join('');
 assert.equal(llmsFull.split('\n').findIndex((line) => /[ \t]+$/.test(line)), -1,
-  'llms-full.txt must not contain trailing whitespace');
+  'llms/full-*.txt must not contain trailing whitespace');
 
 /* The three discovery builders used to each carry their own copy of the public-directory
    list, and this gate pinned the source string in each one ("prd": "prd" in the sitemap
@@ -48,7 +50,7 @@ for (const slug of slugs) {
     const absoluteUrl = `https://resistancezero.com/${url}`;
     assert.ok(sitemap.includes(absoluteUrl), `sitemap.xml must contain ${absoluteUrl}`);
     assert.ok(llms.includes(absoluteUrl), `llms.txt must contain ${absoluteUrl}`);
-    assert.ok(llmsFull.includes(absoluteUrl), `llms-full.txt must contain ${absoluteUrl}`);
+    assert.ok(llmsFull.includes(absoluteUrl), `llms/full-*.txt must contain ${absoluteUrl}`);
   }
 }
 

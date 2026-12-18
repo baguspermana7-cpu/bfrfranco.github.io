@@ -143,4 +143,9 @@ def build_content(root, inventory=None):
 
 
 if __name__ == "__main__":
-    sys.exit(run_builder(build_content, "llms-full.txt"))
+    # v3.137.0: llms-full.txt is an index over llms/full-*.txt parts, written by tools/build-llms-txt.py.
+    # This file stays as the page extractor that builder imports; running it delegates instead of writing the
+    # old 5.8 MB single file over the index.
+    import subprocess
+    print("build-llms-full.py is retired as a writer; running tools/build-llms-txt.py", sys.argv[1:], file=sys.stderr)
+    sys.exit(subprocess.call([sys.executable, str(Path(__file__).with_name("build-llms-txt.py")), *sys.argv[1:]]))

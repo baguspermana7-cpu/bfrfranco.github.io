@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1156 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1157 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1156,
+        "numberOfItems": 1157,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.136.0 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.136.0"},
-        {"@type":"ListItem","position":3,"name":"v3.135.2 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.135.2"},
-        {"@type":"ListItem","position":4,"name":"v3.135.1 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.135.1"},
-        {"@type":"ListItem","position":5,"name":"v3.135.0 — 2026-12-17","url":"https://resistancezero.com/changelog.html#v3.135.0"},
-        {"@type":"ListItem","position":6,"name":"v3.134.0 — 2026-12-17","url":"https://resistancezero.com/changelog.html#v3.134.0"},
-        {"@type":"ListItem","position":7,"name":"v3.133.7 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.7"},
-        {"@type":"ListItem","position":8,"name":"v3.133.6 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.6"},
-        {"@type":"ListItem","position":9,"name":"v3.133.5 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.5"},
-        {"@type":"ListItem","position":10,"name":"v3.133.4 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.4"}
+        {"@type":"ListItem","position":2,"name":"v3.137.0 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.137.0"},
+        {"@type":"ListItem","position":3,"name":"v3.136.0 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.136.0"},
+        {"@type":"ListItem","position":4,"name":"v3.135.2 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.135.2"},
+        {"@type":"ListItem","position":5,"name":"v3.135.1 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.135.1"},
+        {"@type":"ListItem","position":6,"name":"v3.135.0 — 2026-12-17","url":"https://resistancezero.com/changelog.html#v3.135.0"},
+        {"@type":"ListItem","position":7,"name":"v3.134.0 — 2026-12-17","url":"https://resistancezero.com/changelog.html#v3.134.0"},
+        {"@type":"ListItem","position":8,"name":"v3.133.7 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.7"},
+        {"@type":"ListItem","position":9,"name":"v3.133.6 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.6"},
+        {"@type":"ListItem","position":10,"name":"v3.133.5 — 2026-12-16","url":"https://resistancezero.com/changelog.html#v3.133.5"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261218-69b36ba8" defer></script>
+  <script src="js/rz-version.js?v=20261218-01de85fe" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1156 releases</span>
+        <span class="cl-count-badge">1157 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,44 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.137.0" data-version-tier="minor" data-version="v3.137.0">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.137.0</span>
+        <span class="changelog-tier-pill tier-minor">MINOR</span>
+        <time class="changelog-date" datetime="2026-12-18">December 18, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— llms-full.txt split into an index and 27 parts of at most 400 KB</p>
+<p><strong>Audit G-4 / ledger row 20 (PRD_SITE_QUALITY_2026_12 §Q2).</strong> One 5.8 MB file was past what an answer engine loads in one go.</p>
+<h3 class="cl-subhead">Changed</h3>
+<ul>
+  <li><code>llms-full.txt</code> is now an index (3,340 B): one line per part with URL, size, section and page count.</li>
+  <li><code>llms/full-&lt;section&gt;.txt</code>: 27 parts, cut on page boundaries; the largest is 398,424 B. Same 213 page URLs as the</li>
+</ul>
+<p>single file (0 lost, 0 duplicated).</p>
+<ul>
+  <li><code>tools/build-llms-txt.py</code> writes <code>llms.txt</code>, the index and the parts; <code>--check</code> compares all of them with a fresh</li>
+</ul>
+<p>build and fails on a stray part. <code>tools/build-llms-full.py</code> stays as the page extractor; running it now delegates</p>
+<p>instead of writing the old single file over the index.</p>
+<ul>
+  <li>Readers moved to the parts: <code>tools/crawler_audit.py</code> (URL set + freshness over every part),</li>
+</ul>
+<p><code>tools/test-telemetry-discovery.mjs</code>, <code>tools/test-generator-freshness.py</code>.</p>
+<h3 class="cl-subhead">Proof</h3>
+<ul>
+  <li>Red: a word added inside an article body makes <code>crawler_audit.py --strict</code> exit 1 ("stale"); a missing part exits 1.</li>
+  <li>Green: <code>build-llms-txt.py --check</code>, <code>crawler_audit.py --strict</code>, telemetry discovery, generator freshness,</li>
+</ul>
+<p>crawler SEO, site hygiene, page metadata.</p>
+<h3 class="cl-subhead">Delegation</h3>
+<ul>
+  <li>Built by a subagent in its own worktree (owner: "leverage yang lain"); reviewed, reader fixes and release by this session.</li>
+</ul>
       </div>
     </article>
 
