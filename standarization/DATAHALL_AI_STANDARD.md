@@ -1036,6 +1036,9 @@ Gate `tools/test-dh-hall.mjs` (DH1-DH4, DH6, DH9-DH11).
 - Gate `tools/test-dcai-load-shift.mjs` LS1-LS4: during a held parse the row and the 8 cells exist; the header and
   the brief do not move after load; CLS < 0.05 at 390 and 1440 px signed out at 4x CPU; tool row order and 0 page
   errors. Re-measure the page's weight with the method in Amendment 23 §1 (SEO ledger row 8).
+- Page-weight ratchet `tools/test-dcai-page-weight.mjs` (ship-gate, 2026-12-18): `datahallAI.html` <= 1,400,000 B raw
+  and its first-party scripts <= 700,000 B gzip (zlib 9, summed per file); every script it loads exists. The budget
+  only falls; a push that grows past it shrinks the page instead.
 
 ## Locked: the public PRD and Manual cover nothing (PRD-DCAI-HALL-DEPTH Amendment 24, v3.137.1)
 
