@@ -109,7 +109,7 @@ TARGETS = [
     (
         "dc-market-tracker",
         "DC Market Tracker",
-        "Global hyperscale market trend monitor with real-time map.",
+        "Global hyperscale market trend monitor with an interactive map.",
         "#fbbf24",
     ),
     (
