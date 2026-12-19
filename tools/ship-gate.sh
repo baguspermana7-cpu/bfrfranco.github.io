@@ -569,6 +569,7 @@ gate "IndexNow workflow W1-W6 (SEO ledger row 23)" node tools/test-indexnow-work
 gate "IndexNow workflow gate fixtures" node tools/test-indexnow-workflow.mjs --self-test
 gate "caption register — a caption argument is prose, not mono (UIUX ledger row 10)" python3 tools/test-caption-register.py
 gate "author entity — every Person node carries #person (SEO ledger row 13)" python3 tools/test-person-id.py
+gate "dateModified agrees with the visible Updated stamp (SEO ledger row 18)" python3 tools/test-date-modified.py
 gate "provenance — L1-L5 + unit U1-U14 (PRD-Q06; L2 and L4 blocking since 2026-12-19)" node tools/test-provenance.mjs
 gate "elec voltage — W1-W8 bus voltage under load (PRD-ELECTRICAL-BMS E19 core)" node tools/test-elec-voltage.mjs
 # E6 (3D view: counts, lamp = one-line symbol state) and E7 (phone legibility) joined in v3.102.0

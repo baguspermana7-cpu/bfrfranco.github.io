@@ -39,6 +39,33 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.10 — 2026-12-20 — dateModified says what the reader sees; the sign-in overlay drops its blur
+
+Closes SEO ledger row 18 and UIUX ledger N-2026-11-20.
+
+### Measured (v3.138.9)
+- Nine dateModified findings on seven pages. Articles 1, 5 and 6 declared December 2025 while the page said
+  "Updated Feb 2026"; article 7 declared a date before its own publishing month; geopolitics-1 moved for a dark-mode
+  fix; article 26 declared June 2026 with nothing visible; fire-checklist disagreed with its stamp.
+- The sign-in overlays (`.root-gate` on 51 incident pages and the LTC labs, `.rz-modal-overlay` in auth.js) blurred
+  the page behind them, against ANTI_VIBECODE §A; `test-nav-float.mjs` carried an exception for exactly these two.
+
+### Changed
+- **dateModified rule:** a dateModified that differs from datePublished needs a visible "Updated <date>" in the same
+  month; sweeps (template, theme, token) never move it. Articles 1/5/6 now 2026-02-16; article 7 and geopolitics-1
+  back to their publishing date; article 26 byline "April 11, 2026 · updated June 24, 2026"; fire-checklist 2026-11
+  on both sides.
+- **Flat scrim:** both overlays are a flat rgba(10,11,13,.84–.86) scrim, no backdrop-filter. Incident pages rebuilt
+  through `tools/build-incidents.py`; `auth.min.js` rebuilt with terser.
+
+### Gates
+- New `tools/test-date-modified.py` (R1–R3, `--plant`), wired into the ship gate: red 9 on v3.138.9, 0 now.
+- `test-nav-float.mjs` F3 exception for `.root-gate, .rz-modal-overlay` removed: red 4, then PASS 78.
+
+### Docs
+- SEO_OPTIMIZATION_STANDARD `dateModified` section; SEO ledger row 18 CLOSED; DC_INCIDENTS_STANDARD scrim note;
+  UIUX ledger N-2026-11-20 CLOSED.
+
 ## v3.138.9 — 2026-12-19 — the cooling tower's water follows its heat; WUE is derived
 
 PRD-CONV-WATER-BALANCE (engine 2.12.0). Closes conventional audit rows E-H1, E-H6 and E-L2, and finding F-MR1.

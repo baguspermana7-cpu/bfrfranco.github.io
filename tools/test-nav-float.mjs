@@ -129,9 +129,9 @@ for (const file of PAGES) {
       if (!bar) return { noBar: true };
       const r = bar.getBoundingClientRect(), cs = getComputedStyle(bar);
       /* only what is painted: a closed overlay (display none, hidden, opacity 0) carries the rule but blurs nothing. The sign-in
-         overlays of a gated page (.root-gate, .rz-modal-overlay, auth.js) predate the bar and cover it while open; they are
-         excepted BY NAME and tracked as an open row in standarization/UIUX_AUDIT_LEDGER.md (N-2026-11-20) */
-      const blurEls = [...document.querySelectorAll('*')].filter((e) => { const c = getComputedStyle(e); const b = c.backdropFilter || c.webkitBackdropFilter || ''; if (!b || b === 'none') return false; if (e.matches('.root-gate, .rz-modal-overlay')) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && parseFloat(c.opacity) > 0; });
+         overlays of a gated page (.root-gate, .rz-modal-overlay, auth.js) were excepted by name until 2026-12-19; they are a
+         flat scrim now and count like anything else (UIUX ledger N-2026-11-20) */
+      const blurEls = [...document.querySelectorAll('*')].filter((e) => { const c = getComputedStyle(e); const b = c.backdropFilter || c.webkitBackdropFilter || ''; if (!b || b === 'none') return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && parseFloat(c.opacity) > 0; });
       const blurPx = ((cs.backdropFilter || cs.webkitBackdropFilter || '').match(/blur\(([\d.]+)px\)/) || [])[1];
       const bg = __nf.rgba(cs.backgroundColor);
       const labels = [...bar.querySelectorAll('a, button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (e.innerText || '').trim() && getComputedStyle(e).visibility !== 'hidden'; });

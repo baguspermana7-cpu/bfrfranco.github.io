@@ -286,6 +286,16 @@ Schema text that rewrites or adds to the visible text is the same defect as hidd
 `test-generator-freshness.py`) fails on a missing or orphan term, a description that is not a verbatim prefix,
 or a stale block.
 
+### `dateModified` (shown, never only declared)
+
+`dateModified` means "significantly updated". A page declares it only when the reader can see the same date:
+a visible "Updated <date>" stamp in the same month (byline `April 11, 2026 · updated June 24, 2026`, a tool's
+`updated 2026-11` basis line, a calculator's `Updated Feb 2026` tag). A template, navigation, theme or token sweep
+is not an update, so it never moves the date. When no stamp shows a later date, `dateModified` equals
+`datePublished`. Gate: `python3 tools/test-date-modified.py` (ship-gate). R1: modified is not before published.
+R2: modified is not before any visible stamp. R3: a modified date that differs from published is visible.
+`--plant` proves red.
+
 ### Author entity (Person `@id`)
 
 Every JSON-LD Person node for the site author carries `"@id": "https://resistancezero.com/#person"`, so each page

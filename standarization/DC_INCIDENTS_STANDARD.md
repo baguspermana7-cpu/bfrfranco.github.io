@@ -31,7 +31,7 @@ The hub ranks strictly by `_score` and shows the weighting in the disclaimer. Su
 ## Gating — root-only module
 
 - `js/rz-feature-flags.js`: `'dc-incidents'` `page-access` `{free:false,demo:false,pro:false,root:true}`.
-- Each page: inline `enforceTierFeatureAccess('dc-incidents')` + `<body class="locked">` + `.root-gate` overlay + `#rootLoginBtn` (the audit-page-gates idiom; gate `tools/audit-page-gates.mjs`). `.locked` **blurs** `.wrap` (keeps layout size — Leaflet still initialises).
+- Each page: inline `enforceTierFeatureAccess('dc-incidents')` + `<body class="locked">` + `.root-gate` overlay + `#rootLoginBtn` (the audit-page-gates idiom; gate `tools/audit-page-gates.mjs`). `.locked` **blurs** `.wrap` (keeps layout size — Leaflet still initialises). The `.root-gate` over it is a flat graphite scrim `rgba(10,11,13,.86)` with no `backdrop-filter` (2026-12-19, UIUX ledger N-2026-11-20; `tools/test-nav-float.mjs` F3 counts it).
 - `auth.js`: `ROOT_ONLY_PATHS += '/dc-incidents.html','/incident-'`.
 - **Excluded from public sitemap / llms.txt / search index**; `<meta robots="noindex,nofollow">`; **no IndexNow ping** on gated ships. The library must not leak into SEO.
 

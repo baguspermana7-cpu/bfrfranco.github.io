@@ -613,7 +613,7 @@
             '.rz-dd-logout{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:none;border-radius:4px;background:rgba(239,68,68,0.1);color:#f87171;cursor:pointer;font-size:0.8rem;font-family:inherit;transition:background-color 160ms ease;}',
             '.rz-dd-logout:hover{background:rgba(239,68,68,0.2);}',
             /* Login Modal */
-            '.rz-modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);z-index:99999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}',
+            '.rz-modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,11,13,0.84);z-index:99999;display:none;align-items:center;justify-content:center;}',
             '.rz-modal-overlay.show{display:flex;}',
             '.rz-modal{width:380px;max-width:calc(100vw - 32px);box-sizing:border-box;background:#121316;border:1px solid #2a2d33;border-radius:4px;padding:32px;position:relative;}',
             '.rz-modal-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:none;border-radius:4px;background:transparent;color:#94a3b8;font-size:1.25rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color 160ms ease,color 160ms ease;}',

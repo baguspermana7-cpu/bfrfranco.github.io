@@ -381,7 +381,7 @@ CSS = r"""
     .disclaimer { font-size:0.76rem; color:var(--muted); margin-top:0.8rem; max-width:80ch; }
     .skip-link { position:absolute; top:-50px; left:0; background:var(--cyan); color:var(--hero-bg); padding:10px 20px; text-decoration:none; font-weight:600; z-index:10000; border-radius:0 0 4px 0; transition:top 0.2s; }
     .skip-link:focus { top:0; }
-    .root-gate { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; background:rgba(10,11,13,0.74); padding:1rem; backdrop-filter:blur(6px); }
+    .root-gate { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; background:rgba(10,11,13,0.86); padding:1rem; }
     body.locked .root-gate { display:flex; }
     body.locked .wrap { filter:blur(4px); pointer-events:none; user-select:none; }
     .root-card { max-width:430px; width:100%; background:var(--surface); border:1px solid var(--cyan); border-radius:4px; padding:1.3rem 1.15rem; text-align:center; box-shadow:0 18px 36px var(--shadow-deep); }
