@@ -51,6 +51,10 @@ test('F1 inventory is a formula of geometry, deterministic, four halls', () => {
   assert.equal(inv.counts.byType.mcp, 12); assert.equal(inv.counts.byType.epo, 12, 'EPO only in the three electrical-room zones (Tech Spec §6.9)');
   assert.equal(inv.counts.byType.leak_rope, 96); assert.equal(inv.zones.length, 48);
   assert.deepEqual(FP.buildInventory(GEO), inv, 'same geometry → identical inventory');
+  /* PRD-DCAI-HALL-DEPTH Amendment 26: the inventory is deep-frozen, so callers with the same geometry share ONE
+     object instead of each building its own (DC AI built it twice at load, a third time when the fire sheet mounted) */
+  assert.strictEqual(FP.buildInventory({ ...GEO }), inv, 'same geometry → the same frozen object, not a rebuild');
+  assert.strictEqual(FP.buildInventory({ leakZonesPerHall: 24, rackRows: 10, hallWidthM: 31, hallLengthM: 62, halls: 4, extra: 1 }), inv, 'key order and unused fields do not split the cache');
   const small = FP.buildInventory({ ...GEO, hallLengthM: 31 });
   assert.ok(small.counts.byType.smoke_spot < inv.counts.byType.smoke_spot, 'a smaller hall carries fewer spot detectors');
   assert.throws(() => FP.buildInventory({ halls: 4 }), /hallLengthM/);

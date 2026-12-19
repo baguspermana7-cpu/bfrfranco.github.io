@@ -39,6 +39,29 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.3 — 2026-12-19 — DC AI builds its fire inventory once
+
+PRD-DCAI-HALL-DEPTH Amendment 26 (SEO ledger row 8, follow-up to Amendment 25).
+
+### Measured (v3.138.1, 390 px, 4x CPU, CPU profile median of 3)
+- Three callers built the same deep-frozen fire inventory from the same geometry: the fire cards' counters
+  (`fireInv`), the fire workstation's `boot` (both at load) and the fire sheet's payload (on the fire tab).
+
+### Changed
+- `RZDatahallAIFirePoints.buildInventory` remembers the frozen result per normalised geometry and returns the
+  same object. At most 8 geometries are kept. An invalid geometry still throws.
+
+### Laws
+- fire-points F1 asserts that the same geometry returns the same object, including reordered keys and an extra
+  field. Red on v3.138.1.
+- deferred-panels D8 asserts that the page's `fireInv()` and the workstation's inventory are one object at load.
+  Red on v3.138.1: "two objects".
+
+### Effect
+- `buildInventory` falls from 90 to 76 ms inclusive at load.
+- The fire workstation's `boot` falls from 118 to 96 ms.
+- TBT shows no measurable change: interleaved 6+6 runs, old 864–995 ms, new 806–1,104 ms. Ledger row 8 stays OPEN.
+
 ## v3.138.2 — 2026-12-19 — Provenance lines on the CDU mini-BMS and the LTC lab; L2 and L4 now block a push
 
 **The last two pages without their provenance line, and four "live" captions on the LTC lab, are fixed; the gate that found them is now blocking**

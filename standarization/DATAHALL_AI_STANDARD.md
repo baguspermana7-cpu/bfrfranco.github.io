@@ -1058,3 +1058,14 @@ Gate `tools/test-dh-hall.mjs` (DH1-DH4, DH6, DH9-DH11).
 - Gate `tools/test-dcai-deferred-panels.mjs` checks 12 containers. Each one is empty at load and with no click, is
   painted once when its tab opens, and its hidden panel does not mutate.
 - When a new hidden builder is added, add its container to `PANELS` in the same commit.
+
+## One fire inventory per geometry (PRD-DCAI-HALL-DEPTH Amendment 26, v3.138.3)
+
+- `RZDatahallAIFirePoints.buildInventory(geometry)` returns the remembered deep-frozen object for a geometry it
+  has already built. The key is the normalised inputs, so key order and unused fields do not matter.
+- The fire cards' counters (`fireInv`), the fire workstation and the fire sheet therefore hold one object. Before,
+  the page built the inventory twice at load and a third time on the fire tab.
+- Never mutate or copy-then-mutate the inventory. Derive new objects instead.
+- Two gates keep this:
+  - fire-points F1 asserts `===` for the same geometry;
+  - deferred-panels D8 asserts that the page and the workstation share the object at load.

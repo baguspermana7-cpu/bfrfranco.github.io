@@ -40,6 +40,9 @@
  *       summary strip. Every one of those tickers now tests `.pn.on` first
  *   D7  the inverse, which matters just as much: once a panel IS active its subtree keeps mutating.
  *       A visibility guard that never releases would be a worse bug than the waste it removed
+ *   D8  the fire inventory is built ONCE (Amendment 26): the cards' counters (`fireInv`), the
+ *       workstation and the fire sheet hold the same frozen object. Before, the page built it twice at
+ *       load (about 70 ms each at 4x CPU) and a third time when the fire sheet mounted
  *
  * Usage: node tools/test-dcai-deferred-panels.mjs [--json]
  */
@@ -142,6 +145,15 @@ const sizes = (tab) => tab.evaluate((ids) => {
     for (const { tab: t, container } of PANELS) {
         note(idle[container] === 0, `D2 ${container} (tab ${t}) painted ${idle[container]} chars with no click — a panel the visitor never opened is being built anyway`);
     }
+    /* D8 — one inventory, shared */
+    const shared = await tab.evaluate(() => {
+        const W = window.RZDatahallAIFireWorkstation, F = window.RZDatahallAIFirePoints;
+        if (!W || !F || typeof fireInv !== 'function') return 'missing';
+        const a = fireInv(), b = W.inventory();
+        if (!a || !b) return 'no inventory';
+        return a === b ? 'shared' : 'two objects';
+    });
+    note(shared === 'shared', `D8 the fire inventory is not shared at load: ${shared}`);
     const stillPending = await tab.evaluate(() => (window.RZDefer ? window.RZDefer.pending() : null));
     note(stillPending !== null, 'D2 window.RZDefer is not defined');
     note(stillPending === null || stillPending.length > 0, 'D2 the queue emptied itself with no click — something drains it');

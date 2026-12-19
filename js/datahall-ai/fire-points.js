@@ -42,6 +42,13 @@
     return o;
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  /* Amendment 26: a few geometries at most (a page has one; the unit gate tries a handful) */
+  var INV_MEMO = new Map(), INV_MEMO_MAX = 8;
+  function remember(key, inv) {
+    if (INV_MEMO.size >= INV_MEMO_MAX) { INV_MEMO.delete(INV_MEMO.keys().next().value); }
+    INV_MEMO.set(key, inv);
+    return inv;
+  }
   function finite(v) { return typeof v === 'number' && isFinite(v); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function hash(str) {
@@ -168,6 +175,10 @@
     }
     var leakZones = finite(g.leakZonesPerHall) && g.leakZonesPerHall > 0 ? Math.floor(g.leakZonesPerHall) : 24;
     if (!halls || !L || !W) { throw new Error('fire-points: inventory needs halls, hallLengthM and hallWidthM'); }
+    /* PRD-DCAI-HALL-DEPTH Amendment 26: the result is deep-frozen, so every caller with the same geometry can hold
+       the same object. Keyed on the normalised inputs only (key order and unused fields do not split it). */
+    var memoKey = [halls, L, W, rackRows, leakZones].join('|');
+    if (INV_MEMO.has(memoKey)) { return INV_MEMO.get(memoKey); }
     var hallArea = L * W, zones = [], points = [], h, z, i, k, u;
     function add(p) {
       p.lastTestAt = lastTestFor(p.id);
@@ -237,8 +248,8 @@
       counts.bySystem[p.system] = (counts.bySystem[p.system] || 0) + 1;
     }
     for (i = 0; i < zones.length; i++) { zoneById[zones[i].id] = zones[i]; }
-    return deepFreeze({ version: VERSION, geometry: { halls: halls, hallLengthM: L, hallWidthM: W, hallAreaM2: hallArea, leakZonesPerHall: leakZones },
-      spacing: SPACING, zones: zones, points: points, byId: byId, zoneById: zoneById, counts: counts, declared: declare('inventory') });
+    return remember(memoKey, deepFreeze({ version: VERSION, geometry: { halls: halls, hallLengthM: L, hallWidthM: W, hallAreaM2: hallArea, leakZonesPerHall: leakZones },
+      spacing: SPACING, zones: zones, points: points, byId: byId, zoneById: zoneById, counts: counts, declared: declare('inventory') }));
   }
 
   /* ------------------------------------------------------------------------
