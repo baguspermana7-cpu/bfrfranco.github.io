@@ -39,6 +39,70 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.7 — 2026-12-19 — the conventional fire pumps, pressures and agent hold together
+
+PRD-CONV-FIRE-BASIS. Closes conventional audit rows E-H5, E-M6, E-M7, E-M8 and C-A6 (plan work package E-4).
+
+### Measured (v3.138.4)
+- `fire-system.html` said FP-01 delivers 227 m³/h @ 120 m on a 75 kW motor. The hydraulic power alone is 74 kW,
+  and the motor must also carry the 150 % flow point (NFPA 20).
+- The jockey was 18 m³/h on 5.5 kW. That is 300 L/min, more than one sprinkler discharges, so it would hold
+  pressure while a head is open. Its hydraulic power is also above the motor rating.
+- The jockey stop was 12.8 bar and the header 12.5 bar, above the 12.1 bar (175 psi) rating of standard
+  components. The limits row warned only at 14 bar.
+- The agent was stated four ways: FM-200, N2 purge, an "inert gas generator" with a release circuit and a hold time,
+  and pre-action sprinklers. The drawing FS-M-101 shows pre-action sprinklers with nitrogen as supervisory gas.
+- FP-02 showed "battery charger OK · fuel 88 %", and both pumps showed "Last test 2026-05-12". These were authored
+  strings, not points.
+
+### Changed
+- **conv-engine 2.11.0.** The `fire` block now carries the pump basis. Its inputs (rated flow, net pressure,
+  efficiencies, suction, jockey flow) are ASSUMED; the NFPA 20 overload point and the 175 psi rating are ADOPTED.
+  It computes:
+  - rated head;
+  - churn;
+  - churn + suction;
+  - shaft power at rated flow and at 150 % flow;
+  - the IEC motor size;
+  - the jockey's head, shaft power and motor;
+  - how long the reserve lasts at rated pump flow.
+- **Results.** FP-01 and FP-02 are 227 m³/h @ 96.8 m (9.5 bar net) on 90 kW. Shaft power is 76.8 kW rated and
+  83.5 kW at 150 % flow. JP-01 is 3 m³/h @ 116.2 m on 3 kW.
+- **Header at rest** is churn + suction = 11.9 bar (was a constant 12.5). The engine pin moves to 2.11.0 on the
+  8 conventional pages.
+- **Pressure ladder** (control registry), with NFPA 20 A.14.2.6 spacing:
+  - jockey stop 11.9 bar (= churn + suction);
+  - jockey start 11.2 bar;
+  - FP-01 start 10.8 bar;
+  - FP-02 start 10.1 bar;
+  - low alarm 8.5 bar.
+- **Limits** `fire.static_pressure_bar`: warn at 12.1 bar (the component rating), alarm at 14 bar, nominal 11.9 bar.
+- **Fire page:**
+  - pump cards, inspector and FE-01 flow read the engine;
+  - the nitrogen generator is described as pre-action supervisory gas;
+  - Stage 5 says the pre-action valve opens and water discharges at fused heads;
+  - the meta description says pre-action sprinklers, not FM-200;
+  - controller battery, fuel and phase read "unmonitored" on the cards and "not monitored on this page" in the
+    inspector; test rows give the NFPA 25 interval instead of a date.
+- 20 new registry parameters (10 authored with a source, 10 derived; 8 with an evaluated formula, 2 step
+  functions recomputed by the gate).
+
+### Laws
+- New ship gate `tools/test-conv-fire-basis.mjs`, red on v3.138.4 with 37 findings:
+  - FB1 pressure within the component rating;
+  - FB2 motor carries both shaft powers, recomputed from ρ g Q H / η;
+  - FB3 jockey below one sprinkler;
+  - FB4 reserve sized on demand;
+  - FB5 no pump literals, authored states or second agent on the page;
+  - FB6 cards and gauge in a browser at 390 and 1440 px, 0 page errors.
+- Control registry C16, the parameter registry, the formula gate and the fire runtime-authority gate (PT-01
+  11.9 bar, FE-01 227.1 m³/h) are green.
+
+### Not changed
+- The fire stage machine still runs a 30 s ABORT countdown before release. An abort station belongs to gaseous
+  systems, not pre-action sprinklers. This is recorded as new finding F-AB1 in the plan.
+- C-A11 (conventional sheets name the DC AI engine) stays OPEN.
+
 ## v3.138.6 — 2026-12-19 — One LinkedIn profile; transition durations join the render-scale ratchet
 
 - **One LinkedIn profile (SEO ledger row 13).** The site published five different profile slugs. 84 links on 82 pages,

@@ -283,7 +283,7 @@ for (const width of [1440, 390]) {
   await sleep(400);
   const lim = await pg.evaluate(() => ({ src: window.RZPointStatus.limitsSource(), ok: document.querySelector('#p-ok').getAttribute('data-pt-state'), alarm: document.querySelector('#p-alarm').getAttribute('data-pt-state'), fireLo: window.RZPointStatus.limits('fire.static_pressure_bar').lo_warn }));
   ok(lim.src === 'database' && lim.ok === 'warn', 'D2', `${tag} conv_points row restyles the page: source ${lim.src}, 22.4 °C vs hi_warn 22 -> ${lim.ok} (want warn)`);
-  ok(lim.alarm === 'alarm' && lim.fireLo === 10.5, 'D2', `${tag} bad-order row ignored: fire lo_warn ${lim.fireLo} (want registry 10.5), state ${lim.alarm}`);
+  ok(lim.alarm === 'alarm' && lim.fireLo === 10.8, 'D2', `${tag} bad-order row ignored: fire lo_warn ${lim.fireLo} (want registry 10.8, FP-01 start since v3.138.7), state ${lim.alarm}`);
   await pg.evaluate(() => sessionStorage.setItem('rz_trend_range', '1D'));
   if (width > 600) await pg.click(PTS.warn.el); else { const b = await (await pg.$(PTS.warn.el)).boundingBox(); await pg.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); }
   await sleep(500);

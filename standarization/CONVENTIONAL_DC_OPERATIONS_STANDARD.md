@@ -404,6 +404,24 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-19 — fire pumps, pressures and agent hold together (PRD-CONV-FIRE-BASIS, engine 2.11.0, v3.138.7)
+
+- **A motor carries its pump's worst point.** Fire pump motors come from the engine. The motor is the smallest IEC 60072
+  size at or above the larger of two shaft powers, ρ g Q H / η, at rated flow and at the NFPA 20 overload point
+  (150 % flow at 65 % pressure). No service-factor credit is taken. The old page said 227 m³/h @ 120 m on 75 kW,
+  which is less than the hydraulic power alone.
+- **The header stays inside its components.** Churn + suction is the highest pressure the pumps can make. It is also
+  the jockey stop (NFPA 20 A.14.2.6). It must stay at or below the 12.1 bar (175 psi) component rating, and the
+  limits row warns there. The header at rest equals churn + suction. The page never types a fire pressure.
+- **A jockey smaller than one head.** The jockey flow stays below one K80 sprinkler at 0.5 bar (57 L/min).
+  Otherwise an open head is held up by the jockey, and the main pump never starts.
+- **One agent.** The conventional site has pre-action sprinklers, with nitrogen as the supervisory gas in the dry
+  pipe. Nitrogen is never described as a discharge agent: no release circuit, no hold time, no "inert gas released".
+  FM-200 is not on this site.
+- **No authored controller state.** Battery, fuel, phase and test dates that no point carries read "not monitored on
+  this page". Test rows give the NFPA 25 interval, not an invented date.
+- Gate: `tools/test-conv-fire-basis.mjs` FB1–FB5 (+ FB6 `--browser`). It was red on v3.138.4 with 37 findings.
+
 ### 2026-11-23 — pump speed is solved, not typed (PRD-CONV-OPS-DEPTH 01 P1, engine 2.7.0)
 
 - **A speed is where two curves meet.** The engine solves pump curve against system curve for each pump class

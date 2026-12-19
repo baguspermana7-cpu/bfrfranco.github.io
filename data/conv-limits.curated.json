@@ -210,9 +210,9 @@
       "id": "fire.static_pressure_bar",
       "label": "Fire main pressure",
       "unit": "bar",
-      "lo_alarm": 8.5, "lo_warn": 10.5, "hi_warn": 14, "hi_alarm": 16, "deadband": 0.1,
-      "nominal": { "value": 12.5, "ref": "data/conv-parameters.json fire.static_pressure_bar" },
-      "basis": "Low side from the fire mimic: duty fire pump FP-1 starts at 10.5 bar (warn below it: the main is no longer held by the jockey 11.5/12.8 bar), low-pressure alarm at 8.5 bar. High side ASSUMED (PN16 pipework: warn 14, alarm 16 bar). NFPA 20 clauses not read: ASSUMED.",
+      "lo_alarm": 8.5, "lo_warn": 10.8, "hi_warn": 12.1, "hi_alarm": 14, "deadband": 0.1,
+      "nominal": { "value": 11.9, "ref": "data/conv-parameters.json fire.static_pressure_bar" },
+      "basis": "Low side from the control registry: duty fire pump FP-1 starts at 10.8 bar (warn below it: the main is no longer held by the jockey 11.2/11.9 bar), low-pressure alarm at 8.5 bar. Nominal = the header at rest, churn + suction from engine 2.11.0 (fire.max_system_pressure_bar). High side: warn at the 12.1 bar (175 psi) rating of standard sprinkler components (NFPA 13 / NFPA 20, PRD-CONV-FIRE-BASIS); alarm 14 bar ASSUMED.",
       "evidenceClass": "ASSUMED",
       "source": { "ref": "fire-system.html", "section": "P_JOCKEY_ON/OFF, P_FP1_ON, P_LOW_ALM", "asOf": "2026-11-20" },
       "migratedFrom": "fire-system.html:696-698 P_JOCKEY_ON = 11.5, P_FP1_ON = 10.5, P_LOW_ALM = 8.5"

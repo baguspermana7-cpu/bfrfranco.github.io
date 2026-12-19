@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/build-conv-parameter-registry.mjs",
-  "engineVersion": "2.10.0",
+  "engineVersion": "2.11.0",
   "note": "GENERATED — do not hand-edit. Curated metadata lives in data/conv-parameters.curated.json; limits in data/conv-limits.curated.json.",
   "parameters": [
     {
@@ -6620,9 +6620,14 @@
         {
           "page": "chiller-plant.html",
           "reads": 1
+        },
+        {
+          "page": "fire-system.html",
+          "reads": 2
         }
       ],
       "tests": [
+        "test-conv-fire-basis.mjs",
         "test-conv-internals-p3.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-pump-affinity.mjs",
@@ -12087,6 +12092,37 @@
       }
     },
     {
+      "id": "fire.component_rating_bar",
+      "label": "Sprinkler component pressure rating",
+      "unit": "bar",
+      "kind": "authored",
+      "value": 12.1,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ADOPTED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.component_rating_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). 175 psi = 12.1 bar, the rating of standard sprinkler-system components (NFPA 13; NFPA 20 requires the system to stay within it)."
+      }
+    },
+    {
       "id": "fire.duration_at_full_min",
       "label": "Duration with a full tank",
       "unit": "min",
@@ -12119,6 +12155,43 @@
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-29",
         "method": "The most the INSTALLED tank can ever deliver."
+      }
+    },
+    {
+      "id": "fire.duration_at_pump_rated_min",
+      "label": "Reserve duration at rated pump flow",
+      "unit": "min",
+      "kind": "derived",
+      "value": 27.7,
+      "formula": "stored_m3 x 1000 / (rated m3/h x 1000 / 60)",
+      "formulaExpr": "fire.stored_m3 * 60 / fire.pump_rated_flow_m3h",
+      "deps": [
+        "fire.stored_m3",
+        "fire.pump_rated_flow_m3h"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.level_pct",
+        "fire.pump_rated_flow_m3h",
+        "fire.reserve_capacity_m3"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). The reserve is sized on demand (NFPA 22); this is how long it lasts if a main pump runs at its rated flow."
       }
     },
     {
@@ -12164,6 +12237,178 @@
       }
     },
     {
+      "id": "fire.jockey_efficiency",
+      "label": "Jockey pump efficiency",
+      "unit": "ratio",
+      "kind": "authored",
+      "value": 0.4,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.jockey_efficiency"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Small multistage pump. No vendor curve."
+      }
+    },
+    {
+      "id": "fire.jockey_head_m",
+      "label": "Jockey pump head",
+      "unit": "m",
+      "kind": "derived",
+      "value": 116.2,
+      "formula": "(jockey stop - suction) x 1e5 / 9810 = pump_churn_bar x 1e5 / 9810",
+      "formulaExpr": "fire.pump_churn_bar * 100000 / 9810",
+      "deps": [
+        "fire.pump_churn_bar"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_churn_ratio",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Lifts the header from suction to the jockey stop (= churn + suction). Jockey stop = churn + suction, so the lift from suction equals the churn pressure."
+      }
+    },
+    {
+      "id": "fire.jockey_motor_kw",
+      "label": "Jockey pump motor rating",
+      "unit": "kW",
+      "kind": "derived",
+      "value": 3,
+      "formula": "IEC size >= jockey shaft",
+      "formulaNotExpressible": "a step function: the smallest IEC 60072 standard rating at or above the jockey shaft power; tools/test-conv-fire-basis.mjs FB2 recomputes it",
+      "deps": [
+        "fire.jockey_shaft_kw"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.jockey_efficiency",
+        "fire.jockey_rated_flow_m3h",
+        "fire.pump_churn_ratio",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 2
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Smallest IEC 60072 size at or above the shaft power."
+      }
+    },
+    {
+      "id": "fire.jockey_rated_flow_m3h",
+      "label": "Jockey pump rated flow",
+      "unit": "m3/h",
+      "kind": "authored",
+      "value": 3,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.jockey_rated_flow_m3h"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 2
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Below one K80 sprinkler at 0.5 bar (57 L/min), so an open head still drops the header to the main pump start (NFPA 20 annex practice)."
+      }
+    },
+    {
+      "id": "fire.jockey_shaft_kw",
+      "label": "Jockey pump shaft power",
+      "unit": "kW",
+      "kind": "derived",
+      "value": 2.38,
+      "formula": "9.81 x Q/3600 x head / eff",
+      "formulaExpr": "9.81 * fire.jockey_rated_flow_m3h / 3600 * fire.jockey_head_m / fire.jockey_efficiency",
+      "deps": [
+        "fire.jockey_rated_flow_m3h",
+        "fire.jockey_head_m",
+        "fire.jockey_efficiency"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.jockey_efficiency",
+        "fire.jockey_rated_flow_m3h",
+        "fire.pump_churn_ratio",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). rho g Q H / eta."
+      }
+    },
+    {
       "id": "fire.level_pct",
       "label": "Fire-water tank level",
       "unit": "%",
@@ -12197,6 +12442,78 @@
       }
     },
     {
+      "id": "fire.max_system_pressure_bar",
+      "label": "Maximum system pressure (churn + suction)",
+      "unit": "bar",
+      "kind": "derived",
+      "value": 11.9,
+      "formula": "pump_churn_bar + suction_static_bar",
+      "formulaExpr": "fire.pump_churn_bar + fire.suction_static_bar",
+      "deps": [
+        "fire.pump_churn_bar",
+        "fire.suction_static_bar"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_churn_ratio",
+        "fire.pump_rated_pressure_bar",
+        "fire.suction_static_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). The highest pressure the pumps can put on the system; also the NFPA 20 A.14.2.6 jockey stop."
+      }
+    },
+    {
+      "id": "fire.pump_churn_bar",
+      "label": "Main fire pump churn pressure",
+      "unit": "bar",
+      "kind": "derived",
+      "value": 11.4,
+      "formula": "1.2 x pump_rated_pressure_bar",
+      "formulaExpr": "1.2 * fire.pump_rated_pressure_bar",
+      "deps": [
+        "fire.pump_rated_pressure_bar"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_churn_ratio",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Shut-off pressure; churn ratio 1.20 of rated (NFPA 20 allows up to 1.40), ASSUMED curve shape."
+      }
+    },
+    {
       "id": "fire.pump_demand_lpm",
       "label": "Fire pump design demand",
       "unit": "L/min",
@@ -12221,6 +12538,7 @@
         }
       ],
       "tests": [
+        "test-conv-fire-basis.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
         "test-conv-basis-drawer.mjs (drawer value vs fire-system.html)"
       ],
@@ -12231,6 +12549,343 @@
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-29",
         "method": "A hazard classification and a sprinkler density would fix this; neither has been supplied."
+      }
+    },
+    {
+      "id": "fire.pump_efficiency_overload",
+      "label": "Fire pump efficiency at 150 % flow",
+      "unit": "ratio",
+      "kind": "authored",
+      "value": 0.7,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.pump_efficiency_overload"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Horizontal split-case pump past its best-efficiency point. No vendor curve."
+      }
+    },
+    {
+      "id": "fire.pump_efficiency_rated",
+      "label": "Fire pump efficiency at rated flow",
+      "unit": "ratio",
+      "kind": "authored",
+      "value": 0.78,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.pump_efficiency_rated"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Horizontal split-case pump near its best-efficiency point. No vendor curve."
+      }
+    },
+    {
+      "id": "fire.pump_motor_kw",
+      "label": "Main fire pump motor rating",
+      "unit": "kW",
+      "kind": "derived",
+      "value": 90,
+      "formula": "IEC size >= max(shaft rated, shaft 150 %)",
+      "formulaNotExpressible": "a step function: the smallest IEC 60072 standard rating at or above the larger shaft power; tools/test-conv-fire-basis.mjs FB2 recomputes it",
+      "deps": [
+        "fire.pump_shaft_kw_rated",
+        "fire.pump_shaft_kw_overload"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_overload_flow_ratio",
+        "fire.pump_overload_head_ratio",
+        "fire.pump_rated_flow_m3h",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 2
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Smallest IEC 60072 size at or above the larger shaft power; no service-factor credit."
+      }
+    },
+    {
+      "id": "fire.pump_overload_flow_ratio",
+      "label": "Fire pump overload flow (fraction of rated)",
+      "unit": "ratio",
+      "kind": "authored",
+      "value": 1.5,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ADOPTED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.pump_overload_flow_ratio"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). NFPA 20: the pump must deliver 150 % of rated flow."
+      }
+    },
+    {
+      "id": "fire.pump_overload_head_ratio",
+      "label": "Fire pump pressure at overload (fraction of rated)",
+      "unit": "ratio",
+      "kind": "authored",
+      "value": 0.65,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ADOPTED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.pump_overload_head_ratio"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). NFPA 20: at 150 % flow the pump keeps at least 65 % of rated pressure."
+      }
+    },
+    {
+      "id": "fire.pump_rated_flow_m3h",
+      "label": "Main fire pump rated flow",
+      "unit": "m3/h",
+      "kind": "authored",
+      "value": 227.1,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.pump_rated_flow_m3h"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 2
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). 1,000 US gpm, a listed NFPA 20 pump size, at or above the system demand. No site hydraulic calculation."
+      }
+    },
+    {
+      "id": "fire.pump_rated_head_m",
+      "label": "Main fire pump rated head",
+      "unit": "m",
+      "kind": "derived",
+      "value": 96.8,
+      "formula": "pump_rated_pressure_bar x 1e5 / (1000 x 9.81)",
+      "formulaExpr": "fire.pump_rated_pressure_bar * 100000 / 9810",
+      "deps": [
+        "fire.pump_rated_pressure_bar"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Rated pressure as head of water."
+      }
+    },
+    {
+      "id": "fire.pump_rated_pressure_bar",
+      "label": "Main fire pump net rated pressure",
+      "unit": "bar",
+      "kind": "authored",
+      "value": 9.5,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Picked so churn + suction stays inside the 12.1 bar component rating. No vendor curve."
+      }
+    },
+    {
+      "id": "fire.pump_shaft_kw_overload",
+      "label": "Main fire pump shaft power at 150 % flow",
+      "unit": "kW",
+      "kind": "derived",
+      "value": 83.47,
+      "formula": "1000 x 9.81 x 1.5Q/3600 x 0.65H / eff150 / 1000",
+      "formulaExpr": "9.81 * fire.pump_rated_flow_m3h * fire.pump_overload_flow_ratio / 3600 * fire.pump_rated_head_m * fire.pump_overload_head_ratio / fire.pump_efficiency_overload",
+      "deps": [
+        "fire.pump_rated_flow_m3h",
+        "fire.pump_rated_head_m",
+        "fire.pump_overload_flow_ratio",
+        "fire.pump_overload_head_ratio",
+        "fire.pump_efficiency_overload"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_efficiency_overload",
+        "fire.pump_overload_flow_ratio",
+        "fire.pump_overload_head_ratio",
+        "fire.pump_rated_flow_m3h",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). rho g Q H / eta at the NFPA 20 overload point."
+      }
+    },
+    {
+      "id": "fire.pump_shaft_kw_rated",
+      "label": "Main fire pump shaft power at rated flow",
+      "unit": "kW",
+      "kind": "derived",
+      "value": 76.83,
+      "formula": "1000 x 9.81 x Q/3600 x head / eff / 1000",
+      "formulaExpr": "9.81 * fire.pump_rated_flow_m3h / 3600 * fire.pump_rated_head_m / fire.pump_efficiency_rated",
+      "deps": [
+        "fire.pump_rated_flow_m3h",
+        "fire.pump_rated_head_m",
+        "fire.pump_efficiency_rated"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fire-suppression",
+      "dependsOnInputs": [
+        "fire.pump_efficiency_rated",
+        "fire.pump_rated_flow_m3h",
+        "fire.pump_rated_pressure_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). rho g Q H / eta at the rated point."
       }
     },
     {
@@ -12263,6 +12918,7 @@
         }
       ],
       "tests": [
+        "test-conv-fire-basis.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
@@ -12296,6 +12952,7 @@
         }
       ],
       "tests": [
+        "test-conv-fire-basis.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)"
       ],
       "docs": [
@@ -12345,15 +13002,20 @@
       "id": "fire.static_pressure_bar",
       "label": "Static header pressure",
       "unit": "bar",
-      "kind": "authored",
-      "value": 12.5,
-      "formula": null,
-      "deps": [],
+      "kind": "derived",
+      "value": 11.9,
+      "formula": "max_system_pressure_bar",
+      "formulaExpr": "fire.max_system_pressure_bar",
+      "deps": [
+        "fire.max_system_pressure_bar"
+      ],
       "scope": "plant",
-      "evidenceClass": "SIMULATED",
+      "evidenceClass": "DERIVED",
       "explainKey": null,
       "dependsOnInputs": [
-        "fire.static_pressure_bar"
+        "fire.pump_churn_ratio",
+        "fire.pump_rated_pressure_bar",
+        "fire.suction_static_bar"
       ],
       "consumers": [
         {
@@ -12366,14 +13028,16 @@
         }
       ],
       "tests": [
+        "test-conv-fire-basis.mjs",
         "test-conv-point-status-core.mjs",
         "test-conv-trend-ranges.mjs",
-        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+        "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-08-29"
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). The header at rest after the jockey stops: churn + minimum static (NFPA 20 A.14.2.6). SIMULATED state; was the constant 12.5 bar."
       }
     },
     {
@@ -12406,6 +13070,7 @@
         }
       ],
       "tests": [
+        "test-conv-fire-basis.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs fire-system.html)"
       ],
@@ -12415,6 +13080,37 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-29"
+      }
+    },
+    {
+      "id": "fire.suction_static_bar",
+      "label": "Fire pump suction static pressure",
+      "unit": "bar",
+      "kind": "authored",
+      "value": 0.5,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fire.suction_static_bar"
+      ],
+      "consumers": [
+        {
+          "page": "fire-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fire-basis.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-19",
+        "method": "PRD-CONV-FIRE-BASIS (engine 2.11.0). Flooded suction from the above-ground fire-water reserve."
       }
     },
     {
@@ -13526,7 +14222,7 @@
       "label": "Engine version",
       "unit": null,
       "kind": "authored",
-      "value": "2.10.0",
+      "value": "2.11.0",
       "formula": null,
       "formulaNotExpressible": "The engine's own version string.",
       "deps": [],
@@ -14875,15 +15571,15 @@
       "label": "Fire main pressure",
       "unit": "bar",
       "lo_alarm": 8.5,
-      "lo_warn": 10.5,
-      "hi_warn": 14,
-      "hi_alarm": 16,
+      "lo_warn": 10.8,
+      "hi_warn": 12.1,
+      "hi_alarm": 14,
       "deadband": 0.1,
       "nominal": {
-        "value": 12.5,
+        "value": 11.9,
         "ref": "data/conv-parameters.json fire.static_pressure_bar"
       },
-      "basis": "Low side from the fire mimic: duty fire pump FP-1 starts at 10.5 bar (warn below it: the main is no longer held by the jockey 11.5/12.8 bar), low-pressure alarm at 8.5 bar. High side ASSUMED (PN16 pipework: warn 14, alarm 16 bar). NFPA 20 clauses not read: ASSUMED.",
+      "basis": "Low side from the control registry: duty fire pump FP-1 starts at 10.8 bar (warn below it: the main is no longer held by the jockey 11.2/11.9 bar), low-pressure alarm at 8.5 bar. Nominal = the header at rest, churn + suction from engine 2.11.0 (fire.max_system_pressure_bar). High side: warn at the 12.1 bar (175 psi) rating of standard sprinkler components (NFPA 13 / NFPA 20, PRD-CONV-FIRE-BASIS); alarm 14 bar ASSUMED.",
       "evidenceClass": "ASSUMED",
       "source": {
         "ref": "fire-system.html",

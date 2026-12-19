@@ -170,6 +170,9 @@
        exists to stop. */
     var TOWER_CYCLES_OF_CONCENTRATION = 4.0;   // ADOPTED — typical open-tower operation
     var TOWER_DRIFT_FRACTION = 0.005;          // ADOPTED — 0.5% of makeup, drift eliminators
+    /* engine 2.11.0 — IEC 60072 standard motor ratings (kW) a fire or jockey pump motor is picked from: the smallest
+       size >= the shaft power the pump needs (PRD-CONV-FIRE-BASIS §2.2). ADOPTED (the standard series). */
+    var FIRE_IEC_MOTOR_KW = [0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250];
     var WUE_TARGET_L_PER_KWH = 1.30;           // ADOPTED — design target, NOT a derived value
     var RETURN_PATH_MIXING_K = 0.0;      // ADOPTED — contained hot aisle, no bypass
     var CHW_COIL_APPROACH_K = 6.0;       // ASSUMED — pending coil selection
@@ -893,8 +896,31 @@
             required_duration_min: 60,
             /* Pre-action zones (PACV-01..05). ASSUMED, matches the mimic. */
             zone_count: 5,
-            /* Static header pressure. SIMULATED. */
-            static_pressure_bar: 12.5
+            /* engine 2.11.0 (PRD-CONV-FIRE-BASIS): the pumps and the pressure ladder carry their own basis. The old
+             * page said 227 m³/h @ 120 m on 75 kW (hydraulic power alone 74 kW), a jockey of 18 m³/h (more than one
+             * sprinkler discharges, so it masks an open head) and a 12.5 bar header above the 12.1 bar rating of
+             * standard components. All inputs below are ASSUMED: no site hydraulic calculation or vendor curve. */
+            /* Main pump rated flow: 1,000 US gpm, a listed NFPA 20 size, >= the system demand. ASSUMED. */
+            pump_rated_flow_m3h: 227.1,
+            /* Net rated pressure of the main pumps. ASSUMED. */
+            pump_rated_pressure_bar: 9.5,
+            /* Churn (shut-off) pressure / rated pressure; NFPA 20 allows up to 1.40. ASSUMED curve shape. */
+            pump_churn_ratio: 1.2,
+            /* NFPA 20 overload point: 150 % of rated flow at >= 65 % of rated pressure. ADOPTED (the standard). */
+            pump_overload_flow_ratio: 1.5,
+            pump_overload_head_ratio: 0.65,
+            /* Horizontal split-case pump efficiency at rated flow and at the overload point. ASSUMED, no vendor curve. */
+            pump_efficiency_rated: 0.78,
+            pump_efficiency_overload: 0.70,
+            /* Flooded suction from the above-ground reserve. ASSUMED. */
+            suction_static_bar: 0.5,
+            /* Pressure rating of standard sprinkler-system components: 175 psi. ADOPTED (NFPA 13 / NFPA 20). */
+            component_rating_bar: 12.1,
+            /* Jockey: below one K80 sprinkler at 0.5 bar (57 L/min), so an open head still drops the header to
+             * the main pump's start. ASSUMED. */
+            jockey_rated_flow_m3h: 3.0,
+            /* Small multistage jockey pump efficiency. ASSUMED. */
+            jockey_efficiency: 0.40
         },
         water: {
             tower_cycles_of_concentration: TOWER_CYCLES_OF_CONCENTRATION,
@@ -921,7 +947,7 @@
             basis: 'Adopted project scenario — simulated, not measured telemetry',
             basis_doc: 'conv/review/09-engineering-basis-and-calculations.md',
             study_doc: 'js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)',
-            version: '2.10.0'
+            version: '2.11.0'
         }
     };
 
@@ -1989,7 +2015,40 @@
                 var storedL = m.fire.reserve_capacity_m3 * 1000;
                 var usableL = storedL * (m.fire.level_pct / 100);
                 var requiredL = m.fire.required_duration_min * m.fire.pump_demand_lpm;
+                /* engine 2.11.0: pump pressures and motor sizes (PRD-CONV-FIRE-BASIS §2.2) */
+                var f = m.fire, RHO_G = 1000 * 9.81;
+                var headM = function (bar) { return bar * 1e5 / RHO_G; };
+                var shaftKw = function (m3h, head, eta) { return RHO_G * (m3h / 3600) * head / eta / 1000; };
+                var iec = function (kw) { var s = FIRE_IEC_MOTOR_KW; for (var i = 0; i < s.length; i++) { if (s[i] >= kw) { return s[i]; } } return null; };
+                var ratedHead = headM(f.pump_rated_pressure_bar);
+                var churnBar = f.pump_churn_ratio * f.pump_rated_pressure_bar;
+                var maxBar = churnBar + f.suction_static_bar;
+                var shaftRated = shaftKw(f.pump_rated_flow_m3h, ratedHead, f.pump_efficiency_rated);
+                var shaftOver = shaftKw(f.pump_rated_flow_m3h * f.pump_overload_flow_ratio, ratedHead * f.pump_overload_head_ratio, f.pump_efficiency_overload);
+                var jHead = headM(maxBar - f.suction_static_bar);
+                var jShaft = shaftKw(f.jockey_rated_flow_m3h, jHead, f.jockey_efficiency);
+                var ratedLpm = f.pump_rated_flow_m3h * 1000 / 60;
                 return {
+                    pump_rated_flow_m3h: f.pump_rated_flow_m3h,
+                    pump_rated_pressure_bar: f.pump_rated_pressure_bar,
+                    pump_rated_head_m: round1(ratedHead),
+                    pump_churn_bar: round1(churnBar),
+                    suction_static_bar: f.suction_static_bar,
+                    max_system_pressure_bar: round1(maxBar),
+                    component_rating_bar: f.component_rating_bar,
+                    pump_overload_flow_ratio: f.pump_overload_flow_ratio,
+                    pump_overload_head_ratio: f.pump_overload_head_ratio,
+                    pump_efficiency_rated: f.pump_efficiency_rated,
+                    pump_efficiency_overload: f.pump_efficiency_overload,
+                    pump_shaft_kw_rated: round2(shaftRated),
+                    pump_shaft_kw_overload: round2(shaftOver),
+                    pump_motor_kw: iec(Math.max(shaftRated, shaftOver)),
+                    jockey_rated_flow_m3h: f.jockey_rated_flow_m3h,
+                    jockey_efficiency: f.jockey_efficiency,
+                    jockey_head_m: round1(jHead),
+                    jockey_shaft_kw: round2(jShaft),
+                    jockey_motor_kw: iec(jShaft),
+                    duration_at_pump_rated_min: round1(usableL / ratedLpm),
                     reserve_capacity_m3: m.fire.reserve_capacity_m3,
                     level_pct: m.fire.level_pct,
                     stored_m3: round1(usableL / 1000),
@@ -2000,7 +2059,9 @@
                     required_capacity_m3: round1(requiredL / 1000),
                     capacity_shortfall_m3: round1((requiredL - storedL) / 1000),
                     zone_count: m.fire.zone_count,
-                    static_pressure_bar: m.fire.static_pressure_bar
+                    /* the header at rest after the jockey stops = churn + minimum static (NFPA 20 A.14.2.6); SIMULATED
+                       state, was the constant 12.5 bar until engine 2.11.0 */
+                    static_pressure_bar: round1(maxBar)
                 };
             }()),
         water: {

@@ -318,8 +318,22 @@ Do NOT edit datahallAI.html or js/datahall-ai/*. Do NOT commit to main or push.
 | E-1 | E-C1, C2, M4, M5, L3, L4, L5 | Opus | OPEN |
 | E-2 | E-H1, M2, M3, M9, M10, L2 | Opus | OPEN |
 | E-3 | E-H2, H3, M1 | Opus | OPEN |
-| E-4 | E-H5, M6, M7, M8, C-A7 | Opus | OPEN |
+| E-4 | E-H5, M6, M7, M8, C-A7 | Opus | **DONE v3.138.7** (PRD-CONV-FIRE-BASIS, engine 2.11.0, gate `test-conv-fire-basis.mjs` FB1–FB6); C-A7 was closed earlier by PRD-SETPOINT-SIM P9 (registry setpoints, law C16) |
 | E-5 | E-H7, L1 | Ark | OPEN |
 | H-1 | C-A14, A15 | Ark | OPEN |
 | H-2 | C-B1, B2, B3 | Opus | OPEN |
 | H-3 | U6, U7, G2 | Opus | OPEN |
+
+### Re-proven 2026-12-19 (HEAD 856f23e2f, v3.138.4)
+
+This table had not moved since 2026-11-16. The rows below were re-checked against the code; every other row is
+**unverified**, not done. Silence in this table does not mean a row is closed.
+
+| row | state on 2026-12-19 | evidence |
+|---|---|---|
+| C-A6 | **DONE v3.138.7** | FP-02 "battery charger OK · fuel 88 %" and both "Last test 2026-05-12" rows removed; FB5 bans them |
+| C-A9 | closed (version not traced) | `EPMS_Telemetry.html:1050` `var win = window.open(...); if (!win) return false;` |
+| C-A11 | **OPEN** | `js/rz-hmi-sheet.js:307` still writes "the DC AI engine snapshot … through js/datahall-ai/hmi-sheets.js" on every conventional sheet (fire, EPMS, fuel, chiller, water) |
+| C-A13 | OPEN (comment only) | `dc-conventional.html:1591` comment still says "ASHRAE A1 recommended … 20-80% RH"; the rendered copy was not re-checked |
+| F-AB1 (new) | OPEN | the fire stage machine runs a 30 s ABORT countdown before a pre-action release (`fire-system.html` Stage 4, `MCP-01 / ABORT-01`): an abort station belongs to gaseous systems (NFPA 2001), not pre-action sprinklers |
+

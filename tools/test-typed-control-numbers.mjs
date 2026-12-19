@@ -13,7 +13,7 @@
  * cdu-mini 1.
  *
  * T3 (--browser): each page acts on the registry's number, not a copy. The twin is served with one number changed
- * (jockey start 11.5 → 11.0 bar, fill start 50 → 55 %, In-Row TCS supply 32 → 31 °C) and the page's own text must follow
+ * (jockey start 11.2 → 10.9 bar (ladder since v3.138.7, PRD-CONV-FIRE-BASIS), fill start 50 → 55 %, In-Row TCS supply 32 → 31 °C) and the page's own text must follow
  * it; the served-as-is run must show the registry value. 0 page errors on every load.
  *
  * S8e (--browser, P9 part 2): the fire pump controllers PC-JP1 / PC-FP1 / PC-FP2 on FS-M-101, one ISA-5.1 panel bubble each
@@ -67,7 +67,7 @@ if (!process.argv.includes('--browser') || fail) process.exit(fail ? 1 : 0);
 const http = await import('node:http');
 const { default: puppeteer } = await import('puppeteer');
 const { primeCockpitAuditDocument, enterAuthorizedAuditState } = await import('./lib/cockpit-audit-state.mjs');
-const PLANT = [['"conv.fire-system.jockey_on": 11.5', '"conv.fire-system.jockey_on": 11'], ['"conv.fuel-system.day_tank_fill_start": 50', '"conv.fuel-system.day_tank_fill_start": 55'], ['"inrow": 32', '"inrow": 31'], ['"inrow": 1.6', '"inrow": 1.5'], ['"conv.water-system.booster_discharge_sp": 4.2', '"conv.water-system.booster_discharge_sp": 4']];
+const PLANT = [['"conv.fire-system.jockey_on": 11.2', '"conv.fire-system.jockey_on": 10.9'], ['"conv.fuel-system.day_tank_fill_start": 50', '"conv.fuel-system.day_tank_fill_start": 55'], ['"inrow": 32', '"inrow": 31'], ['"inrow": 1.6', '"inrow": 1.5'], ['"conv.water-system.booster_discharge_sp": 4.2', '"conv.water-system.booster_discharge_sp": 4']];
 let planted = false;
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2' };
 const srv = http.createServer((req, res) => {
@@ -104,8 +104,8 @@ const read = {
     return n.textContent.replace(/^.*?SETPOINT/, 'SETPOINT') + (over > 0.5 ? ' [past the drawing by ' + over.toFixed(1) + ']' : ''); }
 };
 const want = {
-  false: { 'water-system#pic': /^SP 4\.2 bar$/, 'water-system': /^4\.2 bar$/, 'fuel-system#lic': /^50 \/ 90 %$/, 'fire-system#pc': /^11\.5 \/ 12\.8 bar$/, 'fire-system': /^11\.5 \/ 12\.8 bar$/, 'fuel-system': /^fill 50→90 %$/, 'cdu-mini-bms': /TT-01 = 32 °C \(floor 18 °C\).*PDT-02 = 1\.6 bar(?!.*past the drawing)/ },
-  true: { 'water-system#pic': /^SP 4\.0 bar$/, 'water-system': /^4\.0 bar$/, 'fuel-system#lic': /^55 \/ 90 %$/, 'fire-system#pc': /^11\.0 \/ 12\.8 bar$/, 'fire-system': /^11\.0 \/ 12\.8 bar$/, 'fuel-system': /^fill 55→90 %$/, 'cdu-mini-bms': /TT-01 = 31 °C \(floor 18 °C\).*PDT-02 = 1\.5 bar(?!.*past the drawing)/ }
+  false: { 'water-system#pic': /^SP 4\.2 bar$/, 'water-system': /^4\.2 bar$/, 'fuel-system#lic': /^50 \/ 90 %$/, 'fire-system#pc': /^11\.2 \/ 11\.9 bar$/, 'fire-system': /^11\.2 \/ 11\.9 bar$/, 'fuel-system': /^fill 50→90 %$/, 'cdu-mini-bms': /TT-01 = 32 °C \(floor 18 °C\).*PDT-02 = 1\.6 bar(?!.*past the drawing)/ },
+  true: { 'water-system#pic': /^SP 4\.0 bar$/, 'water-system': /^4\.0 bar$/, 'fuel-system#lic': /^55 \/ 90 %$/, 'fire-system#pc': /^10\.9 \/ 11\.9 bar$/, 'fire-system': /^10\.9 \/ 11\.9 bar$/, 'fuel-system': /^fill 55→90 %$/, 'cdu-mini-bms': /TT-01 = 31 °C \(floor 18 °C\).*PDT-02 = 1\.5 bar(?!.*past the drawing)/ }
 };
 let bad = 0;
 for (const pl of [false, true]) {

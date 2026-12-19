@@ -278,7 +278,7 @@ try {
   assert.equal(current.armDisabled, false);
   assert.deepEqual(Object.entries(current.sheet.flows).filter(([, f]) => f !== 'stopped'), [],
     'at stage 0 every fire-water and N2 pipe is charged and still (dashed), none unavailable, none flowing');
-  assert.equal(current.sheet.pt, '12.5 bar', 'PT-01 binds to the governed simulated static header pressure');
+  assert.equal(current.sheet.pt, '11.9 bar', 'PT-01 binds to the governed simulated static header pressure (engine 2.11.0: churn + suction, PRD-CONV-FIRE-BASIS)');
   assert.equal(current.sheet.fe, '0.0 m³/h');
 
   /* stage 5 in zone 1: pumps on the pressure rule, PAV-01 open, its heads operate; zone 2 stays dry */
@@ -293,7 +293,7 @@ try {
   assert.deepEqual(['e-suc', 'e-h0', 'e-hdr', 'e-z1', 'e-zs1'].map((e) => released.sheet.flows[e]),
     ['running', 'running', 'running', 'running', 'running'], 'the zone-1 discharge path flows end to end');
   assert.equal(released.sheet.flows['e-z2'], 'stopped', 'zone 2 does not flow');
-  assert.equal(released.sheet.fe, '227.0 m³/h');
+  assert.equal(released.sheet.fe, '227.1 m³/h', 'FE-01 reads the engine rated flow of FP-01 (engine 2.11.0)');
   await fresh.evaluate(() => window.RZFireOperator.stageForTest(0));
   /* v3.61 (PRD-CONV-REDRAW): the inspector rail sits beside the P&ID from 1800 px; below that it moves
      under the drawing so the drawing is shown whole at rest (test-conv-text-budget T3). */

@@ -299,6 +299,7 @@ gate "Conventional Design Studio — document selection, scope, and export" node
 gate "Conventional ICT and EPMS — complete authority fail-close" node tools/test-conv-secondary-authority.mjs
 gate "Conventional data hall — complete authority fan-out" node tools/test-datahall-authority.mjs
 gate "Conventional fire — complete authority fan-out" node tools/test-fire-system-runtime-authority.mjs
+gate "Conventional fire basis — FB1-FB6: header within the 12.1 bar component rating, motor carries rated and 150 % shaft power, jockey below one sprinkler, reserve sized on demand, no pump literals or authored states, cards in a browser" node tools/test-conv-fire-basis.mjs --browser
 gate "AI data hall — complete model/calculation authority" node tools/test-datahall-ai-authority.mjs
 gate "SCADA cockpit — authorized audit evidence contract" node tools/test-cockpit-audit-state.mjs
 gate "SCADA cockpit — responsive operator regressions" node tools/test-operator-cockpit-regressions.mjs

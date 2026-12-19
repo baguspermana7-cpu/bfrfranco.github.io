@@ -929,7 +929,7 @@
       "kind": "cut-in",
       "pvNote": "the header pressure is the page's simulated state (PT on the header), not yet a point of the limits registry",
       "sp": {
-        "value": 10.5,
+        "value": 10.8,
         "byVariant": null,
         "role": "setpoint",
         "kind": "cut-in",
@@ -938,7 +938,7 @@
         "evidenceClass": "ASSUMED",
         "source": {
           "ref": "data/control-points.curated.json convPageSetpoints",
-          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The values are this page's design (ASSUMED: no site hydraulic calculation in this repository); law T3 checks the spacing."
+          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The jockey stop equals the engine's churn + suction (fire.max_system_pressure_bar, engine 2.11.0, PRD-CONV-FIRE-BASIS), inside the 12.1 bar (175 psi) component rating; the others step down by the spacing rule. ASSUMED: no site hydraulic calculation in this repository; law C16 checks the spacing, tools/test-conv-fire-basis.mjs FB1 the stop."
         },
         "control": "the fire pump 1 controller (NFPA 20 listed) starts on falling header pressure",
         "adjustable": null,
@@ -962,7 +962,7 @@
         }
       },
       "threshold": {
-        "value": 10.5,
+        "value": 10.8,
         "byVariant": null,
         "kind": "cut-in"
       }
@@ -977,7 +977,7 @@
       "kind": "cut-in",
       "pvNote": "the header pressure is the page's simulated state (PT on the header), not yet a point of the limits registry",
       "sp": {
-        "value": 9.5,
+        "value": 10.1,
         "byVariant": null,
         "role": "setpoint",
         "kind": "cut-in",
@@ -986,7 +986,7 @@
         "evidenceClass": "ASSUMED",
         "source": {
           "ref": "data/control-points.curated.json convPageSetpoints",
-          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The values are this page's design (ASSUMED: no site hydraulic calculation in this repository); law T3 checks the spacing."
+          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The jockey stop equals the engine's churn + suction (fire.max_system_pressure_bar, engine 2.11.0, PRD-CONV-FIRE-BASIS), inside the 12.1 bar (175 psi) component rating; the others step down by the spacing rule. ASSUMED: no site hydraulic calculation in this repository; law C16 checks the spacing, tools/test-conv-fire-basis.mjs FB1 the stop."
         },
         "control": "the fire pump 2 controller starts on falling header pressure, staggered below pump 1",
         "adjustable": null,
@@ -1010,7 +1010,7 @@
         }
       },
       "threshold": {
-        "value": 9.5,
+        "value": 10.1,
         "byVariant": null,
         "kind": "cut-in"
       }
@@ -1049,7 +1049,7 @@
       "kind": "cut-out",
       "pvNote": "the header pressure is the page's simulated state (PT on the header), not yet a point of the limits registry",
       "sp": {
-        "value": 12.8,
+        "value": 11.9,
         "byVariant": null,
         "role": "setpoint",
         "kind": "cut-out",
@@ -1058,13 +1058,13 @@
         "evidenceClass": "ASSUMED",
         "source": {
           "ref": "data/control-points.curated.json convPageSetpoints",
-          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The values are this page's design (ASSUMED: no site hydraulic calculation in this repository); law T3 checks the spacing."
+          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The jockey stop equals the engine's churn + suction (fire.max_system_pressure_bar, engine 2.11.0, PRD-CONV-FIRE-BASIS), inside the 12.1 bar (175 psi) component rating; the others step down by the spacing rule. ASSUMED: no site hydraulic calculation in this repository; law C16 checks the spacing, tools/test-conv-fire-basis.mjs FB1 the stop."
         },
         "control": "the jockey pump controller stops the jockey pump",
         "adjustable": null
       },
       "threshold": {
-        "value": 12.8,
+        "value": 11.9,
         "byVariant": null,
         "kind": "cut-out"
       }
@@ -1079,7 +1079,7 @@
       "kind": "cut-in",
       "pvNote": "the header pressure is the page's simulated state (PT on the header), not yet a point of the limits registry",
       "sp": {
-        "value": 11.5,
+        "value": 11.2,
         "byVariant": null,
         "role": "setpoint",
         "kind": "cut-in",
@@ -1088,7 +1088,7 @@
         "evidenceClass": "ASSUMED",
         "source": {
           "ref": "data/control-points.curated.json convPageSetpoints",
-          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The values are this page's design (ASSUMED: no site hydraulic calculation in this repository); law T3 checks the spacing."
+          "why": "NFPA 20 (2022) Annex A.14.2.6 practice: jockey stop = churn + minimum static; jockey start >= 0.7 bar (10 psi) below its stop; the main pump starts 0.35 bar (5 psi) below the jockey start; each further pump >= 0.7 bar (10 psi) lower. The jockey stop equals the engine's churn + suction (fire.max_system_pressure_bar, engine 2.11.0, PRD-CONV-FIRE-BASIS), inside the 12.1 bar (175 psi) component rating; the others step down by the spacing rule. ASSUMED: no site hydraulic calculation in this repository; law C16 checks the spacing, tools/test-conv-fire-basis.mjs FB1 the stop."
         },
         "control": "the jockey pump controller PC-JP1 (its pressure switch on its own sensing line from the discharge) starts the jockey pump",
         "adjustable": null,
@@ -1112,7 +1112,7 @@
         }
       },
       "threshold": {
-        "value": 11.5,
+        "value": 11.2,
         "byVariant": null,
         "kind": "cut-in"
       }
@@ -1147,11 +1147,11 @@
       "unit": "bar",
       "limits": {
         "lo_alarm": 8.5,
-        "lo_warn": 10.5,
-        "hi_warn": 14,
-        "hi_alarm": 16,
+        "lo_warn": 10.8,
+        "hi_warn": 12.1,
+        "hi_alarm": 14,
         "deadband": 0.1,
-        "basis": "Low side from the fire mimic: duty fire pump FP-1 starts at 10.5 bar (warn below it: the main is no longer held by the jockey 11.5/12.8 bar), low-pressure alarm at 8.5 bar. High side ASSUMED (PN16 pipework: warn 14, alarm 16 bar). NFPA 20 clauses not read: ASSUMED.",
+        "basis": "Low side from the control registry: duty fire pump FP-1 starts at 10.8 bar (warn below it: the main is no longer held by the jockey 11.2/11.9 bar), low-pressure alarm at 8.5 bar. Nominal = the header at rest, churn + suction from engine 2.11.0 (fire.max_system_pressure_bar). High side: warn at the 12.1 bar (175 psi) rating of standard sprinkler components (NFPA 13 / NFPA 20, PRD-CONV-FIRE-BASIS); alarm 14 bar ASSUMED.",
         "evidenceClass": "ASSUMED",
         "source": {
           "ref": "fire-system.html",
@@ -1160,7 +1160,7 @@
         }
       },
       "nominal": {
-        "value": 12.5,
+        "value": 11.9,
         "ref": "data/conv-parameters.json fire.static_pressure_bar"
       }
     },

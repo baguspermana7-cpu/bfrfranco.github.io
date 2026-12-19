@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="assets/Favicon.png">
 <link rel="apple-touch-icon" href="assets/Favicon.png">
 <title>Fire System & N2 Purge Control | Data Center Safety BMS</title>
-    <meta name="description" content="Interactive fire suppression system dashboard for data center monitoring. VESDA detection, FM-200 status, and zone protection overview.">
+    <meta name="description" content="Interactive fire suppression system dashboard for data center monitoring. VESDA detection, pre-action sprinkler status, and zone protection overview.">
     <meta name="ai-content-declaration" content="human-authored">
     <meta name="keywords" content="Fire Suppression System, N2 Purge Control, Data Center Fire Safety, BMS Dashboard, Fire Detection, VESDA, Ahli K3 Listrik">
     <meta name="author" content="Bagus Dwi Permana">
@@ -28,7 +28,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://resistancezero.com/fire-system.html">
     <meta property="og:title" content="Fire System & N2 Purge Control | Safety BMS">
-    <meta property="og:description" content="Enterprise fire suppression and N2 purge control for data center safety.">
+    <meta property="og:description" content="Fire detection and nitrogen-supervised pre-action sprinklers for data center safety.">
     <meta property="og:image" content="https://resistancezero.com/assets/og/fire-system.webp">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -37,7 +37,7 @@
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Fire System & N2 Purge Control">
-    <meta name="twitter:description" content="Data center fire safety and nitrogen inerting control dashboard.">
+    <meta name="twitter:description" content="Data center fire safety dashboard: nitrogen-supervised pre-action sprinklers.">
     <meta name="twitter:image" content="https://resistancezero.com/assets/og/fire-system.webp">
     <meta name="twitter:image:alt" content="Fire System & N2 Purge Control - Safety Management Dashboard">
 <script type="application/ld+json">
@@ -98,11 +98,11 @@
          derived engineering values (IT/facility load, protected volumes/zones).
          Loaded NON-deferred so window.CONV_CALC exists before the inline script.
          Basis: conv/review/09-engineering-basis-and-calculations.md -->
-    <script src="js/rz-engine-versions.js?v=20261205-f377425a"></script>
-    <script src="js/conv-engine.js?v=2.10.0"></script>
+    <script src="js/rz-engine-versions.js?v=20261219-df99c315"></script>
+    <script src="js/conv-engine.js?v=2.11.0"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261127-88313209"></script>
+    <script src="js/conv-parameters.js?v=20261219-808eab02"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -127,7 +127,7 @@
     <link rel="stylesheet" href="css/conv-point.css?v=20261120-8daa6374">
     <link rel="stylesheet" href="css/conv-motion.css?v=20261121-88ede45d">
     <link rel="stylesheet" href="css/conv-live.css?v=20261122-9e4f1c46">
-    <script src="js/rz-control-points.js?v=20261127-e26242a3"></script>
+    <script src="js/rz-control-points.js?v=20261219-bec7fd58"></script>
     <script src="js/rz-sp-block.js?v=20261126-5d590c85"></script>
     <script src="js/conv/point-status.js?v=20261123-0de9d3e8"></script>
 <script src="js/conv/motion.js?v=20261121-f2d16763" defer></script>
@@ -179,7 +179,7 @@
             --st-offline:#64748b;     /* grey — off / not energized */
             --st-select: #38bdf8;     /* cyan — user selection (not process state) */
             --supply-blue: #38bdf8;   /* muted blue — water-supply flow when active */
-            --n2-amber: #fbbf24;      /* amber — N2 inert flow when active */
+            --n2-amber: #fbbf24;      /* amber — N2 supervisory gas venting when active */
             --pipe-idle: #323640;     /* neutral idle pipe (NOT red) */
         }
 
@@ -457,7 +457,7 @@
 #basis-tag, .kbd-hint { color:#9aa3af !important; }
 #cookieAccept { background:#E8B563 !important; color:#16181d !important; }
 </style>
-    <script src="js/rz-version.js?v=20261219-1cd658b2" defer></script>
+    <script src="js/rz-version.js?v=20261219-1953a48b" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -561,7 +561,7 @@
     <div class="layout-grid" data-rz-cockpit-root="fire-system" style="display:grid; grid-template-columns: minmax(0,1fr) 360px; gap: 14px;">
       <!-- ===== Main process canvas ===== -->
       <div>
-        <div data-rz-doc-section="fs-pid" data-rz-doc-label="Fire detection and suppression P&amp;ID" class="glass-panel main-svg rounded-2xl p-6 relative overflow-hidden mb-3" tabindex="0" role="region" aria-label="Fire water and inert gas process mimic; scroll horizontally on narrow screens">
+        <div data-rz-doc-section="fs-pid" data-rz-doc-label="Fire detection and suppression P&amp;ID" class="glass-panel main-svg rounded-2xl p-6 relative overflow-hidden mb-3" tabindex="0" role="region" aria-label="Fire water and nitrogen supervisory gas process mimic; scroll horizontally on narrow screens">
             <div id="fire-sheet-host" class="fire-sheet-host hmi-depth" data-theme="dark" data-rz-authored-basis="FS-M-101: tags are equipment identifiers; pump, valve and detector states, header pressure and flows follow this page's deterministic fire stage simulation; tank level, volume and duration restate conv-engine FIRE values."></div>
         </div>
 
@@ -724,6 +724,15 @@
         var P_JOCKEY_ON = CPV('conv.fire-system.jockey_on'), P_JOCKEY_OFF = CPV('conv.fire-system.jockey_off');
         var P_FP1_ON   = CPV('conv.fire-system.fp1_on'),  P_FP2_ON = CPV('conv.fire-system.fp2_on');
         var P_LOW_ALM  = CPV('conv.fire-system.header_low_alarm');
+        /* PRD-CONV-FIRE-BASIS (engine 2.11.0): pump ratings are engine outputs, never page literals */
+        function fireNum(v) { return isFiniteNumber(v) ? v : null; }   /* call as fireNum(FIRE && FIRE.<field>): the registry counts .<field> reads */
+        function flowTxt(v) { return v === null ? UNAVAILABLE : (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + ' m³/h'; }
+        function kwTxt(v) { return v === null ? UNAVAILABLE : v + ' kW'; }
+        var FP_FLOW = flowTxt(fireNum(FIRE && FIRE.pump_rated_flow_m3h));
+        var FP_HEAD = fireNum(FIRE && FIRE.pump_rated_head_m), JP_HEAD = fireNum(FIRE && FIRE.jockey_head_m);
+        var FP_SPEC = FP_FLOW + ' · ' + kwTxt(fireNum(FIRE && FIRE.pump_motor_kw));
+        var JP_SPEC = flowTxt(fireNum(FIRE && FIRE.jockey_rated_flow_m3h)) + ' · ' + kwTxt(fireNum(FIRE && FIRE.jockey_motor_kw));
+        var FP_Q = fireNum(FIRE && FIRE.pump_rated_flow_m3h), JP_Q = fireNum(FIRE && FIRE.jockey_rated_flow_m3h);
 
         // ---- DOM refs ----
         var $ = function (id) { return document.getElementById(id); };
@@ -853,16 +862,18 @@
             var m1St = pressureAvailable ? (state.stage >= 3 && state.press <= P_FP1_ON ? 'RUN' : 'AUTO') : 'UNKNOWN';
             var m2St = pressureAvailable ? (state.stage >= 4 && state.press <= P_FP2_ON ? 'RUN' : 'AUTO') : 'UNKNOWN';
             var unavailableSub = UNAVAILABLE + ' — current pressure and controller feedback absent';
+            /* PRD-CONV-FIRE-BASIS: rated flow and motor from engine 2.11.0; the controller's battery, fuel and phase
+               are not points on this page, so they are not shown as states */
             $('pump-cards').innerHTML =
-                pumpCardHTML('JP-01', 'Jockey Pump · 18 m³/h · 5.5 kW',
+                pumpCardHTML('JP-01', 'Jockey Pump · ' + JP_SPEC,
                     jSt, pressureAvailable
                         ? 'Start ' + P_JOCKEY_ON + ' bar · stop ' + P_JOCKEY_OFF + ' bar · flow switch ' + (jSt === 'RUN' ? 'PROVEN' : 'idle')
                         : unavailableSub) +
-                pumpCardHTML('FP-01', 'Main Fire Pump 1 · electric · 227 m³/h · 75 kW',
-                    m1St, pressureAvailable ? 'Start ' + P_FP1_ON + ' bar · controller power healthy · phase OK' : unavailableSub) +
-                pumpCardHTML('FP-02', 'Main Fire Pump 2 · diesel · 227 m³/h',
+                pumpCardHTML('FP-01', 'Main Fire Pump 1 · electric · ' + FP_SPEC,
+                    m1St, pressureAvailable ? 'Start ' + P_FP1_ON + ' bar · power, phase unmonitored' : unavailableSub) +
+                pumpCardHTML('FP-02', 'Main Fire Pump 2 · diesel · ' + FP_FLOW,
                     m2St, pressureAvailable
-                        ? 'Start ' + P_FP2_ON + ' bar · battery charger OK · fuel 88% · engine ' + (m2St === 'RUN' ? 'CRANKED' : 'standby')
+                        ? 'Start ' + P_FP2_ON + ' bar · engine ' + (m2St === 'RUN' ? 'CRANKED' : 'standby') + ' · battery, fuel unmonitored'
                         : unavailableSub);
         }
 
@@ -915,7 +926,7 @@
             var jOn = pa && st >= 3 && state.press <= P_JOCKEY_ON;
             var m1On = pa && st >= 3 && state.press <= P_FP1_ON;
             var m2On = pa && st >= 4 && state.press <= P_FP2_ON;
-            var q = !pa ? null : (m1On ? 227.0 : (jOn ? 18.0 : 0));
+            var q = !pa ? null : (m1On ? FP_Q : (jOn ? JP_Q : 0));   /* rated flows from engine 2.11.0 */
             return { st: st, auth: auth, pa: pa, jOn: jOn, m1On: m1On, m2On: m2On, any: jOn || m1On || m2On, q: q };
         }
         function txt(t, alarm) { return alarm ? { text: t, alarm: alarm } : { text: t }; }
@@ -1392,7 +1403,7 @@
                 if (state.countdown <= 0) {
                     clearInterval(state.timer); state.timer = null;
                     state.stage = 5;
-                    addLog('Stage 5 — DISCHARGE. Inert gas / pre-action released. Hold time, post-discharge LOCKOUT.', 'alarm');
+                    addLog('Stage 5 — DISCHARGE. Pre-action valve open: water fills the zone pipe and discharges at the heads that have fused. Post-discharge LOCKOUT.', 'alarm');
                 } else if (state.countdown % 5 === 0) {
                     addLog('Suppression countdown: ' + state.countdown + ' s (ABORT available).', 'alarm');
                 }
@@ -1444,27 +1455,33 @@
             return HAS_FIRE_AUTHORITY ? value : UNAVAILABLE;
         }
         var equipmentSpecs = {
+            /* PRD-CONV-FIRE-BASIS: ratings from engine 2.11.0; no authored controller state or test dates */
             'grp-main1': { title: 'FP-01 · Main Fire Pump 1', rows: [
-                ['Type', 'Electric centrifugal'], ['Capacity', '227 m³/h @ 120 m'], ['Power', '75 kW'],
+                ['Type', 'Electric centrifugal'], ['Rated duty', FP_FLOW + ' @ ' + (FP_HEAD === null ? UNAVAILABLE : FP_HEAD + ' m (' + fireNum(FIRE && FIRE.pump_rated_pressure_bar) + ' bar net)')],
+                ['Motor', kwTxt(fireNum(FIRE && FIRE.pump_motor_kw)) + ' (shaft ' + kwTxt(fireNum(FIRE && FIRE.pump_shaft_kw_rated)) + ' rated, ' + kwTxt(fireNum(FIRE && FIRE.pump_shaft_kw_overload)) + ' at 150 % flow)'],
+                ['Efficiency (rated / 150 %)', fireNum(FIRE && FIRE.pump_efficiency_rated) + ' / ' + fireNum(FIRE && FIRE.pump_efficiency_overload) + ' ASSUMED'],
+                ['Overload point', fireNum(FIRE && FIRE.pump_overload_flow_ratio) * 100 + ' % flow at ' + fireNum(FIRE && FIRE.pump_overload_head_ratio) * 100 + ' % pressure (NFPA 20)'],
+                ['Churn + suction', fireNum(FIRE && FIRE.pump_churn_bar) + ' + ' + fireNum(FIRE && FIRE.suction_static_bar) + ' = ' + fireNum(FIRE && FIRE.max_system_pressure_bar) + ' bar (rating ' + fireNum(FIRE && FIRE.component_rating_bar) + ' bar)'],
                 ['Mode', authorityState('AUTO')], ['Start setpoint', P_FP1_ON + ' bar'],
-                ['Controller power', authorityState('Healthy')],
-                ['Last test', authorityState('2026-05-12 (weekly churn)')],
+                ['Controller power', 'not monitored on this page'],
+                ['Test interval', 'weekly churn (NFPA 25); no test log on this page'],
                 ['Cause-effect', 'Stage 3+ on low header pressure'] ] },
             'grp-main2': { title: 'FP-02 · Main Fire Pump 2 (diesel)', rows: [
-                ['Type', 'Diesel centrifugal'], ['Capacity', '227 m³/h @ 120 m'],
+                ['Type', 'Diesel centrifugal'], ['Rated duty', FP_FLOW + ' @ ' + (FP_HEAD === null ? UNAVAILABLE : FP_HEAD + ' m')],
                 ['Mode', authorityState('AUTO standby')], ['Start setpoint', P_FP2_ON + ' bar'],
-                ['Battery charger', authorityState('OK')], ['Fuel level', authorityState('88%')],
-                ['Last test', authorityState('2026-05-12')], ['Cause-effect', 'Stage 4+ backup to FP-01'] ] },
+                ['Battery and fuel', 'not monitored on this page'],
+                ['Test interval', 'weekly churn (NFPA 25); no test log on this page'], ['Cause-effect', 'Stage 4+ backup to FP-01'] ] },
             'grp-jockey': { title: 'JP-01 · Jockey Pump', rows: [
-                ['Type', 'Multi-stage'], ['Capacity', '18 m³/h @ 140 m'], ['Power', '5.5 kW'],
+                ['Type', 'Multi-stage'], ['Rated duty', flowTxt(JP_Q) + ' @ ' + (JP_HEAD === null ? UNAVAILABLE : JP_HEAD + ' m')],
+                ['Motor', kwTxt(fireNum(FIRE && FIRE.jockey_motor_kw)) + ' (shaft ' + kwTxt(fireNum(FIRE && FIRE.jockey_shaft_kw)) + ', efficiency ' + fireNum(FIRE && FIRE.jockey_efficiency) + ' ASSUMED)'],
+                ['Sizing', 'below one sprinkler head, so an open head still starts FP-01'],
                 ['Mode', authorityState('AUTO')], ['Start / stop', P_JOCKEY_ON + ' / ' + P_JOCKEY_OFF + ' bar'],
                 ['Function', 'Pressure maintenance'], ['Flow switch', authorityState('Supervised')] ] },
-            'grp-n2': { title: 'N2-GEN-01 · Inert Gas Generator', rows: [
-                ['Header pressure', authorityState('2.4 bar')], ['Mode', authorityState('STANDBY')],
-                ['Release circuit', authorityState('Healthy')],
-                ['Protected zones', HAS_FIRE_AUTHORITY && ZONE_COUNT ? ZONE_COUNT + ' pre-action zones' : UNAVAILABLE],
-                ['Abort station', authorityState('Live')],
-                ['Hold time target', '600 s'], ['Cause-effect', 'Discharge at Stage 5 only'] ] },
+            'grp-n2': { title: 'N2-GEN-01 · Nitrogen generator (pre-action supervisory gas)', rows: [
+                ['Supervisory gas pressure', authorityState('2.4 bar')], ['Mode', authorityState('STANDBY')],
+                ['Supervises', HAS_FIRE_AUTHORITY && ZONE_COUNT ? ZONE_COUNT + ' pre-action zones (dry pipe)' : UNAVAILABLE],
+                ['Role', 'keeps the dry pre-action pipe under nitrogen; it is not a fire-suppression agent'],
+                ['Cause-effect', 'Zone 1 vents at Stage 3+ so water can fill the pipe'] ] },
             'grp-facp': { title: 'FACP-01 · Fire Alarm Control Panel', rows: [
                 ['Type', 'Addressable, networked'], ['Loops', authorityState('SLC loops supervised')],
                 ['Detection', 'Spot smoke + heat per zone, VESDA per hall'],
@@ -1482,7 +1499,9 @@
                 ['Reserve', TANK_CAP_M3 ? TANK_CAP_M3 + ' m³' : UNAVAILABLE],
                 ['Level', function () { return HAS_FIRE_AUTHORITY && boundedPercent(state.tankPct) !== null ? Math.round(state.tankPct) + ' %' : UNAVAILABLE; }],
                 ['Make-up', 'Landlord supply via float valve'], ['Low / Low-Low', 'Setpoints drawn on the tank'],
-                ['Duration', function () { var d = durationMin(state.tankPct); return HAS_FIRE_AUTHORITY && d !== null ? d + ' min' : UNAVAILABLE; }] ] },
+                ['Duration', function () { var d = durationMin(state.tankPct); return HAS_FIRE_AUTHORITY && d !== null ? d + ' min' : UNAVAILABLE; }],
+                /* PRD-CONV-FIRE-BASIS E-M8: the reserve is sized on demand (NFPA 22); at a main pump's rated flow it lasts less */
+                ['At rated pump flow', function () { var d = fireNum(FIRE && FIRE.duration_at_pump_rated_min); return HAS_FIRE_AUTHORITY && d !== null ? d + ' min (sized on ' + PUMP_DEMAND_LPM + ' L/min demand, NFPA 22)' : UNAVAILABLE; }] ] },
             'grp-wav': { title: 'Wet-Pipe Zone Valves (WAV-01..03)', rows: [
                 ['Service', 'Sprinkler zones — offices, corridors, plant'],
                 ['Per zone', 'Alarm check valve + flow switch (FS) + tamper switch (TS)'],
