@@ -103,7 +103,7 @@ def main(n):
     ld = [
         {"@context": "https://schema.org", "@type": "TechnicalArticle", "headline": C['title'], "description": C['desc'],
          "image": f"https://resistancezero.com/assets/og/article-{n}.webp",
-         "author": {"@type": "Person", "name": "Bagus Dwi Permana", "jobTitle": "Engineering Operations Manager",
+         "author": {"@id": "https://resistancezero.com/#person", "@type": "Person", "name": "Bagus Dwi Permana", "jobTitle": "Engineering Operations Manager",
                     "sameAs": ["https://www.linkedin.com/in/bagus-dwi-permana-ba90b092/", "https://resistancezero.com"]},
          "publisher": {"@type": "Organization", "name": "ResistanceZero", "url": "https://resistancezero.com",
                        "logo": {"@type": "ImageObject", "url": "https://resistancezero.com/assets/Favicon.png"}},

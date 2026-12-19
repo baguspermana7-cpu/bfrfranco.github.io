@@ -39,6 +39,19 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.4 — 2026-12-19 — Every page names the same author
+
+- **SEO ledger row 13, partly closed.** 296 JSON-LD Person nodes on 188 pages described "Bagus Dwi Permana" with no
+  `@id`, so search engines saw a fresh, anonymous person on each page; 3 nodes (index, tools, articles) carried
+  `https://resistancezero.com/#person`. Every author Person node now carries that `@id` (299 nodes, 190 pages).
+  Inserted in place, formatting kept; the cx-handbook is rebuilt from its builder.
+- **Generators write it:** `tools/assemble-article.py`, `tools/build-changelog-html.py`, `tools/build-cx-handbook.py`.
+- **Gate:** `python3 tools/test-person-id.py` (P1 every author Person node has `#person`, P2 no other `@id` under the
+  author's name, P3 every ld+json block parses), in the ship gate. RED on v3.138.3: 296 nodes on 188 pages.
+- **Left for the owner:** the site publishes five different LinkedIn profile slugs (`sameAs` and visible byline
+  links). LinkedIn refuses scripted requests, so which is real cannot be checked here; nothing was changed.
+- Standards: `SEO_OPTIMIZATION_STANDARD.md` §Author entity; `SEO_AUDIT_LEDGER.md` row 13.
+
 ## v3.138.3 — 2026-12-19 — DC AI builds its fire inventory once
 
 PRD-DCAI-HALL-DEPTH Amendment 26 (SEO ledger row 8, follow-up to Amendment 25).

@@ -286,6 +286,14 @@ Schema text that rewrites or adds to the visible text is the same defect as hidd
 `test-generator-freshness.py`) fails on a missing or orphan term, a description that is not a verbatim prefix,
 or a stale block.
 
+### Author entity (Person `@id`)
+
+Every JSON-LD Person node for the site author carries `"@id": "https://resistancezero.com/#person"`, so each page
+names the same entity instead of a fresh anonymous one (SEO ledger row 13; before 2026-12-19, 296 nodes on 188
+pages had none). Generators write it (`assemble-article.py`, `build-changelog-html.py`, `build-cx-handbook.py`);
+a hand-written page adds it. Gate: `python3 tools/test-person-id.py` (ship gate); `--apply` inserts it in place.
+`sameAs`, `jobTitle` and the visible LinkedIn links are the owner's identity facts and are not normalised by tools.
+
 ### IndexNow workflow (Bing/Yandex/Seznam push indexing)
 
 After each git push touching `*.html`:

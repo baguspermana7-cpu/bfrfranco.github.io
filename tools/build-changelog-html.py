@@ -493,7 +493,7 @@ def build_html(entries):
         "description": "Live release notes for resistancezero.com — {count} shipped versions.",
         "dateModified": "{today}",
         "author": {{
-          "@type": "Person",
+          "@id": "https://resistancezero.com/#person", "@type": "Person",
           "name": "Bagus Dwi Permana",
           "url": "https://resistancezero.com/"
         }},

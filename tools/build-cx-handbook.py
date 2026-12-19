@@ -421,7 +421,7 @@ NOTICE = ('Educational field reference compiled from public standards, guides, m
           'campus (MSC-1: 4 buildings, 12 halls of 12 MW), not project data. Independent research; not affiliated with '
           'any current or former employer.')
 
-AUTHOR_LD = {'@type': 'Person', 'name': AUTHOR, 'url': SITE + '/'}
+AUTHOR_LD = {'@id': SITE + '/#person', '@type': 'Person', 'name': AUTHOR, 'url': SITE + '/'}
 
 
 def book_ld(index_url):
