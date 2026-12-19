@@ -39,6 +39,23 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.2 — 2026-12-19 — Provenance lines on the CDU mini-BMS and the LTC lab; L2 and L4 now block a push
+
+**The last two pages without their provenance line, and four "live" captions on the LTC lab, are fixed; the gate that found them is now blocking**
+
+### Fixed
+- `cdu-mini-bms.html`: the Simulated parameters panel carries `#rz-prov-cdu-params` ("Simulated · values generated in
+  your browser from typical operating bands; fault injection changes them") and loads `js/rz-provenance.js`.
+- `ltc-system-modelling-lab.html`: the Detailed calculation tab opens with `#rz-prov-ltc-model` ("Model output · plant
+  engine js/ltc-plant.js for physical figures; lab screening model for scores"). Four captions said "live" for figures
+  that are recomputed from the inputs; they now say "recomputed on every input change" or drop the word.
+- `js/ltc-lab-ui.js`: the accordion builder skips a `.rz-prov` line, which had become its own "Details" section.
+
+### Changed
+- `tools/ship-gate.sh`: `test-provenance.mjs` runs every law. L2 21/21 and L4 0 on this tree; on 570fb4de4 L2 was
+  19/21 and L4 had 4 findings (red before green).
+- `standarization/TELEMETRY_QUALITY.md` §Provenance lines records the placement and the blocking gate.
+
 ## v3.138.1 — 2026-12-19 — Conventional cockpits: no "live" claims; two missing provenance lines placed
 
 PRD-Q06 Amendment 1 (closeout of L2 and L4 on this session's pages).

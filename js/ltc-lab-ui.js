@@ -601,6 +601,7 @@
                 return !n.classList.contains('ltc-overview-card') &&
                        !n.classList.contains('output-quickbar') &&
                        !n.classList.contains('result-grid') &&
+                       !n.classList.contains('rz-prov') && /* a provenance line stays a plain line, never its own "Details" section */
                        !n.classList.contains('ltc-acc');
             });
             blocks.forEach(function (block, idx) {

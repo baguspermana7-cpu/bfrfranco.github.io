@@ -132,8 +132,11 @@ transparent light-theme background, 10 pages in flow).
 - L4: no page calls simulated values "live" or "real-time". This covers meta and OG copy, image alt text, `title`
   attributes and JSON-LD descriptions. A negation must come before the word to exempt it. Curated
   `search-index.json` entries and `llms*.txt` follow the page copy.
-- Open (other owners): `cdu-mini-bms.html` `#rz-prov-cdu-params`, `ltc-system-modelling-lab.html`
-  `#rz-prov-ltc-model`, and the 4 LTC lab L4 findings.
+- v3.138.2 closed the last three: `cdu-mini-bms.html` `#rz-prov-cdu-params` sits under the Simulated parameters
+  heading; `ltc-system-modelling-lab.html` `#rz-prov-ltc-model` opens the Detailed calculation tab (`js/ltc-lab-ui.js`
+  keeps a `.rz-prov` line out of the tab's accordions, so it never becomes a "Details" section of its own). The four
+  LTC lab "live" captions now say what happens: the figure is recomputed on every input change.
+- Since v3.138.2 `tools/ship-gate.sh` runs `test-provenance.mjs` with every law (L1–L5 + U): L2 and L4 block a push.
 
 ## Out of scope this standard
 

@@ -564,7 +564,7 @@ gate "secret gate — no hit outside the baseline (X1.2a) + self-test" \
 gate "FAQ visibility gate fixtures incl. --fix (X7.2 blocking above)" node tools/test-faq-visible.mjs --self-test
 gate "IndexNow workflow W1-W6 (SEO ledger row 23)" node tools/test-indexnow-workflow.mjs
 gate "IndexNow workflow gate fixtures" node tools/test-indexnow-workflow.mjs --self-test
-gate "provenance — L1 L3 L5 + unit U1-U14 (PRD-Q06)" node tools/test-provenance.mjs --law L1,L3,L5,U
+gate "provenance — L1-L5 + unit U1-U14 (PRD-Q06; L2 and L4 blocking since 2026-12-19)" node tools/test-provenance.mjs
 gate "elec voltage — W1-W8 bus voltage under load (PRD-ELECTRICAL-BMS E19 core)" node tools/test-elec-voltage.mjs
 # E6 (3D view: counts, lamp = one-line symbol state) and E7 (phone legibility) joined in v3.102.0
 gate "electrical BMS — E1-E7 + E10-E19: fit, state grammar, breakers, relays, 3D view, phone, bus voltages, EPMS + DC AI" \
