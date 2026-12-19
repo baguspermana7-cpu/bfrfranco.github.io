@@ -134,7 +134,8 @@ Folder `Article/Post Draft/Article <N>/` (FF: `Future Forward <N> - <short title
 `Geopolitics <N> - <short title>/`) with five files, `A<N>-x-post-1.md`, `A<N>-linkedin.md`,
 `A<N>-mastodon-1.md`, `A<N>-medium.md`, `A<N>-facebook.md` (FF uses `FF<N>-`, geopolitics `G<N>-`).
 Each draft is written from the page's own numbers; no first-person experience the article does not
-state. Every resistancezero.com link carries `?utm_source=<platform>&utm_medium=social&utm_campaign=<slug>`
+state. The gate checks the counts: a first-person count in any draft file ("I've opened these tanks
+hundreds of times", "dozens of sites") must appear word for word on the article page (2026-12-19). Every resistancezero.com link carries `?utm_source=<platform>&utm_medium=social&utm_campaign=<slug>`
 (Medium: `utm_medium=syndication`; slug `a<N>` / `ff<N>` / `g<N>`); the Medium draft states
 "Publish via medium.com/p/import (sets the canonical)". Gate: `python3 tools/audit-post-drafts.py --strict`
 (strict on the journal family, monitored elsewhere); `--fix-utm` adds the parameters to older drafts.

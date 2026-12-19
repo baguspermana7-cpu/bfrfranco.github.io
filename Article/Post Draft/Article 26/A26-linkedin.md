@@ -1,4 +1,4 @@
-I've opened hundreds of two-phase cooling systems over 12 years as a data center engineer.
+I've opened two-phase cooling tanks hundreds of times over 12 years as a data center engineer.
 
 Nobody ever handed me a vapor monitoring badge. Nobody logged the release. Nobody reported it.
 

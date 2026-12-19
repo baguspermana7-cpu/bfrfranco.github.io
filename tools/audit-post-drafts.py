@@ -21,6 +21,10 @@ was never wired into the ship gate. v2 (v3.24.1):
     `[resistancezero.com/…](…)` are not links.
   * A Medium draft states how it is published: "medium.com/p/import" (sets the canonical) or the
     word "canonical" (F16).
+  * A first-person experience count ("I've opened these systems hundreds of times") appears in a
+    draft only when the article page says the same count (SEO ledger row 24, 2026-12-19). The
+    article-26 drafts escalated "the first time I opened" into "hundreds of times" on three lines;
+    a social post must not claim more than the page it links to.
 
 Usage:
   python3 tools/audit-post-drafts.py              # report
@@ -29,6 +33,7 @@ Usage:
   python3 tools/audit-post-drafts.py --show-passing
 """
 import argparse
+import html
 import os
 import re
 import sys
@@ -47,6 +52,8 @@ UTM_MEDIUM = {'medium': 'syndication', 'quora': 'social'}
 DRAFT_EXT = ('.md', '.txt')
 LINK_RE = re.compile(r'(?<![\[\w.@/-])(?:https?://)?(?:www\.)?resistancezero\.com/(?:[^\s)\]>"\'<]*[^\s)\]>"\'<.,;:!?])?')
 ARTICLE_RE = re.compile(r'^(article|FF|geopolitics)-(\d+)\.html$')
+CLAIM_RE = re.compile(r"\bI(?:['\u2019]ve| have)?\b[^.!?\n]{0,40}?\b((?:hundreds|thousands|dozens|countless|scores) of "
+                      r"(?:[\w-]+ ){0,3}?(?:times|systems|sites|projects|facilities|data cent(?:er|re)s))", re.I)
 
 EXCLUDED = {
     '404.html', 'rz-ops-p7x3k9m.html', 'changelog.html', 'sitemap.xml', 'achievements.html',
@@ -115,12 +122,18 @@ def audit_folder(folder, slug, fix=False):
     present = {p: any(rx.search(f) for f in files) for p, rx in PLATFORMS.items()}
     missing = [p for p, ok in present.items() if not ok]
     issues, fixed = [], 0
+    page = os.path.join(REPO_ROOT, slug + '.html')
+    page_text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', open(page, encoding='utf-8', errors='replace').read()))).lower() \
+        if os.path.exists(page) else ''
     for f in files:
+        fp = os.path.join(path, f)
+        text = open(fp, encoding='utf-8', errors='replace').read()
+        for claim in CLAIM_RE.findall(text):
+            if claim.lower() not in page_text:
+                issues.append(f'{f}: first-person claim "{claim}" is not on {slug}.html')
         platform = platform_of(f)
         if not platform:
             continue
-        fp = os.path.join(path, f)
-        text = open(fp, encoding='utf-8', errors='replace').read()
         bare = [u for u in LINK_RE.findall(text) if 'utm_' not in u]
         if bare and fix:
             def add(m):
