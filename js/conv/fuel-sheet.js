@@ -130,7 +130,7 @@
       values: [{ k: 'st', dx: 16, dy: 4, anchor: 'start', lod: 1 }] });
     return lift({
       id: 'fu-m-101', no: 'FU-M-101', title: 'DIESEL FUEL · TRANSFER · DAY TANKS' + (hall ? ' · HALL ' + hall : ''), rev: 'B', basis: 'ISA-5.1 · ISO 10628',
-      svgId: 'fuel-svg', size: [1260, H], minScale: 1, nodes: nodes, edges: edges, hall: hall || null, sets: n, busOf: busOf,
+      source: { file: 'js/conv/fuel-sheet.js', data: 'fleet from the conventional engine (js/conv-engine.js); values read by the page from its snapshot; control loops from the control registry (data/control-points.json); inspector rows from js/conv/payloads.js' }, svgId: 'fuel-svg', size: [1260, H], minScale: 1, nodes: nodes, edges: edges, hall: hall || null, sets: n, busOf: busOf,
       areas: [
         { x: 16, y: 60, w: 690, h: H - 80, label: 'BULK · TRANSFER · CONDITIONING', kind: 'zone' },
         { x: 716, y: 60, w: 530, h: H - 80, label: 'DAY TANKS' + (hall ? ' · HALL ' + hall + ' · ' + n + ' SETS' : ' · GENSETS'), kind: 'zone' }

@@ -254,7 +254,7 @@
     edges.forEach(function (e) { e.from = sx(e.from); e.to = sx(e.to); if (e.via) e.via = e.via.map(sx); });
     return {
       id: 'ch-m-101', no: 'CH-M-101', title: title || 'CHILLED WATER · PRIMARY · DISTRIBUTION', rev: 'B', basis: 'ISA-5.1 · ISO 10628',
-      svgId: 'pidSvg', size: [1020, H], minScale: 1, nodes: nodes, edges: edges,
+      source: { file: 'js/conv/chiller-sheet.js', data: 'halls and fleet from the conventional engine (js/conv-engine.js); values read by the page from its snapshot; control loops from the control registry (data/control-points.json); inspector rows from js/conv/payloads.js' }, svgId: 'pidSvg', size: [1020, H], minScale: 1, nodes: nodes, edges: edges,
       areas: [
         { x: 6, y: 60, w: 1004, h: lastBottom + 14 - 60, label: 'PRIMARY · ' + N + ' TRAINS', kind: 'zone' },
         { x: 6, y: DEC_Y - 40, w: 1004, h: RET_Y + 30 - (DEC_Y - 40), label: 'DISTRIBUTION', kind: 'zone' }
@@ -354,7 +354,7 @@
     var H = OY + 64;
     return {
       id: 'ch-m-102', no: 'CH-M-102', title: title || 'CONDENSER WATER AND COOLING TOWERS', rev: 'A', basis: 'ISA-5.1 · ISO 10628',
-      svgId: 'cdwSvg', size: [W, H], minScale: 1, nodes: nodes, edges: edges,
+      source: { file: 'js/conv/chiller-sheet.js', data: 'halls and fleet from the conventional engine (js/conv-engine.js); values read by the page from its snapshot; control loops from the control registry (data/control-points.json); inspector rows from js/conv/payloads.js' }, svgId: 'cdwSvg', size: [W, H], minScale: 1, nodes: nodes, edges: edges,
       areas: [
         { x: 6, y: 40, w: lastX + 84 - 6, h: HS - 18 - 40, label: 'COOLING TOWER CELLS · ' + cells.length, kind: 'zone' },
         { x: 6, y: HS + 22, w: lastX + 84 - 6, h: H - 8 - (HS + 22), label: 'CDW PUMPS · ' + pumps.length, kind: 'zone' }

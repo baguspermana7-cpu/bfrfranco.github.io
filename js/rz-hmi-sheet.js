@@ -304,7 +304,8 @@
       '<div class="hmi-pan" aria-hidden="true"><i></i></div>' +
       '<div class="hmi-vp" style="--hmi-min-w:' + Math.round(W * (sheet.minScale || 0.9)) + 'px">' +
       '<svg class="hmi-svg lod-1" xmlns="' + NS + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(sheet.no + ' ' + sheet.title) + '" id="' + esc(sheet.svgId || ('hmi-' + sheet.id)) + '"' +
-        ' data-rz-authored-basis="' + esc('HMI sheet ' + sheet.no + ': counts, ratings and design temperatures come from the DC AI engine snapshot (' + (sheet.basis || 'engine') + ') through js/datahall-ai/hmi-sheets.js; live values and states from the equipment payload (hmi-payloads.js)') + '">' +
+        /* PRD-CONV-SHEET-SOURCE (C-A11): the sheet declares where its numbers come from; the renderer names no engine */
+        ' data-rz-authored-basis="' + esc('HMI sheet ' + sheet.no + ' (' + (sheet.basis || 'no standard named') + '): ' + (sheet.source && sheet.source.file ? 'drawn by ' + sheet.source.file + '; ' + sheet.source.data : 'source not declared')) + '">' +
       '<rect class="hmi-canvas" x="0" y="0" width="' + W + '" height="' + H + '"/><g class="hmi-areas">' + areaSvg + '</g><g class="hmi-edges"><g class="hmi-edge-shadows">' + shadowSvg + '</g>' + edgesSvg + '<g class="hmi-edge-his">' + hiSvg + '</g>' + flowSvg + arrowSvg + '</g><g class="hmi-lines">' + lineSvg + '</g>' +
       '<g class="hmi-keys" aria-hidden="true">' + keySvg + '</g><g class="hmi-nodes">' + nodeSvg + '</g><g class="hmi-text">' + textSvg + '</g>' + tb + '</svg>' + '</div>' +
       '<div class="hmi-mini" aria-hidden="true"><svg viewBox="0 0 ' + W + ' ' + H + '"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" stroke="currentColor" stroke-width="4"/><rect class="vp" x="0" y="0" width="' + W + '" height="' + H + '"/></svg></div>';

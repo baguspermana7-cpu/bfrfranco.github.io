@@ -229,7 +229,7 @@
     if (root.RZEpmsSheets && root.RZEpmsSheets.points) { root.RZEpmsSheets.points(nodes, 'epms-telemetry.lv-' + H_); root.RZEpmsSheets.defineLimits(nodes); }   /* PRD-CONV-POINT-STATUS-TREND T2 */
     return {
       id: 'e-s-102-' + H_.toLowerCase(), no: 'E-S-102', title: 'LV DISTRIBUTION · TYPICAL HALL · HALL ' + H_, rev: 'A', basis: 'IEC 60617 · IEEE C37.2',
-      svgId: 'epms-lv-svg', size: [W, H], minScale: 1.17, nodes: nodes, edges: edges, areas: areas, notes: notes, hall: h, hallCode: H_,
+      source: { file: 'js/conv/epms-lv.js', data: 'ratings and loads from the conventional engine snapshot (js/conv-engine.js) passed to build(); states from the solve on the page; inspector rows from js/conv/payloads.js' }, svgId: 'epms-lv-svg', size: [W, H], minScale: 1.17, nodes: nodes, edges: edges, areas: areas, notes: notes, hall: h, hallCode: H_,
       keys: root.RZEpmsSheets && root.RZEpmsSheets.keysFrom ? root.RZEpmsSheets.keysFrom(nodes) : [],
       counts: { gensets: n, units: units, modules: modules, racks: hall.racks, pdus: pdus }
     };

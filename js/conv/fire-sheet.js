@@ -19,7 +19,6 @@
     { id: 'vesda', tag: 'VESDA-01/02', sym: 'aspirating', x: 250, y: 78, size: 32, cls: 'fire-vesda', label: 'Aspirating smoke detection', values: [{ k: 'st', dx: 22, dy: 17, anchor: 'start', lod: 1 }], tagAt: 'right' },
     { id: 'rcp', tag: 'RCP-01', sym: 'releasePanel', x: 420, y: 78, size: 32, label: 'Pre-action release control', tagAt: 'right' },
     { id: 'mcp', tag: 'MCP-01', sym: 'manualStation', x: 540, y: 78, size: 28, label: 'Manual call point', tagAt: 'right' },
-    { id: 'abt', tag: 'ABT-01', sym: 'abortSwitch', x: 640, y: 78, size: 28, label: 'Abort / hold switch', values: [{ k: 'st', dx: 18, dy: 17, anchor: 'start', lod: 1 }], tagAt: 'right' },
     /* make-up and reserve */
     { id: 'mains', tag: 'MAINS', sym: 'offSheet', x: 40, y: 250, size: 24, label: 'Town / landlord water make-up', tagAt: 'above' },
     { id: 'vmu', tag: 'V-MU', sym: 'valveGate', x: 110, y: 250, size: 24, tagAt: 'above' },
@@ -129,14 +128,14 @@
     edges.push({ id: 'e-zd' + n, from: [x, LOOP_Y], to: [x, 94], medium: 'line', w: 'signal' });
     edges.push({ id: 'e-rel' + n, from: [x + 22, LOOP_Y], to: 'pav' + n + '.signal', vfirst: true, medium: 'line', w: 'signal' });
   });
-  [['vesda', 250, 94], ['rcp', 420, 94], ['mcp', 540, 92], ['abt', 640, 92]].forEach(function (d) {
+  [['vesda', 250, 94], ['rcp', 420, 94], ['mcp', 540, 92]].forEach(function (d) {
     edges.push({ id: 'e-l' + d[0], from: [d[1], LOOP_Y], to: [d[1], d[2]], medium: 'line', w: 'signal' });
   });
 
   root.RZFireSheets = {
     pid: {
       id: 'fs-m-101', no: 'FS-M-101', title: 'FIRE WATER · PRE-ACTION · DETECTION', rev: 'B', basis: 'NFPA 13 / 20 / 72',
-      svgId: 'fire-svg', size: [1400, 770], nodes: nodes, edges: edges,
+      source: { file: 'js/conv/fire-sheet.js', data: 'values read by the page from the conventional engine snapshot (js/conv-engine.js) and its stage simulation; control loops from the control registry (data/control-points.json); inspector rows from js/conv/payloads.js' }, svgId: 'fire-svg', size: [1400, 770], nodes: nodes, edges: edges,
       areas: [
         { x: 20, y: 30, w: 1370, h: 110, label: 'DETECTION & RELEASE CONTROL', kind: 'zone' },
         { x: 20, y: 160, w: 670, h: 590, label: 'FIRE-WATER RESERVE & PUMP SET', kind: 'zone' },

@@ -110,7 +110,7 @@
   function sheet(unit) {
     var tag = (unit && unit.tag) || 'R';
     return { id: 'int-relay', no: tag + '-INT', title: tag + ' internal — protection relay', rev: 'A',
-      basis: 'IEC 60617 · IEEE C37.2 · IEC 60255', svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale,
+      basis: 'IEC 60617 · IEEE C37.2 · IEC 60255', source: { file: 'js/conv/internals/relay.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale,
       nodes: nodes(unit), edges: edges(unit), areas: [], notes: [] };
   }
   R.register('relay', { title: 'Protection relay', sheet: sheet, model: model, nodeState: nodeState, flow: flow,

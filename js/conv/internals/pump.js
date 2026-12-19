@@ -75,7 +75,7 @@
     function sheet(unit) {
       var tag = (unit && unit.tag) || 'PUMP';
       return { id: 'int-' + kind, no: tag + '-INT', title: tag + ' internal — ' + K.title.toLowerCase(), rev: 'A', basis: 'ISO 10628-2 · IEC 60617 · ISO 9906',
-        svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: edges(K.medium), areas: [], notes: [] };
+        source: { file: 'js/conv/internals/pump.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: edges(K.medium), areas: [], notes: [] };
     }
     function model(u, s) {
       var c = (s && s.cooling) || {}, run = u.state === 'running';

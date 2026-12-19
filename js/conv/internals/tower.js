@@ -62,7 +62,7 @@
   function sheet(unit) {
     var tag = (unit && unit.tag) || 'CT';
     return { id: 'int-tower-cell', no: tag + '-INT', title: tag + ' internal — cooling-tower cell', rev: 'A', basis: 'ISO 10628-2 · IEC 60617 · CTI ATC-105',
-      svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: EDGES, areas: [], notes: [] };
+      source: { file: 'js/conv/internals/tower.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: EDGES, areas: [], notes: [] };
   }
   /* GEOMETRY END */
 

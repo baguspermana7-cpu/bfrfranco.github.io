@@ -331,7 +331,7 @@
     points: points, markConstants: markConstants, defineLimits: defineLimits, keysFrom: keysFrom,
     sld: {
       id: 'e-s-101', no: 'E-S-101', title: 'HV / MV SINGLE-LINE · GIS · TRANSFORMERS · MAIN SWITCHGEAR', rev: 'A', basis: 'IEC 60617 · IEEE C37.2',
-      svgId: 'epms-sld-svg', size: [ZW + 32, 1390], nodes: nodes, edges: edges, keys: keysFrom(nodes),
+      source: { file: 'js/conv/epms-sheet.js', data: 'ratings from the parameter registry (data/conv-parameters.json, generated from js/conv-engine.js); breaker and bus states from the solve on the page (js/conv/epms-sim.js); inspector rows from js/conv/payloads.js' }, svgId: 'epms-sld-svg', size: [ZW + 32, 1390], nodes: nodes, edges: edges, keys: keysFrom(nodes),
       areas: [
         { x: 16, y: 16, w: ZW, h: 832, label: 'HV GIS SUBSTATION · DOUBLE BUSBAR · POWER TRANSFORMERS', kind: 'zone' },
         { x: 16, y: 852, w: ZW, h: 522, label: 'MV MAIN SWITCHGEAR · GENERATION · TYPICAL LV UNIT', kind: 'zone' }

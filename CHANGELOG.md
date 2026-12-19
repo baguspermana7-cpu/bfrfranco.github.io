@@ -39,6 +39,47 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.8 — 2026-12-19 — each conventional drawing names its own source; the pre-action release has no abort
+
+PRD-CONV-SHEET-SOURCE. Closes conventional audit row C-A11 and finding F-AB1.
+
+### Measured (v3.138.7)
+- Every conventional drawing (fire, fuel, water, chiller, EPMS, and the equipment-inside sheets: 16 definitions)
+  declared its basis as "the DC AI engine snapshot … through js/datahall-ai/hmi-sheets.js; … hmi-payloads.js".
+  None of them loads that engine, that file or that payload builder. The sentence came from the shared renderer.
+- The fire stage machine ran Stage 4 as "Suppression ARMED · 30 s countdown · ABORT station live", with an abort
+  switch ABT-01 on FS-M-101. A countdown with an abort belongs to clean-agent systems (NFPA 2001). This site has
+  double-interlock pre-action sprinklers (NFPA 13), which open on detection AND loss of supervisory pressure.
+- From Stage 3 the header fell, FP-01 started, PAV-01 read open and FE-01 showed 227 m³/h, all before any head had
+  fused. The tank also drained during the countdown.
+
+### Changed
+- **Renderer** `js/rz-hmi-sheet.js` writes the basis from the sheet's own `source: { file, data }` and names no engine.
+  The DC AI `Sheet()` declares its previous sentence word for word. Each conventional builder names its own file,
+  `js/conv-engine.js`, the registry or control file it reads, and `js/conv/payloads.js`.
+- **Fire sequence:**
+  - Stage 4 is "release ready (1 of 2)";
+  - 4 s later a sprinkler head fuses and the supervisory pressure falls (interlock 2 of 2);
+  - at Stage 5 the valve trips, the header falls and the pumps start on the pressure rule;
+  - the tank draws down for 30 s at the old rate.
+- **Abort removed.** `ABT-01`, the abort inspector row and the release panel's delay/abort rows are gone. The banner
+  at Stage 4 reads "CONFIRMED FIRE — PRE-ACTION RELEASE READY".
+- **Test seam.** `stageForTest` follows the same physics: the header holds through Stage 4.
+
+### Laws
+- New ship gate `tools/test-conv-sheet-source.mjs`, red on v3.138.7 with 77 findings:
+  - SB1 browser: each cockpit's drawing names its own builder and the conventional engine, never DC AI;
+  - SB2: all 16 definitions declare their own `source`, two-way against the registries they read;
+  - SB3: the renderer names no engine, and DC AI keeps its meaning;
+  - AB1: no abort or countdown;
+  - AB2: stages 3-4 move no water;
+  - AB3: the real staged run goes 1-2-3-4, then interlock 2, then 5, the tank holds before release, 0 errors.
+- The fire runtime-authority, fire-basis FB1-FB6 and control-registry gates are green.
+
+### Not changed
+- F-MR1 (new, OPEN). The page treats MCP-01 as an alarm call point. The payload class calls it a manual release
+  station. The two disagree.
+
 ## v3.138.7 — 2026-12-19 — the conventional fire pumps, pressures and agent hold together
 
 PRD-CONV-FIRE-BASIS. Closes conventional audit rows E-H5, E-M6, E-M7, E-M8 and C-A6 (plan work package E-4).

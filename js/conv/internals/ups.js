@@ -73,7 +73,7 @@
   function sheet(unit) {
     var tag = (unit && unit.tag) || 'UPS';
     return { id: 'int-ups', no: tag + '-INT', title: tag + ' internal — double-conversion UPS', rev: 'A', basis: 'IEC 60617 · IEC 62040-3',
-      svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: EDGES, areas: [], notes: [] };
+      source: { file: 'js/conv/internals/ups.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: EDGES, areas: [], notes: [] };
   }
   function model(u, s) {
     var e = (s && s.electrical) || {}, mode = u.mode || 'OFF';

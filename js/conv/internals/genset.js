@@ -82,7 +82,7 @@
   function sheet(unit) {
     var tag = (unit && unit.tag) || 'GEN';
     return { id: 'int-genset', no: tag + '-INT', title: tag + ' internal — diesel generating set', rev: 'A', basis: 'ISO 10628-2 · IEC 60617 · ISO 8528',
-      svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: EDGES, areas: [], notes: [] };
+      source: { file: 'js/conv/internals/genset.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: NODES, edges: EDGES, areas: [], notes: [] };
   }
   /* GEOMETRY END */
 

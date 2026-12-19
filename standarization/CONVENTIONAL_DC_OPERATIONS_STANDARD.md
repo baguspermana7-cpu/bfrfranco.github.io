@@ -404,6 +404,22 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-19 — each drawing names its own source; pre-action is a double interlock (PRD-CONV-SHEET-SOURCE, v3.138.8)
+
+- **Sheet source rule.** Every sheet passed to `RZHmiSheet.render` declares `source: { file, data }`: `file` is the
+  builder's own path, `data` names what it reads. The renderer writes `HMI sheet <no> (<basis>): drawn by <file>;
+  <data>` into `data-rz-authored-basis` and names no engine itself; a sheet without `source` reads "source not
+  declared". A conventional sheet names `js/conv-engine.js`, the registry or control file it reads
+  (`data/conv-parameters.json`, `data/control-points.json`) and `js/conv/payloads.js`. Gate
+  `tools/test-conv-sheet-source.mjs` SB1-SB3.
+- **Lesson.** The coverage gates accepted any basis of 40 characters or more, so a sentence naming the wrong engine and
+  the wrong file stood on every conventional sheet for a month. A basis is a claim: check what it names, not its
+  length.
+- **Pre-action sequence.** Stage 3 confirmed (two detectors) → Stage 4 release ready (interlock 1 of 2) → a fused head
+  drops the supervisory pressure (interlock 2 of 2) → Stage 5 the valve trips and water flows. No abort, no
+  countdown, no hold: those belong to clean-agent systems (NFPA 2001). Header pressure, pump starts and tank level do
+  not move before Stage 5. Gate AB1-AB3.
+
 ### 2026-12-19 — fire pumps, pressures and agent hold together (PRD-CONV-FIRE-BASIS, engine 2.11.0, v3.138.7)
 
 - **A motor carries its pump's worst point.** Fire pump motors come from the engine. The motor is the smallest IEC 60072

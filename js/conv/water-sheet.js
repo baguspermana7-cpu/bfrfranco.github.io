@@ -114,7 +114,7 @@
   root.RZWaterSheets = {
     pid: {
       id: 'wt-m-101', no: 'WT-M-101', title: 'SITE WATER · TREATMENT · TOWER MAKE-UP', rev: 'A', basis: 'ISA-5.1 · ISO 10628',
-      svgId: 'water-svg', size: [1260, 640], nodes: nodes, edges: edges,
+      source: { file: 'js/conv/water-sheet.js', data: 'values read by the page from the conventional engine snapshot (js/conv-engine.js); control loops from the control registry (data/control-points.json); inspector rows from js/conv/payloads.js' }, svgId: 'water-svg', size: [1260, 640], nodes: nodes, edges: edges,
       areas: [
         { x: 16, y: 60, w: 800, h: 540, label: 'TREATMENT TRAIN', kind: 'zone' },
         { x: 826, y: 60, w: 420, h: 540, label: 'SERVICE · HEAT REJECTION', kind: 'zone' }

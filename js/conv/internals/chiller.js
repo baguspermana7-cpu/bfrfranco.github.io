@@ -118,7 +118,7 @@
     var tag = (unit && unit.tag) || 'CH', lp = unitLoop();
     var nodes = lp ? NODES.map(function (n) { return n.id === lp.mv ? Object.assign({}, n, { loop: lp.sp }) : n; }).concat(lp.nodes) : NODES;
     return { id: 'int-chiller', no: tag + '-INT', title: tag + ' internal — water-cooled centrifugal chiller', rev: 'A', basis: 'ISO 10628-2 · ISO 14617 · IEC 60617',
-      svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: nodes, edges: lp ? EDGES.concat(lp.edges) : EDGES, areas: [], notes: [] };
+      source: { file: 'js/conv/internals/chiller.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js; setpoints from the control registry (data/control-points.json)' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: nodes, edges: lp ? EDGES.concat(lp.edges) : EDGES, areas: [], notes: [] };
   }
   /* GEOMETRY END */
 

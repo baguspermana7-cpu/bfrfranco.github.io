@@ -73,7 +73,7 @@
         .concat([{ id: 'l-pv', from: [585, 162], to: [587, 318], via: [[620, 162], [620, 318]], medium: 'line', w: 'signal', loop: L.sp }]);
     }
     return { id: 'int-crah', no: tag + '-INT', title: tag + ' internal — computer-room air handler', rev: 'A', basis: 'ISO 10628-2 · IEC 60617 · ASHRAE 127',
-      svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: nodes, edges: edges, areas: [], notes: [] };
+      source: { file: 'js/conv/internals/crah.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js; setpoints from the control registry (data/control-points.json)' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale, nodes: nodes, edges: edges, areas: [], notes: [] };
   }
   /* GEOMETRY END */
 

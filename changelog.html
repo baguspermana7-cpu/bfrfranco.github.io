@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1166 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1167 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@id": "https://resistancezero.com/#person", "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1166,
+        "numberOfItems": 1167,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.138.7 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.7"},
-        {"@type":"ListItem","position":3,"name":"v3.138.6 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.6"},
-        {"@type":"ListItem","position":4,"name":"v3.138.5 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.5"},
-        {"@type":"ListItem","position":5,"name":"v3.138.4 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.4"},
-        {"@type":"ListItem","position":6,"name":"v3.138.3 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.3"},
-        {"@type":"ListItem","position":7,"name":"v3.138.2 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.2"},
-        {"@type":"ListItem","position":8,"name":"v3.138.1 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.1"},
-        {"@type":"ListItem","position":9,"name":"v3.138.0 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.138.0"},
-        {"@type":"ListItem","position":10,"name":"v3.137.1 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.137.1"}
+        {"@type":"ListItem","position":2,"name":"v3.138.8 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.8"},
+        {"@type":"ListItem","position":3,"name":"v3.138.7 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.7"},
+        {"@type":"ListItem","position":4,"name":"v3.138.6 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.6"},
+        {"@type":"ListItem","position":5,"name":"v3.138.5 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.5"},
+        {"@type":"ListItem","position":6,"name":"v3.138.4 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.4"},
+        {"@type":"ListItem","position":7,"name":"v3.138.3 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.3"},
+        {"@type":"ListItem","position":8,"name":"v3.138.2 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.2"},
+        {"@type":"ListItem","position":9,"name":"v3.138.1 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.1"},
+        {"@type":"ListItem","position":10,"name":"v3.138.0 — 2026-12-18","url":"https://resistancezero.com/changelog.html#v3.138.0"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261219-1953a48b" defer></script>
+  <script src="js/rz-version.js?v=20261219-9619c0b0" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1166 releases</span>
+        <span class="cl-count-badge">1167 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,68 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.138.8" data-version-tier="patch" data-version="v3.138.8">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.138.8</span>
+        <span class="changelog-tier-pill tier-patch">PATCH</span>
+        <time class="changelog-date" datetime="2026-12-19">December 19, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— each conventional drawing names its own source; the pre-action release has no abort</p>
+<p>PRD-CONV-SHEET-SOURCE. Closes conventional audit row C-A11 and finding F-AB1.</p>
+<h3 class="cl-subhead">Measured (v3.138.7)</h3>
+<ul>
+  <li>Every conventional drawing (fire, fuel, water, chiller, EPMS, and the equipment-inside sheets: 16 definitions)</li>
+</ul>
+<p>declared its basis as "the DC AI engine snapshot … through js/datahall-ai/hmi-sheets.js; … hmi-payloads.js".</p>
+<p>None of them loads that engine, that file or that payload builder. The sentence came from the shared renderer.</p>
+<ul>
+  <li>The fire stage machine ran Stage 4 as "Suppression ARMED · 30 s countdown · ABORT station live", with an abort</li>
+</ul>
+<p>switch ABT-01 on FS-M-101. A countdown with an abort belongs to clean-agent systems (NFPA 2001). This site has</p>
+<p>double-interlock pre-action sprinklers (NFPA 13), which open on detection AND loss of supervisory pressure.</p>
+<ul>
+  <li>From Stage 3 the header fell, FP-01 started, PAV-01 read open and FE-01 showed 227 m³/h, all before any head had</li>
+</ul>
+<p>fused. The tank also drained during the countdown.</p>
+<h3 class="cl-subhead">Changed</h3>
+<ul>
+  <li><strong>Renderer</strong> <code>js/rz-hmi-sheet.js</code> writes the basis from the sheet's own <code>source: { file, data }</code> and names no engine.</li>
+</ul>
+<p>The DC AI <code>Sheet()</code> declares its previous sentence word for word. Each conventional builder names its own file,</p>
+<p><code>js/conv-engine.js</code>, the registry or control file it reads, and <code>js/conv/payloads.js</code>.</p>
+<ul>
+  <li><strong>Fire sequence:</strong></li>
+  <li class="cl-sub-item">Stage 4 is "release ready (1 of 2)";</li>
+  <li class="cl-sub-item">4 s later a sprinkler head fuses and the supervisory pressure falls (interlock 2 of 2);</li>
+  <li class="cl-sub-item">at Stage 5 the valve trips, the header falls and the pumps start on the pressure rule;</li>
+  <li class="cl-sub-item">the tank draws down for 30 s at the old rate.</li>
+  <li><strong>Abort removed.</strong> <code>ABT-01</code>, the abort inspector row and the release panel's delay/abort rows are gone. The banner</li>
+</ul>
+<p>at Stage 4 reads "CONFIRMED FIRE — PRE-ACTION RELEASE READY".</p>
+<ul>
+  <li><strong>Test seam.</strong> <code>stageForTest</code> follows the same physics: the header holds through Stage 4.</li>
+</ul>
+<h3 class="cl-subhead">Laws</h3>
+<ul>
+  <li>New ship gate <code>tools/test-conv-sheet-source.mjs</code>, red on v3.138.7 with 77 findings:</li>
+  <li class="cl-sub-item">SB1 browser: each cockpit's drawing names its own builder and the conventional engine, never DC AI;</li>
+  <li class="cl-sub-item">SB2: all 16 definitions declare their own <code>source</code>, two-way against the registries they read;</li>
+  <li class="cl-sub-item">SB3: the renderer names no engine, and DC AI keeps its meaning;</li>
+  <li class="cl-sub-item">AB1: no abort or countdown;</li>
+  <li class="cl-sub-item">AB2: stages 3-4 move no water;</li>
+  <li class="cl-sub-item">AB3: the real staged run goes 1-2-3-4, then interlock 2, then 5, the tank holds before release, 0 errors.</li>
+  <li>The fire runtime-authority, fire-basis FB1-FB6 and control-registry gates are green.</li>
+</ul>
+<h3 class="cl-subhead">Not changed</h3>
+<ul>
+  <li>F-MR1 (new, OPEN). The page treats MCP-01 as an alarm call point. The payload class calls it a manual release</li>
+</ul>
+<p>station. The two disagree.</p>
       </div>
     </article>
 

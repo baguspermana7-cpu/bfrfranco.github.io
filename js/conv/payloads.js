@@ -204,7 +204,7 @@
       g: 'An Alert is a reason to look, not to evacuate: walk the sampled area. An airflow fault means the detector is blind — treat the zone as impaired.' },
     releasePanel: { name: 'Release control panel', role: 'Drives the pre-action solenoids once the FACP confirms two detectors',
       live: [D('Release circuit', 'supervised, not active'), D('Solenoid', 'de-energised'), S('Circuit current', 'mA', 12, 0.5, 1)],
-      cap: [B('Zones released', 'fire.zone_count', 0), D('Delay', '30 s pre-discharge delay'), D('Abort', 'abort switch holds the timer')],
+      cap: [B('Zones released', 'fire.zone_count', 0), D('Interlock', 'detection AND low supervisory pressure (double interlock, NFPA 13)')],
       al: [D('Release', 'release output active'), D('Circuit open', 'supervision current < 5 mA')],
       tr: { label: 'Circuit current', unit: 'mA', base: 12, amp: 0.5, digits: 1 }, m: 'nfpa72facp',
       g: 'An open release circuit is an impairment of the suppression: fix before the next shift.' },

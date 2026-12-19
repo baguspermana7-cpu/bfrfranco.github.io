@@ -123,7 +123,7 @@
   function sheet(unit) {
     var tag = (unit && unit.tag) || 'CB', kv = unit && KV[unit.kv] ? unit.kv : 'lv';
     return { id: 'int-breaker', no: tag + '-INT', title: tag + ' internal — circuit breaker', rev: 'A',
-      basis: 'IEC 60617 · ' + KV[kv].std, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale,
+      basis: 'IEC 60617 · ' + KV[kv].std, source: { file: 'js/conv/internals/breaker.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale,
       /* a breaker with no interlocked device on its sheet draws no interlock symbol: nothing is drawn that is not there */
       nodes: nodes(kv).filter(function (n) { return n.id !== 'il' || (unit && unit.il && unit.il.length); }),
       edges: edges().filter(function (e) { return e.id !== 's-il' || (unit && unit.il && unit.il.length); }), areas: [], notes: [] };

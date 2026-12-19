@@ -333,7 +333,8 @@ This table had not moved since 2026-11-16. The rows below were re-checked agains
 |---|---|---|
 | C-A6 | **DONE v3.138.7** | FP-02 "battery charger OK · fuel 88 %" and both "Last test 2026-05-12" rows removed; FB5 bans them |
 | C-A9 | closed (version not traced) | `EPMS_Telemetry.html:1050` `var win = window.open(...); if (!win) return false;` |
-| C-A11 | **OPEN** | `js/rz-hmi-sheet.js:307` still writes "the DC AI engine snapshot … through js/datahall-ai/hmi-sheets.js" on every conventional sheet (fire, EPMS, fuel, chiller, water) |
+| C-A11 | **DONE v3.138.8** | PRD-CONV-SHEET-SOURCE: the renderer prints `sheet.source`; all 16 conventional sheet definitions name their own builder and `js/conv-engine.js`; gate `test-conv-sheet-source.mjs` SB1-SB3 (red on v3.138.7) |
 | C-A13 | OPEN (comment only) | `dc-conventional.html:1591` comment still says "ASHRAE A1 recommended … 20-80% RH"; the rendered copy was not re-checked |
-| F-AB1 (new) | OPEN | the fire stage machine runs a 30 s ABORT countdown before a pre-action release (`fire-system.html` Stage 4, `MCP-01 / ABORT-01`): an abort station belongs to gaseous systems (NFPA 2001), not pre-action sprinklers |
+| F-AB1 | **DONE v3.138.8** | the stage machine is a double interlock: Stage 4 "release ready", a fused head drops the supervisory pressure, Stage 5 trips the valve; no abort, no countdown, ABT-01 off FS-M-101; header and pumps hold until Stage 5 (gate AB1-AB3) |
+| F-MR1 (new) | OPEN | MCP-01: the page says a call point raises Stage 3, the payload class `manualStation` says "Manual release station, releases without delay" — alarm initiator or release device, the two disagree |
 

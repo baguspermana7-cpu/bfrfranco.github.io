@@ -133,11 +133,11 @@
 <script src="js/conv/motion.js?v=20261121-f2d16763" defer></script>
 <script src="js/conv/quiet.js?v=20261122-cde28b5e" defer></script>
     <script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
-    <script src="js/conv/payloads.js?v=20261127-1db85bcd"></script>
+    <script src="js/conv/payloads.js?v=20261219-42b01b77"></script>
     <script src="js/conv/equipment-modal.js?v=20261126-fb07133b"></script>
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
-    <script src="js/rz-hmi-sheet.js?v=20261214-73d0db54"></script>
-    <script src="js/conv/fire-sheet.js?v=20261128-66e2ac07"></script>
+    <script src="js/rz-hmi-sheet.js?v=20261219-a258f56c"></script>
+    <script src="js/conv/fire-sheet.js?v=20261219-4dee37d9"></script>
     <!-- v1.43.1 — Right-side inspector. Click any tagged fire-water / N2
          pipe to inspect medium / state / capacity / flow / sensor tabs. -->
     <!-- v1.43.4 — alarm state machine + color discipline (review §3.3 + §4.3). -->
@@ -457,7 +457,7 @@
 #basis-tag, .kbd-hint { color:#9aa3af !important; }
 #cookieAccept { background:#E8B563 !important; color:#16181d !important; }
 </style>
-    <script src="js/rz-version.js?v=20261219-1953a48b" defer></script>
+    <script src="js/rz-version.js?v=20261219-9619c0b0" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -535,7 +535,7 @@
         <span data-stage="1" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>1 · VESDA Alert</span>
         <span data-stage="2" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>2 · Smoke / Pre-alarm</span>
         <span data-stage="3" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>3 · Confirmed</span>
-        <span data-stage="4" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>4 · Pre-action Armed</span>
+        <span data-stage="4" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>4 · Release ready (1 of 2)</span>
         <span data-stage="5" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>5 · Suppression Release</span>
         <span data-stage="6" class="fs-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;border:1px solid rgba(92,100,112,0.4);background:rgba(18,19,22,0.4);color:#94a3b8;font-weight:600;"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>6 · Discharged / Lockout</span>
     </div>
@@ -741,12 +741,11 @@
 
         // ---- Deterministic system state (no PRNG) ----
         var state = {
-            stage: 0,            // 0 Normal · 1 VESDA Alert · 2 Smoke Detector · 3 Confirmed · 4 Suppression Armed · 5 Discharge
+            stage: 0,            // 0 Normal · 1 VESDA Alert · 2 Smoke Detector · 3 Confirmed · 4 Release ready (interlock 1 of 2) · 5 Valve tripped / discharge
             armed: false,        // simulation must be ARMED + confirmed before staging
             press: P_STATIC,
             tankPct: FIRE_LEVEL_PCT,
-            timer: null,
-            countdown: 0
+            timer: null
         };
 
         // ---- Cause & effect matrix definition (doc-05 §2 / doc-13) ----
@@ -755,7 +754,7 @@
             { s: 1, name: 'Stage 1 — VESDA Alert',             fx: 'conv-fire-stage-1' },
             { s: 2, name: 'Stage 2 — VESDA Action / Smoke',    fx: 'conv-fire-stage-2' },
             { s: 3, name: 'Stage 3 — Confirmed Fire (2 zones)',fx: 'conv-fire-stage-3' },
-            { s: 4, name: 'Stage 4 — Suppression Armed',       fx: 'conv-fire-stage-4' },
+            { s: 4, name: 'Stage 4 — Release ready (detection made, awaiting a fused head)', fx: 'conv-fire-stage-4' },
             { s: 5, name: 'Stage 5 — Discharge / Lockout',     fx: 'conv-fire-stage-5' }
         ];
 
@@ -813,7 +812,8 @@
             stageForTest: function (stage) {
                 if (!HAS_FIRE_AUTHORITY) return false;
                 state.stage = Math.max(0, Math.min(6, Number(stage) || 0));
-                state.press = state.stage >= 4 ? P_FP2_ON - 0.5 : (state.stage >= 3 ? P_FP1_ON - 0.2 : P_STATIC);
+                /* PRD-CONV-SHEET-SOURCE F-AB1: no water moves before the pre-action valve trips (stage 5) */
+                state.press = state.stage >= 5 ? P_FP2_ON - 0.5 : P_STATIC;
                 repaint();
                 return true;
             }
@@ -1015,24 +1015,23 @@
             } else if (id === 'ftmu') {
                 out.values = { q: txt(firePointText('ftmu:q')) };
             } else if (id === 'n2') {
-                out.state = v.st >= 3 ? 'running' : 'standby';
-                out.values = { p: txt(v.st >= 3 ? 'ZONE 1 VENT' : '2.4 bar') };
+                /* the zone-1 supervisory gas vents through the fused head; the valve trips on that loss (stage 5) */
+                out.state = v.st >= 5 ? 'running' : 'standby';
+                out.values = { p: txt(v.st >= 5 ? 'ZONE 1 VENT' : '2.4 bar') };
             } else if (id === 'facp') {
                 out.state = 'normal'; out.alarm = v.st >= 3 ? '1' : (v.st >= 1 ? '2' : null);
                 out.values = { st: txt(v.st >= 6 ? 'LOCKOUT' : (v.st >= 3 ? 'FIRE · Z1' : (v.st >= 1 ? 'PRE-ALARM' : 'NORMAL')), out.alarm) };
             } else if (id === 'vesda') {
                 out.state = 'normal'; out.alarm = v.st >= 2 ? '1' : (v.st >= 1 ? '2' : null);
                 out.values = { st: txt(v.st >= 2 ? 'ACTION' : (v.st >= 1 ? 'ALERT' : 'NORMAL'), out.alarm) };
-            } else if (id === 'abt') {
-                out.state = 'normal';
-                out.values = { st: txt(v.st >= 4 ? 'LIVE' : 'NORMAL', v.st >= 4 ? '2' : null) };
             } else if (/^zd\d$/.test(id)) {
                 var z1 = id === 'zd1' && v.st > 0;
                 out.state = 'normal'; out.alarm = !z1 ? null : (v.st >= 3 ? '1' : '2');
                 out.values = { st: txt(z1 ? ZONE_SHEET_STATE[Math.min(v.st, 6)] : 'NORMAL', out.alarm) };
             } else if (/^pav\d$/.test(id)) {
+                /* double interlock (NFPA 13 §8.3.2.3): detection readies the valve (stages 3-4), a fused head trips it (5) */
                 var zoneOne = id === 'pav1' && v.st >= 3;
-                out.state = zoneOne ? 'open' : 'closed'; out.alarm = zoneOne ? (v.st >= 5 ? '1' : '2') : null;
+                out.state = zoneOne && v.st >= 5 ? 'open' : 'closed'; out.alarm = zoneOne ? (v.st >= 5 ? '1' : '2') : null;
             } else if (/^wav\d$/.test(id)) {
                 out.state = 'closed';
             } else if (/^cv\d$/.test(id)) {
@@ -1063,8 +1062,8 @@
             }
             /* pre-action zone 1 and the N2 supervisory line carry no meter: they follow the stage machine, and
                the pre-action discharge moves only while FE-01 shows flow */
-            var run = { test: false, wet: false, n2: v.st >= 3 && /1$/.test(e.id),
-                pre: /^e-z[ps]?1$/.test(e.id) && (e.id === 'e-zs1' ? v.st >= 5 && firePointFlow('fe:q') === 'running' : v.st >= 3) }[e.flowOf];
+            var run = { test: false, wet: false, n2: v.st >= 5 && /1$/.test(e.id),
+                pre: /^e-z[ps]?1$/.test(e.id) && (e.id === 'e-zs1' ? v.st >= 5 && firePointFlow('fe:q') === 'running' : v.st >= 5) }[e.flowOf];
             return run ? 'running' : 'stopped';
         }
         /* A fire main at rest is not "stopped": it is charged and held ready. The pump set, riser, header and the wet
@@ -1196,7 +1195,7 @@
             else if (st === 2) { sup = 1; trbl = 1; vesda = 'Action'; vesdaDot = 'warn';
                 banner = 'SMOKE DETECTED — INVESTIGATE'; bcol = 'var(--st-warn)'; stripCls = 'state-warn'; }
             else if (st >= 3) { crit = (st >= 5 ? 3 : 2); sup = 1; vesda = 'Action'; vesdaDot = 'alarm';
-                banner = st >= 5 ? 'SUPPRESSION DISCHARGE — LOCKOUT' : (st === 4 ? 'CONFIRMED FIRE — SUPPRESSION ARMED' : 'CONFIRMED FIRE — ZONE ALARM');
+                banner = st >= 5 ? 'SUPPRESSION DISCHARGE — LOCKOUT' : (st === 4 ? 'CONFIRMED FIRE — PRE-ACTION RELEASE READY' : 'CONFIRMED FIRE — ZONE ALARM');
                 bcol = 'var(--st-alarm)'; stripCls = 'state-alarm'; }
 
             var strip = $('alarm-strip');
@@ -1351,7 +1350,7 @@
             var ok = window.confirm(
                 'SIMULATE FIRE EVENT\n\n' +
                 'This runs a STAGED demonstration of the fire cause-and-effect ' +
-                'sequence (VESDA → smoke → confirmed → suppression armed → discharge). ' +
+                'sequence (VESDA → smoke → confirmed → release ready → valve trips). ' +
                 'It is a simulation only and is NOT connected to a real fire alarm ' +
                 'control panel. Reason: training / demonstration.\n\n' +
                 'Proceed with the simulated scenario?');
@@ -1370,17 +1369,21 @@
             var seq = [
                 { ms: 2600, run: function () { state.stage = 2; addLog('Stage 2 — Smoke detector ALARM. 1st-stage sounder.', 'warn'); } },
                 { ms: 5200, run: function () { state.stage = 3; addLog('Stage 3 — CONFIRMED (2-zone). FACP output requests issued; downstream field feedback is not modeled.', 'alarm'); } },
-                { ms: 8200, run: function () { state.stage = 4; state.countdown = 30; addLog('Stage 4 — Suppression ARMED. 30 s countdown. ABORT station live.', 'alarm'); } }
+                /* PRD-CONV-SHEET-SOURCE F-AB1: a double-interlock pre-action valve (NFPA 13 §8.3.2.3) opens on detection AND
+                   loss of supervisory pressure. Nothing counts down and nothing can be held; no water moves before stage 5. */
+                { ms: 8200, run: function () { state.stage = 4; addLog('Stage 4 — Release ready: detection interlock made (1 of 2). The valve waits for a fused head.', 'alarm'); } },
+                { ms: 12200, run: function () { addLog('Supervisory pressure low: a sprinkler head has fused (interlock 2 of 2).', 'alarm'); } },
+                { ms: 16200, run: function () { state.stage = 5; addLog('Stage 5 — DISCHARGE. Pre-action valve open: water fills the zone pipe and discharges at the heads that have fused. Post-discharge LOCKOUT.', 'alarm'); } }
             ];
             var i = 0;
             function step() {
-                if (i >= seq.length) { armCountdown(); return; }
+                if (i >= seq.length) { drawDown(); return; }
                 var s = seq[i++];
                 state.timer = setTimeout(function () {
                     s.run();
-                    // deterministic pressure decay once pumps are demanded (stage>=3)
-                    if (state.stage >= 3 && P_STATIC && isFiniteNumber(state.press)) {
-                        state.press = Math.max(P_FP2_ON - 1, P_STATIC - (state.stage - 2) * 1.6);
+                    // the header falls only once the valve has tripped and water flows (stage 5)
+                    if (state.stage >= 5 && isFiniteNumber(state.press)) {
+                        state.press = P_FP1_ON - 0.2;
                     }
                     repaint();
                     step();
@@ -1389,24 +1392,18 @@
             step();
         }
 
-        function armCountdown() {
-            // deterministic 1-Hz countdown, then discharge + lockout
+        function drawDown() {
+            // deterministic 1-Hz draw-down of tank and header while the released zone discharges (30 s)
+            var left = 30;
             state.timer = setInterval(function () {
-                state.countdown -= 1;   // one real second per tick: the 30 s ABORT window is 30 s
-                // deterministic tank/pressure draw-down during suppression demand (per second)
+                left -= 1;
                 if (boundedPercent(state.tankPct) !== null) {
                     state.tankPct = Math.max(58, state.tankPct - 0.4);
                 }
                 if (isFiniteNumber(state.press)) {
                     state.press = Math.max(P_FP2_ON - 0.5, state.press - 0.08);
                 }
-                if (state.countdown <= 0) {
-                    clearInterval(state.timer); state.timer = null;
-                    state.stage = 5;
-                    addLog('Stage 5 — DISCHARGE. Pre-action valve open: water fills the zone pipe and discharges at the heads that have fused. Post-discharge LOCKOUT.', 'alarm');
-                } else if (state.countdown % 5 === 0) {
-                    addLog('Suppression countdown: ' + state.countdown + ' s (ABORT available).', 'alarm');
-                }
+                if (left <= 0) { clearInterval(state.timer); state.timer = null; }
                 repaint();
             }, 1000);
         }
@@ -1416,7 +1413,6 @@
             state.stage = 0;
             state.press = P_STATIC;
             state.tankPct = FIRE_LEVEL_PCT;
-            state.countdown = 0;
             $('btn-sim-fire').disabled = !state.armed;
             repaint();
             addLog('SYSTEM RESET — all parameters restored to Normal. Lockout cleared.', 'ok');
@@ -1491,9 +1487,8 @@
                 ['Type', 'Aspirating, laser chamber'], ['Sampling', authorityState('Pipe network, continuous')],
                 ['Alert / Action', 'Stage 1 / Stage 2 of the stage machine'],
                 ['Airflow supervision', authorityState('Healthy')], ['Cause-effect', 'Alert = pre-alarm, Action = first detection means'] ] },
-            'grp-mcp': { title: 'MCP-01 · Manual Call Point / ABORT-01', rows: [
+            'grp-mcp': { title: 'MCP-01 · Manual Call Point', rows: [
                 ['Manual call point', 'Break-glass, raises confirmed alarm (Stage 3)'],
-                ['Abort station', 'Hold-to-inhibit during pre-action countdown (Stage 4)'],
                 ['Life safety', 'Never isolable'], ['State', authorityState('Supervised')] ] },
             'grp-tank': { title: 'TK-FW-01 · Fire Reserve Tank', rows: [
                 ['Reserve', TANK_CAP_M3 ? TANK_CAP_M3 + ' m³' : UNAVAILABLE],
@@ -1510,7 +1505,7 @@
                 ['Service', HAS_FIRE_AUTHORITY && ZONE_COUNT ? ZONE_COUNT + ' data-hall zones, double interlock' : UNAVAILABLE],
                 ['Per valve', 'Solenoid (SOL) + supervisory pressure switch (PS) + flow switch (FS)'],
                 ['Pipe supervision', 'N2 supervised dry pipe'],
-                ['Cause-effect', 'Armed at Stage 4, released at Stage 5 (detection AND sprinkler fusing)'] ] },
+                ['Cause-effect', 'Released at Stage 5: detection AND supervisory-pressure loss (double interlock)'] ] },
             'grp-gauge': { title: 'Discharge Header', rows: [
                 ['Static pressure', P_STATIC ? P_STATIC + ' bar' : UNAVAILABLE], ['Low alarm', P_LOW_ALM + ' bar'],
                 ['Jockey on/off', P_JOCKEY_ON + ' / ' + P_JOCKEY_OFF + ' bar'],

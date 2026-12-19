@@ -92,7 +92,7 @@
     function sheet(unit) {
       var tag = (unit && unit.tag) || (HV ? 'TX' : PDU ? 'PDU' : 'TX-D');
       return { id: 'int-' + kind, no: tag + '-INT', title: tag + ' internal — ' + (HV ? 'power transformer' : PDU ? 'power distribution unit' : 'distribution transformer'), rev: 'A',
-        basis: 'IEC 60617 · IEC 60076-1 · EU 548/2014', svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale,
+        basis: 'IEC 60617 · IEC 60076-1 · EU 548/2014', source: { file: 'js/conv/internals/transformer.js', data: 'values from the conventional engine snapshot (js/conv-engine.js), computed per unit by js/conv/internals.js' }, svgId: 'rz-cvm-int-svg', size: SHEET.size.slice(), minScale: SHEET.minScale,
         nodes: nodes(K), edges: edges(), areas: [], notes: [] };
     }
     function model(u, s) {

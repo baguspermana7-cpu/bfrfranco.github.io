@@ -22,6 +22,7 @@
   }
   function Sheet(meta) {
     var s = { id: meta.id, no: meta.no, title: meta.title, rev: 'A', sheet: meta.sheet || '1/1', basis: meta.basis || 'DCAI engine', size: meta.size,
+      source: { file: 'js/datahall-ai/hmi-sheets.js', data: 'counts, ratings and design temperatures come from the DC AI engine snapshot; live values and states from the equipment payload (js/datahall-ai/hmi-payloads.js)' },
       svgId: meta.svgId, nodes: [], edges: [], areas: [], notes: [] };
     s.n = function (o) { s.nodes.push(o); return o.id; };
     s.j = function (id, x, y, dot) { s.nodes.push({ id: id, sym: 'junction', x: x, y: y, dot: dot }); return id; };
