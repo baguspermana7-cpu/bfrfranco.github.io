@@ -39,6 +39,20 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.5 — 2026-12-19 — A caption that argues cannot fall back into mono
+
+- **UIUX ledger row 10 closed.** On editorial pages every `<figcaption>` renders in IBM Plex Mono, the register for a
+  label, reading or source line. v3.11.12 split the diagram captions into a mono lead and a prose argument, but
+  nothing stopped the next caption from falling back: `captionMarkup()` returns the raw caption (all mono) when it
+  finds no full stop or the lead runs over 140 characters.
+- **Gates.** New `python3 tools/test-caption-register.py` (ship gate): C1 a `.rz-figcaption` over 140 characters
+  carries the lead/note split; C2 a plain editorial `<figcaption>` stays at most 250 characters (today 24 captions,
+  median 118, longest 214). `node tools/build-article-diagrams.mjs --check` now fails a caption over 140 characters
+  that cannot be split. Each was proven to fail first: `--plant`, an unsplit 199-character caption,
+  `RZ_DIAGRAM_PLANT=caption`. No page changed; the current tree passes.
+- Docs: `ARTICLE_PRODUCTION_STANDARD.md` (caption shape), `UIUX_AUDIT_LEDGER.md` row 10, `FULL_AUDIT_2026-12-16.md`
+  G-11 status (glossary closed, author `@id` shipped in v3.138.4).
+
 ## v3.138.4 — 2026-12-19 — Every page names the same author
 
 - **SEO ledger row 13, partly closed.** 296 JSON-LD Person nodes on 188 pages described "Bagus Dwi Permana" with no

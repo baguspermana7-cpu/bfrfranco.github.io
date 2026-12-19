@@ -2275,6 +2275,21 @@ for (const [page, figs] of byPage) {
      * above it, which is precisely what the first draft did. */
     overlapFindings(page, fig.id, ctx);
 
+    /* UIUX ledger row 10: a caption's argument is prose, never the mono instrument
+     * register. captionMarkup() splits lead from argument at the first full stop and
+     * falls back to the raw caption (all mono) when it cannot — no full stop, or a
+     * lead over 140 characters. A long caption that falls back is the defect the
+     * split removed; fail it here. RZ_DIAGRAM_PLANT=caption proves the check fails. */
+    if (process.env.RZ_DIAGRAM_PLANT === 'caption' && fig === FIGURES[0]) {
+      fig.caption = 'A single sentence that keeps arguing without a full stop '.repeat(6).trim();
+    }
+    if (fig.caption && fig.caption.length > 140 && captionMarkup(fig.caption) === fig.caption) {
+      findings.push(
+        `${page} · ${fig.id}: caption of ${fig.caption.length} characters cannot be split into a lead ` +
+        `(≤ 140 characters, ending in a full stop) and an argument, so all of it would render in the mono ` +
+        `instrument register. Write one short sentence naming what the figure shows, then the argument.`);
+    }
+
     /* The phone composition, when the figure has one, is held to the same
      * geometry audit and must fit the phone column outright: its whole reason
      * to exist is that nothing scrolls sideways. */

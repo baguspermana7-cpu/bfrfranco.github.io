@@ -73,7 +73,10 @@ agents, 8 sections each, worked for 16 sections / 16k words). Each fragment:
 
 Definitions appended to `tools/build-article-diagrams.mjs` (`{ id, page, caption, because, build() }`,
 `D.create` + `ctx.node/ports/edge/zone`; measured text, no coordinates, no hex). `caption` carries the
-key number and its [Sn]; `because` says what the drawing adds that the prose cannot. Gates:
+key number and its [Sn], and opens with one sentence (≤ 140 characters, ending in a full stop) naming what the figure
+shows: the builder sets that lead in mono and the argument after it in prose, and `--check` fails a long caption it
+cannot split. Any other `<figcaption>` on an editorial page renders in mono and stays ≤ 250 characters
+(`python3 tools/test-caption-register.py`, UIUX ledger row 10); `because` says what the drawing adds that the prose cannot. Gates:
 `node tools/build-article-diagrams.mjs` then `--check`, `node tools/test-article-diagrams-engine.mjs`
 (zero engine warnings), `node tools/test-rz-diagram-engine.mjs`. Render each figure to PNG and look at
 it before accepting (overlaps, arrows through boxes, legend off page are layout failures).

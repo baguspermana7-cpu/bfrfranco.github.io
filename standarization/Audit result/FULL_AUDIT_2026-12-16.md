@@ -60,7 +60,7 @@ can take) · DECISION (owner choice).
 | G-8 | — | Embed gallery says `index, follow` but the sitemap builder skips `embed/` | `embed/index.html` | Owner: index it (add to sitemap) or noindex it | DECISION |
 | G-9 | — | Finance Terminal is out of search | 6 pages under robots-Disallowed `/Apps/`; 5 carry noindex, `index.html` does not | Recommend keeping it out of search (financial pages are judged harder, and the suite is educational); add noindex to `index.html` for consistency | DECISION |
 | G-10 | — | Incident library out of search | 50 incident pages noindex (ledger row 12) | unchanged: owner decision | DECISION |
-| G-11 | LOW | Glossary schema covers 20 of 449 terms; author entity partly unified | ledger rows 19, 13 | unchanged | OPEN |
+| G-11 | LOW | Glossary schema covers 20 of 449 terms; author entity partly unified | ledger rows 19, 13 | unchanged | CLOSED for the glossary (ledger row 19, 2026-12-18: 449/449 terms); author `@id` on every Person node v3.138.4 (2026-12-19, `test-person-id.py`); LinkedIn slugs (5 published) = owner |
 | W-1 | — | WITHDRAWN: "5 descriptions shorter than 70 characters" | the scan regex stopped at the apostrophe in `data center's`; all 5 read 124–149 characters | none | withdrawn |
 | W-2 | — | WITHDRAWN: "4 more broken links" | `data-src="plant"` matched as `src=`; the gate now requires a boundary that excludes `-` and a self-test plants it | none | withdrawn |
 
