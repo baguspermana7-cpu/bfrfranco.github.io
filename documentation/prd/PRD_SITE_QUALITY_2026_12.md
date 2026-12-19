@@ -17,7 +17,7 @@
 | G3 | IndexNow without a human (G-5) | manual `tools/indexnow-submit.py` after each push; 3 workflows, none submits | a push to main submits the changed public URLs |
 | G4 | SEO audit without false warnings (G-7) | `tools/audit-seo.py:72-74` warns on titles over 60 characters; 88 sitemap pages flagged; ledger row 21 withdrew the rule | 0 warnings that the ledger has withdrawn |
 | G5 | DC AI page weight known (G-6) | ledger row 8: 1,358 KB raw / 375 KB gzip (old) | re-measured with a method; a budget proposed |
-| G6 | Motion kit used where it serves a purpose | 0 live pages use `js/rz-motion-kit.js` | phase M1 shipped on the PDF export buttons; M2–M4 on owner word |
+| G6 | Motion kit used where it serves a purpose | 0 live pages use `js/rz-motion-kit.js` | M1 withdrawn by its own gate (no export has a phase to report); M2–M4 decided 2026-12-19: none adopted. The kit stays on `motion-lab.html` until a page has a purpose for one transition |
 
 **Non-goals:** changing any engine; restyling pages; the owner actions S-1, S-2, S-5 (only the owner can do them);
 anything under the peer-owned files listed in the session rules.
@@ -112,13 +112,13 @@ seconds and today the button gives no sign of work). Passes.
   shows a percent; P4 reduced motion: no sweep; P5 0 page errors, the PDF still downloads (download event seen).
 - **Who:** me.
 
-### M2–M4 — further adoption: owner word needed
+### M2–M4 — further adoption: decided 2026-12-19, none adopted
 
-| phase | transition | candidate pages (measured) | purpose | my recommendation |
+| phase | transition | candidate pages (measured) | purpose | decision (2026-12-19) |
 |---|---|---|---|---|
-| M2 | slider thumb tilt (9) | 43 pages with 121 `type="range"`; top carbon-footprint 15, roi-calculator 8 | none beyond feel; native ranges are accessible and familiar | **do not adopt**: replacing native ranges on calculators risks input accuracy for no purpose |
-| M3 | segmented pill (4) | 69 pages with `role="tablist"` | spatial consistency (where the selection went) | adopt on calculator mode switches only, after a per-page look |
-| M4 | menu from click point (7) | 40 pages with `aria-haspopup` | spatial consistency | adopt in the shared nav only if the nav owner agrees |
+| M2 | slider thumb tilt (9) | 43 pages with 121 `type="range"`; top carbon-footprint 15, roi-calculator 8 | none beyond feel; native ranges are accessible and familiar | **not adopted**: replacing native ranges on calculators risks input accuracy for no purpose |
+| M3 | segmented pill (4) | 69 pages with `role="tablist"` | spatial consistency (where the selection went) | **not adopted**: tabs are switched tens of times per visit (MOTION frequency gate: near-imperceptible or nothing); the instant switch already shows where the selection went, and 69 different tab markups would each need their own wiring |
+| M4 | menu from click point (7) | 40 pages with `aria-haspopup` | spatial consistency | **not adopted**: the only shared menu is the mega menu, a panel as wide as the bar; an origin at the click point has nothing to grow from, and the bar is opened many times per visit |
 | — | toggle (1), hold (2), skeleton (5), search (8), heart (10) | 1 switch, 0 destructive holds, 2 skeleton pages, 7 search inputs, no save feature | — | keep in the lab until a page needs them |
 | — | magnetic (3) | — | rejected pattern 4 | lab only |
 
@@ -166,3 +166,8 @@ tokens on my assets, ship-gate subset, push, live curl, IndexNow, R197 line, thi
   screen. No export has a working phase the button could report, so a progress bar would be an invented
   percentage (§M1 rule) and fails the animate gate (no purpose). The button→progress transition stays in the lab
   until a page has real long work (for example a server render). Next motion work needs M2–M4 owner word.
+- 2026-12-19: **M2–M4 decided, none adopted.** The owner handed the choice back ("Continue you decide. Yg terbaik
+  pokoknya"). Each was judged by the MOTION_STANDARD frequency and purpose gates: M2 has no purpose and risks input
+  accuracy; M3 sits on a control used tens of times per visit, where the standard allows near-imperceptible motion
+  or none; M4 has no small trigger-anchored menu to apply to. G6 closes as "no adoption with a purpose"; the kit and
+  its gate (`tools/test-rz-motion-kit.mjs`) stay on `motion-lab.html`.
