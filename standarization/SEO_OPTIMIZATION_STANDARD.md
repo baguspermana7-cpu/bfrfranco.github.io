@@ -292,7 +292,10 @@ Every JSON-LD Person node for the site author carries `"@id": "https://resistanc
 names the same entity instead of a fresh anonymous one (SEO ledger row 13; before 2026-12-19, 296 nodes on 188
 pages had none). Generators write it (`assemble-article.py`, `build-changelog-html.py`, `build-cx-handbook.py`);
 a hand-written page adds it. Gate: `python3 tools/test-person-id.py` (ship gate); `--apply` inserts it in place.
-`sameAs`, `jobTitle` and the visible LinkedIn links are the owner's identity facts and are not normalised by tools.
+One LinkedIn profile: `https://www.linkedin.com/in/bagus-dwi-permana-ba90b092/` (rule P4). Until 2026-12-19 five slugs
+were published; the four vanity slugs (`bagusdpermana`, `baguspermana`, `bagus-dwi-permana`, `bagusdwipermana`) entered
+through later sweeps, while this one carries LinkedIn's own assigned suffix and has been on the homepage Person node
+since the first SEO commit (21d159f8d, 2026-02-07). `jobTitle` and ORCID stay the owner's identity facts.
 
 ### IndexNow workflow (Bing/Yandex/Seznam push indexing)
 

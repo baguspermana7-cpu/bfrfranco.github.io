@@ -159,7 +159,8 @@
     if (root.console && root.console.warn) root.console.warn('[RZProvenance] ' + code + ' ' + (where || ''));
   }
 
-  var CSS = '.rz-prov{margin:4px 0 8px;font:400 12px/1.5 var(--rz-font-mono,\'JetBrains Mono\',\'SF Mono\',ui-monospace,monospace);' +
+  /* 11px: on the design type scale (12px raised the P22 ratchet) */
+  var CSS = '.rz-prov{margin:4px 0 8px;font:400 11px/1.5 var(--rz-font-mono,\'JetBrains Mono\',\'SF Mono\',ui-monospace,monospace);' +
     'letter-spacing:.02em;color:var(--rz-text-secondary,#A0AEC0);max-width:100%;overflow-wrap:anywhere}' +
     '.rz-prov b{font-weight:600;color:var(--rz-text-primary,#E8EDF5)}' +
     '.rz-prov[data-rz-provenance="fallback"] b{color:var(--rz-text-accent,#FFAA00)}' +

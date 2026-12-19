@@ -2,274 +2,319 @@
   "about": "PRD-P22 render-scale ratchet. Each page's count of off-scale computed values (font-size, margin/padding/gap, border-radius) at 1440 px against data/design-scale.json. A count may only fall (--tighten lowers it). A rise needs an exemptions entry: { \"<page>\": { \"total\": <extra allowed>, \"reason\": \"...\", \"approvedBy\": \"owner\", \"date\": \"YYYY-MM-DD\" } }. Baseline frozen 2026-11-14 after a hand review of index, article-12, capex-calculator, datacenter-solutions and privacy: true positives were em-derived sizes (6.3/13.5/17.1 px) and 2 px-step values off the 4 px grid (6/10/18 px); two false-positive classes found and removed before freezing (gap on a non-flex/grid box, vertical margin on an inline box). Two full runs then differed on 3 of 278 pages (script-built DOM still growing); a DOM-settle wait made 3 repeat runs identical. Re-based 2026-11-14 for 4 pages: the first baseline was measured on the tree before the rebase onto v3.57.0, so incident-delta-atlanta/equinix-ld8/ovhcloud-sbg2 lacked the v3.56.0 reproduce-in-a-calculator block (rs-basis rows) and changelog.html lacked the v3.56/v3.57 entries; the same commit measured 1998 (pre-v3.56 tree) and 2049 (rebased tree) for ovhcloud-sbg2. Re-based 2026-11-14 for privacy.html 283 -> 286 after the rebase onto v3.58.2: v3.57.3 added one <li> (ipapi.co consent disclosure) to the existing list, and its 3 values are the same list/table spacing the page already carried (li margin 6.4 px, td padding 10 px) - new content, not a new off-scale rule.",
   "pages": {
     "EPMS_Telemetry.html": {
-      "total": 194,
-      "font": 56,
-      "space": 126,
-      "radius": 12
+      "total": 113,
+      "font": 29,
+      "space": 80,
+      "radius": 4,
+      "dur": 16
     },
     "FF-1.html": {
-      "total": 790,
+      "total": 785,
       "font": 99,
-      "space": 670,
-      "radius": 21
+      "space": 669,
+      "radius": 17,
+      "dur": 100
     },
     "FF-2.html": {
-      "total": 1298,
+      "total": 1293,
       "font": 210,
-      "space": 1071,
-      "radius": 17
+      "space": 1070,
+      "radius": 13,
+      "dur": 86
     },
     "FF-3.html": {
-      "total": 1958,
+      "total": 1953,
       "font": 396,
-      "space": 1529,
-      "radius": 33
+      "space": 1528,
+      "radius": 29,
+      "dur": 88
     },
     "account.html": {
       "total": 48,
       "font": 6,
       "space": 22,
-      "radius": 20
+      "radius": 20,
+      "dur": 4
     },
     "achievements.html": {
-      "total": 487,
+      "total": 482,
       "font": 66,
-      "space": 416,
-      "radius": 5
+      "space": 415,
+      "radius": 1,
+      "dur": 31
     },
     "ai-engineering-maintenance.html": {
-      "total": 66,
+      "total": 62,
       "font": 12,
-      "space": 54,
-      "radius": 0
+      "space": 50,
+      "radius": 0,
+      "dur": 1
     },
     "all-in-one-dashboard.html": {
       "total": 410,
       "font": 65,
       "space": 301,
-      "radius": 44
+      "radius": 44,
+      "dur": 21
     },
     "article-1.html": {
-      "total": 2101,
+      "total": 2096,
       "font": 413,
-      "space": 1667,
-      "radius": 21
+      "space": 1666,
+      "radius": 17,
+      "dur": 142
     },
     "article-10.html": {
-      "total": 1395,
+      "total": 1390,
       "font": 219,
-      "space": 1151,
-      "radius": 25
+      "space": 1150,
+      "radius": 21,
+      "dur": 98
     },
     "article-11.html": {
-      "total": 1241,
+      "total": 1236,
       "font": 173,
-      "space": 1039,
-      "radius": 29
+      "space": 1038,
+      "radius": 25,
+      "dur": 106
     },
     "article-12.html": {
-      "total": 1356,
+      "total": 1351,
       "font": 166,
-      "space": 1161,
-      "radius": 29
+      "space": 1160,
+      "radius": 25,
+      "dur": 115
     },
     "article-13.html": {
-      "total": 3234,
+      "total": 3229,
       "font": 274,
-      "space": 2923,
-      "radius": 37
+      "space": 2922,
+      "radius": 33,
+      "dur": 270
     },
     "article-14.html": {
-      "total": 1453,
+      "total": 1448,
       "font": 250,
-      "space": 1174,
-      "radius": 29
+      "space": 1173,
+      "radius": 25,
+      "dur": 124
     },
     "article-15.html": {
-      "total": 4509,
+      "total": 4504,
       "font": 646,
-      "space": 3838,
-      "radius": 25
+      "space": 3837,
+      "radius": 21,
+      "dur": 249
     },
     "article-16.html": {
-      "total": 1353,
+      "total": 1348,
       "font": 306,
-      "space": 1030,
-      "radius": 17
+      "space": 1029,
+      "radius": 13,
+      "dur": 114
     },
     "article-17.html": {
-      "total": 1468,
+      "total": 1463,
       "font": 322,
-      "space": 1129,
-      "radius": 17
+      "space": 1128,
+      "radius": 13,
+      "dur": 154
     },
     "article-18.html": {
-      "total": 1171,
+      "total": 1166,
       "font": 255,
-      "space": 887,
-      "radius": 29
+      "space": 886,
+      "radius": 25,
+      "dur": 101
     },
     "article-2.html": {
-      "total": 1218,
+      "total": 1212,
       "font": 167,
-      "space": 1034,
-      "radius": 17
+      "space": 1032,
+      "radius": 13,
+      "dur": 147
     },
     "article-20.html": {
-      "total": 688,
+      "total": 683,
       "font": 106,
-      "space": 561,
-      "radius": 21
+      "space": 560,
+      "radius": 17,
+      "dur": 58
     },
     "article-21.html": {
-      "total": 1008,
+      "total": 1003,
       "font": 220,
-      "space": 771,
-      "radius": 17
+      "space": 770,
+      "radius": 13,
+      "dur": 71
     },
     "article-22.html": {
-      "total": 1015,
+      "total": 1010,
       "font": 199,
-      "space": 799,
-      "radius": 17
+      "space": 798,
+      "radius": 13,
+      "dur": 76
     },
     "article-24.html": {
-      "total": 1248,
+      "total": 1243,
       "font": 282,
-      "space": 949,
-      "radius": 17
+      "space": 948,
+      "radius": 13,
+      "dur": 64
     },
     "article-25.html": {
-      "total": 896,
+      "total": 891,
       "font": 169,
-      "space": 686,
-      "radius": 41
+      "space": 685,
+      "radius": 37,
+      "dur": 61
     },
     "article-26.html": {
-      "total": 1528,
+      "total": 1523,
       "font": 389,
-      "space": 1122,
-      "radius": 17
+      "space": 1121,
+      "radius": 13,
+      "dur": 82
     },
     "article-27.html": {
-      "total": 1241,
+      "total": 1236,
       "font": 221,
-      "space": 1003,
-      "radius": 17
+      "space": 1002,
+      "radius": 13,
+      "dur": 30
     },
     "article-28.html": {
-      "total": 1208,
+      "total": 1203,
       "font": 244,
-      "space": 947,
-      "radius": 17
+      "space": 946,
+      "radius": 13,
+      "dur": 94
     },
     "article-29.html": {
-      "total": 5458,
+      "total": 5453,
       "font": 1206,
-      "space": 4227,
-      "radius": 25
+      "space": 4226,
+      "radius": 21,
+      "dur": 533
     },
     "article-3.html": {
-      "total": 1763,
+      "total": 1758,
       "font": 372,
-      "space": 1370,
-      "radius": 21
+      "space": 1369,
+      "radius": 17,
+      "dur": 136
     },
     "article-30.html": {
-      "total": 2194,
+      "total": 2189,
       "font": 301,
-      "space": 1868,
-      "radius": 25
+      "space": 1867,
+      "radius": 21,
+      "dur": 427
     },
     "article-4.html": {
-      "total": 1413,
+      "total": 1408,
       "font": 142,
-      "space": 1250,
-      "radius": 21
+      "space": 1249,
+      "radius": 17,
+      "dur": 135
     },
     "article-5.html": {
-      "total": 1476,
+      "total": 1471,
       "font": 130,
-      "space": 1325,
-      "radius": 21
+      "space": 1324,
+      "radius": 17,
+      "dur": 149
     },
     "article-6.html": {
-      "total": 1416,
+      "total": 1411,
       "font": 149,
-      "space": 1246,
-      "radius": 21
+      "space": 1245,
+      "radius": 17,
+      "dur": 163
     },
     "article-8.html": {
-      "total": 1396,
+      "total": 1391,
       "font": 156,
-      "space": 1219,
-      "radius": 21
+      "space": 1218,
+      "radius": 17,
+      "dur": 162
     },
     "article-9.html": {
-      "total": 1192,
+      "total": 1187,
       "font": 189,
-      "space": 966,
-      "radius": 37
+      "space": 965,
+      "radius": 33,
+      "dur": 94
     },
     "articles.html": {
-      "total": 685,
+      "total": 680,
       "font": 84,
-      "space": 597,
-      "radius": 4
+      "space": 596,
+      "radius": 0,
+      "dur": 12
     },
     "asean-dc-report-2026.html": {
-      "total": 852,
+      "total": 847,
       "font": 286,
-      "space": 561,
-      "radius": 5
+      "space": 560,
+      "radius": 1,
+      "dur": 17
     },
     "capex-calculator.html": {
-      "total": 240,
+      "total": 236,
       "font": 40,
-      "space": 200,
-      "radius": 0
+      "space": 196,
+      "radius": 0,
+      "dur": 1
     },
     "carbon-footprint.html": {
-      "total": 194,
+      "total": 190,
       "font": 55,
-      "space": 139,
-      "radius": 0
+      "space": 135,
+      "radius": 0,
+      "dur": 1
     },
     "cdu-calculator.html": {
-      "total": 323,
+      "total": 320,
       "font": 70,
-      "space": 252,
-      "radius": 1
+      "space": 249,
+      "radius": 1,
+      "dur": 11
     },
     "cdu-checklist.html": {
-      "total": 1756,
+      "total": 1752,
       "font": 168,
-      "space": 1588,
-      "radius": 0
+      "space": 1584,
+      "radius": 0,
+      "dur": 1
     },
     "cdu-comparison.html": {
-      "total": 813,
+      "total": 809,
       "font": 60,
-      "space": 753,
-      "radius": 0
+      "space": 749,
+      "radius": 0,
+      "dur": 1
     },
     "cdu-hub.html": {
-      "total": 121,
+      "total": 117,
       "font": 8,
-      "space": 113,
-      "radius": 0
+      "space": 109,
+      "radius": 0,
+      "dur": 1
     },
     "cdu-mini-bms.html": {
-      "total": 615,
+      "total": 614,
       "font": 92,
-      "space": 350,
-      "radius": 173
+      "space": 349,
+      "radius": 173,
+      "dur": 135
     },
     "cdu-selection-guide.html": {
-      "total": 814,
+      "total": 810,
       "font": 70,
-      "space": 744,
-      "radius": 0
+      "space": 740,
+      "radius": 0,
+      "dur": 1
     },
     "changelog.html": {
       "mode": "kinds",
@@ -278,1405 +323,1639 @@
       "total": 110029,
       "font": 26642,
       "space": 83383,
-      "radius": 4
+      "radius": 4,
+      "dur": 11
     },
     "chiller-plant.html": {
-      "total": 496,
-      "font": 121,
-      "space": 279,
-      "radius": 96
+      "total": 327,
+      "font": 130,
+      "space": 161,
+      "radius": 36,
+      "dur": 212
     },
     "compare-air-vs-liquid-cooling.html": {
-      "total": 193,
+      "total": 189,
       "font": 48,
-      "space": 145,
-      "radius": 0
+      "space": 141,
+      "radius": 0,
+      "dur": 1
     },
     "compare-ashrae-vs-uptime.html": {
-      "total": 183,
+      "total": 179,
       "font": 38,
-      "space": 145,
-      "radius": 0
+      "space": 141,
+      "radius": 0,
+      "dur": 1
     },
     "compare-diesel-vs-gas-generator.html": {
-      "total": 173,
-      "font": 36,
-      "space": 137,
-      "radius": 0
-    },
-    "compare-fm200-vs-novec.html": {
-      "total": 183,
-      "font": 42,
-      "space": 141,
-      "radius": 0
-    },
-    "compare-n1-vs-2n.html": {
-      "total": 198,
-      "font": 55,
-      "space": 143,
-      "radius": 0
-    },
-    "compare-pue-vs-dcie.html": {
-      "total": 202,
-      "font": 35,
-      "space": 167,
-      "radius": 0
-    },
-    "compare-raised-floor-vs-slab.html": {
-      "total": 158,
-      "font": 29,
-      "space": 129,
-      "radius": 0
-    },
-    "compare-tier-3-vs-tier-4.html": {
-      "total": 193,
-      "font": 40,
-      "space": 153,
-      "radius": 0
-    },
-    "compare-ups-online-vs-offline.html": {
-      "total": 173,
-      "font": 36,
-      "space": 137,
-      "radius": 0
-    },
-    "compare-wet-vs-preaction.html": {
       "total": 169,
       "font": 36,
       "space": 133,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-fm200-vs-novec.html": {
+      "total": 179,
+      "font": 42,
+      "space": 137,
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-n1-vs-2n.html": {
+      "total": 194,
+      "font": 55,
+      "space": 139,
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-pue-vs-dcie.html": {
+      "total": 198,
+      "font": 35,
+      "space": 163,
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-raised-floor-vs-slab.html": {
+      "total": 154,
+      "font": 29,
+      "space": 125,
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-tier-3-vs-tier-4.html": {
+      "total": 189,
+      "font": 40,
+      "space": 149,
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-ups-online-vs-offline.html": {
+      "total": 169,
+      "font": 36,
+      "space": 133,
+      "radius": 0,
+      "dur": 1
+    },
+    "compare-wet-vs-preaction.html": {
+      "total": 165,
+      "font": 36,
+      "space": 129,
+      "radius": 0,
+      "dur": 1
     },
     "compare.html": {
-      "total": 44,
+      "total": 40,
       "font": 5,
-      "space": 39,
-      "radius": 0
+      "space": 35,
+      "radius": 0,
+      "dur": 1
     },
     "cx-calculator.html": {
-      "total": 345,
+      "total": 341,
       "font": 85,
-      "space": 260,
-      "radius": 0
+      "space": 256,
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/01-reference-library.html": {
       "total": 5983,
       "font": 109,
       "space": 5874,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/02-commissioning-process-levels-roles.html": {
       "total": 4349,
       "font": 108,
       "space": 4241,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/03-commissioning-documents.html": {
       "total": 5209,
       "font": 114,
       "space": 5095,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/04-document-control-cde.html": {
       "total": 4277,
       "font": 121,
       "space": 4156,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/05-rfi-and-technical-queries.html": {
       "total": 3967,
       "font": 115,
       "space": 3852,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/06-submittals-shop-drawings-mar-msra.html": {
       "total": 3570,
       "font": 113,
       "space": 3457,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/07-itp-inspection-requests-hold-points.html": {
       "total": 4278,
       "font": 149,
       "space": 4129,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/08-change-control.html": {
       "total": 3347,
       "font": 124,
       "space": 3223,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/09-quality-ncr-car-punch-defects.html": {
       "total": 2928,
       "font": 110,
       "space": 2818,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/10-permits-isolation-switching-energisation.html": {
       "total": 4852,
       "font": 112,
       "space": 4740,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/11-meetings-reports-schedules.html": {
       "total": 3619,
       "font": 107,
       "space": 3512,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/12-handover-administration.html": {
       "total": 3909,
       "font": 107,
       "space": 3802,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/13-mv-switchgear-transformers-cables.html": {
       "total": 4371,
       "font": 144,
       "space": 4227,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/14-lv-switchboards-busway-breakers-relays.html": {
       "total": 3272,
       "font": 115,
       "space": 3157,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/15-generators-fuel-synchronising.html": {
       "total": 4549,
       "font": 143,
       "space": 4406,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/16-ups-batteries-transfer-rack-power.html": {
       "total": 2706,
       "font": 109,
       "space": 2597,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/17-earthing-lightning-power-quality.html": {
       "total": 3233,
       "font": 127,
       "space": 3106,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/18-chw-plant-heat-rejection-flushing.html": {
       "total": 5011,
       "font": 129,
       "space": 4882,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/19-air-side-liquid-cooling-tab.html": {
       "total": 4320,
       "font": 136,
       "space": 4184,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/20-fire-life-safety-cause-effect.html": {
       "total": 3938,
       "font": 123,
       "space": 3815,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/21-bms-architecture-points.html": {
       "total": 5857,
       "font": 147,
       "space": 5710,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/22-bms-commissioning-procedure.html": {
       "total": 3715,
       "font": 117,
       "space": 3598,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/23-epms-pme-architecture.html": {
       "total": 3655,
       "font": 126,
       "space": 3529,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/24-epms-pme-commissioning.html": {
       "total": 2871,
       "font": 69,
       "space": 2802,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/25-integration-points.html": {
       "total": 5613,
       "font": 89,
       "space": 5524,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/26-ot-network-fibre-copper.html": {
       "total": 3045,
       "font": 113,
       "space": 2932,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/27-dcim-cmms-security-cybersecurity.html": {
       "total": 4893,
       "font": 145,
       "space": 4748,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/28-integrated-systems-testing.html": {
       "total": 4939,
       "font": 123,
       "space": 4816,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/29-issue-library.html": {
       "total": 4202,
       "font": 66,
       "space": 4136,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/30-commissioning-data-kpis.html": {
       "total": 4517,
       "font": 157,
       "space": 4360,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/32-forms-and-templates.html": {
       "total": 15832,
       "font": 108,
       "space": 15724,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/33-glossary-quick-reference.html": {
       "total": 17152,
       "font": 190,
       "space": 16962,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "cx-handbook/index.html": {
       "total": 567,
       "font": 34,
       "space": 533,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "dashboard.html": {
       "total": 75,
       "font": 13,
       "space": 57,
-      "radius": 5
+      "radius": 5,
+      "dur": 13
     },
     "datacenter-solutions.html": {
-      "total": 424,
+      "total": 421,
       "font": 48,
-      "space": 368,
-      "radius": 8
+      "space": 365,
+      "radius": 8,
+      "dur": 5
     },
     "datahall.html": {
-      "total": 1497,
-      "font": 451,
-      "space": 994,
-      "radius": 52
+      "total": 407,
+      "font": 209,
+      "space": 198,
+      "radius": 0,
+      "dur": 336
     },
     "datahallAI.html": {
-      "total": 158,
-      "font": 44,
-      "space": 106,
-      "radius": 8
+      "total": 135,
+      "font": 30,
+      "space": 105,
+      "radius": 0,
+      "dur": 9
     },
     "dc-conventional.html": {
-      "total": 332,
-      "font": 100,
-      "space": 224,
-      "radius": 8
+      "total": 277,
+      "font": 83,
+      "space": 194,
+      "radius": 0,
+      "dur": 32
     },
     "dc-incidents.html": {
-      "total": 6008,
-      "font": 1039,
-      "space": 4965,
-      "radius": 4
+      "total": 5985,
+      "font": 1035,
+      "space": 4950,
+      "radius": 0,
+      "dur": 25
     },
     "dc-market-tracker.html": {
       "total": 1820,
       "font": 361,
       "space": 1455,
-      "radius": 4
+      "radius": 4,
+      "dur": 115
     },
     "fire-calculator.html": {
-      "total": 125,
+      "total": 121,
       "font": 33,
-      "space": 92,
-      "radius": 0
+      "space": 88,
+      "radius": 0,
+      "dur": 1
     },
     "fire-checklist.html": {
-      "total": 509,
+      "total": 505,
       "font": 35,
-      "space": 474,
-      "radius": 0
+      "space": 470,
+      "radius": 0,
+      "dur": 1
     },
     "fire-system.html": {
-      "total": 391,
-      "font": 112,
-      "space": 275,
-      "radius": 4
+      "total": 250,
+      "font": 85,
+      "space": 165,
+      "radius": 0,
+      "dur": 32
     },
     "fuel-system.html": {
-      "total": 817,
-      "font": 156,
-      "space": 495,
-      "radius": 166
+      "total": 641,
+      "font": 164,
+      "space": 375,
+      "radius": 102,
+      "dur": 194
     },
     "future-forward-1.html": {
-      "total": 790,
+      "total": 785,
       "font": 99,
-      "space": 670,
-      "radius": 21
+      "space": 669,
+      "radius": 17,
+      "dur": 100
     },
     "future-forward.html": {
-      "total": 236,
+      "total": 231,
       "font": 36,
-      "space": 196,
-      "radius": 4
+      "space": 195,
+      "radius": 0,
+      "dur": 12
     },
     "geopolitics-1.html": {
-      "total": 1917,
+      "total": 1912,
       "font": 158,
-      "space": 1742,
-      "radius": 17
+      "space": 1741,
+      "radius": 13,
+      "dur": 138
     },
     "geopolitics-2.html": {
-      "total": 1344,
+      "total": 1339,
       "font": 209,
-      "space": 1118,
-      "radius": 17
+      "space": 1117,
+      "radius": 13,
+      "dur": 72
     },
     "geopolitics-3.html": {
-      "total": 957,
+      "total": 952,
       "font": 114,
-      "space": 822,
-      "radius": 21
+      "space": 821,
+      "radius": 17,
+      "dur": 79
     },
     "geopolitics.html": {
-      "total": 286,
+      "total": 281,
       "font": 40,
-      "space": 242,
-      "radius": 4
+      "space": 241,
+      "radius": 0,
+      "dur": 12
     },
     "glossary.html": {
-      "total": 5715,
+      "total": 5710,
       "font": 1184,
-      "space": 4526,
-      "radius": 5
+      "space": 4525,
+      "radius": 1,
+      "dur": 947
     },
     "ict.html": {
-      "total": 822,
-      "font": 159,
-      "space": 583,
-      "radius": 80
+      "total": 653,
+      "font": 113,
+      "space": 464,
+      "radius": 76,
+      "dur": 86
     },
     "id/artikel.html": {
       "total": 151,
       "font": 67,
       "space": 84,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "id/glosarium.html": {
       "total": 303,
       "font": 184,
       "space": 115,
-      "radius": 4
+      "radius": 4,
+      "dur": 142
     },
     "id/index.html": {
       "total": 81,
       "font": 29,
       "space": 52,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "incident-alibaba-cloud-global-2023.html": {
-      "total": 1594,
-      "font": 236,
-      "space": 1354,
-      "radius": 4
+      "total": 1571,
+      "font": 232,
+      "space": 1339,
+      "radius": 0,
+      "dur": 35
     },
     "incident-att-nationwide-outage-2024.html": {
-      "total": 1653,
-      "font": 245,
-      "space": 1404,
-      "radius": 4
+      "total": 1630,
+      "font": 241,
+      "space": 1389,
+      "radius": 0,
+      "dur": 35
     },
     "incident-aws-ebs-ec2-rds-us-east-1-2011.html": {
-      "total": 1859,
-      "font": 268,
-      "space": 1587,
-      "radius": 4
+      "total": 1836,
+      "font": 264,
+      "space": 1572,
+      "radius": 0,
+      "dur": 44
     },
     "incident-aws-eu-west-1-dublin-plc-2011.html": {
-      "total": 1550,
-      "font": 226,
-      "space": 1320,
-      "radius": 4
+      "total": 1527,
+      "font": 222,
+      "space": 1305,
+      "radius": 0,
+      "dur": 33
     },
     "incident-aws-kinesis-thread-limit-outage-2020.html": {
-      "total": 1500,
-      "font": 232,
-      "space": 1264,
-      "radius": 4
+      "total": 1477,
+      "font": 228,
+      "space": 1249,
+      "radius": 0,
+      "dur": 32
     },
     "incident-aws-s3-us-east-1-2017.html": {
-      "total": 1549,
-      "font": 223,
-      "space": 1322,
-      "radius": 4
+      "total": 1526,
+      "font": 219,
+      "space": 1307,
+      "radius": 0,
+      "dur": 34
     },
     "incident-aws-sydney-drups-voltage-sag-2016.html": {
-      "total": 1484,
-      "font": 225,
-      "space": 1255,
-      "radius": 4
+      "total": 1461,
+      "font": 221,
+      "space": 1240,
+      "radius": 0,
+      "dur": 34
     },
     "incident-aws-tokyo-cooling-control-2019.html": {
-      "total": 1417,
-      "font": 221,
-      "space": 1192,
-      "radius": 4
+      "total": 1394,
+      "font": 217,
+      "space": 1177,
+      "radius": 0,
+      "dur": 30
     },
     "incident-aws-us-east-1-dynamodb-dns-2025.html": {
-      "total": 1710,
-      "font": 257,
-      "space": 1449,
-      "radius": 4
+      "total": 1687,
+      "font": 253,
+      "space": 1434,
+      "radius": 0,
+      "dur": 39
     },
     "incident-aws-us-east-1-network-outage-2021.html": {
-      "total": 1580,
-      "font": 249,
-      "space": 1327,
-      "radius": 4
+      "total": 1557,
+      "font": 245,
+      "space": 1312,
+      "radius": 0,
+      "dur": 38
     },
     "incident-aws-us-east-1-thermal-2025.html": {
-      "total": 1732,
-      "font": 257,
-      "space": 1471,
-      "radius": 4
+      "total": 1709,
+      "font": 253,
+      "space": 1456,
+      "radius": 0,
+      "dur": 38
     },
     "incident-azure-active-directory-2020.html": {
-      "total": 1611,
-      "font": 238,
-      "space": 1369,
-      "radius": 4
+      "total": 1588,
+      "font": 234,
+      "space": 1354,
+      "radius": 0,
+      "dur": 35
     },
     "incident-azure-australia-east-chiller-restart-2023.html": {
-      "total": 1658,
-      "font": 251,
-      "space": 1403,
-      "radius": 4
+      "total": 1635,
+      "font": 247,
+      "space": 1388,
+      "radius": 0,
+      "dur": 38
     },
     "incident-azure-china-north3-regional-2024.html": {
-      "total": 1416,
-      "font": 215,
-      "space": 1197,
-      "radius": 4
+      "total": 1393,
+      "font": 211,
+      "space": 1182,
+      "radius": 0,
+      "dur": 33
     },
     "incident-azure-front-door-config-change-2025.html": {
-      "total": 1783,
-      "font": 262,
-      "space": 1517,
-      "radius": 4
+      "total": 1760,
+      "font": 258,
+      "space": 1502,
+      "radius": 0,
+      "dur": 40
     },
     "incident-azure-south-central-us-texas-cooling-2018.html": {
-      "total": 1671,
-      "font": 251,
-      "space": 1416,
-      "radius": 4
+      "total": 1648,
+      "font": 247,
+      "space": 1401,
+      "radius": 0,
+      "dur": 41
     },
     "incident-azure-southeast-asia-chiller-lockout-2023.html": {
-      "total": 1619,
-      "font": 246,
-      "space": 1369,
-      "radius": 4
+      "total": 1596,
+      "font": 242,
+      "space": 1354,
+      "radius": 0,
+      "dur": 36
     },
     "incident-azure-wan-router-global-2023.html": {
-      "total": 1873,
-      "font": 274,
-      "space": 1595,
-      "radius": 4
+      "total": 1850,
+      "font": 270,
+      "space": 1580,
+      "radius": 0,
+      "dur": 41
     },
     "incident-azure-west-us2-thermal-2026.html": {
-      "total": 1631,
-      "font": 239,
-      "space": 1388,
-      "radius": 4
+      "total": 1608,
+      "font": 235,
+      "space": 1373,
+      "radius": 0,
+      "dur": 36
     },
     "incident-british-airways-heathrow-power-2017.html": {
-      "total": 1799,
-      "font": 268,
-      "space": 1527,
-      "radius": 4
+      "total": 1776,
+      "font": 264,
+      "space": 1512,
+      "radius": 0,
+      "dur": 38
     },
     "incident-cloudflare-bot-management-feature-file-2025.html": {
-      "total": 1837,
-      "font": 278,
-      "space": 1555,
-      "radius": 4
+      "total": 1814,
+      "font": 274,
+      "space": 1540,
+      "radius": 0,
+      "dur": 42
     },
     "incident-cloudflare-flexential-pdx-power-2023.html": {
-      "total": 1768,
-      "font": 282,
-      "space": 1482,
-      "radius": 4
+      "total": 1745,
+      "font": 278,
+      "space": 1467,
+      "radius": 0,
+      "dur": 40
     },
     "incident-cloudflare-june-2022-config-19dc.html": {
-      "total": 1679,
-      "font": 246,
-      "space": 1429,
-      "radius": 4
+      "total": 1656,
+      "font": 242,
+      "space": 1414,
+      "radius": 0,
+      "dur": 36
     },
     "incident-crowdstrike-falcon-global-outage-2024.html": {
-      "total": 1747,
-      "font": 263,
-      "space": 1480,
-      "radius": 4
+      "total": 1724,
+      "font": 259,
+      "space": 1465,
+      "radius": 0,
+      "dur": 37
     },
     "incident-cyrusone-cme-chicago-cooling-2025.html": {
-      "total": 1674,
-      "font": 248,
-      "space": 1422,
-      "radius": 4
+      "total": 1651,
+      "font": 244,
+      "space": 1407,
+      "radius": 0,
+      "dur": 34
     },
     "incident-delta-atlanta-switchgear-2016.html": {
-      "total": 1831,
-      "font": 287,
-      "space": 1540,
-      "radius": 4
+      "total": 1808,
+      "font": 283,
+      "space": 1525,
+      "radius": 0,
+      "dur": 39
     },
     "incident-digital-realty-la-el-segundo-fire-2023.html": {
-      "total": 1629,
-      "font": 241,
-      "space": 1384,
-      "radius": 4
+      "total": 1606,
+      "font": 237,
+      "space": 1369,
+      "radius": 0,
+      "dur": 37
     },
     "incident-digital-realty-singapore-liion-fire-2024.html": {
-      "total": 1679,
-      "font": 250,
-      "space": 1425,
-      "radius": 4
+      "total": 1656,
+      "font": 246,
+      "space": 1410,
+      "radius": 0,
+      "dur": 34
     },
     "incident-dyn-mirai-ddos-2016.html": {
-      "total": 1713,
-      "font": 259,
-      "space": 1450,
-      "radius": 4
+      "total": 1690,
+      "font": 255,
+      "space": 1435,
+      "radius": 0,
+      "dur": 34
     },
     "incident-equinix-ld8-london-ups-2020.html": {
-      "total": 1813,
-      "font": 285,
-      "space": 1524,
-      "radius": 4
+      "total": 1790,
+      "font": 281,
+      "space": 1509,
+      "radius": 0,
+      "dur": 38
     },
     "incident-facebook-meta-bgp-dns-2021.html": {
-      "total": 1750,
-      "font": 258,
-      "space": 1488,
-      "radius": 4
+      "total": 1727,
+      "font": 254,
+      "space": 1473,
+      "radius": 0,
+      "dur": 38
     },
     "incident-fastly-global-cdn-2021.html": {
-      "total": 1504,
-      "font": 225,
-      "space": 1275,
-      "radius": 4
+      "total": 1481,
+      "font": 221,
+      "space": 1260,
+      "radius": 0,
+      "dur": 31
     },
     "incident-gcp-europe-west2-b-plc-power-2026.html": {
-      "total": 1743,
-      "font": 250,
-      "space": 1489,
-      "radius": 4
+      "total": 1720,
+      "font": 246,
+      "space": 1474,
+      "radius": 0,
+      "dur": 35
     },
     "incident-gcp-europe-west4-a-drups-cooling-2026.html": {
-      "total": 1628,
-      "font": 242,
-      "space": 1382,
-      "radius": 4
+      "total": 1605,
+      "font": 238,
+      "space": 1367,
+      "radius": 0,
+      "dur": 37
     },
     "incident-gcp-global-auth-quota-2020.html": {
-      "total": 1521,
-      "font": 233,
-      "space": 1284,
-      "radius": 4
+      "total": 1498,
+      "font": 229,
+      "space": 1269,
+      "radius": 0,
+      "dur": 32
     },
     "incident-gcp-global-service-control-2025.html": {
-      "total": 1745,
-      "font": 254,
-      "space": 1487,
-      "radius": 4
+      "total": 1722,
+      "font": 250,
+      "space": 1472,
+      "radius": 0,
+      "dur": 37
     },
     "incident-gcp-stt-gdc-delhi-fire-2026.html": {
-      "total": 1765,
-      "font": 272,
-      "space": 1489,
-      "radius": 4
+      "total": 1742,
+      "font": 268,
+      "space": 1474,
+      "radius": 0,
+      "dur": 40
     },
     "incident-google-council-bluffs-arcflash-2022.html": {
-      "total": 1610,
-      "font": 247,
-      "space": 1359,
-      "radius": 4
+      "total": 1587,
+      "font": 243,
+      "space": 1344,
+      "radius": 0,
+      "dur": 35
     },
     "incident-kakao-sk-cc-pangyo-fire-2022.html": {
-      "total": 1895,
-      "font": 289,
-      "space": 1602,
-      "radius": 4
+      "total": 1872,
+      "font": 285,
+      "space": 1587,
+      "radius": 0,
+      "dur": 40
     },
     "incident-london-heatwave-cooling-2022.html": {
-      "total": 1679,
-      "font": 257,
-      "space": 1418,
-      "radius": 4
+      "total": 1656,
+      "font": 253,
+      "space": 1403,
+      "radius": 0,
+      "dur": 38
     },
     "incident-nirs-daejeon-battery-fire-2025.html": {
-      "total": 1961,
-      "font": 300,
-      "space": 1657,
-      "radius": 4
+      "total": 1938,
+      "font": 296,
+      "space": 1642,
+      "radius": 0,
+      "dur": 43
     },
     "incident-northc-almere-fire-2026.html": {
-      "total": 1820,
-      "font": 279,
-      "space": 1537,
-      "radius": 4
+      "total": 1797,
+      "font": 275,
+      "space": 1522,
+      "radius": 0,
+      "dur": 40
     },
     "incident-optus-australia-nationwide-2023.html": {
-      "total": 1533,
-      "font": 236,
-      "space": 1293,
-      "radius": 4
+      "total": 1510,
+      "font": 232,
+      "space": 1278,
+      "radius": 0,
+      "dur": 34
     },
     "incident-ovhcloud-sbg2-fire-2021.html": {
-      "total": 2049,
-      "font": 325,
-      "space": 1720,
-      "radius": 4
+      "total": 2026,
+      "font": 321,
+      "space": 1705,
+      "radius": 0,
+      "dur": 49
     },
     "incident-psn-outage-2025.html": {
-      "total": 1688,
-      "font": 251,
-      "space": 1433,
-      "radius": 4
+      "total": 1665,
+      "font": 247,
+      "space": 1418,
+      "radius": 0,
+      "dur": 38
     },
     "incident-red-sea-subsea-cables-2024.html": {
-      "total": 1696,
-      "font": 251,
-      "space": 1441,
-      "radius": 4
+      "total": 1673,
+      "font": 247,
+      "space": 1426,
+      "radius": 0,
+      "dur": 35
     },
     "incident-rogers-canada-nationwide-2022.html": {
-      "total": 1729,
-      "font": 247,
-      "space": 1478,
-      "radius": 4
+      "total": 1706,
+      "font": 243,
+      "space": 1463,
+      "radius": 0,
+      "dur": 38
     },
     "incident-unisuper-gcp-account-deletion-2024.html": {
-      "total": 1733,
-      "font": 248,
-      "space": 1481,
-      "radius": 4
+      "total": 1710,
+      "font": 244,
+      "space": 1466,
+      "radius": 0,
+      "dur": 38
     },
     "incident-virginia-dc-alley-heatdome-2022.html": {
-      "total": 1685,
-      "font": 241,
-      "space": 1440,
-      "radius": 4
+      "total": 1662,
+      "font": 237,
+      "space": 1425,
+      "radius": 0,
+      "dur": 37
     },
     "incident-x-twitter-oregon-fire-2025.html": {
-      "total": 1757,
-      "font": 256,
-      "space": 1497,
-      "radius": 4
+      "total": 1734,
+      "font": 252,
+      "space": 1482,
+      "radius": 0,
+      "dur": 37
     },
     "index.html": {
       "total": 596,
       "font": 180,
       "space": 415,
-      "radius": 1
+      "radius": 1,
+      "dur": 63
     },
     "index1.html": {
       "total": 154,
       "font": 37,
       "space": 117,
-      "radius": 0
+      "radius": 0,
+      "dur": 5
     },
     "infographic-dc-cost-breakdown.html": {
-      "total": 191,
+      "total": 187,
       "font": 20,
-      "space": 171,
-      "radius": 0
+      "space": 167,
+      "radius": 0,
+      "dur": 1
     },
     "infographic-dc-sustainability.html": {
-      "total": 231,
+      "total": 227,
       "font": 21,
-      "space": 210,
-      "radius": 0
+      "space": 206,
+      "radius": 0,
+      "dur": 1
     },
     "infographic-pue-global.html": {
-      "total": 153,
+      "total": 149,
       "font": 19,
-      "space": 134,
-      "radius": 0
+      "space": 130,
+      "radius": 0,
+      "dur": 1
     },
     "insights.html": {
-      "total": 248,
+      "total": 243,
       "font": 48,
-      "space": 196,
-      "radius": 4
+      "space": 195,
+      "radius": 0,
+      "dur": 12
     },
     "ltc-ansi-tia-topology-readiness.html": {
       "total": 172,
       "font": 19,
       "space": 149,
-      "radius": 4
+      "radius": 4,
+      "dur": 33
     },
     "ltc-ashrae-thermal-control.html": {
       "total": 244,
       "font": 29,
       "space": 211,
-      "radius": 4
+      "radius": 4,
+      "dur": 39
     },
     "ltc-iso-energy-governance.html": {
       "total": 179,
       "font": 22,
       "space": 153,
-      "radius": 4
+      "radius": 4,
+      "dur": 33
     },
     "ltc-nfpa-fire-risk.html": {
       "total": 167,
       "font": 24,
       "space": 139,
-      "radius": 4
+      "radius": 4,
+      "dur": 31
     },
     "ltc-system-modelling-lab.html": {
-      "total": 703,
-      "font": 208,
-      "space": 442,
-      "radius": 53
+      "total": 688,
+      "font": 204,
+      "space": 435,
+      "radius": 49,
+      "dur": 70
     },
     "ltc-uptime-tier-alignment.html": {
       "total": 256,
       "font": 28,
       "space": 224,
-      "radius": 4
+      "radius": 4,
+      "dur": 44
     },
     "manual/achievements.html": {
       "total": 163,
       "font": 47,
       "space": 100,
-      "radius": 16
+      "radius": 16,
+      "dur": 11
     },
     "manual/ai-engineering-maintenance.html": {
       "total": 1197,
       "font": 282,
       "space": 863,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/capex.html": {
       "total": 1846,
       "font": 453,
       "space": 1337,
-      "radius": 56
+      "radius": 56,
+      "dur": 11
     },
     "manual/carbon.html": {
       "total": 2267,
       "font": 536,
       "space": 1663,
-      "radius": 68
+      "radius": 68,
+      "dur": 11
     },
     "manual/cdu-hub.html": {
       "total": 1289,
       "font": 318,
       "space": 911,
-      "radius": 60
+      "radius": 60,
+      "dur": 11
     },
     "manual/cdu-mini-bms.html": {
       "total": 759,
       "font": 271,
       "space": 488,
-      "radius": 0
+      "radius": 0,
+      "dur": 8
     },
     "manual/chiller-plant.html": {
       "total": 950,
       "font": 246,
       "space": 652,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/compare-air-vs-liquid-cooling.html": {
       "total": 1079,
       "font": 247,
       "space": 780,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/compare-raised-floor-vs-slab.html": {
       "total": 879,
       "font": 202,
       "space": 625,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/cx.html": {
       "total": 2003,
       "font": 465,
       "space": 1474,
-      "radius": 64
+      "radius": 64,
+      "dur": 11
     },
     "manual/datahall.html": {
       "total": 2282,
       "font": 522,
       "space": 1676,
-      "radius": 84
+      "radius": 84,
+      "dur": 11
     },
     "manual/datahallai.html": {
       "total": 3268,
       "font": 789,
       "space": 2391,
-      "radius": 88
+      "radius": 88,
+      "dur": 11
     },
     "manual/dc-conventional.html": {
       "total": 2990,
       "font": 700,
       "space": 2210,
-      "radius": 80
+      "radius": 80,
+      "dur": 11
     },
     "manual/dc-market-tracker.html": {
       "total": 2724,
       "font": 601,
       "space": 2059,
-      "radius": 64
+      "radius": 64,
+      "dur": 11
     },
     "manual/dcmoc.html": {
       "total": 1956,
       "font": 467,
       "space": 1429,
-      "radius": 60
+      "radius": 60,
+      "dur": 11
     },
     "manual/epms-telemetry.html": {
       "total": 1126,
       "font": 375,
       "space": 750,
-      "radius": 1
+      "radius": 1,
+      "dur": 8
     },
     "manual/fire-checklist.html": {
       "total": 1121,
       "font": 242,
       "space": 819,
-      "radius": 60
+      "radius": 60,
+      "dur": 11
     },
     "manual/fire-system.html": {
       "total": 1125,
       "font": 266,
       "space": 799,
-      "radius": 60
+      "radius": 60,
+      "dur": 11
     },
     "manual/fire.html": {
       "total": 1022,
       "font": 225,
       "space": 741,
-      "radius": 56
+      "radius": 56,
+      "dur": 11
     },
     "manual/fuel-system.html": {
       "total": 1154,
       "font": 258,
       "space": 844,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/ict.html": {
       "total": 1297,
       "font": 328,
       "space": 917,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/index.html": {
       "total": 1254,
       "font": 73,
       "space": 773,
-      "radius": 408
+      "radius": 408,
+      "dur": 11
     },
     "manual/ltc-system-modelling-lab.html": {
       "total": 673,
       "font": 149,
       "space": 472,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/network-visualization-hub.html": {
       "total": 1393,
       "font": 288,
       "space": 1033,
-      "radius": 72
+      "radius": 72,
+      "dur": 11
     },
     "manual/opex.html": {
       "total": 2212,
       "font": 503,
       "space": 1641,
-      "radius": 68
+      "radius": 68,
+      "dur": 11
     },
     "manual/pillar-cooling.html": {
       "total": 163,
       "font": 41,
       "space": 106,
-      "radius": 16
+      "radius": 16,
+      "dur": 11
     },
     "manual/pillar-fire-safety.html": {
       "total": 165,
       "font": 44,
       "space": 105,
-      "radius": 16
+      "radius": 16,
+      "dur": 11
     },
     "manual/pillar-power.html": {
       "total": 166,
       "font": 43,
       "space": 107,
-      "radius": 16
+      "radius": 16,
+      "dur": 11
     },
     "manual/pillar-sustainability.html": {
       "total": 184,
       "font": 52,
       "space": 116,
-      "radius": 16
+      "radius": 16,
+      "dur": 11
     },
     "manual/pln-java-grid.html": {
       "total": 1189,
       "font": 282,
       "space": 851,
-      "radius": 56
+      "radius": 56,
+      "dur": 11
     },
     "manual/pln-sumatra-grid.html": {
       "total": 1485,
       "font": 344,
       "space": 1089,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "manual/pue.html": {
       "total": 2010,
       "font": 433,
       "space": 1509,
-      "radius": 68
+      "radius": 68,
+      "dur": 11
     },
     "manual/research-roadmap.html": {
       "total": 198,
       "font": 44,
       "space": 138,
-      "radius": 16
+      "radius": 16,
+      "dur": 11
     },
     "manual/rfs.html": {
       "total": 1243,
       "font": 276,
       "space": 907,
-      "radius": 60
+      "radius": 60,
+      "dur": 11
     },
     "manual/roi.html": {
       "total": 1986,
       "font": 420,
       "space": 1490,
-      "radius": 76
+      "radius": 76,
+      "dur": 11
     },
     "manual/spares.html": {
       "total": 1858,
       "font": 417,
       "space": 1385,
-      "radius": 56
+      "radius": 56,
+      "dur": 11
     },
     "manual/standards-ltc-lab.html": {
       "total": 1104,
       "font": 227,
       "space": 809,
-      "radius": 68
+      "radius": 68,
+      "dur": 11
     },
     "manual/tco.html": {
       "total": 2093,
       "font": 476,
       "space": 1561,
-      "radius": 56
+      "radius": 56,
+      "dur": 11
     },
     "manual/tia-942-checklist.html": {
       "total": 1142,
       "font": 265,
       "space": 817,
-      "radius": 60
+      "radius": 60,
+      "dur": 11
     },
     "manual/tier.html": {
       "total": 2930,
       "font": 613,
       "space": 2253,
-      "radius": 64
+      "radius": 64,
+      "dur": 11
     },
     "manual/water-system.html": {
       "total": 1036,
       "font": 242,
       "space": 742,
-      "radius": 52
+      "radius": 52,
+      "dur": 11
     },
     "network-compare.html": {
       "total": 103,
       "font": 9,
       "space": 94,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network-visualization-hub.html": {
-      "total": 179,
+      "total": 175,
       "font": 12,
-      "space": 167,
-      "radius": 0
+      "space": 163,
+      "radius": 0,
+      "dur": 1
     },
     "network/apis-agents/graphql.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/apis-agents/grpc.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/apis-agents/mcp-tool-call.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/apis-agents/rest-api.html": {
       "total": 129,
       "font": 18,
       "space": 111,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/dc-management/ipmi-redfish.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/dc-management/snmp.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/dc-management/syslog.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/foundations/dhcp-dns.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/foundations/ipv4-vs-ipv6.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/foundations/osi-tcp-ip-models.html": {
       "total": 120,
       "font": 17,
       "space": 103,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/foundations/subnetting-cidr.html": {
       "total": 123,
       "font": 18,
       "space": 105,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/foundations/tcp-handshake.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/bacnet-ip.html": {
       "total": 158,
       "font": 27,
       "space": 131,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/bacnet-mstp.html": {
       "total": 150,
       "font": 22,
       "space": 128,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/dnp3.html": {
       "total": 143,
       "font": 21,
       "space": 122,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/ethercat.html": {
       "total": 143,
       "font": 21,
       "space": 122,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/ethernet-ip.html": {
       "total": 143,
       "font": 21,
       "space": 122,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/modbus-rtu.html": {
       "total": 166,
       "font": 25,
       "space": 141,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/modbus-tcp.html": {
       "total": 157,
       "font": 22,
       "space": 135,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/opc-ua.html": {
       "total": 161,
       "font": 28,
       "space": 133,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/industrial-ot/profinet.html": {
       "total": 137,
       "font": 21,
       "space": 116,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/security/mtls.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/security/oauth-jwt.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/security/tls-handshake.html": {
       "total": 120,
       "font": 17,
       "space": 103,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "network/security/wireguard.html": {
       "total": 114,
       "font": 18,
       "space": 96,
-      "radius": 0
+      "radius": 0,
+      "dur": 4
     },
     "opex-calculator.html": {
-      "total": 165,
+      "total": 161,
       "font": 49,
-      "space": 116,
-      "radius": 0
+      "space": 112,
+      "radius": 0,
+      "dur": 1
     },
     "pillar-cooling.html": {
-      "total": 293,
+      "total": 288,
       "font": 52,
-      "space": 236,
-      "radius": 5
+      "space": 235,
+      "radius": 1,
+      "dur": 12
     },
     "pillar-fire-safety.html": {
-      "total": 1044,
+      "total": 1039,
       "font": 52,
-      "space": 987,
-      "radius": 5
+      "space": 986,
+      "radius": 1,
+      "dur": 49
     },
     "pillar-power.html": {
-      "total": 297,
+      "total": 292,
       "font": 52,
-      "space": 240,
-      "radius": 5
+      "space": 239,
+      "radius": 1,
+      "dur": 12
     },
     "pillar-sustainability.html": {
-      "total": 299,
+      "total": 294,
       "font": 47,
-      "space": 247,
-      "radius": 5
+      "space": 246,
+      "radius": 1,
+      "dur": 49
     },
     "pln-java-grid-historical.html": {
-      "total": 256,
-      "font": 27,
+      "total": 254,
+      "font": 25,
       "space": 229,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "pln-java-grid-jabar.html": {
-      "total": 1059,
-      "font": 114,
+      "total": 1057,
+      "font": 112,
       "space": 945,
-      "radius": 0
+      "radius": 0,
+      "dur": 5
     },
     "pln-java-grid-jakarta-banten.html": {
-      "total": 1903,
-      "font": 310,
+      "total": 1901,
+      "font": 308,
       "space": 1593,
-      "radius": 0
+      "radius": 0,
+      "dur": 6
     },
     "pln-java-grid-jateng.html": {
-      "total": 1195,
-      "font": 213,
+      "total": 1193,
+      "font": 211,
       "space": 982,
-      "radius": 0
+      "radius": 0,
+      "dur": 16
     },
     "pln-java-grid-jatim.html": {
-      "total": 1500,
-      "font": 253,
+      "total": 1498,
+      "font": 251,
       "space": 1247,
-      "radius": 0
+      "radius": 0,
+      "dur": 16
     },
     "pln-java-grid.html": {
-      "total": 863,
-      "font": 141,
+      "total": 857,
+      "font": 135,
       "space": 722,
-      "radius": 0
+      "radius": 0,
+      "dur": 72
     },
     "pln-sumatra-grid.html": {
-      "total": 69,
+      "total": 65,
       "font": 16,
-      "space": 53,
-      "radius": 0
+      "space": 49,
+      "radius": 0,
+      "dur": 1
     },
     "prd/cdu-mini-bms.html": {
       "total": 921,
       "font": 299,
       "space": 618,
-      "radius": 4
+      "radius": 4,
+      "dur": 8
     },
     "prd/datahall.html": {
       "total": 1336,
       "font": 415,
       "space": 917,
-      "radius": 4
+      "radius": 4,
+      "dur": 8
     },
     "prd/datahallai.html": {
       "total": 2680,
       "font": 124,
       "space": 2551,
-      "radius": 5
+      "radius": 5,
+      "dur": 8
     },
     "prd/dc-conventional.html": {
       "total": 2006,
       "font": 666,
       "space": 1335,
-      "radius": 5
+      "radius": 5,
+      "dur": 8
     },
     "prd/epms-telemetry.html": {
       "total": 1491,
       "font": 477,
       "space": 1009,
-      "radius": 5
+      "radius": 5,
+      "dur": 8
     },
     "prd/index.html": {
       "total": 216,
       "font": 26,
       "space": 190,
-      "radius": 0
+      "radius": 0,
+      "dur": 8
     },
     "privacy.html": {
       "total": 286,
       "font": 101,
       "space": 185,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "pue-calculator.html": {
-      "total": 187,
+      "total": 183,
       "font": 53,
-      "space": 134,
-      "radius": 0
+      "space": 130,
+      "radius": 0,
+      "dur": 1
     },
     "rfs-readiness-workbench.html": {
-      "total": 184,
+      "total": 180,
       "font": 77,
-      "space": 107,
-      "radius": 0
+      "space": 103,
+      "radius": 0,
+      "dur": 1
     },
     "roi-calculator.html": {
-      "total": 273,
+      "total": 269,
       "font": 74,
-      "space": 199,
-      "radius": 0
+      "space": 195,
+      "radius": 0,
+      "dur": 1
     },
     "setup-supabase.html": {
       "total": 433,
       "font": 73,
       "space": 244,
-      "radius": 116
+      "radius": 116,
+      "dur": 0
     },
     "spares-readiness-calculator.html": {
-      "total": 481,
+      "total": 477,
       "font": 120,
-      "space": 361,
-      "radius": 0
+      "space": 357,
+      "radius": 0,
+      "dur": 1
     },
     "standards-ltc-lab.html": {
-      "total": 356,
-      "font": 29,
-      "space": 323,
-      "radius": 4
+      "total": 341,
+      "font": 25,
+      "space": 316,
+      "radius": 0,
+      "dur": 46
     },
     "tco-calculator.html": {
-      "total": 169,
+      "total": 165,
       "font": 28,
-      "space": 141,
-      "radius": 0
+      "space": 137,
+      "radius": 0,
+      "dur": 1
     },
     "terms.html": {
       "total": 199,
       "font": 132,
       "space": 67,
-      "radius": 0
+      "radius": 0,
+      "dur": 1
     },
     "tia-942-checklist.html": {
-      "total": 212,
+      "total": 208,
       "font": 59,
-      "space": 153,
-      "radius": 0
+      "space": 149,
+      "radius": 0,
+      "dur": 1
     },
     "tier-advisor.html": {
-      "total": 161,
+      "total": 157,
       "font": 27,
-      "space": 134,
-      "radius": 0
+      "space": 130,
+      "radius": 0,
+      "dur": 1
     },
     "tools.html": {
-      "total": 333,
+      "total": 332,
       "font": 36,
-      "space": 296,
-      "radius": 1
+      "space": 295,
+      "radius": 1,
+      "dur": 12
     },
     "water-system.html": {
-      "total": 306,
-      "font": 72,
-      "space": 234,
-      "radius": 0
+      "total": 244,
+      "font": 59,
+      "space": 185,
+      "radius": 0,
+      "dur": 65
     },
     "article-19.html": {
-      "total": 565,
+      "total": 560,
       "font": 107,
-      "space": 441,
-      "radius": 17
+      "space": 440,
+      "radius": 13,
+      "dur": 55
     },
     "article-23.html": {
-      "total": 785,
+      "total": 780,
       "font": 179,
-      "space": 589,
-      "radius": 17
+      "space": 588,
+      "radius": 13,
+      "dur": 61
     },
     "article-7.html": {
-      "total": 1624,
+      "total": 1619,
       "font": 165,
-      "space": 1438,
-      "radius": 21
+      "space": 1437,
+      "radius": 17,
+      "dur": 157
     },
     "motion-lab.html": {
       "total": 63,
       "font": 11,
       "space": 48,
-      "radius": 4
+      "radius": 4,
+      "dur": 0
     }
   },
   "exemptions": {}

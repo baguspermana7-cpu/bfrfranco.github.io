@@ -39,6 +39,27 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.6 — 2026-12-19 — One LinkedIn profile; transition durations join the render-scale ratchet
+
+- **One LinkedIn profile (SEO ledger row 13).** The site published five different profile slugs. 84 links on 82 pages,
+  plus `tools/build-cx-handbook.py`, now name `linkedin.com/in/bagus-dwi-permana-ba90b092`. That affects `sameAs` in
+  JSON-LD and the visible byline links on article-26…30. This slug was chosen because it carries LinkedIn's own
+  assigned suffix and has been on the homepage Person node since the first SEO commit (21d159f8d, 2026-02-07). The
+  four vanity slugs came in through later sweeps. LinkedIn refuses scripted requests, so no live check was possible.
+  New rule P4 in `tools/test-person-id.py` fails any other slug; it is red on the v3.138.5 article-26.
+- **Durations on the scale (UIUX ledger row A).** `tools/audit-editorial-render.mjs` now counts every computed
+  `transition-duration` that is neither 0 nor a `--rz-dur-*` token from `MOTION_STANDARD.md` as `dur`. Each page is
+  ratcheted on its own. Baseline: 10,533 values over 279 pages; 2 pages are at 0. Fixture E8 shows a 150 ms
+  transition fails the ratchet and a 120 ms token passes; E9 confirms every entry is recorded.
+  `--rz-dur-draw` (640 ms, the hub figure reveal) is now written into the standard's token block.
+- **A rise the full run caught.** The provenance line added in v3.138.2 was set at 12 px, which is off the type
+  scale; cdu-mini-bms rose 615 → 616. `.rz-prov` is now 11 px. On cdu-mini the line also sat flush against the
+  panel edge; it now sits inside `.panel-bd`, aligned with the tile guide. Screenshots: 1440/390, dark/light,
+  0 page errors, no sideways scroll.
+- The ratchet was tightened on 154 pages that had fallen below their recorded count.
+- Docs: `SEO_OPTIMIZATION_STANDARD.md` §Author entity, `MOTION_STANDARD.md` duration ratchet, `UIUX_AUDIT_LEDGER.md`
+  row A, `SEO_AUDIT_LEDGER.md` row 13.
+
 ## v3.138.5 — 2026-12-19 — A caption that argues cannot fall back into mono
 
 - **UIUX ledger row 10 closed.** On editorial pages every `<figcaption>` renders in IBM Plex Mono, the register for a

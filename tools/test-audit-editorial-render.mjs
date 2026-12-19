@@ -52,9 +52,19 @@ try {
   ok(!vRepeat.rise && vNew.rise && vTotal.rise, 'E7 verdict: kinds-mode passes growth of a known rule, fails a new rule; total mode still fails growth',
     `repeat ${vRepeat.rise} new ${vNew.rise} total ${vTotal.rise}`);
 
+  /* E8: transition-duration off the --rz-dur-* tokens counts as `dur` and a rise fails on its own; a token does not count */
+  writeFileSync(tmp, src.replace(/<\/body>/i, '<div style="padding:8px;transition:color 150ms ease">off token</div><div style="padding:8px;transition:color 120ms ease">token</div></body>'));
+  const durPlus = await measurePage(browser, pathToFileURL(tmp).href);
+  const vDur = verdict({ total: nb, dur: base.dur }, durPlus), vDurOk = verdict({ total: nb, dur: base.dur }, base);
+  ok(durPlus.dur === base.dur + 1 && vDur.rise && !vDurOk.rise && durPlus.font + durPlus.space + durPlus.radius === nb,
+    'E8 dur: a 150 ms transition = +1 dur and fails the ratchet, a 120 ms token = +0, other categories unchanged',
+    `dur ${base.dur} -> ${durPlus.dur}, rise ${vDur.rise}`);
+
   const RF = join(ROOT, 'tools/editorial-render-ratchet.json');
   const ratchet = existsSync(RF) ? JSON.parse(readFileSync(RF, 'utf8')) : { pages: {} };
   const missing = listPages().filter((p) => !ratchet.pages[p]);
+  const noDur = Object.keys(ratchet.pages).filter((p) => typeof ratchet.pages[p].dur !== 'number');
+  ok(!noDur.length, 'E9 every ratchet entry records a dur count (v3.138.6 baseline)', noDur.length + ' without: ' + noDur.slice(0, 3).join(', '));
   ok(!missing.length, 'E5 every published page (' + listPages().length + ') is in the ratchet', missing.slice(0, 5).join(', '));
 } finally {
   await browser.close();

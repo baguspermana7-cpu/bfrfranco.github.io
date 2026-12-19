@@ -66,7 +66,13 @@ parallel scale.**
 --rz-dur-menu:200ms;     /* dropdowns, selects, toasts */
 --rz-dur-panel:280ms;    /* modals, drawers, sheets */
 --rz-dur-explain:600ms;  /* marketing / explanatory ONLY */
+--rz-dur-draw:640ms;     /* hub figure reveal (clip-path draw), css/rz-hub.css; explanatory, once per figure */
 ```
+
+**Rendered duration ratchet (v3.138.6).** `tools/audit-editorial-render.mjs` counts every computed
+`transition-duration` that is neither 0 nor one of the tokens above (parsed from this block, ±1 ms) as `dur`, per
+page, in `tools/editorial-render-ratchet.json`; a page's `dur` may only fall. Most of today's count is the 150 ms
+and 300 ms literals the tokens were meant to replace. A token added here is allowed there.
 
 There is deliberately **no `--rz-ease-in`**. `ease-in` starts slow, which delays
 the exact moment the user is watching: `ease-out` at 200ms *feels* faster than

@@ -12,6 +12,7 @@ Rules
   P1  every Person node whose name is the author has "@id": "https://resistancezero.com/#person"
   P2  no Person node carries a different @id under the author's name
   P3  every ld+json block still parses after --apply (checked on every run)
+  P4  every linkedin.com/in/ link on a page or in a generator names the one profile (bagus-dwi-permana-ba90b092)
 Pages: every tracked *.html outside node_modules, tools/ and Apps/.
 """
 import glob
@@ -25,6 +26,8 @@ PID = 'https://resistancezero.com/#person'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LD_RE = re.compile(r'(<script[^>]*application/ld\+json[^>]*>)(.*?)(</script>)', re.S)
 TYPE_RE = re.compile(r'"@type"\s*:\s*"Person"')
+LINKEDIN = 'bagus-dwi-permana-ba90b092'
+LI_RE = re.compile(r'linkedin\.com/in/([A-Za-z0-9_-]+)')
 
 
 def pages():
@@ -112,10 +115,18 @@ def main():
                     missing.append(p)
                 elif n['@id'] != PID:
                     wrong.append('%s: %s' % (p, n['@id']))
+    # P4: one LinkedIn profile. Before 2026-12-19 five slugs were published; four were vanity slugs added by later
+    # sweeps. The real one carries LinkedIn's assigned suffix and has been on the homepage since 2026-02-07.
+    slugs = {}
+    for p in list(pages()) + sorted(glob.glob('tools/*.py')) + sorted(glob.glob('tools/*.mjs')):
+        for s in LI_RE.findall(open(p, encoding='utf-8', errors='ignore').read()):
+            if s != LINKEDIN:
+                slugs.setdefault(s, []).append(p)
+    wrong += ['%s: linkedin.com/in/%s (%d files)' % (v[0], k, len(v)) for k, v in sorted(slugs.items())]
     if apply:
         print('applied: %d pages changed' % changed)
     print('P1 author Person nodes without @id: %d (%d pages)' % (len(missing), len(set(missing))))
-    print('P2 author Person nodes with another @id: %d' % len(wrong))
+    print('P2/P4 author nodes with another @id, or another LinkedIn slug: %d' % len(wrong))
     print('P3 ld+json blocks that do not parse: %d' % len(bad))
     for line in (sorted(set(missing))[:10] + wrong[:10] + bad[:10]):
         print('  ' + line)

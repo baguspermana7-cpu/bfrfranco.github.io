@@ -8,6 +8,8 @@
  *   margin / padding / gap (each side)                                   — on the 4 px grid, or a <= 2 px hairline
  *   border-radius (each corner)                    — 0, <= the 4 px instrument ceiling, a --rz-radius token, a circle,
  *                                                     a pill, or a % value
+ *   transition-duration (each listed value)        — 0 or a --rz-dur-* token from standarization/MOTION_STANDARD.md
+ *                                                     (counted as `dur`, ratcheted on its own; UIUX ledger row A, v3.138.6)
  * Skipped by rule (each has a fixture row): zero-size or hidden boxes, SVG internals, iframes, icon fonts, gap on a box
  * that is not flex/grid/multi-column, vertical margin on an inline box (neither moves anything).
  * Scale: data/design-scale.json (generated from design.md by tools/build-design-scale.mjs). Tolerance 0.5 px.
@@ -19,6 +21,7 @@
  *   node tools/audit-editorial-render.mjs --tighten       lower ratchet counts that fell (never raises one)
  *   a ratchet entry with mode 'kinds' (changelog.html) compares distinct off-scale kinds, not the total
  *   node tools/audit-editorial-render.mjs --add-new       record pages missing from the ratchet at their current count
+ *   node tools/audit-editorial-render.mjs --record-dur    write `dur` on entries that have none (never changes a value)
  * Raising a count needs an `exemptions` entry in the ratchet with the owner's approval and a reason (PRD §12).
  */
 import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -28,6 +31,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SCALE = JSON.parse(readFileSync(join(ROOT, 'data/design-scale.json'), 'utf8'));
 const RATCHET = join(ROOT, 'tools/editorial-render-ratchet.json');
+/* Duration tokens: parsed from MOTION_STANDARD.md's token block (one source; a token added there is allowed here). */
+export const DUR_MS = [...readFileSync(join(ROOT, 'standarization/MOTION_STANDARD.md'), 'utf8')
+  .matchAll(/--rz-dur-[a-z]+:\s*(\d+)ms/g)].map((m) => +m[1]);
+if (!SCALE.durationMs) SCALE.durationMs = DUR_MS;
 const SKIP = /^(rz-|plan-|planb|google|404|sitemap|robots|llms|article-9-paper)/;
 
 export function listPages() {
@@ -60,12 +67,14 @@ export function walkInPage(scale) {
     var c = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
     return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + c;
   }
-  var out = { font: 0, space: 0, radius: 0, offenders: {} };
+  var durs = scale.durationMs || [];
+  function durOk(ms) { if (ms <= 0) return true; for (var i = 0; i < durs.length; i++) if (Math.abs(ms - durs[i]) <= 1) return true; return false; }
+  var out = { font: 0, space: 0, radius: 0, dur: 0, offenders: {} };
   var kinds = {};
   /* kind = tag.classes prop:value WITHOUT the id: a log page (changelog.html) adds one id'd entry per release, and the
    * same off-scale rule repeated in a new entry is not a new defect */
   function kindKey(el) { var c = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''; return el.tagName.toLowerCase() + c; }
-  function hit(cat, el, prop, val) { out[cat]++; var k = key(el) + ' ' + prop + ':' + val; out.offenders[k] = (out.offenders[k] || 0) + 1; kinds[kindKey(el) + ' ' + prop + ':' + val] = 1; }
+  function hit(cat, el, prop, val) { out[cat]++; var k = key(el) + ' ' + prop + ':' + val; out.offenders[k] = (out.offenders[k] || 0) + 1; if (cat !== 'dur') kinds[kindKey(el) + ' ' + prop + ':' + val] = 1; }
   var all = document.body ? document.body.getElementsByTagName('*') : [];
   for (var i = 0; i < all.length; i++) {
     var el = all[i];
@@ -92,6 +101,11 @@ export function walkInPage(scale) {
     });
     ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].forEach(function (p) {
       var raw = cs[p]; if (!siteBar && !radiusOk(raw, r.width, r.height)) hit('radius', el, p, raw);
+    });
+    /* a transition only moves something when it names a property; 'all' and named lists both count */
+    if (cs.transitionProperty !== 'none') cs.transitionDuration.split(',').forEach(function (d) {
+      d = d.trim(); var ms = /ms$/.test(d) ? parseFloat(d) : parseFloat(d) * 1000;
+      if (isFinite(ms) && !durOk(ms)) hit('dur', el, 'transition-duration', Math.round(ms) + 'ms');
     });
   }
   out.kinds = Object.keys(kinds).length;
@@ -134,11 +148,14 @@ export async function measurePage(browser, url, scale = SCALE) {
  * off-scale rule still fails. Pure, so the fixture test can prove both modes without a browser. */
 export function verdict(base, g, allow = 0) {
   const n = g.font + g.space + g.radius;
+  /* dur is ratcheted on its own: an entry without `dur` predates v3.138.6 and is not judged on it until recorded */
+  if (typeof base.dur === 'number' && (g.dur || 0) > base.dur) return { rise: true, fell: false, was: base.dur + ' dur', now: g.dur + ' dur' };
   if (base.mode === 'kinds') return { rise: g.kinds > base.kinds + allow, fell: g.kinds < base.kinds, was: base.kinds + ' kinds', now: g.kinds + ' kinds' };
-  return { rise: n > base.total + allow, fell: n < base.total, was: String(base.total), now: String(n) };
+  const durFell = typeof base.dur === 'number' && (g.dur || 0) < base.dur;
+  return { rise: n > base.total + allow, fell: n < base.total || durFell, was: String(base.total), now: String(n) };
 }
 function entry(base, g) {
-  const n = g.font + g.space + g.radius, e = { total: n, font: g.font, space: g.space, radius: g.radius };
+  const n = g.font + g.space + g.radius, e = { total: n, font: g.font, space: g.space, radius: g.radius, dur: g.dur || 0 };
   return base && base.mode === 'kinds' ? Object.assign({ mode: 'kinds', kinds: g.kinds, reason: base.reason }, e) : e;
 }
 
@@ -146,6 +163,8 @@ async function main() {
   const args = process.argv.slice(2);
   const only = args.filter((a) => a.startsWith('--page=')).map((a) => a.slice(7));
   const MEASURE = args.includes('--measure'), TIGHTEN = args.includes('--tighten'), ADD = args.includes('--add-new');
+  /* --record-dur: write `dur` on entries that have none (the v3.138.6 baseline). It adds a field; it never changes one. */
+  const RECDUR = args.includes('--record-dur');
   const pages = only.length ? only : listPages();
   const ratchet = existsSync(RATCHET) ? JSON.parse(readFileSync(RATCHET, 'utf8')) : { pages: {}, exemptions: {} };
   const { default: puppeteer } = await import('puppeteer');
@@ -163,19 +182,20 @@ async function main() {
   for (const p of Object.keys(got)) {
     const g = got[p], n = g.font + g.space + g.radius; total += n;
     if (MEASURE) {
-      console.log(p.padEnd(48) + ' total ' + String(n).padStart(5) + '  kinds ' + g.kinds + '  font ' + g.font + '  space ' + g.space + '  radius ' + g.radius);
+      console.log(p.padEnd(48) + ' total ' + String(n).padStart(5) + '  kinds ' + g.kinds + '  font ' + g.font + '  space ' + g.space + '  radius ' + g.radius + '  dur ' + g.dur);
       g.offenders.forEach(([k, c]) => console.log('      ' + String(c).padStart(4) + '  ' + k));
       continue;
     }
     const base = ratchet.pages[p];
     const allow = (ratchet.exemptions[p] && ratchet.exemptions[p].total) || 0;
-    if (!base) { unknown.push(p + ' (' + n + ')'); if (ADD) ratchet.pages[p] = { total: n, font: g.font, space: g.space, radius: g.radius }; continue; }
+    if (!base) { unknown.push(p + ' (' + n + ')'); if (ADD) ratchet.pages[p] = { total: n, font: g.font, space: g.space, radius: g.radius, dur: g.dur || 0 }; continue; }
+    if (RECDUR && typeof base.dur !== 'number') base.dur = g.dur || 0;
     const v = verdict(base, g, allow);
     if (v.rise) rises.push(p + ': ' + v.was + ' -> ' + v.now + ' (' + g.offenders.slice(0, 3).map(([k]) => k).join(' | ') + ')');
     else if (v.fell) { fell++; if (TIGHTEN) ratchet.pages[p] = entry(base, g); }
   }
   if (MEASURE) { console.log('\n' + Object.keys(got).length + ' pages, ' + total + ' off-scale values, ' + secs + ' s' + (unmeasured.length ? '; UNMEASURED ' + unmeasured.join('; ') : '')); process.exit(unmeasured.length ? 1 : 0); }
-  if (TIGHTEN || ADD) { writeFileSync(RATCHET, JSON.stringify(ratchet, null, 2) + '\n'); console.log('ratchet written' + (TIGHTEN ? ' (' + fell + ' page(s) lowered)' : '') + (ADD ? ' (' + unknown.length + ' page(s) added)' : '')); }
+  if (TIGHTEN || ADD || RECDUR) { writeFileSync(RATCHET, JSON.stringify(ratchet, null, 2) + '\n'); console.log('ratchet written' + (TIGHTEN ? ' (' + fell + ' page(s) lowered)' : '') + (ADD ? ' (' + unknown.length + ' page(s) added)' : '')); }
   const fail = rises.length || unmeasured.length || (unknown.length && !ADD);
   console.log('EDITORIAL RENDER SCALE — ' + Object.keys(got).length + ' pages, ' + total + ' off-scale values, ' + fell + ' page(s) below their ratchet, ' + secs + ' s');
   rises.forEach((r) => console.log('  ROSE   ' + r));
