@@ -16,6 +16,14 @@
 import puppeteer from 'puppeteer';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+
+/* PRD-CONV-WATER-BALANCE (engine 2.12.0): WUE is derived from the tower balance. The probe reads the expected
+   WUE and make-up from the engine in Node (one source); it still asserts every page prints that same number. */
+const CONV_ENGINE = createRequire(import.meta.url)('../js/conv-engine.js').CONV_CALC;
+const CONV_WUE = CONV_ENGINE.snapshot.environment.wue_l_per_kwh.toFixed(2);
+const CONV_MAKEUP = CONV_ENGINE.snapshot.water.flow_lpm_for_wue.toFixed(1);
+const CONV_MAKEUP_RE = CONV_MAKEUP.replace('.', '[.,]');
 
 const BASE = (process.env.RZ_BASE === 'file')
   ? 'file://' + path.resolve(process.cwd())
@@ -75,7 +83,7 @@ function conventionalDocumentAligned(text) {
     /(?:Facility load|Facility).{0,220}43[ ,]500\s*kW/i,
     /IT sensible-load(?:\s+CHW)?\s+reference.{0,240}943(?:[.,]0)?\s*L\/s/i,
     /(?:Usable fuel|Usable volume).{0,240}744[ ,]144\s*L/i,
-    /(?:Equivalent cooling makeup|Water equivalent flow).{0,240}600(?:[.,]0)?\s*L\/min/i,
+    new RegExp('(?:Cooling makeup|Water equivalent flow).{0,240}' + CONV_MAKEUP_RE + '\\s*L\\/min', 'i'),
     /Uptime.{0,240}UNAVAILABLE/i,
     /current-plus-study/i
   ];
@@ -205,7 +213,7 @@ console.log('\n=== DC AI accuracy probes (datahallAI.html) ===');
 console.log('\n=== DC Conv accuracy probes (dc-conventional.html) ===');
 {
   const expectedSurfaces = {
-    kpiPue:'1.45', cPue:'1.45', sPue:'1.45', kpiWue:'1.20', sWue:'1.20 L/kWh',
+    kpiPue:'1.45', cPue:'1.45', sPue:'1.45', kpiWue:CONV_WUE, sWue:CONV_WUE + ' L/kWh',
     kpiCarbon:'0.42', sCue:'0.42 kg/kWh facility', sCueIt:'0.61 kg/kWh IT',
     kpiIt:'30,000', cIt:'30.00 MW', sItLoad:'30,000 kW', sTotalLoad:'43,500 kW',
     cChw:'19.4°C', sChwSup:'19.4°C', sChwRet:'27.0°C',
@@ -245,7 +253,7 @@ console.log('\n=== DC Conv accuracy probes (dc-conventional.html) ===');
 
   /* ---- Test 4: WUE reconciliation ---- */
   const wue = await page.evaluate(() => document.getElementById('kpiWue')?.textContent);
-  assert(wue === '1.20', 'CONV-Test-4: WUE = 1.20 L/kWh IT', `got ${wue}`);
+  assert(wue === CONV_WUE, `CONV-Test-4: WUE = ${CONV_WUE} L/kWh IT (engine-derived)`, `got ${wue}`);
 
   /* Every duplicated runtime surface must reconcile after the engine write. Raw
      first-paint markup is asserted independently before the browser is opened. */
@@ -459,7 +467,7 @@ console.log('\n=== Generate Design Tech Spec PDF probes ===');
     assert(/0\.6[01]\s*kg/i.test(dcConvPdf), 'TS-CONV-6: PDF derives CUE_IT 0.61 kg/kWh IT', '');
     assert(/\bIT sensible-load CHW reference\b.{0,360}\b943(?:[.,]0)?\s*L\/s/i.test(convPdfText), 'TS-CONV-7: labeled IT sensible-load CHW reference carries 943.0 L/s', '');
     assert(/\bUsable fuel volume now\b.{0,360}\b744[ ,]144\s*L/i.test(convPdfText), 'TS-CONV-8: labeled usable-fuel output carries 744,144 L', '');
-    assert(/\bInstant make-up water flow\b.{0,360}\b600(?:[.,]0)?\s*L\/min/i.test(convPdfText), 'TS-CONV-9a: labeled WUE-equivalent flow carries 600.0 L/min', '');
+    assert(new RegExp('\\bInstant make-up water flow\\b.{0,360}\\b' + CONV_MAKEUP_RE + '\\s*L\\/min', 'i').test(convPdfText), `TS-CONV-9a: labeled make-up flow carries ${CONV_MAKEUP} L/min`, '');
     assert(/\bInstant make-up water flow\b.{0,520}\bCONV_CALC\.snapshot\.water\.flow_lpm_for_wue\b/i.test(convPdfText), 'TS-CONV-9b: WUE-equivalent flow cites the current engine snapshot identity', '');
     assert(/CAPEX|OPEX|TCO/i.test(dcConvPdf), 'TS-CONV-10: PDF includes Cost Annex', '');
     assert(/ISO\/IEC 30134/i.test(dcConvPdf), 'TS-CONV-11: PDF cites ISO/IEC 30134 (CUE standard)', '');
@@ -492,7 +500,7 @@ for (const doc of [
   await page.close();
   assert(conventionalDocumentAligned(text),
     `DOC-CONV-${doc.label}: current 30 MW basis and dependent values stay synchronized`,
-    'requires labeled 30,000 kW; 43,500 kW; 943.0 L/s; 600.0 L/min; 744,144 L; UNAVAILABLE uptime; current-plus-study; and no retired current claim');
+    'requires labeled 30,000 kW; 43,500 kW; 943.0 L/s; ' + CONV_MAKEUP + ' L/min; 744,144 L; UNAVAILABLE uptime; current-plus-study; and no retired current claim');
 }
 
 /* ========================================================================
@@ -597,11 +605,11 @@ console.log('\n=== Cross-page headline consistency (Rule 1) ===');
   const wueSide = dcConv.sWue;              /* "1.20 L/kWh" — same numeric */
   const wueWater = waterSys.kWue;           /* "1.20" */
   const wueStatusBar = waterSys['status-wue']; /* "1.20 L/kWh" — same numeric */
-  const wueOk = wueDashboard === '1.20'
-              && /^1\.20/.test(wueSide||'')
-              && wueWater === '1.20'
-              && /^1\.20/.test(wueStatusBar||'');
-  assert(wueOk, 'X-Test-2: WUE = 1.20 identical across dc-conv (2 surfaces) + water-system (2 surfaces)', JSON.stringify({dashboard:wueDashboard, side:wueSide, water:wueWater, statusBar:wueStatusBar}));
+  const wueOk = wueDashboard === CONV_WUE
+              && (wueSide||'').startsWith(CONV_WUE)
+              && wueWater === CONV_WUE
+              && (wueStatusBar||'').startsWith(CONV_WUE);
+  assert(wueOk, `X-Test-2: WUE = ${CONV_WUE} identical across dc-conv (2 surfaces) + water-system (2 surfaces)`, JSON.stringify({dashboard:wueDashboard, side:wueSide, water:wueWater, statusBar:wueStatusBar}));
 
   /* IT load uses two intentional scopes: dc-conv is the campus roll-up while
      datahall is the currently selected hall. Reconcile through the engine's

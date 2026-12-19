@@ -6451,7 +6451,7 @@ Every input, formula, constant, output, and reference behind the site-wide munic
 
 
  Engine **CONV_CALC v2.0.0**
- WUE Basis **1.20 L/kWh IT**
+ WUE **1.94 L/kWh IT (derived)**
  Inputs **water-quality probe + valve controls**
  Source **conv review 09**
 
@@ -6469,10 +6469,10 @@ Every input, formula, constant, output, and reference behind the site-wide munic
 The cockpit models one **site-wide municipal treatment train**: incoming meter, raw-water storage, media filtration, duty/standby booster pumps, dosing, UV treatment, treated-water storage, cooling makeup, domestic/process service and drain. Hall A-D are downstream electrical/thermal operating views; they do not partition the municipal plant.
 
 
-**v2.8.0 drawing scope:** the cooling make-up branch is drawn to its destination — the evaporative cooling-tower cell and basin that the engine's water-cooled centrifugal chillers reject to (`cooling.chiller_type`) — with the engine's evaporation, blowdown and drift balance on the drawing and the condenser-water loop to the chiller plant at the engine's CDW planes. The raw tank is a page-authored design selection sized as four hours of the engine's total treated flow (608 L/min × 240 min ≈ 146 m³ → 150 m³ nominal); the domestic tank is 30 m³. Values inside the drawing that come from the engine carry a registry hook and an evidence mark; simulated instrument readings and page-authored capacities are declared as such and are never presented as telemetry.
+**v2.8.0 drawing scope:** the cooling make-up branch is drawn to its destination — the evaporative cooling-tower cell and basin that the engine's water-cooled centrifugal chillers reject to (`cooling.chiller_type`) — with the engine's evaporation, blowdown and drift balance on the drawing and the condenser-water loop to the chiller plant at the engine's CDW planes. The raw tank is a page-authored design selection sized as four hours of the engine's total treated flow (977.3 L/min × 240 min ≈ 235 m³ → 240 m³ nominal); the domestic tank is 30 m³. Values inside the drawing that come from the engine carry a registry hook and an evidence mark; simulated instrument readings and page-authored capacities are declared as such and are never presented as telemetry.
 
 
-**Truth boundary:** current site IT is 30,000 kW. WUE-included cooling makeup is 600 L/min; domestic/process service is 8 L/min; total treated flow is 608 L/min. Selecting or inspecting a Hall must not change these site quantities.
+**Truth boundary:** current site IT is 30,000 kW. cooling makeup is 969.3 L/min (tower balance); domestic/process service is 8 L/min; total treated flow is 977.3 L/min. Selecting or inspecting a Hall must not change these site quantities.
 
 
 The WUE definition follows the Uptime Institute site-water-to-IT-energy denominator. Treatment flow, cooling makeup and domestic/process flow remain separately labelled so the total is auditable.
@@ -6499,9 +6499,9 @@ The cockpit binds adopted engine constants and deterministic simulated instrumen
 
  | Site IT load `it_load_kw` | `P IT ` | kW | Current (30,000 kW) | Adopted simulated site authority from CONV_CALC. |
 
- | WUE basis `wue_l_per_kwh` | `WUE` | L/kWh | Adopted (1.20 L/kWh) | Site water-usage effectiveness from the governed snapshot. |
+ | WUE basis `wue_l_per_kwh` | `WUE` | L/kWh | Derived (1.94 L/kWh) | Make-up × 60 / IT kW, from the tower balance (engine 2.12.0). |
 
- | Makeup flow `flow_lpm` | `Q mu ` | L/min | Engine-derived | 600 L/min WUE-included cooling makeup. |
+ | Makeup flow `flow_lpm` | `Q mu ` | L/min | Engine-derived | 969.3 L/min cooling makeup: evaporation + blowdown + drift. |
 
  | Conductivity / TDS `tds_ppm` | `TDS` | ppm (mg/L) | Simulated probe | Current deterministic treated-water value; a live implementation would drive blowdown from a quality-qualified point. |
 
@@ -6534,35 +6534,35 @@ All formulas below are implemented in `js/conv-engine.js`. Function names are ex
 
  WUE = Annual_water_L / Annual_IT_kWh [L/kWh]
  WUE = (Q_mu_Lpm × 60) / P_IT_kW (instant back-compute from live flow)
- In `wueFromFlowLpm(m, flowLpm)`. Denominator = site IT energy. The 1.20 L/kWh value is an adopted simulated project basis; a future live mode would require a quality-qualified municipal/cooling makeup meter and site IT meter. CONV_CALC v2.0.0 · Uptime WUE definition
+ In `wueFromFlowLpm(m, flowLpm)`. Denominator = site IT energy. The 1.94 L/kWh value is derived from the simulated tower balance; a future live mode would require a quality-qualified municipal/cooling makeup meter and site IT meter. CONV_CALC v2.0.0 · Uptime WUE definition
 
 
 
-### Instant makeup-water flow from WUE
+### Cooling make-up from the tower heat (engine 2.12.0)
 
 
- Q_mu = (WUE × P_IT) / 60 [L/min]
- In `waterFlowLpmForWue(m)`. Converts the WUE rate to a site cooling-makeup equivalent. Check: (1.20 × 30,000) / 60 = **600 L/min**. CONV_CALC v2.0.0 · DERIVED
+ Q_mu = Q_evap + Q_bd + Q_drift [L/min]
+ In `towerWater(m)` (returned by waterFlowLpmForWue). Check: 723.3 + 241.1 + 4.94 = **969.3 L/min**. Until engine 2.11.0 the make-up was WUE (an authored 1.20) × IT / 60, which carried only half the tower heat. CONV_CALC v2.0.0 · DERIVED
 
- **Makeup vs treatment vs circulation:** `Q_mu = 600 L/min` is WUE-included cooling makeup. Site treatment total is 608 L/min after adding 8 L/min domestic/process service. Neither value is condenser-water circulation flow; circulation is a separate hydraulic quantity.
+ **Makeup vs treatment vs circulation:** `Q_mu = 969.3 L/min` is the cooling makeup. Site treatment total is 977.3 L/min after adding 8 L/min domestic/process service. Neither value is condenser-water circulation flow (98,794 L/min), which only sets the drift.
 
 
 ### Annual water consumption
 
 
- Annual_water_L = WUE × P_IT × 8760 [L/yr]
- At the adopted steady load: 1.20 × 30,000 × 8,760 = **315,360,000 L = 315.36 ML/yr** of WUE-included cooling water. Adding 8 L/min domestic/process continuously would make total treatment 319.565 ML/yr. CONV_CALC v2.0.0 · DERIVED
+ Annual_water_L = Q_mu × 60 × 8760 [L/yr]
+ At the adopted steady load: 969.3 × 60 × 8,760 = **509.46 ML/yr** of cooling water. Adding 8 L/min domestic/process continuously makes total treatment 513.67 ML/yr. CONV_CALC v2.0.0 · DERIVED
 
 
 
-### Cycles of concentration & blowdown
+### Evaporation, cycles of concentration & blowdown
 
 
  CoC = TDS_basin / TDS_feed (dimensionless, target ≤ 5)
- Q_drift = 0.005 × Q_mu [L/min] (adopted model fraction)
- Q_bd = (Q_mu − Q_drift) / CoC [L/min]
- Q_evap = (Q_mu − Q_drift) × (CoC − 1) / CoC
- At the adopted CoC 4 and 600 L/min makeup, the deterministic model gives 3.0 L/min drift, 149.3 L/min blowdown and 447.8 L/min evaporation after display rounding. These are simulation allocations, not commissioned water chemistry. water-system.html current split algorithm
+ Q_evap = R × f_latent / h_fg × 60 [L/min] (f_latent 0.85, h_fg 2,430 kJ/kg)
+ Q_bd = Q_evap / (CoC − 1) [L/min]
+ Q_drift = Q_circ × 0.00005, Q_circ = R / (4.186 × range) × 60
+ With R = 34,462.5 kW tower rejection, a 5 K range and CoC 4: 723.3 L/min evaporation, 241.1 L/min blowdown and 4.94 L/min drift (0.005 % of 98,794 L/min circulating, CTI). f_latent is ASSUMED (CTI/Baker evaporation rule); no tower selection exists yet. CONV_CALC v2.12.0 · towerWater()
 
 
 
@@ -6601,7 +6601,7 @@ Every constant lives in the deep-frozen `CONV_MODEL` with a `// source:` comment
 
 
 
- | `wue_l_per_kwh` | 1.20 | L/kWh IT | doc-09 line 13; doc-01 §3 | Basis (target) |
+ | `wue_l_per_kwh` | 1.94 | L/kWh IT | make-up × 60 / IT (engine 2.12.0) | Derived |
 
  | `it_load_kw` | 30,000 | kW | CONV_CALC v2.0.0 | Adopted current site basis |
 
@@ -6619,7 +6619,7 @@ Every constant lives in the deep-frozen `CONV_MODEL` with a `// source:` comment
 
 
 
- **Simulated authority boundary:** site water balance, IT load and `wue_l_per_kwh = 1.20` are engine-derived. Raw/domestic tank level, filter ΔP, TDS, chlorine dose, UV intensity and booster-pump state are authority-gated deterministic page-authored process simulation values; `CONV_CALC` does not provide treatment-train telemetry. A future live mode must qualify both water and IT meters for freshness and quality before computing actual WUE; no simulated value is presented as a field measurement.
+ **Simulated authority boundary:** site water balance, IT load and `wue_l_per_kwh = 1.94` are engine-derived. Raw/domestic tank level, filter ΔP, TDS, chlorine dose, UV intensity and booster-pump state are authority-gated deterministic page-authored process simulation values; `CONV_CALC` does not provide treatment-train telemetry. A future live mode must qualify both water and IT meters for freshness and quality before computing actual WUE; no simulated value is presented as a field measurement.
 
 
 
@@ -6640,11 +6640,11 @@ Every constant lives in the deep-frozen `CONV_MODEL` with a `// source:` comment
 
  | WUE reconciliation | `wueFromFlowLpm(lpm)` | L/kWh | Computed from the same simulated site cooling-makeup and IT authority. |
 
- | Cooling makeup | `waterFlowLpmForWue(m)` | L/min | 600 L/min WUE-included site basis. |
+ | Cooling makeup | `waterFlowLpmForWue(m)` | L/min | 969.3 L/min from the tower balance. |
 
- | Total treatment | `cooling makeup + domestic/process` | L/min | 600 + 8 = 608 L/min. |
+ | Total treatment | `cooling makeup + domestic/process` | L/min | 969.3 + 8 = 977.3 L/min. |
 
- | Annual cooling water | `WUE × P_IT × 8760` | L/yr (ML/yr) | 315.36 ML/yr at the adopted steady load. |
+ | Annual cooling water | `Q_mu × 60 × 8760` | L/yr (ML/yr) | 509.46 ML/yr at the adopted steady load. |
 
  | Cycles of concentration | `TDS_basin / TDS_feed` | — | Target ≤ 5. Amber alert at CoC > 4.5, red at CoC > 5. |
 
@@ -6668,19 +6668,19 @@ Every constant lives in the deep-frozen `CONV_MODEL` with a `// source:` comment
 ## 06 Worked example
 
 
-Scenario: current site IT 30,000 kW, WUE 1.20 L/kWh, 600 L/min cooling makeup, 8 L/min domestic/process service, TDS 140 ppm, and filtration ΔP 0.40 bar. Water treatment is one site-wide municipal process train.
+Scenario: current site IT 30,000 kW, 34,462.5 kW tower rejection, 969.3 L/min cooling makeup (WUE 1.94 L/kWh), 8 L/min domestic/process service, TDS 140 ppm, and filtration ΔP 0.40 bar. Water treatment is one site-wide municipal process train.
 
 
 
 
 
-- Cooling makeup: `Q_mu = (1.20 × 30,000) / 60 =` 600 L/min .
+- Cooling makeup: `Q_mu = 723.3 + 241.1 + 4.94 =` 969.3 L/min ; WUE = 969.3 × 60 / 30,000 = 1.94 L/kWh.
 
-- Total treatment: `600 + 8 =` 608 L/min .
+- Total treatment: `969.3 + 8 =` 977.3 L/min .
 
-- Annual WUE-included cooling water: `600 × 60 × 8,760 =` 315.36 ML/yr .
+- Annual cooling water: `969.3 × 60 × 8,760 =` 509.46 ML/yr .
 
-- Current cooling split: evaporation 447.8 L/min + blowdown 149.3 L/min + drift 3.0 L/min = 600.1 L/min after display rounding.
+- Tower balance: evaporation 34,462.5 × 0.85 / 2,430 × 60 = 723.3 L/min , blowdown 723.3 / 3 = 241.1 L/min , drift 4.94 L/min .
 
 - Annual components: evaporation 235.364 ML , blowdown 78.472 ML , drift 1.577 ML .
 
@@ -6705,9 +6705,9 @@ Scenario: current site IT 30,000 kW, WUE 1.20 L/kWh, 600 L/min cooling makeup, 8
 
 - **Uptime Institute WUE Metric** — Water Usage Effectiveness white paper. Defines WUE = annual site water ÷ annual IT energy. Source of the IT-denominator Rule 3.
 
-- **Governed project authority** — current 30,000 kW site IT, WUE 1.20 L/kWh, 600 L/min cooling makeup and 608 L/min total treatment.
+- **Governed project authority** — current 30,000 kW site IT, WUE 1.94 L/kWh (derived), 969.3 L/min cooling makeup and 977.3 L/min total treatment.
 
-- **Engine source** — `js/conv-engine.js` (CONV_CALC v2.0.0). Functions: `waterFlowLpmForWue()`, `wueFromFlowLpm()`.
+- **Engine source** — `js/conv-engine.js` (CONV_CALC v2.12.0). Functions: `waterFlowLpmForWue()` (the tower balance, towerWater), `wueFromFlowLpm()`.
 
 
 
@@ -6718,7 +6718,7 @@ Scenario: current site IT 30,000 kW, WUE 1.20 L/kWh, 600 L/min cooling makeup, 8
 ## 08 Assumptions & limitations
 
 
-The WUE basis (1.20 L/kWh) is an adopted **site target** at 30,000 kW IT. Actual WUE varies with ambient conditions, partial load and plant mode. This simulated cockpit does not claim live metering. The annual 315.36 ML cooling figure and 319.565 ML total-treatment figure assume 8,760 hours at constant flow. Blowdown, dosing, filtration and microbiological limits require site commissioning records and a formal water-management plan authored by qualified specialists.
+The WUE (1.94 L/kWh) is **derived** from the tower heat at 30,000 kW IT; the 1.30 L/kWh design target is not met. Actual WUE varies with ambient conditions, partial load and plant mode. This simulated cockpit does not claim live metering. The annual 509.46 ML cooling figure and 513.67 ML total-treatment figure assume 8,760 hours at constant flow. Blowdown, dosing, filtration and microbiological limits require site commissioning records and a formal water-management plan authored by qualified specialists.
 
 
 

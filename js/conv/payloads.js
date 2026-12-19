@@ -394,6 +394,14 @@
     junction: null
   };
   delete CLASSES.junction;   /* junctions carry no tag and open nothing */
+  /* PRD-CONV-SHEET-SOURCE F-MR1: on the fire sheet MCP-01 is a call point (an alarm initiator that raises Stage 3), not
+     the generic manual RELEASE station; on a pre-action system nothing releases water but the double interlock */
+  CLASSES['fire:manualStation'] = { name: 'Manual call point', role: 'Lets a person raise the fire alarm by hand (initiating device on the FACP loop)',
+    live: [D('Contact', 'normal'), D('Element', 'intact'), S('Line current', 'mA', 4.1, 0.1, 1)],
+    cap: [D('Action', 'single action, raises a confirmed alarm (Stage 3)'), D('Suppression', 'releases nothing: the pre-action valve trips only on detection AND low supervisory pressure'), B('Zones covered', 'fire.zone_count', 0), D('Mounting', 'at exit, 1.1–1.4 m')],
+    al: [D('Operated', 'contact closed, alarm raised'), D('Line fault', 'open or short')],
+    tr: { label: 'Line current', unit: 'mA', base: 4.1, amp: 0.1, digits: 1 }, m: 'nfpa72init',
+    g: 'A call point raises the alarm only; water still needs a fused head. Reset it with the key once the cause is found.' };
   CLASSES['fire:flowMeter'] = { name: 'Fire flow meter', role: 'Measures flow for the pump test or the make-up line',
     live: [S('Flow', 'L/min', 0, 0, 0), D('Totaliser', 'not reset this period'), D('Signal quality', 'good (simulated loop)')],
     cap: [B('Design pump demand', 'fire.pump_demand_lpm', 0), D('Range', '0–150 % of pump rating')], al: [D('Flow with no demand', 'flow > 5 % while no pump runs')], m: 'meter',

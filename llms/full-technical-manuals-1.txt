@@ -3645,8 +3645,8 @@ Each derivation below maps one-to-one to a named function in `js/conv-engine.js`
 
 
  Water Flow [L/min] = (WUE × IT Load) / 60
- = (1.20 × 30,000) / 60 = 600 L/min
- WUE check = (600 × 60) / 30,000 = 1.20 L/kWh ✓
+ = 723.3 + 241.1 + 4.94 = 969.3 L/min (evaporation + blowdown + drift)
+ WUE = (969.3 × 60) / 30,000 = 1.94 L/kWh
  In `waterFlowLpmForWue(m)` and `wueFromFlowLpm(m, lpm)`. This is the site-wide steady-state cooling-makeup equivalent. WUE denominator is IT energy, never facility energy or a selected Hall view. CONV_CALC v2.0.0 · waterFlowLpmForWue
 
 
@@ -3695,7 +3695,7 @@ Every constant in `CONV_MODEL` carries a `// source:` comment referencing a revi
 
  | Grid carbon factor | `0.42 kgCO₂/kWh` | doc-09 line 14 | Facility-energy denominator per R3. Facility = IT × PUE. |
 
- | WUE | `1.20 L/kWh` | doc-09 line 13; ISO/IEC 30134-9:2022 reporting context | Project/model value with IT-energy denominator; no universal “good” grade is asserted. |
+ | WUE | `1.94 L/kWh` | engine 2.12.0 tower balance; ISO/IEC 30134-9:2022 reporting context | Project/model value with IT-energy denominator; no universal “good” grade is asserted. |
 
  | Metering tolerance | `±2%` | doc-12 line 9 ("within 2%") | Applies to EPMS total kW display; nominal = facility load without offset. |
 
@@ -3740,7 +3740,7 @@ The cockpit renders the following nine KPIs from `CONV_CALC.snapshot`. Snapshot 
 
  | Condenser/tower rejection | `snapshot.cooling.tower_rejection_kw_th` | 36,403.4 | kW | Evaporator duty plus chiller electrical input |
 
- | WUE | `snapshot.environment.wue_l_per_kwh` | 1.20 | L/kWh | Authored constant; verified by `wueFromFlowLpm` |
+ | WUE | `snapshot.environment.wue_l_per_kwh` | 1.94 | L/kWh | Derived from the tower balance; verified by `wueFromFlowLpm` |
 
  | Water Flow | `snapshot.water.flow_lpm_for_wue` | 600 | L/min | `waterFlowLpmForWue` — (WUE×IT)/60 |
 
@@ -3781,9 +3781,9 @@ The exact scenario displayed on the live cockpit. Each number is reproduced from
 
 - IT sensible CHW reference: `30,000 / (4.186 × 7.6) =` 943.0 L/s ; plant-duty reference: 982.3 L/s ; actual header flow is unavailable.
 
-- Water Flow: `(1.20 × 30,000) / 60 =` 600 L/min .
+- Water Flow: `723.3 + 241.1 + 4.94 =` 969.3 L/min .
 
-- WUE check: `(600 × 60) / 30,000 =` 1.20 L/kWh ✓ .
+- WUE: `(969.3 × 60) / 30,000 =` 1.94 L/kWh .
 
 - Carbon rate: `43,500 × 0.42 =` 18,270 kgCO₂/hr .
 
@@ -3799,7 +3799,7 @@ The exact scenario displayed on the live cockpit. Each number is reproduced from
 
 
 
- **Engineering reading:** PUE 1.45, WUE 1.20 L/kWh and 48-hour fuel autonomy are declared project/model values. This cockpit does not assign them a universal “good” grade or claim that a particular fuel duration proves an Uptime Tier. The owner’s risk policy, utility reliability, delivery contract, load-dependent generator curve and certification authority govern any operational target.
+ **Engineering reading:** PUE 1.45 and 48-hour fuel autonomy are declared project/model values; WUE 1.94 L/kWh is derived from the tower heat. This cockpit does not assign them a universal “good” grade or claim that a particular fuel duration proves an Uptime Tier. The owner’s risk policy, utility reliability, delivery contract, load-dependent generator curve and certification authority govern any operational target.
 
 
 
@@ -4749,7 +4749,7 @@ There are no user inputs. The table distinguishes authored/adopted inputs from t
 
  | Power usage effectiveness | `pue` | 1.45 | — | doc-09 line 11 |
 
- | Water usage effectiveness | `wue_l_per_kwh` | 1.20 | L/kWh | doc-09 line 13 |
+ | Water usage effectiveness | `wue_l_per_kwh` | 1.94 | L/kWh | derived: make-up × 60 / IT (engine 2.12.0) |
 
  | Grid carbon intensity | `carbon_kg_per_facility_kwh` | 0.42 | kgCO₂/kWh | doc-09 line 14, denominator = facility kWh |
 
@@ -4832,7 +4832,7 @@ All derivations are pure functions inside `CONV_CALC`. Function names below map 
  IT sensible-load CHW reference = IT / (Cp × ΔT) → 30 000 / (4.186 × 7.6) = 943.0 L/s
  Evaporator duty = IT + UPS loss → 30 000 + 1 250 = 31 250 kW
  Plant-duty CHW reference = Qevap / (Cp × ΔT) → 31 250 / (4.186 × 7.6) = 982.3 L/s
- Condenser/tower rejection = Qevap + chiller kW → 31 250 + 5 153.4 = 36 403.4 kW
+ Condenser/tower rejection = Qevap + chiller kW → 31 250 + 3 212.5 = 34 462.5 kW
  In `crahSupplyAirC(m)`, `chwsC(m)`, `chwrC(m)`, `chwFlowLps(m)` and the historical compatibility function `heatRejectionKw(m)`. Despite that API name, `snapshot.cooling.heat_rejection_kw` is evaporator duty; true tower rejection is `tower_rejection_kw_th`. Cp = 4.186 kJ/(kg·K) for water. The 6.0 K coil approach is assumed pending selection. Both flow values are calculated references; measured header flow is **UNAVAILABLE**. The separate condenser-water loop is 32.0/37.0°C and must not be labelled CHWS/CHWR. governed rack-inlet target; engine v2 thermal chain
 
 
@@ -4840,10 +4840,10 @@ All derivations are pure functions inside `CONV_CALC`. Function names below map 
 ### Water usage effectiveness (WUE)
 
 
- WUE = annual cooling makeup water [L] / annual IT energy [kWh] = 1.20 L/kWh
- Equivalent cooling makeup = (WUE × IT) / 60 → (1.20 × 30 000) / 60 = 600.0 L/min
- Total treated flow = cooling makeup + domestic/process → 600.0 + 8.0 = 608.0 L/min
- In `waterFlowLpmForWue(m)`. WUE definition and reporting context follow ISO/IEC 30134-9. The cockpit shows a steady-state equivalent cooling-makeup rate, not a measured instantaneous flow. Domestic/process demand is excluded from WUE. CONV_CALC.snapshot.water.flow_lpm_for_wue; engine v2.0.0; ISO/IEC 30134-9:2022
+ WUE = annual cooling makeup water [L] / annual IT energy [kWh] = 969.3 × 60 / 30 000 = 1.94 L/kWh
+ Cooling makeup = evaporation + blowdown + drift → 723.3 + 241.1 + 4.94 = 969.3 L/min
+ Total treated flow = cooling makeup + domestic/process → 969.3 + 8.0 = 977.3 L/min
+ In `towerWater(m)`: evaporation = tower rejection × 0.85 / 2,430 kJ/kg, blowdown = evaporation / (CoC − 1), drift = 0.005 % of the circulating flow. WUE definition and reporting context follow ISO/IEC 30134-9. The cockpit shows a steady-state make-up rate, not a measured instantaneous flow. Domestic/process demand is excluded from WUE. CONV_CALC.snapshot.water.flow_lpm_for_wue; engine v2.12.0; ISO/IEC 30134-9:2022
 
 
 
@@ -4934,13 +4934,13 @@ Every constant lives in the deep-frozen `CONV_MODEL` object with a `// source:` 
 
  | Evaporator duty | `heatRejectionKw()` compatibility API | 31 250 | kW |
 
- | Condenser / tower rejection | `snapshot.cooling.tower_rejection_kw_th` | 36 403.4 | kW |
+ | Condenser / tower rejection | `snapshot.cooling.tower_rejection_kw_th` | 34 462.5 | kW |
 
  | UPS per-module load | `upsModuleKw()` | 468.8 | kW |
 
  | UPS per-system load | `upsSystemKw()` | 15 000 | kW |
 
- | Cooling makeup flow | `waterFlowLpmForWue()` | 600.0 | L/min |
+ | Cooling makeup flow | `waterFlowLpmForWue()` | 969.3 | L/min |
 
  | Carbon emission rate | `carbonKgPerHr()` | 18 270 | kgCO₂/hr |
 
@@ -5071,9 +5071,9 @@ Full derivation chain reproducing every primary KPI on the simulated cockpit exa
 
 - **CHW references:** `27.0 − 19.4 =` 7.6 K · IT sensible-load reference: `30 000 / (4.186 × 7.6) =` 943.0 L/s · evaporator-duty reference: `31 250 / (4.186 × 7.6) =` 982.3 L/s · measured header flow: UNAVAILABLE
 
-- **Thermal duties:** evaporator: `30 000 + 1 250 =` 31 250 kW · condenser/tower: `31 250 + 5 153.4 =` 36 403.4 kW
+- **Thermal duties:** evaporator: `30 000 + 1 250 =` 31 250 kW · condenser/tower: `31 250 + 3 212.5 =` 34 462.5 kW
 
-- **WUE check:** 1.20 L/kWh (basis) · equivalent cooling makeup: `(1.20 × 30 000) / 60 =` 600.0 L/min
+- **WUE check:** cooling makeup 723.3 + 241.1 + 4.94 = 969.3 L/min · WUE 969.3 × 60 / 30 000 = 1.94 L/kWh (target 1.30, not met)
 
 - **Carbon rate:** `43 500 × 0.42 =` 18 270 kgCO₂/hr · CUE (IT-basis): `0.42 × 1.45 =` 0.609 kgCO₂/kWh-IT
 
@@ -5141,7 +5141,7 @@ The cockpit models a **single fixed engineering scenario**. It is not a design c
 **Fuel consumption:** 15,503 L/hr derives from 43,500 kW facility load × 0.356384 L/kWh. It is an engineering sizing assumption, not a live meter or a substitute for vendor part-load curves and running-set allocation.
 
 
-**WUE and water flow:** The 600.0 L/min figure is the steady-state equivalent cooling makeup derived from annual WUE. Actual cooling-tower blowdown, drift loss and basin makeup vary with ambient wet-bulb temperature. Domestic/process demand adds 8.0 L/min but is excluded from WUE.
+**WUE and water flow:** The 969.3 L/min figure is the steady-state cooling makeup the towers need to reject 34,462.5 kW; WUE is derived from it. Actual cooling-tower blowdown, drift loss and basin makeup vary with ambient wet-bulb temperature. Domestic/process demand adds 8.0 L/min but is excluded from WUE.
 
 
 **Carbon intensity:** 0.42 kgCO₂/kWh is a fixed grid-average factor from the engineering basis. Real-time grid decarbonisation, marginal emissions, and Scope 2 market-based accounting are out of scope.
@@ -5193,7 +5193,7 @@ The dashboard is a facility overview rather than a command HMI. Its controls nav
 
  | PUE basis | `.kpi-card[data-basis-param="site.pue"]` | Open formula, 30,000 kW IT / 43,500 kW facility / 13,500 kW non-IT inputs, scope, denominator and source. | 1.45 is the adopted design-point ratio and facility load reconciles as IT × PUE; ≤1.5 is a target. |
 
- | WUE basis | `data-basis-param="environment.wue_l_per_kwh"` | Explain annual definition, IT denominator and 600.0 L/min equivalent cooling makeup. | Equivalent steady-state rate is not an instantaneous tower meter. |
+ | WUE basis | `data-basis-param="environment.wue_l_per_kwh"` | Explain annual definition, IT denominator and the 969.3 L/min tower make-up it is derived from. | Equivalent steady-state rate is not an instantaneous tower meter. |
 
  | Grid-factor basis | `data-basis-param="environment.carbon_kg_per_facility_kwh"` | Separate 0.42 kgCO₂/kWh facility from CUE_IT and 18,270 kgCO₂/h current rate. | Factor needs geography/date/version before reporting. |
 
@@ -5292,7 +5292,7 @@ Marked terms are discoverable through the shared RZExplain scanner. Definitions 
 
  | PUE | Facility power / IT power = 43,500 / 30,000 = 1.45. | Target efficiency or cooling-only ratio. |
 
- | WUE | Annual cooling makeup water litres / annual IT kWh = 1.20 L/kWh. | All site water or instantaneous tower flow. |
+ | WUE | Annual cooling makeup water litres / annual IT kWh = 1.94 L/kWh (derived from the tower balance). | All site water or instantaneous tower flow. |
 
  | CUE | Carbon per IT energy = grid factor × PUE = 0.609 kgCO₂/kWh IT. | The raw 0.42 facility-kWh grid factor. |
 

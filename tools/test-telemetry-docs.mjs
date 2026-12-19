@@ -135,6 +135,9 @@ const INTENTIONAL_MANUAL_REPLACEMENTS = Object.freeze({
       '<li><b>Engine sources</b> — <code class="mn-mono">js/dcai-engine.js</code> (DCAI_CALC, pure derivation engine) + <code class="mn-mono">js/dcai-model.js</code> (DCAI_MODEL, deep-frozen authored basis) + <code class="mn-mono">js/dcai-parameters.js</code> (shared registry for the basis drawer).</li>',
   }),
   'dc-conventional': Object.freeze({
+    /* engine 2.12.0 (PRD-CONV-WATER-BALANCE): WUE is derived from the tower balance, no longer an authored 1.20 */
+    '<span class="mn-eq">WUE = annual cooling makeup water [L] / annual IT energy [kWh] = 1.20 L/kWh</span>':
+      '<span class="mn-eq">WUE = annual cooling makeup water [L] / annual IT energy [kWh] = 969.3 × 60 / 30 000 = 1.94 L/kWh</span>',
     '<span class="mn-eq">Facility = IT × PUE → 1 850 × 1.45 = 2 682.5 kW</span>':
       '<span class="mn-eq">Facility = IT × PUE → 30 000 × 1.45 = 43 500 kW</span>',
     '<span class="mn-eq">Non-IT = Facility − IT → 2 682.5 − 1 850 = 832.5 kW</span>':
@@ -156,9 +159,9 @@ const INTENTIONAL_MANUAL_REPLACEMENTS = Object.freeze({
     '<span class="mn-src">doc-09 lines 81–85; doc-00 line 83</span>':
       '<span class="mn-src">governed rack-inlet target; engine v2 thermal chain</span>',
     '<span class="mn-eq">Instant equivalent flow = (WUE × IT) / 60 → (1.20 × 1 850) / 60 = 37.0 L/min</span>':
-      '<span class="mn-eq">Equivalent cooling makeup = (WUE × IT) / 60 → (1.20 × 30 000) / 60 = 600.0 L/min</span>',
+      '<span class="mn-eq">Cooling makeup = evaporation + blowdown + drift → 723.3 + 241.1 + 4.94 = 969.3 L/min</span>',
     '<span class="mn-src">doc-09 lines 99–104; ISO/IEC 30134-2</span>':
-      '<span class="mn-src">CONV_CALC.snapshot.water.flow_lpm_for_wue; engine v2.0.0; ISO/IEC 30134-9:2022</span>',
+      '<span class="mn-src">CONV_CALC.snapshot.water.flow_lpm_for_wue; engine v2.12.0; ISO/IEC 30134-9:2022</span>',
     '<span class="mn-eq">Carbon rate = Facility × grid factor → 2 682.5 × 0.42 = 1 126.7 kgCO₂/hr</span>':
       '<span class="mn-eq">Carbon rate = Facility × grid factor → 43 500 × 0.42 = 18 270 kgCO₂/hr</span>',
     '<span class="mn-eq"> = 60 000 × 0.90 × 0.85 = 45 900 L</span>':
@@ -194,7 +197,7 @@ const INTENTIONAL_MANUAL_REPLACEMENTS = Object.freeze({
     '<span class="mn-result">1 927.1 kW</span>':
       '<span class="mn-result">31 250 kW</span>',
     '<span class="mn-result">37.0 L/min</span>':
-      '<span class="mn-result">600.0 L/min</span>',
+      '<span class="mn-result">969.3 L/min</span>',
     '<span class="mn-result">1 126.7 kgCO₂/hr</span>':
       '<span class="mn-result">18 270 kgCO₂/hr</span>',
     '<span class="mn-result">45 900 L</span>':
@@ -246,9 +249,9 @@ const INTENTIONAL_MANUAL_REPLACEMENTS = Object.freeze({
     '<span class="mn-eq">Heat rejection = IT + UPS loss → 1 850 + 77.1 = 1 927.1 kW (sanity band 1 850–1 950)</span>':
       '<span class="mn-eq">Evaporator duty = IT + UPS loss = 30,000 + 1,250 = 31,250 kW</span>',
     '<span class="mn-eq">= (1.20 × 1,850) / 60 = 37.0 L/min</span>':
-      '<span class="mn-eq">= (1.20 × 30,000) / 60 = 600 L/min</span>',
+      '<span class="mn-eq">= 723.3 + 241.1 + 4.94 = 969.3 L/min (evaporation + blowdown + drift)</span>',
     '<span class="mn-eq">WUE check = (Flow × 60) / IT Load = (37.0 × 60) / 1,850 = 1.20 L/kWh ✓</span>':
-      '<span class="mn-eq">WUE check = (600 × 60) / 30,000 = 1.20 L/kWh ✓</span>',
+      '<span class="mn-eq">WUE = (969.3 × 60) / 30,000 = 1.94 L/kWh</span>',
     '<span class="mn-src">CONV_CALC · waterFlowLpmForWue · doc-09 lines 99–104</span>':
       '<span class="mn-src">CONV_CALC v2.0.0 · waterFlowLpmForWue</span>',
     '<span class="mn-eq">= 2,682.5 × 0.42 = 1,126.7 kgCO₂/hr</span>':
@@ -264,7 +267,8 @@ const INTENTIONAL_MANUAL_REPLACEMENTS = Object.freeze({
     '<span class="mn-result">832.5 kW</span>': '<span class="mn-result">13,500 kW</span>',
     '<span class="mn-result">77.1 kW</span>': '<span class="mn-result">1,250 kW</span>',
     '<span class="mn-result">58.1 L/s</span>': '<span class="mn-result">943.0 L/s</span>',
-    '<span class="mn-result">37.0 L/min</span>': '<span class="mn-result">600 L/min</span>',
+    '<span class="mn-result">37.0 L/min</span>': '<span class="mn-result">969.3 L/min</span>',
+    '<span class="mn-result">1.20 L/kWh ✓</span>': '<span class="mn-result">1.94 L/kWh</span>',
     '<span class="mn-result">1,126.7 kgCO₂/hr</span>': '<span class="mn-result">18,270 kgCO₂/hr</span>',
     '<span class="mn-result">45,900 L</span>': '<span class="mn-result">744,144 L</span>',
     '<span class="mn-result">48.0 hr</span>': '<span class="mn-result">48.0 hr</span>',

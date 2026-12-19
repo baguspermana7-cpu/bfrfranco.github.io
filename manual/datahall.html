@@ -101,7 +101,7 @@
             { "@type": "HowToStep", "name": "Identify the governed basis", "text": "The cockpit derives every KPI from CONV_CALC v2.0.0. Current operation is 30,000 kW IT across four equal 7,500 kW halls; governed design capacity is 40,000 kW." },
             { "@type": "HowToStep", "name": "Interpret Facility Load", "text": "Facility Load = IT Load x PUE = 30,000 x 1.45 = 43,500 kW at the site utility boundary." },
             { "@type": "HowToStep", "name": "Read CHW reference flow", "text": "The published 943.0 L/s is the IT sensible-load reference: 30,000 / (4.186 x 7.6). The 31,250 kW evaporator-duty reference is 982.3 L/s; actual header flow is unavailable without a meter." },
-            { "@type": "HowToStep", "name": "Verify water intensity", "text": "Cooling-makeup equivalent = WUE x IT Load / 60 = 1.20 x 30,000 / 60 = 600 L/min. WUE uses site water divided by IT energy." }
+            { "@type": "HowToStep", "name": "Verify water intensity", "text": "Cooling makeup = tower evaporation + blowdown + drift = 969.3 L/min; WUE = 969.3 x 60 / 30,000 = 1.94 L/kWh (site water divided by IT energy, engine 2.12.0)." }
         ]
     }
     </script>
@@ -347,7 +347,7 @@
                     <tr><td>Site IT design capacity</td><td><code>site.it_design_kw</code></td><td>40,000</td><td>kW</td><td>Governed four-hall design boundary</td></tr>
                     <tr><td>Current site IT load</td><td><code>site.it_load_kw</code></td><td>30,000</td><td>kW</td><td>Adopted current operating snapshot</td></tr>
                     <tr><td>PUE</td><td><code>site.pue</code></td><td>1.45</td><td>—</td><td>09 line 11 ("PUE 1.45")</td></tr>
-                    <tr><td>WUE</td><td><code>environment.wue_l_per_kwh</code></td><td>1.20</td><td>L/kWh</td><td>09 line 13 ("WUE 1.20 L/kWh")</td></tr>
+                    <tr><td>WUE</td><td><code>environment.wue_l_per_kwh</code></td><td>1.94</td><td>L/kWh</td><td>derived from the tower balance (engine 2.12.0)</td></tr>
                     <tr><td>Grid carbon intensity</td><td><code>environment.carbon_kg_per_facility_kwh</code></td><td>0.42</td><td>kgCO₂/kWh</td><td>09 line 14 (denominator = facility kWh)</td></tr>
                     <tr><td>Rack-inlet target</td><td><code>cooling.rack_inlet_target_c</code></td><td>25.4</td><td>°C</td><td>Project target within the ASHRAE A-class 18–27 °C recommended envelope</td></tr>
                     <tr><td>Relative humidity</td><td><code>environment.avg_rh_pct</code></td><td>48</td><td>%RH</td><td>Project operating basis. ASHRAE equipment guidance is class/dew-point dependent; 40–60% is not presented as a universal standard.</td></tr>
@@ -411,8 +411,8 @@
             <h3 style="font-size:1rem;margin:1.1rem 0 0.2rem;">Water Flow / WUE</h3>
             <div class="mn-formula">
                 <span class="mn-eq">Water Flow [L/min] = (WUE × IT Load) / 60</span>
-                <span class="mn-eq">= (1.20 × 30,000) / 60 = 600 L/min</span>
-                <span class="mn-eq">WUE check = (600 × 60) / 30,000 = 1.20 L/kWh ✓</span>
+                <span class="mn-eq">= 723.3 + 241.1 + 4.94 = 969.3 L/min (evaporation + blowdown + drift)</span>
+                <span class="mn-eq">WUE = (969.3 × 60) / 30,000 = 1.94 L/kWh</span>
                 <span class="mn-where">In <code>waterFlowLpmForWue(m)</code> and <code>wueFromFlowLpm(m, lpm)</code>. This is the site-wide steady-state cooling-makeup equivalent. WUE denominator is IT energy, never facility energy or a selected Hall view.<span class="mn-src">CONV_CALC v2.0.0 · waterFlowLpmForWue</span></span>
             </div>
 
@@ -444,7 +444,7 @@
                     <tr><td>CHW supply / return</td><td><code>19.4 / 27.0 °C</code></td><td>Adopted project scenario</td><td>Warm-water CHW circuit; condenser water is separately 32/37 °C.</td></tr>
                     <tr><td>UPS efficiency η</td><td><code>0.96 (96%)</code></td><td>Project assumption; IEC 62040-3 reporting context</td><td>Gives 1,250 kW conversion loss at 30,000 kW IT.</td></tr>
                     <tr><td>Grid carbon factor</td><td><code>0.42 kgCO₂/kWh</code></td><td>doc-09 line 14</td><td>Facility-energy denominator per R3. Facility = IT × PUE.</td></tr>
-                    <tr><td>WUE</td><td><code>1.20 L/kWh</code></td><td>doc-09 line 13; ISO/IEC 30134-9:2022 reporting context</td><td>Project/model value with IT-energy denominator; no universal “good” grade is asserted.</td></tr>
+                    <tr><td>WUE</td><td><code>1.94 L/kWh</code></td><td>engine 2.12.0 tower balance; ISO/IEC 30134-9:2022 reporting context</td><td>Project/model value with IT-energy denominator; no universal “good” grade is asserted.</td></tr>
                     <tr><td>Metering tolerance</td><td><code>±2%</code></td><td>doc-12 line 9 ("within 2%")</td><td>Applies to EPMS total kW display; nominal = facility load without offset.</td></tr>
                     <tr><td>Generator consumption</td><td><code>15,503 L/hr</code></td><td>CONV_CALC v2.0.0 adopted scenario</td><td>At 43.5 MW facility load. Used for the deterministic autonomy study, not a manufacturer fuel curve.</td></tr>
                     <tr><td>Tank usable fraction</td><td><code>90%</code></td><td>doc-09 line 141; typical heel volume for above-ground diesel storage</td><td>Bottom 10% of tank volume is typically inaccessible sludge / unusable heel.</td></tr>
@@ -468,7 +468,7 @@
                     <tr><td>Evaporator duty</td><td><code>snapshot.cooling.heat_rejection_kw</code></td><td>31,250</td><td>kW</td><td>Historical compatibility key; IT plus UPS loss</td></tr>
                     <tr><td>Plant-duty CHW reference</td><td><code>snapshot.cooling.heat_rejection_kw/(4.186×ΔT)</code></td><td>982.3</td><td>L/s</td><td>Current evaporator-duty reference; not measured flow</td></tr>
                     <tr><td>Condenser/tower rejection</td><td><code>snapshot.cooling.tower_rejection_kw_th</code></td><td>36,403.4</td><td>kW</td><td>Evaporator duty plus chiller electrical input</td></tr>
-                    <tr><td>WUE</td><td><code>snapshot.environment.wue_l_per_kwh</code></td><td>1.20</td><td>L/kWh</td><td>Authored constant; verified by <code>wueFromFlowLpm</code></td></tr>
+                    <tr><td>WUE</td><td><code>snapshot.environment.wue_l_per_kwh</code></td><td>1.94</td><td>L/kWh</td><td>Derived from the tower balance; verified by <code>wueFromFlowLpm</code></td></tr>
                     <tr><td>Water Flow</td><td><code>snapshot.water.flow_lpm_for_wue</code></td><td>600</td><td>L/min</td><td><code>waterFlowLpmForWue</code> — (WUE×IT)/60</td></tr>
                     <tr><td>Carbon Rate</td><td><code>snapshot.environment.carbon_kg_per_hr</code></td><td>18,270</td><td>kgCO₂/hr</td><td><code>carbonKgPerHr</code> — Facility×GridFactor</td></tr>
                     <tr><td>Fuel Autonomy</td><td><code>snapshot.fuel.autonomy_hr</code></td><td>48.0</td><td>hr</td><td><code>fuelAutonomyHr</code> — UsableL/ConsumptionLph</td></tr>
@@ -491,8 +491,8 @@
                     <li>UPS Losses: <code>30,000 × (1/0.96 − 1) =</code> <span class="mn-result">1,250 kW</span>.</li>
                     <li>CHW delta-T: <code>27.0 − 19.4 =</code> <span class="mn-result">7.6 °C</span>.</li>
                     <li>IT sensible CHW reference: <code>30,000 / (4.186 × 7.6) =</code> <span class="mn-result">943.0 L/s</span>; plant-duty reference: <span class="mn-result">982.3 L/s</span>; actual header flow is unavailable.</li>
-                    <li>Water Flow: <code>(1.20 × 30,000) / 60 =</code> <span class="mn-result">600 L/min</span>.</li>
-                    <li>WUE check: <code>(600 × 60) / 30,000 =</code> <span class="mn-result">1.20 L/kWh ✓</span>.</li>
+                    <li>Water Flow: <code>723.3 + 241.1 + 4.94 =</code> <span class="mn-result">969.3 L/min</span>.</li>
+                    <li>WUE: <code>(969.3 × 60) / 30,000 =</code> <span class="mn-result">1.94 L/kWh</span>.</li>
                     <li>Carbon rate: <code>43,500 × 0.42 =</code> <span class="mn-result">18,270 kgCO₂/hr</span>.</li>
                     <li>Per hall: <code>30,000 / 4 =</code> <span class="mn-result">7,500 kW IT</span> over 500 positions.</li>
                     <li>Installed-position density: <code>7,500 / 500 =</code> <span class="mn-result">15.0 kW/rack</span>; design average is 20 kW/rack.</li>
@@ -501,7 +501,7 @@
                     <li>Fuel autonomy study: <code>744,144 / 15,503 =</code> <span class="mn-result">48.0 hr</span>.</li>
                 </ol>
             </div>
-            <div class="mn-note"><strong>Engineering reading:</strong> PUE 1.45, WUE 1.20 L/kWh and 48-hour fuel autonomy are declared project/model values. This cockpit does not assign them a universal “good” grade or claim that a particular fuel duration proves an Uptime Tier. The owner’s risk policy, utility reliability, delivery contract, load-dependent generator curve and certification authority govern any operational target.</div>
+            <div class="mn-note"><strong>Engineering reading:</strong> PUE 1.45 and 48-hour fuel autonomy are declared project/model values; WUE 1.94 L/kWh is derived from the tower heat. This cockpit does not assign them a universal “good” grade or claim that a particular fuel duration proves an Uptime Tier. The owner’s risk policy, utility reliability, delivery contract, load-dependent generator curve and certification authority govern any operational target.</div>
         </section>
 
         <!-- 7. REFERENCES -->
@@ -671,7 +671,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261219-9619c0b0" defer></script>
+    <script src="../js/rz-version.js?v=20261219-2e2103ae" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

@@ -404,6 +404,24 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-19 — the tower's water follows its heat (PRD-CONV-WATER-BALANCE, engine 2.12.0, v3.138.9)
+
+- **Water balance rule.** The cooling make-up is solved forwards from the heat the towers reject: evaporation =
+  rejection × latent fraction (0.85, ASSUMED) ÷ h_fg (2,430 kJ/kg); blowdown = evaporation ÷ (CoC − 1); drift =
+  circulating flow × 0.005 % (CTI). WUE = make-up × 60 ÷ IT is an output; no page or model field authors it. The
+  1.30 L/kWh design target stays a target and is shown as missed (1.94). Gate `tools/test-conv-water-balance.mjs`
+  WB1-WB6.
+- **Lesson.** WUE was an input and the tower balance was split out of it backwards, so the water side of the plant
+  carried half the heat its own cooling side rejected, and every gate passed because each checked the split against
+  the input. Check a balance against the other side of the same plant, not against itself.
+- **Target vs limit.** A design target the plant does not meet is printed beside the value, never used as a point
+  limit: a limit the design point already exceeds is a standing alarm with no operator action (ISA-18.2). The WUE
+  point warns above 2.2 L/kWh (abnormal water use), ASSUMED.
+- **Call point rule (F-MR1).** On a pre-action site a manual call point raises the alarm (Stage 3) and releases
+  nothing; its inspector class is `fire:manualStation` "Manual call point". Gate MR1.
+- **Tech Spec rule.** A Tech Spec row that cites an engine key prints the engine's number. Typed factors beside a
+  derived number (`waterFlowLpm*0.85`, `wue+0.034`) are banned by WB6.
+
 ### 2026-12-19 — each drawing names its own source; pre-action is a double interlock (PRD-CONV-SHEET-SOURCE, v3.138.8)
 
 - **Sheet source rule.** Every sheet passed to `RZHmiSheet.render` declares `source: { file, data }`: `file` is the

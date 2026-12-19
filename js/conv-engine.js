@@ -169,7 +169,14 @@
        the marketing-target-versus-derived-value confusion ACCURACY_VALIDATION Rule 4
        exists to stop. */
     var TOWER_CYCLES_OF_CONCENTRATION = 4.0;   // ADOPTED — typical open-tower operation
-    var TOWER_DRIFT_FRACTION = 0.005;          // ADOPTED — 0.5% of makeup, drift eliminators
+    /* engine 2.12.0 (PRD-CONV-WATER-BALANCE, audit E-H1): drift is a fraction of the CIRCULATING flow (CTI: 0.0005-0.005 %
+       for modern eliminators), not of the make-up; it was 0.005 of make-up. ADOPTED, upper end of the CTI band. */
+    var TOWER_DRIFT_FRACTION = 0.00005;
+    /* Share of tower heat leaving as evaporation (the CTI/Baker rule E = 0.00085 x gpm x range F); the rest leaves as
+       sensible heat to the air. ASSUMED. */
+    var TOWER_LATENT_FRACTION = 0.85;
+    /* Latent heat of vaporisation of water near 30 C, kJ/kg. ADOPTED (steam tables, 2,430 at 30 C). */
+    var WATER_H_FG_KJ_PER_KG = 2430;
     /* engine 2.11.0 — IEC 60072 standard motor ratings (kW) a fire or jockey pump motor is picked from: the smallest
        size >= the shaft power the pump needs (PRD-CONV-FIRE-BASIS §2.2). ADOPTED (the standard series). */
     var FIRE_IEC_MOTOR_KW = [0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200, 250];
@@ -494,12 +501,26 @@
         return fuelUsableL(m) / generatorConsumptionLph(m);
     }
 
-    /* Instant equivalent cooling-makeup water flow from WUE.
-     * source: 09-engineering-basis-and-calculations.md lines 99-104, 189-190
-     *   L/min = (WUE * IT load kW) / 60   check: (1.20 * 30,000) / 60 = 600.0 L/min
+    /* engine 2.12.0 (PRD-CONV-WATER-BALANCE, audit E-H1): the open-tower balance is solved FORWARDS from the heat the
+     * towers reject. Until 2.11.0 the make-up was WUE (an authored 1.20) x IT / 60 and the evaporation was split out of
+     * it, which carried 18.1 MW of the 34.5 MW the towers reject.
+     *   rejection R = chiller duty x (1 + specific power)                      kW
+     *   evaporation E = R x latent fraction / h_fg                             kg/s = L/s
+     *   circulating Q = R / (cp x range)                                       L/s
+     *   drift D = Q x drift fraction;  blowdown B = E / (C - 1);  make-up M = E + B + D
+     *   check (campus normal): R 34,462.5 -> E 723.3, Q 98,794, D 4.94, B 241.1, M 969.3 L/min
      */
+    function towerWater(m) {
+        var rej = heatRejectionKw(m) * (1 + chillerSpecificPower(m));
+        var evap = rej * m.water.latent_fraction / m.water.h_fg_kj_per_kg * 60;
+        var circ = rej / (WATER_CP_KJ_PER_KG_K * m.cooling.cdw_range_k) * 60;
+        var drift = circ * m.water.tower_drift_fraction;
+        var blow = evap / (m.water.tower_cycles_of_concentration - 1);
+        return { rejection: rej, evaporation: evap, circulating: circ, drift: drift, blowdown: blow, makeup: evap + blow + drift };
+    }
+    /* Cooling make-up (L/min) = the tower balance; WUE is derived from it (water / IT energy). */
     function waterFlowLpmForWue(m) {
-        return (m.environment.wue_l_per_kwh * m.site.it_load_kw) / 60;
+        return towerWater(m).makeup;
     }
 
     /* WUE recomputed from a water volume (for the water page contract).
@@ -554,9 +575,8 @@
             study_id: 'conv-four-hall-air-study-2026-08-27'
         },
         environment: {
-            // source: 01-dashboard-review.md §3 (WUE benchmark plausible) ;
-            //         09-engineering-basis-and-calculations.md line 13 ("WUE 1.20 L/kWh")
-            wue_l_per_kwh: 1.20,
+            /* wue_l_per_kwh is DERIVED since engine 2.12.0 (make-up x 60 / IT, PRD-CONV-WATER-BALANCE); it was an authored
+               1.20 from 09-engineering-basis line 13 */
             // source: 09-engineering-basis-and-calculations.md line 14
             //         ("Carbon intensity 0.42 kgCO2/kWh"), denominator = facility kWh
             //         per 09 line 167 / 01-dashboard-review.md §3
@@ -925,6 +945,8 @@
         water: {
             tower_cycles_of_concentration: TOWER_CYCLES_OF_CONCENTRATION,
             tower_drift_fraction: TOWER_DRIFT_FRACTION,
+            latent_fraction: TOWER_LATENT_FRACTION,
+            h_fg_kj_per_kg: WATER_H_FG_KJ_PER_KG,
             wue_target_l_per_kwh: WUE_TARGET_L_PER_KWH,
             /* Domestic / process draw, EXCLUDED from WUE (WUE counts cooling makeup only).
              * ASSUMED — no metered domestic demand has been supplied. */
@@ -947,7 +969,7 @@
             basis: 'Adopted project scenario — simulated, not measured telemetry',
             basis_doc: 'conv/review/09-engineering-basis-and-calculations.md',
             study_doc: 'js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)',
-            version: '2.11.0'
+            version: '2.12.0'
         }
     };
 
@@ -1815,7 +1837,9 @@
         var flowLps = chwFlowLps(m);
         var fuelUsable = fuelUsableL(m);
         var autonomy = fuelAutonomyHr(m);
-        var waterLpm = waterFlowLpmForWue(m);
+        var tw = towerWater(m);
+        var waterLpm = tw.makeup;
+        var wueDerived = m.site.it_load_kw ? round2(waterLpm * 60 / m.site.it_load_kw) : null;
         var scen = null;
         for (var i = 0; i < m.campus.scenarios.length; i++) {
             if (m.campus.scenarios[i].id === m.campus.active_scenario_id) scen = m.campus.scenarios[i];
@@ -1988,7 +2012,7 @@
             environment: {
                 avg_temp_c: m.environment.avg_temp_c,
                 avg_rh_pct: m.environment.avg_rh_pct,
-                wue_l_per_kwh: m.environment.wue_l_per_kwh,
+                wue_l_per_kwh: wueDerived,
                 carbon_kg_per_facility_kwh: m.environment.carbon_kg_per_facility_kwh,
                 carbon_kg_per_hr: round1(carbonKgPerHr(m))
             },
@@ -2065,24 +2089,23 @@
                 };
             }()),
         water: {
-                wue_l_per_kwh: m.environment.wue_l_per_kwh,
+                wue_l_per_kwh: wueDerived,
                 flow_lpm_for_wue: round1(waterLpm),
+                latent_fraction: m.water.latent_fraction,
+                h_fg_kj_per_kg: m.water.h_fg_kj_per_kg,
+                circulating_lpm: round1(tw.circulating),
                 /* v1.134.8 — domestic/process draw was a page constant (DOMESTIC_LPM = 8.0) and
                    the treated total was computed on the page from it. Both belong here: the
                    treated total is what the treatment train is sized for. */
                 domestic_lpm: m.water.domestic_lpm,
                 total_treated_lpm: round1(waterLpm + m.water.domestic_lpm),
-                /* v1.134.24 — the open-tower balance. Makeup replaces what leaves as drift,
-                   evaporation and blowdown; at C cycles of concentration the blowdown is
-                   (makeup - drift) / C and the evaporation is the rest. Both were split on
-                   water-system.html from constants it kept privately. */
+                /* v1.134.24 — the open-tower balance (make-up = drift + evaporation + blowdown), moved off
+                   water-system.html. Engine 2.12.0 solves it forwards from the tower rejection: towerWater(). */
                 tower_cycles_of_concentration: m.water.tower_cycles_of_concentration,
                 tower_drift_fraction: m.water.tower_drift_fraction,
-                drift_lpm: round2(waterLpm * m.water.tower_drift_fraction),
-                blowdown_lpm: round1((waterLpm - waterLpm * m.water.tower_drift_fraction)
-                    / m.water.tower_cycles_of_concentration),
-                evaporation_lpm: round1((waterLpm - waterLpm * m.water.tower_drift_fraction)
-                    * (m.water.tower_cycles_of_concentration - 1) / m.water.tower_cycles_of_concentration),
+                drift_lpm: round2(tw.drift),
+                blowdown_lpm: round1(tw.blowdown),
+                evaporation_lpm: round1(tw.evaporation),
                 /* The design TARGET, published as a target. It was a literal 1.30 typed three
                    times on the water cockpit and compared against a computed WUE — the exact
                    marketing-target-versus-derived-value confusion Rule 4 forbids. */

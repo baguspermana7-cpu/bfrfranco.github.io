@@ -169,7 +169,7 @@ async function assertSiteWaterContract(page) {
   assert.match(state.siteLabel, /site-wide/i);
   assert.match(state.current, /site scope/i);
   assert.match(state.current, /30\.000 MW IT/i);
-  assert.match(state.current, /600\.0 L\/min/i);
+  assert.match(state.current, /969\.3 L\/min/i);   // engine 2.12.0 tower balance (PRD-CONV-WATER-BALANCE)
   assert.match(state.study, /site capacity study/i);
   assert.match(state.study, /40 MW IT/i);
   assert.match(state.study, /READ[- ]ONLY|STUDY ONLY/i);
@@ -242,7 +242,7 @@ try {
   await chiller.close();
 
   const water = await openPage(browser, origin, 'water-system.html');
-  await water.waitForFunction(() => document.getElementById('kWue')?.textContent.includes('1.20'));
+  await water.waitForFunction(() => document.getElementById('kWue')?.textContent.includes('1.94'));   // derived WUE, engine 2.12.0
   await assertSiteWaterContract(water);
 
   const waterPlant = await water.evaluate(() => ({
@@ -272,8 +272,8 @@ try {
   assert.ok(waterPlant.pumps.every((pump) => pump.animation === 'none'));
   assert.match(waterPlant.pumps[0].text, /RUNNING/i);
   assert.match(waterPlant.pumps[1].text, /AVAILABLE/i);
-  assert.match(waterPlant.allocation.treatment, /608\.0 L\/min/i);   // 600.0 makeup + 8.0 domestic  // REBASELINED to the v2.0.0 campus basis (30,000 kW IT / 43.50 MW facility)
-  assert.match(waterPlant.allocation.makeup, /600\.0 L\/min/i);      // (1.20 x 30,000)/60  // REBASELINED to the v2.0.0 campus basis (30,000 kW IT / 43.50 MW facility)
+  assert.match(waterPlant.allocation.treatment, /977\.3 L\/min/i);   // 969.3 makeup + 8.0 domestic (engine 2.12.0)  // REBASELINED to the v2.0.0 campus basis (30,000 kW IT / 43.50 MW facility)
+  assert.match(waterPlant.allocation.makeup, /969\.3 L\/min/i);      // E 723.3 + B 241.1 + D 4.94 (engine 2.12.0)  // REBASELINED to the v2.0.0 campus basis (30,000 kW IT / 43.50 MW facility)
   assert.match(waterPlant.allocation.domestic, /8\.0 L\/min/i);
   assert.match(waterPlant.allocation.hall, /UNAVAILABLE/i);
   assert.match(waterPlant.thresholds.filterDp, /Backwash > 0\.80 bar/i);

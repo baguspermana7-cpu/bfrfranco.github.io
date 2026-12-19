@@ -298,9 +298,9 @@
       "id": "water.wue_l_per_kwh",
       "label": "Instant WUE (site)",
       "unit": "L/kWh",
-      "lo_alarm": null, "lo_warn": null, "hi_warn": 1.3, "hi_alarm": null, "deadband": 0.01,
-      "nominal": { "value": 1.2, "ref": "data/conv-parameters.json water.wue_l_per_kwh (engine value)" },
-      "basis": "Warning above the engine's WUE design target (water.wue_target_l_per_kwh = 1.3 L/kWh), the page's own rule wueComputed > WUE_TARGET. No alarm band is declared: ASSUMED.",
+      "lo_alarm": null, "lo_warn": null, "hi_warn": 2.2, "hi_alarm": null, "deadband": 0.01,
+      "nominal": { "value": 1.94, "ref": "data/conv-parameters.json water.wue_l_per_kwh (engine value, derived from the tower balance since engine 2.12.0)" },
+      "basis": "Warning on abnormal water use: about 13 % above the design operating point (1.94 L/kWh), i.e. a make-up near 1,100 L/min, which points to a stuck blowdown valve, overflow or a leak. Until v3.138.8 the warning sat at the 1.3 L/kWh design target; with WUE derived from the tower heat that became a standing warning with no operator action (ISA-18.2 5.3), so the target is shown as text beside the value instead. No alarm band is declared: ASSUMED.",
       "evidenceClass": "ASSUMED",
       "source": { "ref": "water-system.html evalThresholds() (doc-07 alarm rules)", "asOf": "2026-11-21" },
       "migratedFrom": "water-system.html:825 wueComputed > WUE_TARGET warn"

@@ -326,7 +326,10 @@ alongside the four audit scripts (`audit-script-tags`,
 2. **Chiller loop label** — the load-loop setpoint never appears as "CHWS SP";
    always "Secondary loop SP", with the current primary CHWS as its lower bound.
 3. **PUE reconciliation** — 1.45 on every page.
-4. **WUE reconciliation** — 600.0 L/min × 60 ÷ 30,000 kW = 1.20 L/kWh IT.
+4. **WUE reconciliation** — 969.3 L/min × 60 ÷ 30,000 kW = 1.94 L/kWh IT (engine 2.12.0: the make-up is the
+   tower balance from 34,462.5 kW rejected; until v3.138.8 WUE was an authored 1.20 and the make-up 600.0 L/min was
+   derived from it, which carried half the tower heat — Rule 4, a target is not a derived value). The probe reads the
+   expected value from the engine; every surface must print the same number.
 5. **Fuel autonomy** — 972,737 × 0.90 × 0.85 ÷ 15,503 = 48 hr; label =
    "bulk-tank at site load".
 6. **UPS 2N** — normal sharing + failover percentages both visible.

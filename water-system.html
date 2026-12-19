@@ -82,17 +82,17 @@
     <script src="js/rz-control-points.js?v=20261219-bec7fd58"></script>
     <script src="js/conv/water-sheet.js?v=20261219-50da25ad"></script>
     <script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
-    <script src="js/conv/payloads.js?v=20261219-42b01b77"></script>
+    <script src="js/conv/payloads.js?v=20261219-d10a0c12"></script>
     <script src="js/conv/equipment-modal.js?v=20261126-fb07133b"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <!-- conv-engine: single scenario basis (WUE = water vol / IT energy, computed).
          Loaded NON-deferred + external so window.CONV_CALC exists before the
          inline binding script. NEVER inline this in a JS string literal. -->
-    <script src="js/rz-engine-versions.js?v=20261219-df99c315"></script>
-    <script src="js/conv-engine.js?v=2.11.0"></script>
+    <script src="js/rz-engine-versions.js?v=20261219-46590b7e"></script>
+    <script src="js/conv-engine.js?v=2.12.0"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261219-808eab02"></script>
+    <script src="js/conv-parameters.js?v=20261219-9b6ddfcb"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -297,7 +297,7 @@
 
         /* Right inspector */
         .insp-row { display: flex; justify-content: space-between; align-items: baseline;
-            padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 12px; }
+            padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 12px; }   /* 8 px: on the 4 px grid (design-scale.json) */
         .insp-row:last-child { border-bottom: 0; }
         .insp-row .k { color: var(--text-dim); }
         .insp-row .vv { color: #fff; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
@@ -480,7 +480,7 @@
 /* PRD-COCKPIT-QUIET R5: the P&ID subtitle is the title's tooltip (kept for screen readers) */
 .ws-sub-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
-    <script src="js/rz-version.js?v=20261219-9619c0b0" defer></script>
+    <script src="js/rz-version.js?v=20261219-2e2103ae" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -584,7 +584,7 @@
                 <span class="sub" data-quiet=".panel-title">— raw &rarr; filtration &rarr; treatment &rarr; cooling makeup / domestic / blowdown</span>
             </div>
             <div class="diagram-wrap">
-            <div id="water-sheet-host" class="water-sheet-host hmi-depth" data-theme="dark" data-rz-authored-basis="WT-M-101 · The water treatment train and the cooling-tower cell — raw and domestic tank levels, basin level, filter differential pressure, line pressures, chlorine dosing and residual, UV intensity, treated TDS, pump role/state — are simulated plant state; tank and basin capacities are page-authored design selections (raw storage sized for four hours of the engine's total treated flow, 608 L/min → 146 m³ → 150 m³ nominal; domestic 30 m³). conv-engine.js models the site water BALANCE (WUE, cooling makeup, evaporation, blowdown, drift, domestic draw, treated total, condenser-water temperatures and heat rejection) — those values carry their registry hook and evidence mark on the drawing; everything else has no engine parameter to trace to."></div>
+            <div id="water-sheet-host" class="water-sheet-host hmi-depth" data-theme="dark" data-rz-authored-basis="WT-M-101 · The water treatment train and the cooling-tower cell — raw and domestic tank levels, basin level, filter differential pressure, line pressures, chlorine dosing and residual, UV intensity, treated TDS, pump role/state — are simulated plant state; tank and basin capacities are page-authored design selections (raw storage sized for four hours of the engine's total treated flow, 977 L/min → 235 m³ → 240 m³ nominal (engine 2.12.0; was 150 m³ on the 608 L/min of engine 2.11.0); domestic 30 m³). conv-engine.js models the site water BALANCE (WUE, cooling makeup, evaporation, blowdown, drift, domestic draw, treated total, condenser-water temperatures and heat rejection) — those values carry their registry hook and evidence mark on the drawing; everything else has no engine parameter to trace to."></div>
             </div>
 
             <div class="plant-summary-grid" aria-label="Booster redundancy and site water allocation">
@@ -649,6 +649,13 @@
                 </div>
                 <div class="insp-row" style="padding-left:14px;">
                     <span class="k">&boxur; Drift · model</span><span class="vv unavailable" id="iScDr" data-point="water.drift_lpm" data-pt-label="Drift" data-pt-unit="L/min" data-pt-digits="2" data-pt-cls="ENGINE">UNAVAILABLE</span>
+                </div>
+                <!-- PRD-CONV-WATER-BALANCE (engine 2.12.0): the balance is solved from the tower heat; its two bases -->
+                <div class="insp-row" style="padding-left:14px;">
+                    <span class="k">&boxur; Evaporation basis</span><span class="vv unavailable" id="iScLf" data-const data-basis-param="water.latent_fraction" tabindex="0" role="button">UNAVAILABLE</span>
+                </div>
+                <div class="insp-row" style="padding-left:14px;">
+                    <span class="k">&boxur; Tower circulation</span><span class="vv unavailable" id="iScCi" data-const data-basis-param="water.circulating_lpm" tabindex="0" role="button">UNAVAILABLE</span>
                 </div>
                 <div class="insp-row">
                     <span class="k">Domestic / process <span class="scope-tag excl">EXCL</span></span>
@@ -792,16 +799,14 @@
                 && window.CONV_CALC.snapshot.water.wue_target_l_per_kwh) || 1.30;
             var WATER = (window.CONV_CALC && window.CONV_CALC.snapshot
                 && window.CONV_CALC.snapshot.water) || {};
-            var driftLpm    = siteBalanceAvailable
-                ? (WATER.drift_lpm != null ? WATER.drift_lpm : (WATER.tower_drift_fraction || 0.005) * makeupLpm)
-                : null;
-            var evapPlusBd  = siteBalanceAvailable ? makeupLpm - driftLpm : null;
-            var evapLpm     = siteBalanceAvailable
-                ? (WATER.evaporation_lpm != null ? WATER.evaporation_lpm : evapPlusBd * (COC - 1) / COC)
-                : null;
-            var blowdownLpm = siteBalanceAvailable
-                ? (WATER.blowdown_lpm != null ? WATER.blowdown_lpm : evapPlusBd / COC)
-                : null;
+            /* engine 2.12.0 solves the tower balance forwards from the heat it rejects (PRD-CONV-WATER-BALANCE); the page
+               reads the three terms and keeps no second formula (its old fallback split the make-up the 2.11.0 way) */
+            var driftLpm    = siteBalanceAvailable && WATER.drift_lpm != null ? WATER.drift_lpm : null;
+            var evapLpm     = siteBalanceAvailable && WATER.evaporation_lpm != null ? WATER.evaporation_lpm : null;
+            var blowdownLpm = siteBalanceAvailable && WATER.blowdown_lpm != null ? WATER.blowdown_lpm : null;
+            var circLpm     = siteBalanceAvailable && WATER.circulating_lpm != null ? WATER.circulating_lpm : null;
+            var latentFrac  = siteBalanceAvailable && WATER.latent_fraction != null ? WATER.latent_fraction : null;
+            var hFg         = siteBalanceAvailable && WATER.h_fg_kj_per_kg != null ? WATER.h_fg_kj_per_kg : null;
 
             // WUE computed from the site numerator and site IT denominator.
             var wueComputed = siteBalanceAvailable
@@ -813,9 +818,9 @@
 
             // Static treatment-quality basis (no PRNG; plausible operating point)
             /* v2.8.0 — tank capacities are page-authored design selections, declared on the drawing:
-               raw storage = 4 h of the engine's total treated flow (608 L/min × 240 min = 146 m³ → 150 m³
+               raw storage = 4 h of the engine's total treated flow (977.3 L/min × 240 min = 235 m³ → 240 m³
                nominal); domestic 30 m³. The AUTONOMY printed beside each level is derived from the engine flow. */
-            var RAW_TANK_M3 = 150, DOM_TANK_M3 = 30, BASIN_PCT = 62;
+            var RAW_TANK_M3 = 240, DOM_TANK_M3 = 30, BASIN_PCT = 62;
             var rawPct = 82, rawVol = (rawPct / 100) * RAW_TANK_M3;   // TK-101
             var domPct = 88, domVol = (domPct / 100) * DOM_TANK_M3;   // TK-402
             var COOL = (currentEngineAuthority && S && S.cooling) ? S.cooling : {};
@@ -903,7 +908,7 @@
                         break;
                     case 'rawtank':
                         live.push(sRow('Level LIT-101', rawPct + '', '%'), sRow('Volume', f1(rawVol), 'm³'), eRow('Draw (total treated)', f1(totalLpm), 'L/min', 'water.total_treated_lpm'), sRow('Autonomy at total flow', f1(rawVol * 1000 / totalLpm / 60), 'h', 'state'));
-                        cap.push(dRow('Nominal capacity', RAW_TANK_M3 + '', 'm³'), dRow('Sizing rule', '4 h of total treated flow (608 L/min → 146 m³ → 150 m³ nominal)'), dRow('Low / low-low alarm', '40 % / 30 %'));
+                        cap.push(dRow('Nominal capacity', RAW_TANK_M3 + '', 'm³'), dRow('Sizing rule', '4 h of total treated flow (977 L/min → 235 m³ → 240 m³ nominal (engine 2.12.0; was 150 m³ on the 608 L/min of engine 2.11.0))'), dRow('Low / low-low alarm', '40 % / 30 %'));
                         if (rawPct < 30) { alarms.push({ severity: 'CRITICAL', lifecycle: 'active', tag: 'TK-101', point: 'LIT-101', message: 'raw tank low-low ' + rawPct + ' %' }); chip = { label: 'ALARM', state: 'alarm' }; }
                         else if (rawPct < 40) { alarms.push({ severity: 'WARNING', lifecycle: 'active', tag: 'TK-101', point: 'LIT-101', message: 'raw tank low ' + rawPct + ' %' }); chip = { label: 'WARNING', state: 'warn' }; }
                         maint.push(dRow('Inspection', 'internal clean and level-transmitter calibration, annual'));
@@ -1194,9 +1199,11 @@
                 markUnavailable('iWue24', true);
 
                 // Site scope. The engine publishes no downstream hall submeters.
-                ['iScMk', 'iScEv', 'iScBd', 'iScDr', 'iScDom', 'iScTot'].forEach(function (id) {
+                ['iScMk', 'iScEv', 'iScBd', 'iScDr', 'iScLf', 'iScCi', 'iScDom', 'iScTot'].forEach(function (id) {
                     markUnavailable(id, !siteBalanceAvailable);
                 });
+                set('iScLf', latentFrac !== null && hFg !== null ? Math.round(latentFrac * 100) + ' % of heat · ' + hFg.toLocaleString('en-US') + ' kJ/kg' : 'UNAVAILABLE');
+                set('iScCi', circLpm !== null && WATER.tower_drift_fraction != null ? Math.round(circLpm).toLocaleString('en-US') + ' L/min · drift ' + (WATER.tower_drift_fraction * 100).toFixed(3) + ' %' : 'UNAVAILABLE');
                 set('iScMk', metric(siteBalanceAvailable ? makeupLpm : null, 1, 'L/min'));
                 set('iScEv', metric(siteBalanceAvailable ? evapLpm : null, 1, 'L/min'));
                 set('iScBd', metric(siteBalanceAvailable ? blowdownLpm : null, 1, 'L/min'));

@@ -11,6 +11,8 @@
  *   AB1 static: no abort / countdown on the fire page, FS-M-101 or the release panel payload
  *   AB2 browser seam: stages 3 and 4 move no water (header static, pumps not running, PAVs closed, FE-01 0.0)
  *   AB3 browser real sequence: stages 1..5 in order with the interlock-2 line, tank holds before stage 5, 0 errors
+ *   MR1 static (F-MR1): MCP-01 on FS-M-101 resolves to a call-point class (raises Stage 3, releases nothing), the
+ *       same meaning as the page's grp-mcp entry; the generic manualStation class stays a release station
  *
  * Run: node tools/test-conv-sheet-source.mjs [--browser]
  */
@@ -66,6 +68,22 @@ const rp = (read('js/conv/payloads.js').match(/releasePanel:\s*\{[\s\S]*?\n {4}\
 ok(rp && !/pre-discharge delay/i.test(rp) && !/abort/i.test(rp), 'AB1 payload releasePanel still has a pre-discharge delay or an abort');
 
 /* browser */
+/* MR1: the call point means one thing on the drawing, the inspector and the page */
+{
+  const P = require(resolve(ROOT, 'js/conv/payloads.js'));
+  const sheetSrc = readFileSync('js/conv/fire-sheet.js', 'utf8');
+  const mcp = (sheetSrc.match(/\{ id: 'mcp'[^}]*\}/) || [''])[0];
+  const sym = (mcp.match(/sym: '(\w+)'/) || [])[1];
+  const cls = sym ? P.classOf('fire', sym, { id: 'mcp', sym }) : null;
+  const txt = cls ? [cls.name, cls.role].concat((cls.cap || []).map((r) => (r.label || '') + ' ' + (r.text || r.declared || ''))).join(' | ') : '';
+  ok(cls && /call point/i.test(cls.name), `MR1 MCP-01 (${sym}) opens class "${cls && cls.name}", not a call point`);
+  ok(/Stage 3/.test(txt), 'MR1 the MCP-01 class does not say it raises Stage 3');
+  ok(!/releases? without delay|release the system/i.test(txt), `MR1 the MCP-01 class still says it releases the system: ${txt}`);
+  ok(/call point/i.test(mcp), 'MR1 FS-M-101 no longer labels MCP-01 a call point');
+  const gen = P.classOf('conv', 'manualStation', { id: 'x', sym: 'manualStation' });
+  ok(gen && /release/i.test(gen.name), 'MR1 the generic manualStation class must stay a release station (used by other systems)');
+}
+
 if (process.argv.includes('--browser')) {
   const { createServer } = await import('node:http');
   const puppeteer = require('puppeteer');
@@ -156,4 +174,4 @@ if (process.argv.includes('--browser')) {
 }
 
 if (fails.length) { console.log(`FAIL conv sheet source — ${fails.length} finding(s)`); fails.forEach((f) => console.log('  ' + f)); process.exit(1); }
-console.log(`PASS conv sheet source — SB2 ${defs} sheets in ${convFiles.length} builders declare their own source, SB3, AB1${process.argv.includes('--browser') ? ' + SB1, AB2, AB3' : ''}`);
+console.log(`PASS conv sheet source — SB2 ${defs} sheets in ${convFiles.length} builders declare their own source, SB3, AB1, MR1${process.argv.includes('--browser') ? ' + SB1, AB2, AB3' : ''}`);

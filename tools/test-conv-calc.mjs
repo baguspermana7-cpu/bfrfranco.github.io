@@ -125,10 +125,12 @@ approx(s.fuel.autonomy_hr, Math.round(expectAutonomy * 10) / 10, 0.05,
 
 /* ---- Identity 7: WUE from water volume & IT energy -------------------------
  * source: 00 line 85 ; 09 lines 99-109 ; 12 line 14 */
-approx(s.water.flow_lpm_for_wue, 600.0, 0.1,   // (1.20 x 30,000)/60  [REBASELINED v2.0.0 campus: 4 x 10,000 kW design, normal scenario 4 x 7,500 = 30,000 kW actual]
-    'WUE-equiv water flow = (1.20 * 30000)/60 = 600.0 L/min');
-approx(CONV_CALC.wueFromFlowLpm(s.water.flow_lpm_for_wue), m.environment.wue_l_per_kwh, 1e-3,
-    'WUE round-trips from flow: (Lpm*60)/IT_kW = 1.20 L/kWh  [09 line 109]');
+/* engine 2.12.0 (PRD-CONV-WATER-BALANCE): the make-up is the tower balance solved from the rejected heat, and WUE is
+   derived from it. check: R 34,462.5 kW -> E 723.3 + B 241.1 + D 4.94 = 969.3 L/min -> WUE 969.3 x 60 / 30,000 = 1.94 */
+approx(s.water.flow_lpm_for_wue, 969.3, 0.2,
+    'Cooling make-up = evaporation + blowdown + drift from 34,462.5 kW rejected = 969.3 L/min');
+approx(CONV_CALC.wueFromFlowLpm(s.water.flow_lpm_for_wue), s.environment.wue_l_per_kwh, 6e-3,
+    'WUE round-trips from flow: (Lpm*60)/IT_kW = 1.94 L/kWh  [derived, engine 2.12.0]');
 
 /* ---- Identity 8: EPMS total within 2% metering of dashboard facility -------
  * source: 00 line 77 ; 12 lines 9-10 */

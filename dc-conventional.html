@@ -930,18 +930,18 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261219-9619c0b0" defer></script>
+    <script src="js/rz-version.js?v=20261219-2e2103ae" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for
          all derived KPIs (IT/facility/non-IT load, PUE, CHW, fuel, WUE, carbon).
          Loaded NON-deferred so window.CONV_CALC exists before the inline
          dashboard script runs. Basis: conv/review/09-engineering-basis-and-calculations.md -->
-    <script src="js/rz-engine-versions.js?v=20261219-df99c315"></script>
-    <script src="js/conv-engine.js?v=2.11.0" data-conv-engine-authority></script>
+    <script src="js/rz-engine-versions.js?v=20261219-46590b7e"></script>
+    <script src="js/conv-engine.js?v=2.12.0" data-conv-engine-authority></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261219-808eab02"></script>
+    <script src="js/conv-parameters.js?v=20261219-9b6ddfcb"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -1649,7 +1649,7 @@ function updateData() {
     paintConvAuthorityCurrent();
 
     var pue = s.site.pue.toFixed(2);                       // 1.45
-    var wue = s.environment.wue_l_per_kwh.toFixed(2);      // 1.20
+    var wue = s.environment.wue_l_per_kwh.toFixed(2);      // derived, engine 2.12.0
     var carbon = s.environment.carbon_kg_per_facility_kwh.toFixed(2); // 0.42
     var temp = s.environment.avg_temp_c.toFixed(1);        // 22.4
     var rh = Math.round(s.environment.avg_rh_pct);         // 48
@@ -2134,7 +2134,7 @@ function buildTechSpecHtml(issue){
       ['CHW return temperature',chwr.toFixed(1)+' &deg;C','snapshot.cooling.chwr_c'],
       ['CHW &Delta;T',deltaT.toFixed(1)+' K','derived'],
       ['Chillers running / total',chillerRun+' / '+chillerTot,'cooling.chillers_*'],
-      ['UPS efficiency (assumed)','96 %','MODEL.electrical.ups_efficiency'],
+      ['UPS efficiency (assumed)',Math.round(s.electrical.ups_efficiency*100)+' %','MODEL.electrical.ups_efficiency'],
       ['UPS losses',round1(upsLossKw)+' kW','derived'],
       ['Evaporator duty',grp(Math.round(evapDuty))+' kW','IT + UPS losses'],
       ['Condenser / tower rejection',grp(Math.round(towerRejection))+' kW','evaporator duty + chiller electrical input'],
@@ -2196,20 +2196,27 @@ function buildTechSpecHtml(issue){
 
   /* 5. Water Discipline */
   H+='<section class="page"><h3>5. Water Discipline &mdash; WUE, Make-up, Drainage</h3>'+
-    '<p>Water use is dominated by cooling-tower make-up (evaporation + drift + blowdown) on the condenser-water loop. Water Use Effectiveness (WUE) is tracked in litres per IT kWh; the locked basis here is '+wue.toFixed(2)+' L/kWh, which produces an instant equivalent make-up flow of '+round1(waterFlowLpm)+' L/min at the current IT load of '+grp(itKw)+' kW.</p>'+
+    '<p>Water use is dominated by cooling-tower make-up (evaporation + drift + blowdown) on the condenser-water loop. Water Use Effectiveness (WUE) is tracked in litres per IT kWh; the make-up the towers need to reject '+grp(Math.round(towerRejection))+' kW is '+round1(waterFlowLpm)+' L/min, which gives a derived WUE of '+wue.toFixed(2)+' L/kWh at the current IT load of '+grp(itKw)+' kW (design target '+s.water.wue_target_l_per_kwh.toFixed(2)+').</p>'+
     '<h4>5.1 Assumptions &amp; inputs</h4>'+TC('Water assumptions')+R([
-      ['WUE',wue.toFixed(2)+' L/kWh','MODEL.environment.wue_l_per_kwh'],
-      ['IT load (basis)',grp(itKw)+' kW','snapshot.site.it_load_kw'],
-      ['Cooling-tower drift loss','&lt; 0.005 %','BS EN 50600 / supplier'],
-      ['Blowdown ratio','typical 3&ndash;6 cycles of concentration','site water chemistry']
+      ['Tower heat rejection',grp(Math.round(towerRejection))+' kW','snapshot.cooling.tower_rejection_kw_th'],
+      ['Latent share of tower heat',Math.round(s.water.latent_fraction*100)+' %','snapshot.water.latent_fraction (ASSUMED, CTI evaporation rule)'],
+      ['Latent heat of water',grp(s.water.h_fg_kj_per_kg)+' kJ/kg','snapshot.water.h_fg_kj_per_kg'],
+      ['Cooling-tower drift loss',(s.water.tower_drift_fraction*100).toFixed(3)+' % of circulating flow','snapshot.water.tower_drift_fraction (CTI)'],
+      ['Cycles of concentration',s.water.tower_cycles_of_concentration+'','snapshot.water.tower_cycles_of_concentration'],
+      ['IT load (basis)',grp(itKw)+' kW','snapshot.site.it_load_kw']
     ])+
-    '<h4>5.2 Governing formula</h4><code>Flow_LPM = (WUE &times; IT_kW) &divide; 60</code>'+
+    '<h4>5.2 Governing formula</h4><code>Flow_LPM = E + B + D;  E = R &times; f_latent &divide; h_fg &times; 60;  B = E &divide; (CoC &minus; 1);  WUE = Flow_LPM &times; 60 &divide; IT_kW</code>'+
     '<h4>5.3 Worked calculation</h4>'+
     WK('Instant make-up water flow',
-       'Flow = (WUE &times; IT) &divide; 60',
-       '('+wue.toFixed(2)+' &times; '+grp(itKw)+') &divide; 60',
+       'Flow = evaporation + blowdown + drift',
+       round1(s.water.evaporation_lpm)+' + '+round1(s.water.blowdown_lpm)+' + '+s.water.drift_lpm.toFixed(2),
        round1(waterFlowLpm)+' L/min',
-       'CONV_CALC.snapshot.water.flow_lpm_for_wue &mdash; engine v2.0.0 current campus identity')+
+       'CONV_CALC.snapshot.water.flow_lpm_for_wue &mdash; engine v2.12.0 tower balance')+
+    WK('Water usage effectiveness',
+       'WUE = Flow &times; 60 &divide; IT',
+       round1(waterFlowLpm)+' &times; 60 &divide; '+grp(itKw),
+       wue.toFixed(2)+' L/kWh IT',
+       'snapshot.environment.wue_l_per_kwh &mdash; derived')+
     '<h4>5.4 Annualised water consumption (engineering estimate)</h4>'+
     WK('Annualised water for cooling',
        'V_year = Flow_LPM &times; 60 min/hr &times; 8,760 hr/yr',
@@ -2263,12 +2270,14 @@ function buildTechSpecHtml(issue){
     '<h4>5.7 Cooling-Tower Mass Balance (cycles of concentration)</h4>'+
     '<p>Make-up = Evaporation + Drift + Blowdown. Cycles of concentration (CoC) determine how much blowdown is needed to keep dissolved solids below threshold. Higher CoC = less make-up but tighter chemistry control.</p>'+
     TC('Mass balance at design load')+R([
-      ['Evaporation rate (~1 % of recirc per 5.6 K &Delta;T)',round1(waterFlowLpm*0.85)+' L/min','dominant loss'],
-      ['Drift loss (&lt; 0.005 % recirc)',round1(waterFlowLpm*0.002)+' L/min','drift eliminator design'],
-      ['Blowdown (E / (CoC &minus; 1))',round1(waterFlowLpm*0.17)+' L/min','at 6 CoC'],
-      ['Total make-up (E + D + B)',round1(waterFlowLpm)+' L/min','aligns with WUE basis'],
-      ['Annual blowdown discharge',grp(Math.round(waterFlowLpm*0.17*60*8760))+' L/yr','to sewer per Pergub 122/2005'],
-      ['Annual evaporation (lost to atmosphere)',grp(Math.round(waterFlowLpm*0.85*60*8760))+' L/yr','non-recoverable']
+      /* PRD-CONV-WATER-BALANCE (engine 2.12.0): every term is the engine's forward balance; the page split the
+         make-up by its own 0.85 / 0.002 / 0.17 factors at "6 CoC" while the engine runs 4 */
+      ['Evaporation (latent share of the tower heat)',round1(s.water.evaporation_lpm)+' L/min',Math.round(s.water.latent_fraction*100)+' % of '+grp(Math.round(towerRejection))+' kW at '+grp(s.water.h_fg_kj_per_kg)+' kJ/kg'],
+      ['Drift loss ('+(s.water.tower_drift_fraction*100).toFixed(3)+' % of recirc)',s.water.drift_lpm.toFixed(2)+' L/min','of '+grp(Math.round(s.water.circulating_lpm))+' L/min circulating'],
+      ['Blowdown (E / (CoC &minus; 1))',round1(s.water.blowdown_lpm)+' L/min','at '+s.water.tower_cycles_of_concentration+' CoC'],
+      ['Total make-up (E + D + B)',round1(waterFlowLpm)+' L/min','sets WUE'],
+      ['Annual blowdown discharge',grp(Math.round(s.water.blowdown_lpm*60*8760))+' L/yr','to sewer per Pergub 122/2005'],
+      ['Annual evaporation (lost to atmosphere)',grp(Math.round(s.water.evaporation_lpm*60*8760))+' L/yr','non-recoverable']
     ])+
 
     '<h4>5.8 Closed-Loop CHW Chemistry (chilled-water side)</h4>'+
@@ -2315,17 +2324,17 @@ function buildTechSpecHtml(issue){
     '<h4>5.11 Annual Consumption + Discharge Budget</h4>'+
     '<p>DC Conv baseline retains open cooling-tower design (WUE ~'+wue.toFixed(2)+' L/kWh per current basis). Total water draw dominated by tower evaporation + blowdown. Annual consumption sized for 100 % uptime; actual values follow seasonal load + cooling-tower cycles.</p>'+
     TC('Annual water + chemical budget (facility level)')+R([
-      ['Cooling-tower evaporation',grp(Math.round(waterFlowLpm*0.85*60*8760))+' L/yr','lost to atmosphere · non-recoverable'],
-      ['Cooling-tower drift',grp(Math.round(waterFlowLpm*0.002*60*8760))+' L/yr','minimised by high-efficiency eliminator'],
-      ['Cooling-tower blowdown discharge',grp(Math.round(waterFlowLpm*0.17*60*8760))+' L/yr','to sewer per Pergub 122/2005'],
+      ['Cooling-tower evaporation',grp(Math.round(s.water.evaporation_lpm*60*8760))+' L/yr','lost to atmosphere · non-recoverable'],
+      ['Cooling-tower drift',grp(Math.round(s.water.drift_lpm*60*8760))+' L/yr','minimised by high-efficiency eliminator'],
+      ['Cooling-tower blowdown discharge',grp(Math.round(s.water.blowdown_lpm*60*8760))+' L/yr','to sewer per Pergub 122/2005'],
       ['Closed-loop CHW top-up','~3,000 L/yr','&lt; 2 % of loop volume'],
       ['Domestic / sanitary (drinking, washroom)','~4,200 m³/yr','independent of cooling'],
       ['Total water draw (cooling system)',grp(Math.round(waterFlowLpm*60*8760))+' L/yr','make-up to tower basin'],
       ['Total chemical refill','~1,820 kg/yr','see 5.9 itemised'],
-      ['Cooling-system discharge (blowdown to municipal sewer)',grp(Math.round(waterFlowLpm*0.17*60*8760))+' L/yr','must meet Pergub effluent standards'],
+      ['Cooling-system discharge (blowdown to municipal sewer)',grp(Math.round(s.water.blowdown_lpm*60*8760))+' L/yr','must meet Pergub effluent standards'],
       ['Sanitary wastewater discharge','~3,800 m³/yr','to municipal sewer'],
-      ['WUE (cooling-system make-up)',wue.toFixed(2)+' L/kWh IT','MODEL.environment.wue_l_per_kwh'],
-      ['Effective WUE (all-water/IT, incl. domestic)',(wue+0.034).toFixed(2)+' L/kWh IT','adds domestic baseline']
+      ['WUE (cooling-system make-up)',wue.toFixed(2)+' L/kWh IT','snapshot.environment.wue_l_per_kwh'],
+      ['Effective WUE (all-water/IT, incl. domestic)',s.water.wue_all_treated_l_per_kwh.toFixed(2)+' L/kWh IT','snapshot.water.wue_all_treated_l_per_kwh']
     ])+
 
     '<h4>5.12 Effluent Discharge Compliance</h4>'+
@@ -2381,10 +2390,10 @@ function buildTechSpecHtml(issue){
 
   /* 7. Fuel System */
   H+='<section class="page"><h3>7. Fuel System &mdash; Day Tank, Bulk Tank, Autonomy</h3>'+
-    '<p>Generator fuel is stored in a bulk tank of '+grp(fuelTankL)+' L with a usable fraction of 90 % (pump-suction reserve), tracked by level transmitter as '+Math.round(fuelLevelPct)+' % full. At full facility load ('+grp(Math.round(facKw))+' kW), generator consumption is '+grp(fuelLph)+' L/hr giving an autonomy of '+fuelAutonomy.toFixed(1)+' hours from the current fuel level.</p>'+
+    '<p>Generator fuel is stored in a bulk tank of '+grp(fuelTankL)+' L with a usable fraction of '+Math.round(s.fuel.usable_fraction*100)+' % (pump-suction reserve), tracked by level transmitter as '+Math.round(fuelLevelPct)+' % full. At full facility load ('+grp(Math.round(facKw))+' kW), generator consumption is '+grp(fuelLph)+' L/hr giving an autonomy of '+fuelAutonomy.toFixed(1)+' hours from the current fuel level.</p>'+
     '<h4>7.1 Assumptions &amp; inputs</h4>'+TC('Fuel assumptions')+R([
       ['Bulk tank capacity',grp(fuelTankL)+' L','MODEL.fuel.tank_capacity_l'],
-      ['Usable fraction','90 %','MODEL.fuel.usable_fraction'],
+      ['Usable fraction',Math.round(s.fuel.usable_fraction*100)+' %','MODEL.fuel.usable_fraction'],
       ['Current level',Math.round(fuelLevelPct)+' %','snapshot.fuel.level_pct'],
       ['Consumption at full load',grp(fuelLph)+' L/hr','MODEL.fuel.generator_consumption_lph'],
       ['Usable litres now',grp(fuelUsableL)+' L','derived'],
@@ -2426,7 +2435,7 @@ function buildTechSpecHtml(issue){
       ['UPS output (per system)',grp(s.electrical.epms_ups_output_kw)+' kW','snapshot.electrical.epms_ups_output_kw'],
       ['UPS module load (each, 2N)',grp(upsModuleKw)+' kW','snapshot.electrical.ups_module_kw'],
       ['Metering tolerance','&plusmn; '+s.electrical.metering_tolerance_pct+' %','MODEL.electrical.metering_tolerance_pct'],
-      ['UPS module count','2 (A + B feed)','MODEL.electrical.ups_module_count'],
+      ['UPS module count',s.electrical.ups_module_count+' ('+s.electrical.ups_modules_per_system+' per system &times; '+s.electrical.ups_system_count+' systems, A + B feed)','snapshot.electrical.ups_module_count'],
       ['Generator-backed switchboard','MV + LV, mechanical loads + non-UPS critical','design intent']
     ])+
     '<h4>8.2 BMS scope &amp; tag taxonomy</h4>'+TC('BMS taxonomy (ISA-5.1)')+R([

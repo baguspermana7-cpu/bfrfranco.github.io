@@ -143,3 +143,13 @@ characters or more, so the wrong sentence passed every gate for a month.
 - CHANGELOG v3.138.8.
 - `standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md` §10: a sheet-source rule and the pre-action sequence.
 - The plan's §11: C-A11 and F-AB1 DONE v3.138.8; F-MR1 OPEN (new).
+
+## 6. Amendment (v3.138.9): F-MR1 executed
+
+Decision: MCP-01 is an alarm initiator. The page (`grp-mcp`: "raises confirmed alarm (Stage 3)"), the drawing label
+("Manual call point") and the DC AI call point already agreed; only the inspector class disagreed. The conventional
+fire sheet gets its own class `fire:manualStation` ("Manual call point": raises Stage 3, releases nothing). The
+generic `manualStation` class keeps its release-station meaning, because a clean-agent system elsewhere can place
+one. The cause-and-effect matrix does not move. Law **MR1** (static, `test-conv-sheet-source.mjs`): MCP-01 resolves
+to a call-point class that names Stage 3 and no release; the generic class stays a release station. Red on v3.138.8
+with 3 findings.

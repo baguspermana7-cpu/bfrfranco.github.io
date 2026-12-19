@@ -220,7 +220,7 @@ Doc-14 §7 fix applied: Instant WUE promoted to visual hero — `.kpi-grid`
 `repeat(5, 1fr)` → `2fr 1fr 1fr 1fr 1fr`, hero value font 24 → 36 px
 (+50%) with teal accent (`#2dd4bf` treated-water medium). Responsive:
 hero spans 3 cols on ≤1280 px. Engine binding (`window.CONV_CALC` →
-`#kWue` = 1.20 L/kWh) unchanged.
+`#kWue` = 1.20 L/kWh at that release; 1.94 L/kWh derived since engine 2.12.0, v3.138.9) unchanged.
 
 **v1.23.5 (2026-05-22)** — `fire-system.html` adopted. Library loaded.
 Doc-14 §5 fix applied: fire-stages legend chip row (7 chips, 0 Normal

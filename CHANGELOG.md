@@ -39,6 +39,62 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.9 — 2026-12-19 — the cooling tower's water follows its heat; WUE is derived
+
+PRD-CONV-WATER-BALANCE (engine 2.12.0). Closes conventional audit rows E-H1, E-H6 and E-L2, and finding F-MR1.
+
+### Measured (v3.138.8)
+- WUE was an authored input of 1.20 L/kWh. The cooling make-up was derived from it (1.20 × 30,000 / 60 = 600 L/min),
+  then split backwards into drift, blowdown and evaporation. The 447.8 L/min of evaporation carries 18.1 MW. The same
+  snapshot says the towers reject 34.5 MW, so the water side of the plant carried half the heat.
+- Drift was 0.5 % of make-up. The Cooling Technology Institute states drift as a fraction of the circulating flow
+  (0.0005–0.005 %).
+- The Tech Spec printed a typed "2 (A + B feed)" UPS module count beside an engine key worth 64. It split the make-up
+  with its own factors "at 6 CoC" (the engine runs 4). It added a typed 0.034 to WUE, and it typed the UPS
+  efficiency and the usable fuel fraction.
+- On FS-M-101 the call point MCP-01 opened the inspector class "Manual release station, releases without delay".
+  The page and the drawing both say it raises the alarm (Stage 3).
+
+### Changed
+- **Engine 2.12.0** `towerWater()`, solved forwards:
+  - evaporation = tower rejection × 0.85 latent share ÷ 2,430 kJ/kg = 723.3 L/min;
+  - blowdown = E ÷ (CoC − 1) = 241.1 L/min;
+  - drift = 0.005 % of the 98,794 L/min circulating flow = 4.94 L/min;
+  - make-up = 969.3 L/min, and WUE = make-up × 60 ÷ IT = **1.94 L/kWh**.
+  The 1.30 L/kWh design target stays a target and now shows as missed. `environment.wue_l_per_kwh` is no longer a
+  model input. The registry marks WUE and the all-treated WUE (1.95) as DERIVED.
+- **Pages.** `water-system` reads every balance term from the engine and adds the evaporation-basis and
+  tower-circulation rows. The raw tank stays sized at 4 h of the treated flow: 977.3 L/min gives 240 m³ (was 150 m³).
+  The `dc-conventional` Tech Spec §5 shows the balance and then WUE from it. Its mass balance, annual figures,
+  effective WUE, UPS modules (64 = 32 per system × 2 systems), UPS efficiency and usable fuel fraction all read the
+  snapshot.
+- **Docs.** The manuals (water, conventional, data hall) and the conventional PRD page print the engine numbers. The
+  tower rejection reads 34,462.5 kW, replacing the retired 36,403.4 kW.
+- **WUE limit.** The point warned above the 1.30 target. A derived 1.94 made that a standing "SYSTEM WARNING" at
+  rest with no operator action. It now warns above 2.2 L/kWh (abnormal water use: a stuck blowdown or a leak),
+  ASSUMED, and the target stays printed beside the value.
+- **Render scale.** The new water rows reuse the inspector row, whose 7 px padding is off the 4 px grid; it is 8 px
+  now, so the editorial ratchet falls (water-system 244 → 230) instead of rising.
+- **Call point.** MCP-01 opens the new class "Manual call point": it raises Stage 3 and releases nothing. The generic
+  manual release station is unchanged.
+
+### Laws
+- New ship gate `tools/test-conv-water-balance.mjs`, red on v3.138.8 with 12 findings:
+  - WB1: evaporation carries the rejected heat;
+  - WB2: make-up = E + B + D, with drift on the circulating flow;
+  - WB3: WUE = make-up × 60 / IT, derived in the registry;
+  - WB4: perturbation, where an authored WUE moves nothing;
+  - WB5 (browser): both pages print the engine WUE;
+  - WB6: no typed Tech Spec number beside an engine key, no factor splits, no 0.034.
+- MR1 was added to `test-conv-sheet-source.mjs`, red on v3.138.8 with 3 findings.
+- These moved from the authored 1.20 / 600 to the engine value and still assert one number on every surface:
+  conv-calc identity 7, document parity, telemetry docs, cooling-water UI, and the accuracy probe (CONV-Test-4,
+  TS-CONV-9a, X-Test-2).
+
+### Not changed
+- E-M2 (per-chiller flow uses the IT-only share) and E-M3 ("Plant COP" is the compressor COP) were re-proven. They
+  are parked as PRD-CONV-CHILLER-FLOW-COP. E-M9 and E-M10 still need sources.
+
 ## v3.138.8 — 2026-12-19 — each conventional drawing names its own source; the pre-action release has no abort
 
 PRD-CONV-SHEET-SOURCE. Closes conventional audit row C-A11 and finding F-AB1.

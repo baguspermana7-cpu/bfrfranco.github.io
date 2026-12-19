@@ -1196,7 +1196,7 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | Electrical engineer | Reconcile protected IT, facility input and UPS sharing. | IT/Total/PUE, UPS A/B and EPMS route. | Can reproduce facility load and normal/failover UPS percentages. |
 
- | Mechanical engineer | Check CHW temperatures, reference-flow scope, evaporator duty and tower rejection. | Cooling stats, Chiller Plant route and basis drawer. | Can reproduce 19.4/27.0°C, 7.6 K, the 943.0/982.3 L/s references, 31,250 kW evaporator duty and 36,403.4 kW tower rejection without calling either flow measured. |
+ | Mechanical engineer | Check CHW temperatures, reference-flow scope, evaporator duty and tower rejection. | Cooling stats, Chiller Plant route and basis drawer. | Can reproduce 19.4/27.0°C, 7.6 K, the 943.0/982.3 L/s references, 31,250 kW evaporator duty and 34,462.5 kW tower rejection without calling either flow measured. |
 
  | Sustainability analyst | Interpret PUE, WUE, grid factor and CUE denominators. | Efficiency panel and basis drawers. | Can distinguish 0.42 facility-kWh grid factor from 0.609 IT-kWh CUE. |
 
@@ -1259,7 +1259,7 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | FR-10 | Show PUE KPI and basis drawer. | Value 1.45 and target ≤1.5 are distinct; drawer shows facility/IT inputs. |
 
- | FR-11 | Show WUE KPI and basis drawer. | 1.20 L/kWh IT and 600.0 L/min equivalent makeup are traceable. |
+ | FR-11 | Show WUE KPI and basis drawer. | 1.94 L/kWh IT (derived) and the 969.3 L/min tower make-up it comes from are traceable. |
 
  | FR-12 | Show grid-factor KPI and basis drawer. | 0.42 kgCO₂/kWh facility is not labeled as CUE. |
 
@@ -1279,7 +1279,7 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | FR-20 | Show Power stats. | Total, IT and UPS A/B normal/failover values reconcile to the snapshot/display rule. |
 
- | FR-21 | Show Cooling stats. | 19.4/27.0°C CHWS/CHWR, 7.6 K ΔT, 943.0 L/s IT sensible-load reference, 982.3 L/s evaporator-duty reference, 31,250 kW evaporator duty, 36,403.4 kW condenser/tower rejection and 7/10 chillers remain engine-bound. Measured header flow and per-hall allocation stay unavailable until the required instrumentation and hydronic distribution design exist. |
+ | FR-21 | Show Cooling stats. | 19.4/27.0°C CHWS/CHWR, 7.6 K ΔT, 943.0 L/s IT sensible-load reference, 982.3 L/s evaporator-duty reference, 31,250 kW evaporator duty, 34,462.5 kW condenser/tower rejection and 7/10 chillers remain engine-bound. Measured header flow and per-hall allocation stay unavailable until the required instrumentation and hydronic distribution design exist. |
 
  | FR-22 | Show Network & Reliability stats. | Network, UPS topology and uptime remain explicitly UNAVAILABLE until dedicated topology and event authorities are bound. |
 
@@ -1336,7 +1336,7 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | PUE | `kpiPue`, `cPue`, `sPue` | ratio | 1.45; warn above 1.5. | `snapshot.site.pue`. |
 
- | WUE | `kpiWue`, `sWue` | L/kWh IT | 1.20. | `snapshot.environment.wue_l_per_kwh`. |
+ | WUE | `kpiWue`, `sWue` | L/kWh IT | 1.94 (derived; target 1.30). | `snapshot.environment.wue_l_per_kwh`. |
 
  | Grid factor | `kpiCarbon`, `sCue` | kgCO₂/kWh facility | 0.42; not CUE. | `snapshot.environment.carbon_kg_per_facility_kwh`. |
 
@@ -1364,7 +1364,7 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | Evaporator duty | basis/report | kW | 31,250. | `snapshot.cooling.heat_rejection_kw` historical compatibility key. |
 
- | Condenser / tower rejection | basis/report | kW | 36,403.4. | `snapshot.cooling.tower_rejection_kw_th`. |
+ | Condenser / tower rejection | basis/report | kW | 34,462.5. | `snapshot.cooling.tower_rejection_kw_th`. |
 
  | Chiller count | KPI / Cooling row | count | 7/10 running; 5,000 kW th /unit; central N+1. | `snapshot.cooling.chillers_*`. |
 
@@ -1378,7 +1378,7 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | Usable fuel / burn / autonomy | Fuel Autonomy row / basis | L / L·h⁻¹ / h | 744,144 L / 15,503 L/h / 48.0 h; warn below 24 h, critical below 12 h. | `snapshot.fuel`. |
 
- | Water equivalent flow | basis/report | L/min | 600.0 cooling makeup; 608.0 total treated including 8.0 domestic/process. | `snapshot.water`. |
+ | Water equivalent flow | basis/report | L/min | 969.3 cooling makeup; 977.3 total treated including 8.0 domestic/process. | `snapshot.water`. |
 
  | Carbon rate | basis/report | kgCO₂/h | 18,270. | `snapshot.environment.carbon_kg_per_hr`. |
 
@@ -1406,8 +1406,8 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  Facility = IT × PUE = 30,000 × 1.45 = 43,500 kW NonIT = Facility − IT = 13,500 kW `facilityLoadKw()`, `nonItLoadKw()`; Manual §03/06.
  UPS loss = IT × (1/η − 1) = 30,000 × (1/0.96 − 1) = 1,250 kW Normal shared system output = IT / 2 = 15,000 kW/system Normal module output = IT / 64 = 468.75 kW/module Two independent 40,000 kW-rated systems, each built from 32 × 1,250 kW modules; `snapshot.electrical`.
- ΔT = 27.0 − 19.4 = 7.6 K IT sensible-load reference = 30,000 / (4.186 × 7.6) = 943.0 L/s Evaporator duty = IT + UPS loss = 31,250 kW Plant-duty reference = 31,250 / (4.186 × 7.6) = 982.3 L/s Tower rejection = 31,250 + 5,153.4 = 36,403.4 kW `snapshot.cooling`; both flows are calculated references and measured header flow is unavailable. CHWS derives from 25.4°C rack inlet − 6.0 K assumed coil approach.
- Water flow = WUE × IT / 60 = 1.20 × 30,000 / 60 = 600.0 L/min Annual WUE definition expressed as steady-state equivalent cooling makeup; actual instantaneous tower demand varies.
+ ΔT = 27.0 − 19.4 = 7.6 K IT sensible-load reference = 30,000 / (4.186 × 7.6) = 943.0 L/s Evaporator duty = IT + UPS loss = 31,250 kW Plant-duty reference = 31,250 / (4.186 × 7.6) = 982.3 L/s Tower rejection = 31,250 + 5,153.4 = 34,462.5 kW `snapshot.cooling`; both flows are calculated references and measured header flow is unavailable. CHWS derives from 25.4°C rack inlet − 6.0 K assumed coil approach.
+ Make-up = evaporation + blowdown + drift = 723.3 + 241.1 + 4.94 = 969.3 L/min; WUE = 969.3 × 60 / 30,000 = 1.94 L/kWh Solved from the 34,462.5 kW the towers reject (engine 2.12.0); actual instantaneous tower demand varies with wet bulb.
  Carbon rate = Facility × grid factor = 43,500 × 0.42 = 18,270 kgCO₂/h CUE_IT = grid factor × PUE = 0.42 × 1.45 = 0.609 kgCO₂/kWh IT Denominators remain explicit.
  Usable fuel = 972,737 × 0.90 × 0.85 = 744,144 L Burn = 43,500 × 0.356384 = 15,503 L/h; autonomy = 744,144 / 15,503 = 48.0 h `snapshot.fuel`; tank sizing and specific consumption are assumed engineering bases, not live curves.
  Current IT = 4 halls × 7.5 MW IT/hall = 30 MW IT Current rack density = 7,500 kW/hall ÷ 500 racks/hall = 15 kW/rack average Design IT = 4 × 10 MW = 40 MW; design facility input = 40 MW × dPUE 1.45 = 58 MW The governed four-hall geometry is adopted by `CONV_CALC`. The 40 MW/58 MW figures remain the 100% design point; the locked operating point is 30 MW/43.5 MW.
@@ -1460,9 +1460,9 @@ Keep PUE, facility/IT load, CHW, WUE, carbon and fuel arithmetic on one immutabl
 
  | AC-05 | Given temperature >32°C or fuel autonomy <12 h, then critical count/state agree. | Boundary fixtures. |
 
- | AC-06 | Given CHWS/CHWR 19.4/27.0°C, then ΔT=7.6 K, IT-load reference=943.0 L/s, plant-duty reference=982.3 L/s, evaporator duty=31,250 kW and tower rejection=36,403.4 kW; measured header flow remains unavailable. | Unit calculation plus rendered-source assertion. |
+ | AC-06 | Given CHWS/CHWR 19.4/27.0°C, then ΔT=7.6 K, IT-load reference=943.0 L/s, plant-duty reference=982.3 L/s, evaporator duty=31,250 kW and tower rejection=34,462.5 kW; measured header flow remains unavailable. | Unit calculation plus rendered-source assertion. |
 
- | AC-07 | Given WUE 1.20 and IT 30,000 kW, then equivalent cooling makeup=600.0 L/min. | Unit calculation and basis drawer. |
+ | AC-07 | Given 34,462.5 kW tower rejection, CoC 4 and IT 30,000 kW, then cooling makeup = 969.3 L/min and WUE = 1.94 L/kWh. | Unit calculation and basis drawer. |
 
  | AC-08 | Given grid factor 0.42, then rate=18,270 kgCO₂/h and CUE_IT=0.609. | Unit calculation and rendered stats. |
 
@@ -1594,13 +1594,13 @@ These contracts are part of this master PRD and govern the dedicated Chiller, Fi
 
 
 
- | Chiller plant | ISA-style topology, CHWS/CHWR, ΔT, reference-flow reconciliation, differential pressure, evaporator/tower duties, plant kW/ton/COP context, lead-lag, duty/standby/fault, N+1 headroom, equipment inspector and Hall A–D context. | Current 31,250 kW evaporator duty, 36,403.4 kW tower rejection, 19.4/27.0°C, calculated 943.0/982.3 L/s references and 7/10 chillers stay engine-bound. Measured header flow and per-hall allocation remain unavailable without instrumentation and a hydronic distribution design. | No cyan/green “running” cue may hide warning/trip. Selection opens a keyboard-accessible diagnostic view; no overlay or clipping from 390–1920 px. |
+ | Chiller plant | ISA-style topology, CHWS/CHWR, ΔT, reference-flow reconciliation, differential pressure, evaporator/tower duties, plant kW/ton/COP context, lead-lag, duty/standby/fault, N+1 headroom, equipment inspector and Hall A–D context. | Current 31,250 kW evaporator duty, 34,462.5 kW tower rejection, 19.4/27.0°C, calculated 943.0/982.3 L/s references and 7/10 chillers stay engine-bound. Measured header flow and per-hall allocation remain unavailable without instrumentation and a hydronic distribution design. | No cyan/green “running” cue may hide warning/trip. Selection opens a keyboard-accessible diagnostic view; no overlay or clipping from 390–1920 px. |
 
  | Fire protection | FACP/VESDA authority, fire-water/inert-agent process mimic, reserve/pump/valve feedback, staged cause/effect and explicit interlock list for lift recall, access/door release, AHU/fan stop, smoke/fire damper, EPO, BMS/DCIM and notification. | Protected hall/rack counts are context only; suppression sizing remains in the fire calculation authority and AHJ-approved design. | Simulation cannot masquerade as field command. Cause and effect show commanded, proven, inhibited and unavailable separately; active fire red is never used as a medium color. |
 
  | Fuel system | Bulk/day tank inventory, transfer path, two-pump duty/standby, polishing mode and ΔP, water-in-fuel, leak/sump zones, deliveries, consumption and N+1 autonomy. | Current autonomy remains 744,144 L ÷ 15,503 L/h = 48.0 h. Operational sizing still requires approved generator count/load curves and tank policy; no unqualified proportional extrapolation. | Leak or low-low state identifies zone and isolation consequence. Pump override remains visibly simulated and interlocked. |
 
- | Water treatment | Raw/treated storage, duty/standby pumps, filter ΔP, chemical dosing, UV, conductivity/TDS, cooling makeup, blowdown, domestic split, leak/drain and maintenance state. | Current WUE-equivalent cooling makeup of 600.0 L/min remains distinct from measured flow; total treated flow is 608.0 L/min including 8.0 L/min domestic/process. The balance applies because evaporative cooling-tower heat rejection is adopted. | Pump symbol and animation follow ISA state, not decorative spin. Makeup and blowdown reconcile with scope/quality labels and sensor provenance. |
+ | Water treatment | Raw/treated storage, duty/standby pumps, filter ΔP, chemical dosing, UV, conductivity/TDS, cooling makeup, blowdown, domestic split, leak/drain and maintenance state. | Current cooling makeup of 969.3 L/min (tower balance) remains distinct from measured flow; total treated flow is 977.3 L/min including 8.0 L/min domestic/process. The balance applies because evaporative cooling-tower heat rejection is adopted. | Pump symbol and animation follow ISA state, not decorative spin. Makeup and blowdown reconcile with scope/quality labels and sensor provenance. |
 
  | ICT / OT network | Core/distribution/access and BMS/OT paths, installed/usable/N+1 capacity, bandwidth/latency/loss/jitter, redundancy, cyber boundary, gateway reachability, alarm history and selected-link detail. | Current traffic remains an authored snapshot. Design port/rack capacity derives from 500 racks/hall and documented oversubscription, not from IT MW alone. | Topology must remain readable without line-label collision; link state has text plus color; unknown/stale quality is not shown as healthy. |
 
@@ -1629,7 +1629,7 @@ These contracts are part of this master PRD and govern the dedicated Chiller, Fi
 
  | Maintenance semantics are overloaded. | Standby chiller count is shown as Maint/Bypass. | Separate planned maintenance, bypass and available standby capacity. |
 
- | WUE flow is an annual-equivalent rate. | 600.0 L/min is not an instantaneous cooling-tower measurement. | Keep scope label visible and bind actual makeup/blowdown if introduced. |
+ | WUE flow is an annual-equivalent rate. | 969.3 L/min is not an instantaneous cooling-tower measurement. | Keep scope label visible and bind actual makeup/blowdown if introduced. |
 
  | Grid factor is fixed. | 0.42 has no displayed geography/date/version in the dashboard. | Add source vintage and location/market basis before sustainability reporting. |
 
