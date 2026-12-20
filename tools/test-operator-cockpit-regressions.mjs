@@ -344,14 +344,16 @@ try {
      diagnostics — only the count is read from the engine fleet instead of the typed 4 of the four-loop drawing. */
   assert.ok(chiller.chillerFleet >= 1, 'engine chiller fleet must be readable');
   assert.equal(chiller.refrigeration.length, chiller.chillerFleet, 'all visible chillers must publish refrigeration diagnostics');
-  /* v3.91.0 (engine 2.5.0): the plant runs at its own lift, so COP 9.73 / 0.36 kW/RT; 0.58 kW/RT is the AHRI rating */
+  /* v3.91.0 (engine 2.5.0): the plant runs at its own lift, so the CHILLER COP is 9.73 / 0.36 kW/RT (0.58 kW/RT is the
+     AHRI rating). Engine 2.13.0 (E-M3): the PLANT figures divide chillers + pumps + tower fans, 31,250 / 4,479.5 kW =
+     COP 6.98 / 0.50 kW/RT; the chiller pair is its own row (test-conv-chiller-flow-cop CF4). */
   assert.deepEqual(chiller.plantAuthority, {
-    cop: 9.73,
-    kwPerRt: 0.36,
+    cop: 6.98,
+    kwPerRt: 0.5,
     capacityKw: 35_000,
     n1CapacityKw: 45_000,
-    copTrend: 9.73,
-    kwPerRtTrend: 0.36,
+    copTrend: 6.98,
+    kwPerRtTrend: 0.5,
   }, 'P&ID trends and capacity block must use the validated engine authority');
   assert.match(chiller.loopText, /IT[- ]REFERENCE FLOW/i,
     'the IT-reference flow must remain readable somewhere on the operator surface');

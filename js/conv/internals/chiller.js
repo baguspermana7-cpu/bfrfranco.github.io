@@ -255,7 +255,7 @@
       values: [{ label: 'Position', key: 'hgbvPos', fmt: 'pct' }] },
     { id: 'ucp', node: 'ucp', name: 'Unit control panel', standard: 'ISA-5.1',
       role: ['Runs the machine: set point, staging, safeties, guide vanes, speed and valves.', 'Reports the cycle figures the plant uses to judge efficiency.'],
-      values: [{ label: 'COP (duty ÷ input)', key: 'cop', fmt: 'cop', basis: B + 'plant_cop', fleet: true },
+      values: [{ label: 'COP (duty ÷ input)', key: 'cop', fmt: 'cop', basis: B + 'chiller_cop', fleet: true },
         { label: 'Carnot COP', key: 'carnotCop', fmt: 'cop', basis: B + 'chiller_carnot_cop' },
         { label: 'Carnot fraction', key: 'carnotFraction', fmt: 'frac', basis: B + 'chiller_carnot_fraction' },
         { label: 'Lift', key: 'lift', fmt: 'k', basis: B + 'chiller_lift_k' },

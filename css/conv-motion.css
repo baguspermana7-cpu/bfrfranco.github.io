@@ -6,9 +6,10 @@
 
 /* M1 · a point's state colour crossfades instead of flipping in one frame */
 [data-rz-cockpit-root] [data-point] {
-  transition: color 240ms var(--rz-ease-out, cubic-bezier(.23, 1, .32, 1)),
-              fill 240ms var(--rz-ease-out, cubic-bezier(.23, 1, .32, 1)),
-              outline-color 240ms var(--rz-ease-out, cubic-bezier(.23, 1, .32, 1));
+  /* v3.138.12: the menu token (200 ms), not a literal 240 ms off the MOTION_STANDARD scale */
+  transition: color var(--rz-dur-menu, 200ms) var(--rz-ease-out, cubic-bezier(.23, 1, .32, 1)),
+              fill var(--rz-dur-menu, 200ms) var(--rz-ease-out, cubic-bezier(.23, 1, .32, 1)),
+              outline-color var(--rz-dur-menu, 200ms) var(--rz-ease-out, cubic-bezier(.23, 1, .32, 1));
 }
 /* M1 · a point that WORSENS (RZPointStatus.apply sets data-pt-arrive for 900 ms): a 1 px ring closes onto the number
    once and fades, and the glyph fades in. Improving gets the crossfade only. Never repeats. */

@@ -39,6 +39,57 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.12 — 2026-12-20 — each chiller loop carries its own duty; every COP names what it divides
+
+PRD-CONV-CHILLER-FLOW-COP (engine 2.13.0). Closes conventional audit rows E-M2 and E-M3.
+
+### Measured (v3.138.11)
+- The chiller-plant loops ran at `flow_per_machine_lps` 134.7 L/s, the IT-only flow (943.0 L/s) shared over 7
+  machines. A machine carries 4,464.3 kW (IT + UPS loss), which at 134.7 L/s is a 7.92 K rise; the page printed
+  7.6 K, and the primary pump beside the loop ran 140.3 L/s. One machine had two flows.
+- "Plant COP" 9.73 and "Plant kW / RT" 0.36 divided the compressor input only (3,212.5 kW). The plant also runs CHW
+  and CDW pumps and tower fans (4,479.5 kW in all). The row "Input power", labelled "Chiller plant input power",
+  printed the compressor figure too.
+- `manual/chiller-plant.html` still printed the pre-2.5.0 COP 6.06 / 5,153.4 kW / 0.58 kW/RT and 36,403.4 kW tower
+  rejection.
+
+### Changed
+- **Engine 2.13.0.**
+  - New `cooling.chiller_cop` 9.73 and `chiller_kw_per_rt` 0.36: duty divided by the compressor input.
+  - `cooling.plant_cop` is now 6.98 and `plant_kw_per_rt` 0.50: duty divided by `mech_plant_input_kw`, which covers
+    chillers, pumps and tower fans (the ASHRAE 90.1 chiller-plant boundary). CRAH fans stay outside it.
+- **chiller-plant.** Each loop's design flow is `chiller_unit_chw_flow_lps` 140.3 L/s. That is the duty flow,
+  equal to its primary pump: 140.3 × 4.186 × 7.6 = 4,464.3 kW. The flow alarms, slider and maintenance flow scale
+  from it.
+- **Plant efficiency card.** It prints two named groups, "Chiller input / COP / kW / RT" and "Plant input / COP /
+  kW / RT", each to two decimals.
+- **Bindings.**
+  - The unit control panel's COP binds to `chiller_cop`.
+  - The Carnot fraction now divides `chiller_cop`.
+  - The control-point labels name their boundary.
+- **Registry.**
+  - `chiller_cop` and `chiller_kw_per_rt` added.
+  - `plant_cop` and `plant_kw_per_rt` now depend on `mech_plant_input_kw`.
+  - `flow_per_machine_lps` is relabelled as the IT-only reference share and set `display: internal`, with the
+    reason.
+- **Engine token.** `conv-engine.js?v=2.13.0` on the eight cockpits. The token is the version a page trusts; a stale
+  token leaves the page UNAVAILABLE.
+- **Manual.** `manual/chiller-plant.html` prints the 140.3 L/s loop flow, chiller COP 9.73 / 0.36, plant COP
+  6.98 / 0.50 and 34,462.5 kW tower rejection.
+
+### Render scale
+- Every `[data-point]` on the eight cockpits crossfaded its colour over a literal 240 ms, which is off the
+  MOTION_STANDARD scale. It now uses `--rz-dur-menu` (200 ms), still inside MO2's 160–300 ms window. The editorial
+  ratchet counted that one rule hundreds of times. Counts were tightened.
+- On chiller-plant, `.sup-panel .sp-row` goes from 12 px to 13 px, so the new efficiency rows sit on the type scale.
+
+### Proof
+- `tools/test-conv-chiller-flow-cop.mjs` CF1–CF5 (new ship-gate line). It failed on v3.138.11 with 13 static and 7
+  browser findings, and passes now.
+- Updated gates: `test-conv-plant-internals` L4 checks both COPs; `test-conv-internals-core`,
+  `test-conv-chiller-cycle` and `test-operator-cockpit-regressions` expect plant 6.98 / 0.50.
+- Full Conventional release set green.
+
 ## v3.138.11 — 2026-12-20 — the pages kept out of search are decided, and a noindex page cannot reach the sitemap
 
 Closes FULL_AUDIT S-7, G-8, G-9, G-10 and SEO ledger row 12 (the owner handed these decisions back).

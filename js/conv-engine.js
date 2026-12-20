@@ -969,7 +969,7 @@
             basis: 'Adopted project scenario — simulated, not measured telemetry',
             basis_doc: 'conv/review/09-engineering-basis-and-calculations.md',
             study_doc: 'js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)',
-            version: '2.12.0'
+            version: '2.13.0'
         }
     };
 
@@ -1583,7 +1583,12 @@
             crah_fan_speed_pct: r1n(p.crahLoad),
             crah_unit_chw_flow_lps: r2n(p.crahChw),
             mech_plant_input_kw: r1n(p.mechInput),
-            mech_plant_headroom_kw: r1n(p.mechHeadroom)
+            mech_plant_headroom_kw: r1n(p.mechHeadroom),
+            /* 2.13.0 (E-M3) — plant efficiency: evaporator duty over everything the central plant
+               draws (chillers + CHW/CDW pumps + tower fans), the ASHRAE 90.1 chiller-plant kW/ton
+               boundary. CRAH fans are terminal units and stay outside it. */
+            plant_cop: p.mechInput ? round2(heatRejectionKw(m) / p.mechInput) : null,
+            plant_kw_per_rt: p.mechInput ? round2(p.mechInput / (heatRejectionKw(m) / 3.517)) : null
         };
         /* ADDITIVE (2.5.0) — the refrigeration cycle of a running unit (PRD-CONV-EQUIPMENT-INSIDE §5.2) */
         var cy = chillerCycle(m), cc = m.cooling, ud = p.unitDuty;
@@ -1977,8 +1982,12 @@
                 cdw_return_c: round2(m.cooling.cdw_supply_c + m.cooling.cdw_range_k),
                 /* Tower heat rejection = chiller duty + the work the compressors put in. */
                 tower_rejection_kw_th: round1(heatRej * (1 + chillerSpecificPower(m))),
-                plant_cop: round2(1 / chillerSpecificPower(m)),
-                plant_kw_per_rt: round2(chillerSpecificPower(m) * 3.517),
+                /* 2.13.0 (E-M3) — the compressor COP is the CHILLER's: duty / chiller input. It was
+                   published as plant_cop and printed "Plant COP", while the plant also runs pumps
+                   and tower fans. plant_cop / plant_kw_per_rt now divide the whole plant input
+                   (withPlantInternals, mech_plant_input_kw). */
+                chiller_cop: round2(1 / chillerSpecificPower(m)),
+                chiller_kw_per_rt: round2(chillerSpecificPower(m) * 3.517),
                 /* Plant-average part load. Per-UNIT loading is not published — the mimic
                    simulates individual machines — so this is stated as an average and labelled
                    as one. It was derived on dc-conventional.html from these same terms. */

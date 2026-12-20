@@ -148,7 +148,7 @@ test('V1 expected values (hand calculation from the authored inputs)', () => {
     for (const [id, v, t] of [['chiller_unit_duty_kw_th', 4464.3, 0.05], ['chiller_unit_condenser_duty_kw_th', 4923.2, 0.1],
         ['chiller_unit_cdw_flow_lps', 235.2, 0.05], ['chiller_evap_sat_c', 17.9, 0], ['chiller_cond_sat_c', 38.5, 0],
         ['chiller_lift_k', 20.6, 0], ['chiller_carnot_cop', 14.13, 0.01], ['tower_approach_k', 5, 0]]) near(c[id], v, t, `hand ${id}`);
-    /* reuse, not a second name: the unit load is the plant part load, the cycle COP is plant_cop */
+    /* reuse, not a second name: the unit load is the plant part load, the cycle COP is chiller_cop */
     near(H.unitDuty / 5000 * 100, c.chiller_part_load_pct, 0.05, 'unit load % = chiller_part_load_pct');
     near(c.chiller_unit_duty_kw_th * c.chillers_running, c.heat_rejection_kw, 0.5, 'unit duty x running = heat_rejection_kw');
 });
@@ -181,7 +181,8 @@ function laws(k) {
     if (Math.abs(sum(ct, 'rejectionKwTh') - s.tower_rejection_kw_th) > 0.1) f.push(`L3 tower ${sum(ct, 'rejectionKwTh')} != ${s.tower_rejection_kw_th}`);
     if (Math.abs(s.tower_cells_running * (s.tower_rejection_kw_th / s.tower_cells_running) - s.tower_rejection_kw_th) > 0.1
         || Math.abs(s.tower_cells_running * s.tower_cell_rejection_kw_th - s.tower_rejection_kw_th) > 0.1 * s.tower_cells_running) f.push('L3 published cell rejection');
-    if (Math.abs(s.plant_cop - s.heat_rejection_kw / s.chiller_input_kw_e) > 0.01) f.push('L4 plant COP');
+    if (Math.abs(s.chiller_cop - s.heat_rejection_kw / s.chiller_input_kw_e) > 0.01) f.push('L4 chiller COP');
+    if (Math.abs(s.plant_cop - s.heat_rejection_kw / s.mech_plant_input_kw) > 0.01) f.push('L4 plant COP');
     if (Math.abs(ch[0].dutyKwTh / ch[0].inputKwE - 1 / s.chiller_specific_power_kw_e_per_kw_th) > 0.01) f.push('L4 unit COP');
     if (!(s.chiller_carnot_fraction > 0 && s.chiller_carnot_fraction < 1)) f.push(`L5 Carnot fraction ${s.chiller_carnot_fraction}`);
     for (const [t, bar] of TABLE) {

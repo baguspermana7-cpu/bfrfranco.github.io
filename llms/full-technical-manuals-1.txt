@@ -2160,8 +2160,8 @@ The page derives CHW delta-T, two explicitly scoped reference flows, chiller inp
 
 
  Flow_per_loop = Q̇_total / n_loops
- Displayed engine-reference split: 943.0 / 7 = 134.7 L/s per running chiller
- Plant-duty sizing reference: 982.3 / 7 = 140.3 L/s per running chiller
+ Loop design flow (one chiller's duty): 982.3 / 7 = 140.3 L/s per running chiller = its primary pump flow
+ IT-only reference share, not a setpoint: 943.0 / 7 = 134.7 L/s
  Display-only derivations. Real plants balance by valve position and pump speed; actual branch flow is UNAVAILABLE without branch meters. doc-09 lines 86–93 · doc-04 §Cooling Calculation
 
 
@@ -2170,10 +2170,10 @@ The page derives CHW delta-T, two explicitly scoped reference flows, chiller inp
 
 
  P_chiller = evaporator duty × specific power
- = 31,250 × 0.16491 = 5,153.4 kW electrical
- COP = 31,250 / 5,153.4 = 6.06; plant efficiency = 0.58 kW/RT
- Condenser/tower rejection = 31,250 + 5,153.4 = 36,403.4 kW
- These are adopted engine-derived current KPIs. They are not universal ASHRAE setpoints and must be replaced by measured plant power and calibrated thermal load for live use. CONV_CALC v2.0.0 · chillerInputKwE
+ = 31,250 × 0.1028 = 3,212.5 kW electrical (compressors, at this plant's lift)
+ Chiller COP = 31,250 / 3,212.5 = 9.73 (0.36 kW/RT); plant COP = 31,250 / 4,479.5 = 6.98 (0.50 kW/RT), chillers + pumps + tower fans
+ Condenser/tower rejection = 31,250 + 3,212.5 = 34,462.5 kW
+ These are adopted engine-derived current KPIs. They are not universal ASHRAE setpoints and must be replaced by measured plant power and calibrated thermal load for live use. CONV_CALC v2.13.0 · chiller_cop, plant_cop
 
 
 
@@ -2297,7 +2297,7 @@ This example reproduces the governed current plant fields. Every scope is explic
 
 - Evaporator-duty reference flow: `31,250 / (4.186 × 7.6) =` 982.3 L/s .
 
-- Displayed engine-reference split: `943.0 / 7 =` 134.7 L/s per running machine ; plant-duty sizing reference is 140.3 L/s ; actual balancing requires measured branch flow.
+- Loop design flow: `982.3 / 7 =` 140.3 L/s per running machine (4,464.3 kW ÷ (4.186 × 7.6)), the flow each primary pump delivers; the IT-only share 943.0 / 7 = 134.7 L/s is a reference, never a setpoint; actual balancing requires measured branch flow.
 
 - Evaporator duty: `30,000 + 1,250 =` 31,250 kW .
 
@@ -2305,9 +2305,9 @@ This example reproduces the governed current plant fields. Every scope is explic
 
 - Post-one-unit-loss capacity: `9 × 5,000 =` 45,000 kW ; N+1 margin = 13,750 kW .
 
-- Chiller input: `31,250 × 0.16491 =` 5,153.4 kW electrical ; COP 6.06 ; 0.58 kW/RT .
+- Chiller input: `31,250 × 0.1028 =` 3,212.5 kW electrical ; chiller COP 9.73 , 0.36 kW/RT ; plant input with pumps and tower fans 4,479.5 kW gives plant COP 6.98, 0.50 kW/RT.
 
-- Condenser/tower rejection: `31,250 + 5,153.4 =` 36,403.4 kW .
+- Condenser/tower rejection: `31,250 + 3,212.5 =` 34,462.5 kW .
 
 
 

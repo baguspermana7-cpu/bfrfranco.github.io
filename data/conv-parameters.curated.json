@@ -337,7 +337,7 @@
     },
     {
       "id": "cooling.flow_per_machine_lps",
-      "label": "Chilled-water flow, per running machine",
+      "label": "Chilled-water flow, IT-only reference share per running machine",
       "unit": "L/s",
       "scope": "plant",
       "evidenceClass": "DERIVED",
@@ -349,9 +349,11 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-09-05",
-        "method": "The per-loop flow setpoint. Both the mimic and the setpoint card divided the header flow themselves; published once instead."
+        "method": "The IT-only reference flow shared over the running machines. Engine 2.13.0 (E-M2): no page uses it as a setpoint; each loop runs chiller_unit_chw_flow_lps, the flow its own duty (IT + UPS loss) needs."
       },
-      "formulaExpr": "cooling.flow_lps / cooling.chillers_running"
+      "formulaExpr": "cooling.flow_lps / cooling.chillers_running",
+      "display": "internal",
+      "displayReason": "Engine 2.13.0 (E-M2): an IT-only reference share, not the flow a loop runs. Printing it beside the loop setpoint (chiller_unit_chw_flow_lps) would show one machine with two flows."
     },
     {
       "id": "cooling.plant_duty_flow_lps",
@@ -658,25 +660,26 @@
       "displayReason": "Branch-level label; the individual cooling nameplates carry their own class."
     },
     {
-      "id": "cooling.plant_cop",
-      "label": "Plant COP",
+      "id": "cooling.chiller_cop",
+      "label": "Chiller COP (compressors)",
       "unit": null,
       "scope": "plant",
       "evidenceClass": "DERIVED",
-      "formula": "1 / chiller_specific_power_kw_e_per_kw_th",
+      "formula": "1 / chiller_specific_power_kw_e_per_kw_th (= evaporator duty / chiller input)",
       "explainKey": "cop",
       "deps": [
         "cooling.chiller_specific_power_kw_e_per_kw_th"
       ],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-08-29"
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): the compressor COP, published as plant_cop before 2.13.0."
       },
       "formulaExpr": "1 / cooling.chiller_specific_power_kw_e_per_kw_th"
     },
     {
-      "id": "cooling.plant_kw_per_rt",
-      "label": "Plant kW per refrigeration ton",
+      "id": "cooling.chiller_kw_per_rt",
+      "label": "Chiller kW per refrigeration ton (compressors)",
       "unit": "kW/RT",
       "scope": "plant",
       "evidenceClass": "DERIVED",
@@ -686,9 +689,49 @@
       ],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-08-29"
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): the compressor kW/RT, published as plant_kw_per_rt before 2.13.0."
       },
       "formulaExpr": "cooling.chiller_specific_power_kw_e_per_kw_th * 3.517"
+    },
+    {
+      "id": "cooling.plant_cop",
+      "label": "Plant COP (chillers, pumps, tower fans)",
+      "unit": null,
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "formula": "heat_rejection_kw / mech_plant_input_kw",
+      "explainKey": "cop",
+      "deps": [
+        "cooling.heat_rejection_kw",
+        "cooling.mech_plant_input_kw"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "section": "withPlantInternals()",
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): evaporator duty over the central-plant input (chillers + CHW/CDW pumps + tower fans), the ASHRAE 90.1 chiller-plant boundary; CRAH fans are terminal units outside it."
+      },
+      "formulaExpr": "cooling.heat_rejection_kw / cooling.mech_plant_input_kw"
+    },
+    {
+      "id": "cooling.plant_kw_per_rt",
+      "label": "Plant kW per refrigeration ton (chillers, pumps, tower fans)",
+      "unit": "kW/RT",
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "formula": "mech_plant_input_kw / (heat_rejection_kw / 3.517)",
+      "deps": [
+        "cooling.heat_rejection_kw",
+        "cooling.mech_plant_input_kw"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "section": "withPlantInternals()",
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): plant input over the duty in refrigeration tons."
+      },
+      "formulaExpr": "cooling.mech_plant_input_kw / (cooling.heat_rejection_kw / 3.517)"
     },
     {
       "id": "cooling.rack_inlet_target_c",
@@ -4657,10 +4700,10 @@
       "unit": "fraction",
       "scope": "plant",
       "evidenceClass": "DERIVED",
-      "formula": "plant_cop / chiller_carnot_cop (plant_cop = duty / input = 1 / specific power)",
+      "formula": "chiller_cop / chiller_carnot_cop (chiller_cop = duty / chiller input = 1 / specific power)",
       "deps": [
         "cooling.chiller_carnot_cop",
-        "cooling.plant_cop"
+        "cooling.chiller_cop"
       ],
       "source": {
         "ref": "js/conv-engine.js",
@@ -4668,7 +4711,7 @@
         "asOf": "2026-11-18",
         "method": "Derived in the engine (plantInternals(), engine 2.4.0) from published engine quantities and the authored internals basis; a consistent simulation, not a vendor rating."
       },
-      "formulaExpr": "cooling.plant_cop / cooling.chiller_carnot_cop"
+      "formulaExpr": "cooling.chiller_cop / cooling.chiller_carnot_cop"
     },
     {
       "id": "cooling.chw_primary_pump_count",

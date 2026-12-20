@@ -91,7 +91,7 @@ test('CY5 perturbations move the cycle the physical way', () => {
   const a = CONV_CALC.recompute(m1).cooling;
   assert.ok(a.chiller_cond_sat_kpa_abs > c.chiller_cond_sat_kpa_abs, 'P_cond up');
   assert.ok(a.chiller_discharge_c > c.chiller_discharge_c, 'discharge up');
-  assert.ok(a.chiller_specific_power_kw_e_per_kw_th > c.chiller_specific_power_kw_e_per_kw_th && a.plant_cop < c.plant_cop, 'power up, COP down');
+  assert.ok(a.chiller_specific_power_kw_e_per_kw_th > c.chiller_specific_power_kw_e_per_kw_th && a.chiller_cop < c.chiller_cop, 'power up, COP down');
   const m2 = clone(CONV_MODEL); m2.cooling.chw_coil_approach_k += 3;   /* CHWS 3 K colder */
   const b = CONV_CALC.recompute(m2).cooling;
   assert.ok(b.chiller_lift_k > c.chiller_lift_k && b.chiller_specific_power_kw_e_per_kw_th > c.chiller_specific_power_kw_e_per_kw_th, 'colder CHWS, more lift, more power');

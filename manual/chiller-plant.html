@@ -372,18 +372,18 @@
             <h3 style="font-size:1rem;margin:1.1rem 0 0.2rem;">Per-loop flow split</h3>
             <div class="mn-formula">
                 <span class="mn-eq">Flow_per_loop  =  Q̇_total  /  n_loops</span>
-                <span class="mn-eq">Displayed engine-reference split: 943.0 / 7 = 134.7 L/s per running chiller</span>
-                <span class="mn-eq">Plant-duty sizing reference: 982.3 / 7 = 140.3 L/s per running chiller</span>
+                <span class="mn-eq">Loop design flow (one chiller's duty): 982.3 / 7 = 140.3 L/s per running chiller = its primary pump flow</span>
+                <span class="mn-eq">IT-only reference share, not a setpoint: 943.0 / 7 = 134.7 L/s</span>
                 <span class="mn-where">Display-only derivations. Real plants balance by valve position and pump speed; actual branch flow is UNAVAILABLE without branch meters.<span class="mn-src">doc-09 lines 86–93 · doc-04 §Cooling Calculation</span></span>
             </div>
 
             <h3 style="font-size:1rem;margin:1.1rem 0 0.2rem;">Chiller input power (kW/ton sanity check)</h3>
             <div class="mn-formula">
                 <span class="mn-eq">P_chiller = evaporator duty × specific power</span>
-                <span class="mn-eq">= 31,250 × 0.16491 = 5,153.4 kW electrical</span>
-                <span class="mn-eq">COP = 31,250 / 5,153.4 = 6.06; plant efficiency = 0.58 kW/RT</span>
-                <span class="mn-eq">Condenser/tower rejection = 31,250 + 5,153.4 = 36,403.4 kW</span>
-                <span class="mn-where">These are adopted engine-derived current KPIs. They are not universal ASHRAE setpoints and must be replaced by measured plant power and calibrated thermal load for live use.<span class="mn-src">CONV_CALC v2.0.0 · chillerInputKwE</span></span>
+                <span class="mn-eq">= 31,250 × 0.1028 = 3,212.5 kW electrical (compressors, at this plant's lift)</span>
+                <span class="mn-eq">Chiller COP = 31,250 / 3,212.5 = 9.73 (0.36 kW/RT); plant COP = 31,250 / 4,479.5 = 6.98 (0.50 kW/RT), chillers + pumps + tower fans</span>
+                <span class="mn-eq">Condenser/tower rejection = 31,250 + 3,212.5 = 34,462.5 kW</span>
+                <span class="mn-where">These are adopted engine-derived current KPIs. They are not universal ASHRAE setpoints and must be replaced by measured plant power and calibrated thermal load for live use.<span class="mn-src">CONV_CALC v2.13.0 · chiller_cop, plant_cop</span></span>
             </div>
 
             <h3 style="font-size:1rem;margin:1.1rem 0 0.2rem;">Lead-lag sequencing logic</h3>
@@ -458,12 +458,12 @@
                     <li>Cooling-flow term: current site IT <span class="mn-result">30,000 kW</span>.</li>
                     <li>IT sensible-load reference flow: <code>30,000 / (4.186 × 7.6) =</code> <span class="mn-result">943.0 L/s</span>.</li>
                     <li>Evaporator-duty reference flow: <code>31,250 / (4.186 × 7.6) =</code> <span class="mn-result">982.3 L/s</span>.</li>
-                    <li>Displayed engine-reference split: <code>943.0 / 7 =</code> <span class="mn-result">134.7 L/s per running machine</span>; plant-duty sizing reference is <span class="mn-result">140.3 L/s</span>; actual balancing requires measured branch flow.</li>
+                    <li>Loop design flow: <code>982.3 / 7 =</code> <span class="mn-result">140.3 L/s per running machine</span> (4,464.3 kW ÷ (4.186 × 7.6)), the flow each primary pump delivers; the IT-only share 943.0 / 7 = <span class="mn-result">134.7 L/s</span> is a reference, never a setpoint; actual balancing requires measured branch flow.</li>
                     <li>Evaporator duty: <code>30,000 + 1,250 =</code> <span class="mn-result">31,250 kW</span>.</li>
                     <li>Current running capacity: <code>7 × 5,000 =</code> <span class="mn-result">35,000 kW thermal</span>.</li>
                     <li>Post-one-unit-loss capacity: <code>9 × 5,000 =</code> <span class="mn-result">45,000 kW</span>; N+1 margin = <span class="mn-result">13,750 kW</span>.</li>
-                    <li>Chiller input: <code>31,250 × 0.16491 =</code> <span class="mn-result">5,153.4 kW electrical</span>; COP <span class="mn-result">6.06</span>; <span class="mn-result">0.58 kW/RT</span>.</li>
-                    <li>Condenser/tower rejection: <code>31,250 + 5,153.4 =</code> <span class="mn-result">36,403.4 kW</span>.</li>
+                    <li>Chiller input: <code>31,250 × 0.1028 =</code> <span class="mn-result">3,212.5 kW electrical</span>; chiller COP <span class="mn-result">9.73</span>, <span class="mn-result">0.36 kW/RT</span>; plant input with pumps and tower fans 4,479.5 kW gives plant COP 6.98, 0.50 kW/RT.</li>
+                    <li>Condenser/tower rejection: <code>31,250 + 3,212.5 =</code> <span class="mn-result">34,462.5 kW</span>.</li>
                 </ol>
             </div>
             <div class="mn-note"><strong>Honesty note:</strong> Steps 4–7 are display benchmarks derived from the locked basis, not measured or simulated from independent hydraulic/thermodynamic models. The page's purpose is SCADA HMI visualisation — the genuine engineering rigour is in the CHW basis derivation (steps 1–3) and the N+1 headroom logic. Equipment-level annotations (pump speed, valve %, VFD current) are display-only status fields.</div>
@@ -543,7 +543,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261220-2350d543" defer></script>
+    <script src="../js/rz-version.js?v=20261220-70a84adf" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

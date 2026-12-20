@@ -98,7 +98,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
 .sup-panel .sp-card.wide{grid-column:1/-1}
 .sup-panel h5{margin:0 0 8px;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.09em;
   text-transform:uppercase;color:#7f93ab;display:flex;justify-content:space-between;gap:8px}
-.sup-panel .sp-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:12px;
+.sup-panel .sp-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13px;
   border-bottom:1px solid rgba(255,255,255,.04)}
 .sup-panel .sp-row:last-child{border-bottom:0}
 .sup-panel .sp-row .k{color:#8fa2b8}
@@ -585,7 +585,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261220-2350d543" defer></script>
+    <script src="js/rz-version.js?v=20261220-70a84adf" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for the
@@ -595,10 +595,10 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
          window.CONV_CALC exists before the inline SCADA script runs.
          Basis: conv/review/09-engineering-basis-and-calculations.md ;
          CHW-relabel decision: conv/review/04-chiller-plant-review.md -->
-    <script src="js/rz-engine-versions.js?v=20261219-46590b7e"></script>
-    <script src="js/conv-engine.js?v=2.12.0"></script>
+    <script src="js/rz-engine-versions.js?v=20261220-a68fb201"></script>
+    <script src="js/conv-engine.js?v=2.13.0"></script>
     <!-- v1.134.2 — generated parameter registry + the shared basis drawer. -->
-    <script src="js/conv-parameters.js?v=20261219-9b6ddfcb"></script>
+    <script src="js/conv-parameters.js?v=20261220-e5c9d170"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -623,7 +623,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
     <script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
     <script src="js/conv/payloads.js?v=20261219-d10a0c12"></script>
     <script src="js/conv/internals.js?v=20261125-8f073c38"></script>
-    <script src="js/conv/internals/chiller.js?v=20261219-a5f5066c"></script>
+    <script src="js/conv/internals/chiller.js?v=20261220-016fd642"></script>
     <script src="js/conv/internals/pump.js?v=20261219-46edf389"></script>
     <script src="js/conv/internals/tower.js?v=20261219-2ca28766"></script>
     <script src="js/conv/internals/crah.js?v=20261219-7080e742"></script>
@@ -635,11 +635,11 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
     <!-- PRD-CONV-POINT-STATUS-TREND T2/T3: every number shows its state (registry limits) and opens its trend -->
     <script src="js/rz-sheet.js?v=20261121-67db3ea5" defer></script>
     <link rel="stylesheet" href="css/conv-point.css?v=20261120-8daa6374">
-    <link rel="stylesheet" href="css/conv-motion.css?v=20261121-88ede45d">
+    <link rel="stylesheet" href="css/conv-motion.css?v=20261220-26666379">
     <link rel="stylesheet" href="css/conv-live.css?v=20261122-9e4f1c46">
     <!-- this cockpit is dark-only (no data-theme on <html>): the phone trend sheet (js/rz-sheet.js) must not take its light skin -->
     <style>:root:not(#rz-chiller) .rz-sheet{--rz-sheet-bg:#16181d;--rz-sheet-ink:#e8ecf1;--rz-sheet-line:rgba(160,168,180,.4)}</style>
-    <script src="js/rz-control-points.js?v=20261219-bec7fd58"></script>
+    <script src="js/rz-control-points.js?v=20261220-cc333b8d"></script>
     <script src="js/rz-sp-block.js?v=20261126-5d590c85"></script>
     <script src="js/rz-diagram-metrics.js?v=20261016-1994fd2b"></script>
     <script src="js/rz-diagram-layout.js?v=20261016-a82d8709"></script>
@@ -1018,8 +1018,9 @@ function chwBasis(){
       chwr: s.cooling.chwr_c,                 // CHWS + ΔT
       dt: s.cooling.chw_delta_t,              // 7.6 K
       flow: r1(s.cooling.flow_lps),           // L/s, IT sensible-load reference only
-      flowPerMachine: s.cooling.flow_per_machine_lps != null   // v1.134.23, published share
-        ? r1(s.cooling.flow_per_machine_lps) : null,
+      /* engine 2.13.0 (E-M2): one machine's loop runs the flow its own duty needs (IT + UPS loss),
+         the same flow its primary pump delivers. flow_per_machine_lps is the IT-only share. */
+      unitFlow: s.cooling.chiller_unit_chw_flow_lps != null ? r1(s.cooling.chiller_unit_chw_flow_lps) : null,
       dutyFlow: s.cooling.plant_duty_flow_lps,          // v1.134.23, published
       dutyUpliftPct: s.cooling.plant_duty_flow_uplift_pct,
       coolingKw: s.cooling.heat_rejection_kw, // kW, current evaporator duty (IT + UPS loss)
@@ -1031,7 +1032,7 @@ function chwBasis(){
    * That is the exact failure mode repaired across these cockpits in v1.132.0:
    * a plausible constant standing in for a dead binding renders a page that
    * looks correct and is not. If the engine is missing, say so. */
-  return { chws:null, chwr:null, dt:null, flow:null, flowPerMachine:null, dutyFlow:null, dutyUpliftPct:null, coolingKw:null, itKw:null, scenario:"UNAVAILABLE — engine not loaded" };
+  return { chws:null, chwr:null, dt:null, flow:null, unitFlow:null, dutyFlow:null, dutyUpliftPct:null, coolingKw:null, itKw:null, scenario:"UNAVAILABLE — engine not loaded" };
 }
 const CHW = chwBasis();
 function isPositiveFinite(value){
@@ -1052,8 +1053,12 @@ function hasCompleteChillerAuthority(snapshot){
     cooling.flow_lps,
     cooling.heat_rejection_kw,
     cooling.chiller_input_kw_e,
+    cooling.chiller_cop,
+    cooling.chiller_kw_per_rt,
     cooling.plant_cop,
     cooling.plant_kw_per_rt,
+    cooling.mech_plant_input_kw,
+    cooling.chiller_unit_chw_flow_lps,
     cooling.cdw_supply_c,
     cooling.cdw_return_c,
     cooling.tower_rejection_kw_th,
@@ -1110,6 +1115,10 @@ const PLANT = (function () {
        the division. Reading a published value is what makes the number traceable. */
     inputPerMachineKw: c.chiller_input_per_machine_kw_e != null
       ? Math.round(c.chiller_input_per_machine_kw_e) : null,
+    /* engine 2.13.0 (E-M3): the compressor COP is the chiller's; the plant COP divides the whole plant input */
+    chillerCop: c.chiller_cop != null ? c.chiller_cop : null,
+    chillerKwPerRt: c.chiller_kw_per_rt != null ? c.chiller_kw_per_rt : null,
+    plantInputKw: c.mech_plant_input_kw != null ? c.mech_plant_input_kw : null,
     cop: c.plant_cop != null ? c.plant_cop : null,
     kwPerRt: c.plant_kw_per_rt != null ? c.plant_kw_per_rt : null,
     cdws: c.cdw_supply_c != null ? c.cdw_supply_c : null,
@@ -1144,11 +1153,10 @@ const ENGINE_CHILLERS_TOTAL = (function () {
 /* Engine-derived operating bands for one machine. The simulation tick used to clamp flow to
    0-24 L/s and loop water to 16-22.5 / 20.8-25 C — all retired-basis ranges, which dragged the
    loops back to the old scale on the first tick no matter what they were initialised to. */
-/* v1.134.23 — the engine publishes the per-machine share; the page stops dividing. Keeping
-   the division here meant the flow setpoint an operator reads had no registry parameter. */
-const LOOP_FLOW_DESIGN = (CHW.flowPerMachine != null)
-  ? CHW.flowPerMachine
-  : ((CHW.flow != null && ENGINE_CHILLERS_RUNNING) ? CHW.flow / ENGINE_CHILLERS_RUNNING : null);
+/* engine 2.13.0 (E-M2) — each loop's design flow is the flow ONE chiller's duty needs at the CHW dT
+   (chiller_unit_chw_flow_lps = its primary pump's flow). The IT-only share it used before left every
+   loop 4 % short: at that flow the machine's duty gives 7.9 K, not the 7.6 K the page prints. */
+const LOOP_FLOW_DESIGN = CHW.unitFlow != null ? CHW.unitFlow : null;
 const LOOP_FLOW_MIN = LOOP_FLOW_DESIGN != null ? r1(LOOP_FLOW_DESIGN * 0.55) : 0;
 const LOOP_FLOW_MAX = LOOP_FLOW_DESIGN != null ? r1(LOOP_FLOW_DESIGN * 1.15) : 24;
 /* D9 (CONV audit 2026-11-16): a secondary supply is the primary CHWS plus a non-negative blend term
@@ -2221,10 +2229,15 @@ function renderSupervisory(){
        meter reading, and an operator must be able to see that. */
     + row("IT reference flow",
           `${pt("cooling.flow_lps", `${conv.f(st.header.flow,u)} ${conv.fu(u)}`, "IT-reference CHW flow", conv.fu(u), "ENGINE")} <span style="color:#7f93ab">CALCULATED \u2022 NOT METERED</span>`)
-    + row("Input power", pt("chiller-plant.CHW.input_kw", num(PLANT.inputKw!=null?Math.round(PLANT.inputKw).toLocaleString():null,"kW"), "Chiller plant input power", "kW"))
     + row("Duty", pt("chiller-plant.CHW.duty_rt", num(PLANT.dutyRt!=null?Math.round(PLANT.dutyRt).toLocaleString():null,"RT"), "Plant duty", "RT"))
-    + row("COP", pt("chiller-plant.CHW.cop", num(PLANT.cop), "Plant COP", ""))
-    + row("kW / RT", pt("chiller-plant.CHW.kw_per_rt", num(PLANT.kwPerRt), "Plant kW / RT", "kW/RT"))
+    /* engine 2.13.0 (E-M3): two boundaries, each named. The chiller rows divide the compressors only;
+       the plant rows add the CHW/CDW pumps and tower fans (mech_plant_input_kw). */
+    + row("Chiller input", pt("chiller-plant.CHW.input_kw", num(PLANT.inputKw!=null?Math.round(PLANT.inputKw).toLocaleString():null,"kW"), "Chiller input power (compressors)", "kW"))
+    + row("Chiller COP", pt("chiller-plant.CHW.chiller_cop", num(PLANT.chillerCop!=null?PLANT.chillerCop.toFixed(2):null), "Chiller COP", ""))
+    + row("Chiller kW / RT", pt("chiller-plant.CHW.chiller_kw_per_rt", num(PLANT.chillerKwPerRt!=null?PLANT.chillerKwPerRt.toFixed(2):null), "Chiller kW / RT", "kW/RT"))
+    + row("Plant input", pt("chiller-plant.CHW.plant_input_kw", num(PLANT.plantInputKw!=null?Math.round(PLANT.plantInputKw).toLocaleString():null,"kW"), "Plant input power (chillers, pumps, tower fans)", "kW"))
+    + row("Plant COP", pt("chiller-plant.CHW.plant_cop", num(PLANT.cop!=null?PLANT.cop.toFixed(2):null), "Plant COP", ""))
+    + row("Plant kW / RT", pt("chiller-plant.CHW.plant_kw_per_rt", num(PLANT.kwPerRt!=null?PLANT.kwPerRt.toFixed(2):null), "Plant kW / RT", "kW/RT"))
     + `</div>`;
 
   const cap = `<div class="sp-card"><h5>Capacity &amp; status`

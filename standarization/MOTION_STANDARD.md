@@ -241,7 +241,7 @@ Shared module: `css/conv-motion.css` + `js/conv/motion.js` (`window.RZConvMotion
 
 | Moment | Motion | Keyboard / reduced |
 |---|---|---|
-| A point WORSENS (ok → warn → alarm) | colour crossfades 240 ms; `RZPointStatus.apply()` sets `data-pt-arrive` 900 ms: a 1 px ring closes from 5 px onto the number once, the glyph fades in | improving = crossfade only; reduced = 120 ms colour, no ring |
+| A point WORSENS (ok → warn → alarm) | colour crossfades on `--rz-dur-menu` (200 ms; 240 ms until v3.138.12); `RZPointStatus.apply()` sets `data-pt-arrive` 900 ms: a 1 px ring closes from 5 px onto the number once, the glyph fades in | improving = crossfade only; reduced = 120 ms colour, no ring |
 | Trend dialog, opened / closed by the pointer | scrim + panel fade, panel from `scale(.97)`, 200 ms in, 160 ms out, retargets when reopened mid-exit, the leaving dialog takes no clicks | Enter / t / `#trend=` open and Escape close stay instant (§1); reduced = opacity 120 ms |
 | Equipment modal (`RZConvModal`), pointer | same as the trend dialog (`dialogIn` / `dialogOut`) | keyboard instant |
 | Press on any HTML control in the cockpit root | `scale: .97` (the individual property, composes with a control's own transform), 120 ms; `motion.js` appends `scale` to a page's own transition list on the first pointerdown | reduced = none |

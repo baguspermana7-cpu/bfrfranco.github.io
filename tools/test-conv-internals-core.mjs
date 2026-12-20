@@ -50,7 +50,7 @@ test('K1 model = engine (fleet row + snapshot.cooling), every unit', () => {
       assert.equal(m.lift, c.chiller_lift_k); assert.equal(m.pr, c.chiller_pressure_ratio);
       assert.equal(m.carnotFraction, c.chiller_carnot_fraction); assert.equal(m.carnotCop, c.chiller_carnot_cop);
       assert.ok(Math.abs(m.cop - u.dutyKwTh / u.inputKwE) < 1e-12);
-      assert.ok(Math.abs(m.cop - c.plant_cop) < 0.01, `unit COP ${m.cop} vs plant_cop ${c.plant_cop}`);
+      assert.ok(Math.abs(m.cop - c.chiller_cop) < 0.01, `unit COP ${m.cop} vs chiller_cop ${c.chiller_cop}`);
       /* the engine's own cycle identities, re-derived: lift = cond sat - evap sat; sat = leaving water -/+ approach */
       assert.ok(Math.abs(m.lift - (c.chiller_cond_sat_c - c.chiller_evap_sat_c)) < 0.051);
       assert.ok(Math.abs(c.chiller_evap_sat_c - (c.chws_c - c.chiller_evap_approach_k)) < 0.051);

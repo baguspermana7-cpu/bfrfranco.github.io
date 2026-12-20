@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/build-conv-parameter-registry.mjs",
-  "engineVersion": "2.12.0",
+  "engineVersion": "2.13.0",
   "note": "GENERATED — do not hand-edit. Curated metadata lives in data/conv-parameters.curated.json; limits in data/conv-limits.curated.json.",
   "parameters": [
     {
@@ -802,6 +802,7 @@
       ],
       "consumers": [],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)"
       ],
@@ -1545,11 +1546,11 @@
       "unit": "fraction",
       "kind": "derived",
       "value": 0.689,
-      "formula": "plant_cop / chiller_carnot_cop (plant_cop = duty / input = 1 / specific power)",
-      "formulaExpr": "cooling.plant_cop / cooling.chiller_carnot_cop",
+      "formula": "chiller_cop / chiller_carnot_cop (chiller_cop = duty / chiller input = 1 / specific power)",
+      "formulaExpr": "cooling.chiller_cop / cooling.chiller_carnot_cop",
       "deps": [
         "cooling.chiller_carnot_cop",
-        "cooling.plant_cop"
+        "cooling.chiller_cop"
       ],
       "scope": "plant",
       "evidenceClass": "DERIVED",
@@ -1576,6 +1577,7 @@
         }
       ],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-internals-core.mjs",
         "test-conv-internals-render.mjs",
         "test-conv-plant-internals.mjs",
@@ -1732,6 +1734,55 @@
         "section": "plantInternals()",
         "asOf": "2026-11-18",
         "method": "Derived in the engine (plantInternals(), engine 2.4.0) from published engine quantities and the authored internals basis; a consistent simulation, not a vendor rating."
+      }
+    },
+    {
+      "id": "cooling.chiller_cop",
+      "label": "Chiller COP (compressors)",
+      "unit": null,
+      "kind": "derived",
+      "value": 9.73,
+      "formula": "1 / chiller_specific_power_kw_e_per_kw_th (= evaporator duty / chiller input)",
+      "formulaExpr": "1 / cooling.chiller_specific_power_kw_e_per_kw_th",
+      "deps": [
+        "cooling.chiller_specific_power_kw_e_per_kw_th"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "cop",
+      "dependsOnInputs": [
+        "cooling.cdw_range_k",
+        "cooling.cdw_supply_c",
+        "cooling.chiller_cond_approach_k",
+        "cooling.chiller_evap_approach_k",
+        "cooling.chiller_motor_efficiency",
+        "cooling.chiller_rated_specific_power_kw_e_per_kw_th",
+        "cooling.chiller_rating_cdw_gpm_per_ton",
+        "cooling.chiller_rating_cdw_supply_c",
+        "cooling.chiller_rating_chws_c",
+        "cooling.chiller_vfd_efficiency",
+        "cooling.chw_coil_approach_k",
+        "cooling.rack_inlet_target_c",
+        "cooling.supply_path_mixing_k"
+      ],
+      "consumers": [
+        {
+          "page": "chiller-plant.html",
+          "reads": 4
+        }
+      ],
+      "tests": [
+        "test-conv-chiller-cycle.mjs",
+        "test-conv-chiller-flow-cop.mjs",
+        "test-conv-internals-core.mjs",
+        "test-conv-plant-internals.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): the compressor COP, published as plant_cop before 2.13.0."
       }
     },
     {
@@ -2301,6 +2352,7 @@
       ],
       "tests": [
         "test-conv-chiller-cycle.mjs",
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-internals-core.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
@@ -2462,6 +2514,49 @@
         "section": "chillerCycle() / withPlantInternals()",
         "asOf": "2026-11-22",
         "method": "Solved in the engine (engine 2.5.0, PRD-CONV-EQUIPMENT-INSIDE §5.2) from NIST WebBook R-134a rows (data/sources/nist-r134a) at the plant saturations; a consistent simulation, not a vendor selection."
+      }
+    },
+    {
+      "id": "cooling.chiller_kw_per_rt",
+      "label": "Chiller kW per refrigeration ton (compressors)",
+      "unit": "kW/RT",
+      "kind": "derived",
+      "value": 0.36,
+      "formula": "chiller_specific_power_kw_e_per_kw_th x 3.517",
+      "formulaExpr": "cooling.chiller_specific_power_kw_e_per_kw_th * 3.517",
+      "deps": [
+        "cooling.chiller_specific_power_kw_e_per_kw_th"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "cooling.cdw_range_k",
+        "cooling.cdw_supply_c",
+        "cooling.chiller_cond_approach_k",
+        "cooling.chiller_rated_specific_power_kw_e_per_kw_th",
+        "cooling.chiller_rating_cdw_gpm_per_ton",
+        "cooling.chiller_rating_cdw_supply_c",
+        "cooling.chiller_rating_chws_c",
+        "cooling.chw_coil_approach_k",
+        "cooling.rack_inlet_target_c",
+        "cooling.supply_path_mixing_k"
+      ],
+      "consumers": [
+        {
+          "page": "chiller-plant.html",
+          "reads": 4
+        }
+      ],
+      "tests": [
+        "test-conv-chiller-flow-cop.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): the compressor kW/RT, published as plant_kw_per_rt before 2.13.0."
       }
     },
     {
@@ -3372,8 +3467,14 @@
         "cooling.water_cp_kj_per_kg_k",
         "electrical.ups_efficiency"
       ],
-      "consumers": [],
+      "consumers": [
+        {
+          "page": "chiller-plant.html",
+          "reads": 5
+        }
+      ],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -3465,6 +3566,7 @@
       "consumers": [],
       "tests": [
         "test-conv-chiller-cycle.mjs",
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-internals-core.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-pump-speed.mjs",
@@ -3982,6 +4084,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-plant-valves.mjs",
         "test-conv-basis-drawer.mjs (drawer value vs datahall.html)"
       ],
@@ -4260,6 +4363,7 @@
       ],
       "consumers": [],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-plant-internals.mjs"
       ],
       "docs": [],
@@ -6077,12 +6181,14 @@
     },
     {
       "id": "cooling.flow_per_machine_lps",
-      "label": "Chilled-water flow, per running machine",
+      "label": "Chilled-water flow, IT-only reference share per running machine",
       "unit": "L/s",
       "kind": "derived",
       "value": 134.7,
       "formula": "flow_lps / chillers_running",
       "formulaExpr": "cooling.flow_lps / cooling.chillers_running",
+      "display": "internal",
+      "displayReason": "Engine 2.13.0 (E-M2): an IT-only reference share, not the flow a loop runs. Printing it beside the loop setpoint (chiller_unit_chw_flow_lps) would show one machine with two flows.",
       "deps": [
         "cooling.chillers_running",
         "cooling.flow_lps"
@@ -6100,12 +6206,7 @@
         "cooling.water_cp_kj_per_kg_k",
         "electrical.ups_efficiency"
       ],
-      "consumers": [
-        {
-          "page": "chiller-plant.html",
-          "reads": 4
-        }
-      ],
+      "consumers": [],
       "tests": [
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -6115,7 +6216,7 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-09-05",
-        "method": "The per-loop flow setpoint. Both the mimic and the setpoint card divided the header flow themselves; published once instead."
+        "method": "The IT-only reference flow shared over the running machines. Engine 2.13.0 (E-M2): no page uses it as a setpoint; each loop runs chiller_unit_chw_flow_lps, the flow its own duty (IT + UPS loss) needs."
       }
     },
     {
@@ -6193,6 +6294,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-parameter-registry.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)",
@@ -6369,8 +6471,15 @@
         "cooling.water_density_kg_m3",
         "electrical.ups_efficiency"
       ],
-      "consumers": [],
+      "consumers": [
+        {
+          "page": "chiller-plant.html",
+          "reads": 3
+        }
+      ],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
+        "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
@@ -6439,20 +6548,27 @@
     },
     {
       "id": "cooling.plant_cop",
-      "label": "Plant COP",
+      "label": "Plant COP (chillers, pumps, tower fans)",
       "unit": null,
       "kind": "derived",
-      "value": 9.73,
-      "formula": "1 / chiller_specific_power_kw_e_per_kw_th",
-      "formulaExpr": "1 / cooling.chiller_specific_power_kw_e_per_kw_th",
+      "value": 6.98,
+      "formula": "heat_rejection_kw / mech_plant_input_kw",
+      "formulaExpr": "cooling.heat_rejection_kw / cooling.mech_plant_input_kw",
       "deps": [
-        "cooling.chiller_specific_power_kw_e_per_kw_th"
+        "cooling.heat_rejection_kw",
+        "cooling.mech_plant_input_kw"
       ],
       "scope": "plant",
       "evidenceClass": "DERIVED",
       "explainKey": "cop",
       "dependsOnInputs": [
+        "campus.halls.0.it_load_kw",
+        "campus.halls.1.it_load_kw",
+        "campus.halls.2.it_load_kw",
+        "campus.halls.3.it_load_kw",
+        "cooling.cdw_head_m",
         "cooling.cdw_range_k",
+        "cooling.cdw_static_head_m",
         "cooling.cdw_supply_c",
         "cooling.chiller_cond_approach_k",
         "cooling.chiller_evap_approach_k",
@@ -6461,20 +6577,33 @@
         "cooling.chiller_rating_cdw_gpm_per_ton",
         "cooling.chiller_rating_cdw_supply_c",
         "cooling.chiller_rating_chws_c",
+        "cooling.chiller_unit_kw_th",
         "cooling.chiller_vfd_efficiency",
         "cooling.chw_coil_approach_k",
+        "cooling.chw_delta_t_k",
+        "cooling.chw_primary_head_m",
+        "cooling.chw_secondary_dp_setpoint_kpa",
+        "cooling.chw_secondary_head_m",
+        "cooling.chw_secondary_unit_flow_lps",
+        "cooling.gravity_m_s2",
+        "cooling.pump_efficiency",
+        "cooling.pump_motor_efficiency",
+        "cooling.pump_vfd_efficiency",
         "cooling.rack_inlet_target_c",
-        "cooling.supply_path_mixing_k"
+        "cooling.supply_path_mixing_k",
+        "cooling.tower_fan_motor_kw",
+        "cooling.water_cp_kj_per_kg_k",
+        "cooling.water_density_kg_m3",
+        "electrical.ups_efficiency"
       ],
       "consumers": [
         {
           "page": "chiller-plant.html",
-          "reads": 3
+          "reads": 4
         }
       ],
       "tests": [
-        "test-conv-chiller-cycle.mjs",
-        "test-conv-internals-core.mjs",
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -6483,7 +6612,9 @@
       ],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-08-29"
+        "section": "withPlantInternals()",
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): evaporator duty over the central-plant input (chillers + CHW/CDW pumps + tower fans), the ASHRAE 90.1 chiller-plant boundary; CRAH fans are terminal units outside it."
       }
     },
     {
@@ -6562,43 +6693,64 @@
     },
     {
       "id": "cooling.plant_kw_per_rt",
-      "label": "Plant kW per refrigeration ton",
+      "label": "Plant kW per refrigeration ton (chillers, pumps, tower fans)",
       "unit": "kW/RT",
       "kind": "derived",
-      "value": 0.36,
-      "formula": "chiller_specific_power_kw_e_per_kw_th x 3.517",
-      "formulaExpr": "cooling.chiller_specific_power_kw_e_per_kw_th * 3.517",
+      "value": 0.5,
+      "formula": "mech_plant_input_kw / (heat_rejection_kw / 3.517)",
+      "formulaExpr": "cooling.mech_plant_input_kw / (cooling.heat_rejection_kw / 3.517)",
       "deps": [
-        "cooling.chiller_specific_power_kw_e_per_kw_th"
+        "cooling.heat_rejection_kw",
+        "cooling.mech_plant_input_kw"
       ],
       "scope": "plant",
       "evidenceClass": "DERIVED",
       "explainKey": null,
       "dependsOnInputs": [
+        "campus.halls.0.it_load_kw",
+        "campus.halls.1.it_load_kw",
+        "campus.halls.2.it_load_kw",
+        "campus.halls.3.it_load_kw",
+        "cooling.cdw_head_m",
         "cooling.cdw_range_k",
         "cooling.cdw_supply_c",
         "cooling.chiller_cond_approach_k",
+        "cooling.chiller_evap_approach_k",
         "cooling.chiller_rated_specific_power_kw_e_per_kw_th",
         "cooling.chiller_rating_cdw_gpm_per_ton",
         "cooling.chiller_rating_cdw_supply_c",
         "cooling.chiller_rating_chws_c",
         "cooling.chw_coil_approach_k",
+        "cooling.chw_delta_t_k",
+        "cooling.chw_primary_head_m",
+        "cooling.chw_secondary_head_m",
+        "cooling.gravity_m_s2",
+        "cooling.pump_efficiency",
+        "cooling.pump_motor_efficiency",
+        "cooling.pump_vfd_efficiency",
         "cooling.rack_inlet_target_c",
-        "cooling.supply_path_mixing_k"
+        "cooling.supply_path_mixing_k",
+        "cooling.tower_fan_motor_kw",
+        "cooling.water_cp_kj_per_kg_k",
+        "cooling.water_density_kg_m3",
+        "electrical.ups_efficiency"
       ],
       "consumers": [
         {
           "page": "chiller-plant.html",
-          "reads": 3
+          "reads": 4
         }
       ],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-08-29"
+        "section": "withPlantInternals()",
+        "asOf": "2026-12-20",
+        "method": "Engine 2.13.0 (E-M3): plant input over the duty in refrigeration tons."
       }
     },
     {
@@ -7570,6 +7722,7 @@
         }
       ],
       "tests": [
+        "test-conv-chiller-flow-cop.mjs",
         "test-conv-plant-valves.mjs",
         "test-conv-pump-speed.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
@@ -14243,7 +14396,7 @@
       "label": "Engine version",
       "unit": null,
       "kind": "authored",
-      "value": "2.12.0",
+      "value": "2.13.0",
       "formula": null,
       "formulaNotExpressible": "The engine's own version string.",
       "deps": [],

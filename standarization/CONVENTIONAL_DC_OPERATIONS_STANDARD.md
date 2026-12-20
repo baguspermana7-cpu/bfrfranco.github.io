@@ -404,6 +404,24 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-20 — one machine, one flow; every COP names its boundary (PRD-CONV-CHILLER-FLOW-COP, engine 2.13.0, v3.138.12)
+
+- **Loop flow rule (E-M2).** A chiller loop's design flow is `chiller_unit_chw_flow_lps` (one machine's duty, IT + UPS
+  loss, at the CHW ΔT: 4,464.3 kW ÷ (4.186 × 7.6) = 140.3 L/s), the same flow its primary pump delivers.
+  `flow_per_machine_lps` (943.0 ÷ 7 = 134.7 L/s) is an IT-only reference share, registry `display: internal`, and is
+  never a setpoint: at 134.7 L/s the machine's duty gives 7.92 K, not the 7.6 K the page prints.
+- **COP rule (E-M3).** A COP or kW/RT always says what it divides. `chiller_cop` / `chiller_kw_per_rt` = duty ÷ chiller
+  (compressor) input: 9.73 / 0.36. `plant_cop` / `plant_kw_per_rt` = duty ÷ `mech_plant_input_kw` (chillers + CHW/CDW
+  pumps + tower fans, the ASHRAE 90.1 chiller-plant boundary; CRAH fans are terminal units outside it): 6.98 / 0.50.
+  The chiller-plant efficiency card prints both pairs with their input rows; the unit control panel binds
+  `chiller_cop`; the Carnot fraction is a cycle figure and divides `chiller_cop`.
+- **Lesson.** The key was named for the plant and computed for the compressor, so every gate that compared the
+  label's key with its value agreed with itself. Check a figure's boundary (what the denominator contains), not only
+  that the page prints the engine's key. Gate `tools/test-conv-chiller-flow-cop.mjs` CF1-CF5 (red 13 + 7 on v3.138.11).
+- **Motion scale.** The `[data-point]` colour crossfade runs on `--rz-dur-menu` (200 ms), not a literal 240 ms; the
+  editorial render ratchet counts every point's duration, so one literal on a shared rule was hundreds of off-scale
+  values across the eight cockpits.
+
 ### 2026-12-19 — the tower's water follows its heat (PRD-CONV-WATER-BALANCE, engine 2.12.0, v3.138.9)
 
 - **Water balance rule.** The cooling make-up is solved forwards from the heat the towers reject: evaporation =
