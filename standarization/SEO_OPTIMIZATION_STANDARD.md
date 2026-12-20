@@ -412,7 +412,7 @@ The earlier Content Linkage Playbook note about manually adding nested Network H
 
 ## Site hygiene (2026-12-16, v3.134.0)
 
-`tools/test-site-hygiene.py` (ship gate) holds four laws over every reachable page — every tracked `*.html` outside
+`tools/test-site-hygiene.py` (ship gate) holds five laws over every reachable page — every tracked `*.html` outside
 the robots `Disallow` folders, not a registry of pages:
 
 - **H1** every local `href`/`src` resolves to a tracked file (a folder link needs its own `index.html`; GitHub Pages
@@ -422,6 +422,9 @@ the robots `Disallow` folders, not a registry of pages:
 - **H3** every reachable page is in `sitemap.xml`, says `noindex`, or is listed in `INDEX_EXEMPT` with a reason. A
   fragment without `<head>` goes under a robots `Disallow`.
 - **H4** every `target="_blank"` link carries `rel` noopener or noreferrer.
+- **H5** no page that says `noindex` is listed in `sitemap.xml` (v3.138.11). Out of search by decision (2026-12-20):
+  the incident library (root-gated, the generator emits `noindex, nofollow`), the embed gallery (`noindex, follow`),
+  the Finance Terminal (`/Apps/`, noindex) and the internal `plan-*` / `rz-*` pages.
 
 robots.txt is not access control: whatever is in the tree is public (LESSONS_LEARNED_STANDARD L1).
 

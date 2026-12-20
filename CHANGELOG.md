@@ -39,6 +39,27 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.11 — 2026-12-20 — the pages kept out of search are decided, and a noindex page cannot reach the sitemap
+
+Closes FULL_AUDIT S-7, G-8, G-9, G-10 and SEO ledger row 12 (the owner handed these decisions back).
+
+### Decided
+- **Incident library (G-10, row 12): stays out of search.** It is a root-gated product since v1.120.0; a search result
+  a visitor cannot open is worse than none. The generator keeps emitting `noindex, nofollow` on all 51 pages.
+- **Embed gallery (G-8): `noindex, follow`.** Three widgets, a thin page, and the SEO, responsive and version audits
+  all skip `embed/`. Its `INDEX_EXEMPT` entry is removed, so law H3 now holds it.
+- **Finance Terminal (G-9):** `Apps/finance-terminal/index.html` carries `noindex` like its five sibling pages.
+- **Internal pages (S-7):** `plan-*` and `rz-*` stay published and noindex; moving them could break links in the
+  owner's notes.
+
+### Gates
+- `tools/test-site-hygiene.py` law **H5**: no page that says noindex is listed in `sitemap.xml`. Self-test red on a
+  planted page; with the exemption removed and before the meta change, H3 was red on `embed/index.html` (1), now PASS
+  on 305 pages.
+
+### Docs
+- SEO_OPTIMIZATION_STANDARD (five hygiene laws, the out-of-search list), FULL_AUDIT_2026-12-16 rows, SEO ledger row 12.
+
 ## v3.138.10 — 2026-12-20 — dateModified says what the reader sees; the sign-in overlay drops its blur
 
 Closes SEO ledger row 18 and UIUX ledger N-2026-11-20.
