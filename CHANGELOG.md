@@ -39,6 +39,26 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.138.13 — 2026-12-20 — the register standard names the files pages actually load
+
+Closes UIUX ledger row B, the last open row of that ledger besides A's ungated parts.
+
+### Decided
+- **The register lives in one stylesheet per page family; `css/rz-dark.css` is the Style Lab reference.** Two
+  standards named `rz-dark.css` as the source of the register tokens, and only 3 pages load it. Re-measured:
+  `test-register-css.mjs` finds 97 of 97 declaring pages loading a file that carries their register (7 files hold
+  `[data-rz-register]` rules). The Style Lab tokens still resolve on 1 of 63 pages, but no stylesheet outside
+  `rz-dark.css` reads `var(--rz-accent)`, and `--rz-radius` is read only through sheets that define it (4px). The
+  unresolved tokens had no reader, so the standards were wrong, not the pages.
+
+### Gates
+- `tools/test-register-css.mjs` keeps it closed: red-proven on a planted editorial page without its sheet
+  (1 of 98 failed), PASS on 97. `report-register-wiring.mjs` stays a report.
+
+### Docs
+- DARK_MODE_STANDARD (status, tokens, checklist item 1, Files lists the seven register sheets), design.md §16,
+  UIUX ledger row B moved to closed, CLAUDE.md gate list.
+
 ## v3.138.12 — 2026-12-20 — each chiller loop carries its own duty; every COP names what it divides
 
 PRD-CONV-CHILLER-FLOW-COP (engine 2.13.0). Closes conventional audit rows E-M2 and E-M3.

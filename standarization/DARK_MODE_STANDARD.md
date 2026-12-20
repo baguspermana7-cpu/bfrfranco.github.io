@@ -1,6 +1,6 @@
 # RZ Dark Mode Standard — "RZ Dark System v1"
 
-Status: **adopted 2026-05-26**. Reference implementation: `rz-style-lab.html` (4 candidate characters, switchable). Shared stylesheet: `css/rz-dark.css`.
+Status: **adopted 2026-05-26**. Reference implementation: `rz-style-lab.html` (4 candidate characters, switchable). Register stylesheets: one per page family (see Files); `css/rz-dark.css` is the Style Lab's reference sheet, not what live pages load (UIUX ledger row B, decided 2026-12-20).
 
 Origin: owner flagged the existing cockpit dark mode as "AI design slop" and asked for (1) animated-data-on-load, (2) distinctive type, (3) intuitive PC/mobile responsive — referencing the refinement of raihankalla.id. The Style Lab explored four on-brand characters; this standard codifies the two that ship.
 
@@ -66,7 +66,7 @@ These are the patterns that made the old dark mode read as generic. Banned:
 
 ## Tokens (shared core)
 
-Defined in `css/rz-dark.css` under `[data-rz-register]`. Base ramp + signal semantics are shared; surface + accent + type differ per register.
+Defined under `[data-rz-register]` in the register stylesheet of each page family (list under Files; `tools/test-register-css.mjs` derives the register → file map from the CSS and fails a page that declares a register without loading one of its files). `css/rz-dark.css` holds the Style Lab reference values. Base ramp + signal semantics are shared; surface + accent + type differ per register.
 
 ### Signal-colour semantics (shared, non-negotiable — matches ACCURACY + ALARM standards)
 
@@ -233,7 +233,7 @@ adoption is gated by the **per-page checklist** below.
 
 ### Per-page adoption checklist (every page MUST pass before ship)
 
-1. ☐ `data-rz-register` declared; tokens inherited from `css/rz-dark.css` (no per-page colour redefs).
+1. ☐ `data-rz-register` declared; the page loads its family's register stylesheet (`node tools/test-register-css.mjs` passes); no per-page colour redefs.
 2. ☐ Headline data **animates on first paint** (trace/grow/count-up/sweep) + honours `prefers-reduced-motion`.
 3. ☐ Type: instrument = Plex Mono + JetBrains Mono; editorial = Plex Sans + Fraunces display. No Inter-as-character.
 4. ☐ Radius ≤ 3px (instrument) / ≤ 10px (editorial). No glassmorphism / dot-grid / neumorphism.
@@ -250,8 +250,14 @@ corresponding `rz-skin-gallery.html` "after" surface. The gallery is the spec; p
 
 ## Files
 
-- `css/rz-dark.css` — shared stylesheet (tokens + base + atmosphere + motion).
+- `css/rz-dark.css` — Style Lab reference sheet (tokens + base + atmosphere + motion); loaded by the lab and plan pages only.
 - `css/rz-article-dark.css` — editorial article register (Track E).
+- `css/rz-calc-editorial.css` — editorial register on calculators.
+- `css/rz-tool.css` — tool register.
+- `css/rz-cockpit-instrument.css` — instrument register on the BMS cockpits.
+- `css/rz-monitor-instrument.css` — instrument register on the market monitors.
+- `css/rz-explorer.css` — explorer pages.
+- Gate: `tools/test-register-css.mjs` (every declaring page loads a file carrying its register). `tools/report-register-wiring.mjs` stays a report of how far the Style Lab tokens reach.
 - `rz-style-lab.html` — character picker (4 variants).
 - `rz-skin-gallery.html` — **the 12-surface component spec** (before/after); canonical reference for I1.
 - `rz-cockpit-mockup.html` · `rz-article-mockup.html` — register before/after mockups.

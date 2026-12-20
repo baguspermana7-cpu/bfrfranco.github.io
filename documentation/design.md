@@ -1909,7 +1909,7 @@ This is an append-only record of design decisions made for resistancezero.com, w
 
 ## 16. Dark Mode — RZ Dark System v1
 
-> Added 2026-06-01. Full implementation reference: `css/rz-dark.css` + `standarization/DARK_MODE_STANDARD.md`. Live picker: `rz-style-lab.html`. Before/after gallery (12 surfaces): `rz-skin-gallery.html`.
+> Added 2026-06-01. Full implementation reference: `standarization/DARK_MODE_STANDARD.md` (Files lists the register stylesheet per page family; `css/rz-dark.css` is the Style Lab reference sheet, decided 2026-12-20). Live picker: `rz-style-lab.html`. Before/after gallery (12 surfaces): `rz-skin-gallery.html`.
 
 ### 16.1 Why this exists
 

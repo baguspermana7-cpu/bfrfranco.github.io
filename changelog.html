@@ -50,7 +50,7 @@
         "@id": "https://resistancezero.com/changelog.html",
         "url": "https://resistancezero.com/changelog.html",
         "name": "Changelog — Resistance Zero",
-        "description": "Live release notes for resistancezero.com — 1171 shipped versions.",
+        "description": "Live release notes for resistancezero.com — 1172 shipped versions.",
         "dateModified": "2026-12-06",
         "author": {
           "@id": "https://resistancezero.com/#person", "@type": "Person",
@@ -73,18 +73,18 @@
       {
         "@type": "ItemList",
         "name": "Release history",
-        "numberOfItems": 1171,
+        "numberOfItems": 1172,
         "itemListElement": [
         {"@type":"ListItem","position":1,"name":"v3.120.2 — 2026-12-06","url":"https://resistancezero.com/changelog.html#v3.120.2"},
-        {"@type":"ListItem","position":2,"name":"v3.138.12 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.12"},
-        {"@type":"ListItem","position":3,"name":"v3.138.11 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.11"},
-        {"@type":"ListItem","position":4,"name":"v3.138.10 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.10"},
-        {"@type":"ListItem","position":5,"name":"v3.138.9 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.9"},
-        {"@type":"ListItem","position":6,"name":"v3.138.8 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.8"},
-        {"@type":"ListItem","position":7,"name":"v3.138.7 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.7"},
-        {"@type":"ListItem","position":8,"name":"v3.138.6 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.6"},
-        {"@type":"ListItem","position":9,"name":"v3.138.5 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.5"},
-        {"@type":"ListItem","position":10,"name":"v3.138.4 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.4"}
+        {"@type":"ListItem","position":2,"name":"v3.138.13 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.13"},
+        {"@type":"ListItem","position":3,"name":"v3.138.12 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.12"},
+        {"@type":"ListItem","position":4,"name":"v3.138.11 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.11"},
+        {"@type":"ListItem","position":5,"name":"v3.138.10 — 2026-12-20","url":"https://resistancezero.com/changelog.html#v3.138.10"},
+        {"@type":"ListItem","position":6,"name":"v3.138.9 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.9"},
+        {"@type":"ListItem","position":7,"name":"v3.138.8 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.8"},
+        {"@type":"ListItem","position":8,"name":"v3.138.7 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.7"},
+        {"@type":"ListItem","position":9,"name":"v3.138.6 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.6"},
+        {"@type":"ListItem","position":10,"name":"v3.138.5 — 2026-12-19","url":"https://resistancezero.com/changelog.html#v3.138.5"}
         ]
       }
     ]
@@ -96,7 +96,7 @@
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
   <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
-  <script src="js/rz-version.js?v=20261220-70a84adf" defer></script>
+  <script src="js/rz-version.js?v=20261220-1768ba39" defer></script>
 
   <style>
     /* ── Changelog page-scoped styles ──
@@ -473,7 +473,7 @@
       <p class="cl-meta">
         Latest: <strong>v3.120.2</strong>
         &nbsp;&middot;&nbsp;
-        <span class="cl-count-badge">1171 releases</span>
+        <span class="cl-count-badge">1172 releases</span>
       </p>
 
       <div class="filter-chips" role="group" aria-label="Filter by version tier">
@@ -530,6 +530,38 @@
   <li><code>PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md</code>. <code>standarization/DATAHALL_AI_STANDARD.md</code>: a drawing on a tab</li>
 </ul>
 <p>is in the register. <code>UIUX_AUDIT_LEDGER.md</code>: DCAI-L28.</p>
+      </div>
+    </article>
+
+    <article class="changelog-entry" id="v3.138.13" data-version-tier="patch" data-version="v3.138.13">
+      <div class="changelog-meta">
+        <span class="changelog-version-badge">v3.138.13</span>
+        <span class="changelog-tier-pill tier-patch">PATCH</span>
+        <time class="changelog-date" datetime="2026-12-20">December 20, 2026</time>
+      </div>
+      
+      <div class="changelog-body">
+        <p>— the register standard names the files pages actually load</p>
+<p>Closes UIUX ledger row B, the last open row of that ledger besides A's ungated parts.</p>
+<h3 class="cl-subhead">Decided</h3>
+<ul>
+  <li><strong>The register lives in one stylesheet per page family; <code>css/rz-dark.css</code> is the Style Lab reference.</strong> Two</li>
+</ul>
+<p>standards named <code>rz-dark.css</code> as the source of the register tokens, and only 3 pages load it. Re-measured:</p>
+<p><code>test-register-css.mjs</code> finds 97 of 97 declaring pages loading a file that carries their register (7 files hold</p>
+<p><code>[data-rz-register]</code> rules). The Style Lab tokens still resolve on 1 of 63 pages, but no stylesheet outside</p>
+<p><code>rz-dark.css</code> reads <code>var(--rz-accent)</code>, and <code>--rz-radius</code> is read only through sheets that define it (4px). The</p>
+<p>unresolved tokens had no reader, so the standards were wrong, not the pages.</p>
+<h3 class="cl-subhead">Gates</h3>
+<ul>
+  <li><code>tools/test-register-css.mjs</code> keeps it closed: red-proven on a planted editorial page without its sheet</li>
+</ul>
+<p>(1 of 98 failed), PASS on 97. <code>report-register-wiring.mjs</code> stays a report.</p>
+<h3 class="cl-subhead">Docs</h3>
+<ul>
+  <li>DARK_MODE_STANDARD (status, tokens, checklist item 1, Files lists the seven register sheets), design.md §16,</li>
+</ul>
+<p>UIUX ledger row B moved to closed, CLAUDE.md gate list.</p>
       </div>
     </article>
 
