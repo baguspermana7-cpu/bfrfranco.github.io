@@ -192,8 +192,8 @@ CSS = r"""
     .c-go { color:var(--muted); font-size:1rem; text-align:center; }
     .itr:hover .c-go { color:var(--cyan); }
     /* incident-view tabs (List / Risk map / Semantic / Analytics) */
-    .iv-tabs { display:flex; gap:1.2rem; border-bottom:1px solid var(--line); margin:0.4rem 0 0.2rem; flex-wrap:wrap; }
-    .iv-tabs a { font-family:'JetBrains Mono',monospace; font-size:0.74rem; letter-spacing:0.03em; color:var(--muted); text-decoration:none; padding:0.5rem 0.1rem; border-bottom:2px solid transparent; }
+    .iv-tabs { display:flex; gap:1.25rem; border-bottom:1px solid var(--line); margin:0.5rem 0 0.25rem; flex-wrap:wrap; }
+    .iv-tabs a { font-family:'JetBrains Mono',monospace; font-size:0.6875rem; letter-spacing:0.03em; color:var(--muted); text-decoration:none; padding:0.5rem 0.125rem; border-bottom:2px solid transparent; }
     .iv-tabs a:hover { color:var(--text-strong); }
     .iv-tabs a.on { color:var(--text-strong); border-bottom-color:var(--cyan); }
     .rank-badge { font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--amber); font-variant-numeric:tabular-nums slashed-zero; }

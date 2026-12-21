@@ -228,6 +228,10 @@ record describes. Only owner-accepted entries render (`decidedBy: owner`, `decid
   an ordinary dossier edit, reviewed like any FMEA field.
 - Row labels name one dossier: "<operator> <year>", with the month where two dossiers would share it ("Azure Feb 2023",
   "Azure Aug 2023"). Gate L3 fails a label shared by two dossiers.
+- Every new generated incident page joins `tools/editorial-render-ratchet.json` (`--add-new`) in the release that
+  creates it, and its CSS uses the design scale (`data/design-scale.json`: fonts 11/13/14/16 px, spacing on the 4 px grid,
+  durations from MOTION_STANDARD). v3.140.0 shipped both pattern views without an entry and the hub +1 off-scale value
+  (the new tab inherited a 11.84 px tab font); v3.140.1 put the tabs and both views on the scale (806 → 62, 723 → 60).
 
 ## 5 · Model + process
 

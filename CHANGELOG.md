@@ -39,6 +39,20 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.140.1 — 2026-12-22 — incident pattern views on the design scale; the editorial ratchet is green again
+
+### Fixed
+- **Editorial render ratchet red on main since v3.140.0.** The hub `dc-incidents.html` rose 5985 → 5986 because the
+  new "Patterns" tab inherited the tab font 0.74rem (11.84 px, off the scale), and neither pattern view was in
+  `tools/editorial-render-ratchet.json`. The incident tab row (hub and 50 dossiers) now uses 11 px type, a 20 px gap
+  and 4 px-grid margins. The pattern CSS in `tools/incidents_patterns.py` now uses 11/13/14 px type, 4 px-grid spacing
+  and the 160 ms duration token. Off-scale values: category view 806 → 62, subsystem view 723 → 60, hub 5986 → 5975
+  (ratchet tightened). The values left are the shared site shell.
+
+### Proof
+- `audit-editorial-render.mjs` on the three pages: on 468077b74 the hub ROSE and both views were NEW (unrecorded); now it
+  PASSES. `test-incident-patterns.mjs --strict` passes all 8 laws, including both views at 390/1440 in both themes with axe 0.
+
 ## v3.140.0 — 2026-12-22 — incident patterns by subsystem: every failure mode filed under the part it sits in
 
 PRD-Q18 Phase 2. D-Q18-2 was decided A by the main session under the owner's delegation (R198).
