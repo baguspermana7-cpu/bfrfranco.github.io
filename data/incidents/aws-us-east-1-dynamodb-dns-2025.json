@@ -352,6 +352,7 @@
    {
     "id": "FM-01",
     "item": "DNS Enactor plan application (staleness guard)",
+    "subsystem": "network",
     "function": "Apply only the newest DNS plan to the DynamoDB regional endpoint",
     "failureMode": "A delayed Enactor overwrites the current plan with a much older one, and a second Enactor's clean-up then deletes that plan, leaving an empty DNS record",
     "effect": "All IP addresses for dynamodb.us-east-1.amazonaws.com are removed; clients cannot resolve or connect and DynamoDB API errors run for about 2 h 52 min",
@@ -472,6 +473,7 @@
    {
     "id": "FM-02",
     "item": "DNS automation recovery path",
+    "subsystem": "network",
     "function": "Repair an incorrect endpoint record automatically once it is detected",
     "failureMode": "The deleted active plan leaves the automation in an inconsistent state that blocks every subsequent plan update, so the record cannot self-heal",
     "effect": "Recovery is fully manual; DNS is rebuilt by operators at 2:25 AM PDT, about 2 h 37 min after onset, and cached empty answers keep clients failing until 2:40 AM",
@@ -563,6 +565,7 @@
    {
     "id": "FM-03",
     "item": "DynamoDB as a base dependency of in-region control planes",
+    "subsystem": "dependency",
     "function": "Keep EC2 lease management, load balancing and other AWS services running when DynamoDB's endpoint is unreachable",
     "failureMode": "EC2's DropletWorkflow Manager and other services hard-depend on the DynamoDB regional endpoint, so its loss propagates region-wide",
     "effect": "DWFM state checks fail from 11:48 PM and droplet leases time out at 2:24 AM; error rates rise across multiple AWS services from 12:11 AM; Downdetector tracks 1,000+ affected downstream services",
@@ -653,6 +656,7 @@
    {
     "id": "FM-04",
     "item": "EC2 DropletWorkflow Manager (DWFM) lease recovery",
+    "subsystem": "control-plane",
     "function": "Re-establish droplet leases after DynamoDB returns without overloading itself",
     "failureMode": "Attempts to re-establish every lease at once, times out and retries, and enters congestive collapse",
     "effect": "EC2 new-instance launches fail with insufficient-capacity errors for about 14 hours; leases are not re-established until 5:28 AM, three hours after DynamoDB DNS was restored",
@@ -744,6 +748,7 @@
    {
     "id": "FM-05",
     "item": "DWFM congestive-collapse recovery procedure",
+    "subsystem": "people-process",
     "function": "Give operators a tested way out of DWFM congestive collapse",
     "failureMode": "No established operational recovery procedure exists, so engineers improvise cautiously",
     "effect": "Time to break the collapse adds hours to EC2 recovery; full EC2 recovery at 1:50 PM PDT",
@@ -834,6 +839,7 @@
    {
     "id": "FM-06",
     "item": "Network Load Balancer health-check AZ failover",
+    "subsystem": "network",
     "function": "Remove unhealthy NLB nodes and targets from DNS while keeping healthy capacity in service",
     "failureMode": "Health checks flap on new instances whose network state has not propagated, and automatic AZ failover repeatedly removes healthy capacity",
     "effect": "NLB connection errors for about 8 h 39 min until automatic failover is disabled by hand at 9:36 AM and re-enabled at 2:09 PM",
@@ -931,6 +937,7 @@
    {
     "id": "FM-07",
     "item": "EC2 Network Manager state propagation",
+    "subsystem": "control-plane",
     "function": "Propagate network state to newly launched instances promptly",
     "failureMode": "A large propagation backlog after DWFM recovery leaves new instances without connectivity",
     "effect": "New EC2 instance connectivity delayed from 5:28 AM until 10:36 AM PDT, and the lag feeds the NLB health-check flapping in FM-06",

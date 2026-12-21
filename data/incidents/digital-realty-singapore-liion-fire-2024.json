@@ -289,6 +289,7 @@
    {
     "id": "FM-01",
     "item": "Li-ion battery bank and battery-room electrical system (third-floor mezzanine)",
+    "subsystem": "ups-battery",
     "function": "Store backup energy for the UPS without an electrical fault developing into a fire",
     "failureMode": "An electrical fault in one battery room initiates lithium-ion thermal runaway",
     "effect": "Battery fire in an occupied building; about 20 occupants self-evacuate and all personnel are out by about 08:15 SGT with no injuries; the fire leads to a multi-day firefighting operation and an emergency power shutdown of the building",
@@ -396,6 +397,7 @@
    {
     "id": "FM-02",
     "item": "Battery-room fire suppression (facility sprinklers and SCDF water jets)",
+    "subsystem": "fire",
     "function": "Extinguish a battery-room fire quickly and with as little water as possible",
     "failureMode": "Water suppression cools but cannot stop cell-to-cell thermal-runaway propagation, so the fire persists and the operation runs over two days",
     "effect": "Sprinklers and four SCDF water jets are needed; containment takes about half a day, an unmanned firefighting robot is used for damping-down on the second day, and the site is declared stable only on 12 Sep; the operation produces the water volume that later reaches the server halls",
@@ -500,6 +502,7 @@
    {
     "id": "FM-03",
     "item": "Separation between battery rooms and server halls (siting, bunding, drainage)",
+    "subsystem": "building",
     "function": "Keep suppression water from a battery-room fire away from energised IT equipment",
     "failureMode": "Firefighting and sprinkler water drains from the third-floor battery rooms into the server halls, forcing an emergency power shutdown of the building",
     "effect": "Water accumulates and leaks into server rooms with a risk of short circuits; the affected building is de-energised in the early hours of 11 Sep, about 18 hours after the alarm, which takes Alibaba Cloud Singapore AZ-C fully offline",
@@ -615,6 +618,7 @@
    {
     "id": "FM-04",
     "item": "Operator re-entry and hardware recovery",
+    "subsystem": "building",
     "function": "Let tenant engineers protect, assess and restore equipment as soon as the fire allows",
     "failureMode": "Fire-safety protocol keeps O&M engineers out of the building, so damage assessment, controlled shutdown and drying of wet hardware are delayed",
     "effect": "Alibaba engineers cannot enter while the battery-room temperature threatens AZ-C; wet hardware has to be dried before migration and restoration, which continues after the site is declared stable on 12 Sep",
@@ -713,6 +717,7 @@
    {
     "id": "FM-05",
     "item": "Tenant availability-zone isolation (Alibaba Cloud Singapore AZ-C and downstream services)",
+    "subsystem": "dependency",
     "function": "Keep a cloud availability zone and the services built on it running through the loss of one building",
     "failureMode": "The availability zone depends on one building, so one battery-room fire takes it offline and the outage reaches downstream services",
     "effect": "Alibaba detects network anomalies in AZ-C on 10 Sep and the zone goes fully offline at the shutdown; Lazada and ByteDance/TikTok are disrupted",
@@ -805,6 +810,7 @@
    {
     "id": "FM-06",
     "item": "Root-cause investigation and public disclosure",
+    "subsystem": "communication",
     "function": "Establish and publish the fault, battery make, chemistry and age so operators of similar battery rooms can act",
     "failureMode": "Only an early finding is public; the fault mechanism and battery details remain undisclosed",
     "effect": "Customers and other operators cannot tell whether the ignition cause exists elsewhere; this dossier cannot rule a maintenance lapse in or out",

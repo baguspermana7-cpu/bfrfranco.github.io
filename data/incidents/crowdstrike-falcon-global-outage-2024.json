@@ -381,6 +381,7 @@
    {
     "id": "FM-01",
     "item": "IPC Template Type and its sensor integration code (sensor 7.11)",
+    "subsystem": "software",
     "function": "Supply the Content Interpreter with every input field the Template Type declares",
     "failureMode": "The Template Type declares 21 input fields but the integration code supplies only 20",
     "effect": "A latent defect ships in February 2024 and stays dormant until a Template Instance uses a non-wildcard criterion on the 21st field on 19 July",
@@ -486,6 +487,7 @@
    {
     "id": "FM-02",
     "item": "Content Validator",
+    "subsystem": "software",
     "function": "Reject any Template Instance the runtime interpreter cannot safely consume",
     "failureMode": "Validates against a 21-input contract while the interpreter receives 20, so the problematic instance passes",
     "effect": "The instance with a non-wildcard 21st-field criterion is sent to the Content Interpreter on every online 7.11+ Windows host",
@@ -586,6 +588,7 @@
    {
     "id": "FM-03",
     "item": "Template Type test suite",
+    "subsystem": "software",
     "function": "Exercise the code paths that production content will use before release",
     "failureMode": "All 12 static test cases wildcard the 21st field, so no test exercises a non-wildcard 21st input",
     "effect": "The out-of-bounds read is never triggered in development or release builds",
@@ -675,6 +678,7 @@
    {
     "id": "FM-04",
     "item": "Content Interpreter in csagent.sys (kernel mode)",
+    "subsystem": "software",
     "function": "Evaluate Template Instances against supplied inputs without faulting the kernel",
     "failureMode": "Reads a 21st element from a 20-element input array with no bounds check, faulting the kernel",
     "effect": "PAGE_FAULT_IN_NONPAGED_AREA (0x50) bugcheck and BSOD at the next named-pipe IPC event on each affected host",
@@ -778,6 +782,7 @@
    {
     "id": "FM-05",
     "item": "Rapid Response Content delivery",
+    "subsystem": "configuration",
     "function": "Release new Template Instances to a small population first and stop on a crash-rate spike",
     "failureMode": "Channel File 291 is pushed to all online 7.11+ Windows hosts in one window, with no staged or canary rollout and no customer control over timing",
     "effect": "The bad file is live for about 78 minutes (04:09 to 05:27 UTC) and reaches hosts worldwide within minutes",
@@ -882,6 +887,7 @@
    {
     "id": "FM-06",
     "item": "Recovery of hosts in a boot loop",
+    "subsystem": "software",
     "function": "Return crashed hosts to service once the bad content is withdrawn",
     "failureMode": "Hosts that crashed re-crash on every boot and cannot fetch the reverted file, so recovery needs hands-on work per machine",
     "effect": "The 05:27 UTC revert does not heal crashed hosts; recovery means Safe Mode file deletion, slowed by BitLocker recovery keys, and about 99% of sensors are back online only by 29 July",

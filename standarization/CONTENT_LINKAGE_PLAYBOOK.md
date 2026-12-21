@@ -100,7 +100,8 @@ right column in the SAME change. Verify, then tick it in the CHANGELOG entry.
 
 | Touch | What |
 |---|---|
-| **Generated pages** | `python3 tools/build-incidents.py --apply` writes the dossier page, the hub, `dc-incident-patterns.html` and `data/incidents/_patterns.json` (PRD-Q18). Never edit any of them by hand. |
+| **Generated pages** | `python3 tools/build-incidents.py --apply` writes the dossier page, the hub, `dc-incident-patterns.html`, `dc-incident-subsystems.html` and `data/incidents/_patterns.json` (PRD-Q18). Never edit any of them by hand. |
+| **Subsystem** | Every FMEA mode carries `subsystem` (one of `SUBSYSTEMS` in `tools/incidents_fmea.py`, QA standard writer rule 8); the FMEA gate refuses a mode without one. |
 | **Labels** | A new category id needs a `CATEGORY_LABEL` entry in `tools/build-incidents.py` first; the build raises otherwise. |
 | **Figures** | `node tools/build-incident-diagrams.mjs --apply` for the failure chain and fishbone. |
 | **Gates** | `python3 tools/build-incidents.py --check`, `python3 tools/test-incidents-fmea.py --strict --require-all`, `node tools/test-incident-patterns.mjs --strict`, `node tools/test-fmea-sim.mjs --strict`. |

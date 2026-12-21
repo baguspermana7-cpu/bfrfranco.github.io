@@ -362,6 +362,7 @@
    {
     "id": "FM-01",
     "item": "Power-control-room equipment during the generator test transfer",
+    "subsystem": "distribution",
     "function": "Transfer load to the backup generator for a scheduled test without damaging the gear",
     "failureMode": "The routine test transfer ignites a fire in the power-control room",
     "effect": "A fire at 02:30 EST destroys a transformer and kills one of two power feeds, starting the chain that took Delta's entire system down",
@@ -473,6 +474,7 @@
    {
     "id": "FM-02",
     "item": "Fire detection and suppression in the power-control room",
+    "subsystem": "fire",
     "function": "Detect an electrical fire early and suppress it before it damages adjacent power equipment",
     "failureMode": "The fire destroys a transformer before it is controlled; no detection or fixed suppression system is documented",
     "effect": "One utility feed is lost; the fire itself stays confined to the room",
@@ -575,6 +577,7 @@
    {
     "id": "FM-03",
     "item": "Transformer, transfer path and protective coordination between utility feeds and generators",
+    "subsystem": "distribution",
     "function": "Isolate a fault in one device so the other utility feed and the generators keep carrying the load",
     "failureMode": "One event in the power-control room kills a feed and leaves backups unpowered, so failover fails",
     "effect": "Despite two utilities entering opposite sides of the building, power to part of the IT load is lost; Delta said some critical systems and network equipment did not switch over to backup systems",
@@ -681,6 +684,7 @@
    {
     "id": "FM-04",
     "item": "Server dual-cord (A+B) power wiring",
+    "subsystem": "distribution",
     "function": "Keep every server powered from an independent second source if one feed is lost",
     "failureMode": "About 300 of 7,000 servers are not linked to an alternate power source, and their backups are unpowered too",
     "effect": "The single-fed servers go dark and cannot fail over to their backups",
@@ -782,6 +786,7 @@
    {
     "id": "FM-05",
     "item": "Coupling between servers in the operations platform",
+    "subsystem": "dependency",
     "function": "Keep the platform running in degraded form when a minority of servers is lost",
     "failureMode": "Surviving servers cannot communicate with the failed ones and the whole system goes down",
     "effect": "Check-in, baggage, websites, kiosks and airport displays go dark; Delta grounds its global fleet",
@@ -868,6 +873,7 @@
    {
     "id": "FM-06",
     "item": "Platform recovery and the Deltamatic legacy reservation system",
+    "subsystem": "software",
     "function": "Return the operations platform to full service quickly once power is restored",
     "failureMode": "Recovery needs about 500 manual server reboots, and the 52-year-old Deltamatic returns with only its green-screen interface working",
     "effect": "Systems operational only at 08:30 EST, six hours after the fire; manual check-in and handwritten boarding passes; 2,100 flights cancelled over three days and about 2,400 delayed",
@@ -967,6 +973,7 @@
    {
     "id": "FM-07",
     "item": "Post-incident root-cause analysis and disclosure",
+    "subsystem": "communication",
     "function": "Identify the failed component and mechanism so recurrence can be prevented and assessed",
     "failureMode": "No root-cause analysis naming the failed component, its age or its failure mechanism is ever published",
     "effect": "The physical failure mode remains officially unverified; this FMEA cannot score the initiating equipment or the fire protection beyond 'undetermined'",

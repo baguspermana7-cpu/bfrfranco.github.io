@@ -278,6 +278,7 @@
    {
     "id": "FM-01",
     "item": "Cooling control system failover",
+    "subsystem": "cooling",
     "function": "Keep supervisory control of the cooling plant while moving to another control host",
     "failureMode": "The failover triggers a third-party bug and the control system becomes unresponsive",
     "effect": "Supervisory control and operator visibility of cooling are lost",
@@ -377,6 +378,7 @@
    {
     "id": "FM-02",
     "item": "Air handling unit PLCs",
+    "subsystem": "cooling",
     "function": "Hold the air handlers in safe maximum cooling when supervisory control is lost",
     "failureMode": "The PLCs hang, and their air handlers shut down instead of going to maximum cooling",
     "effect": "No cooling in part of the zone; servers overheat and shut down",
@@ -480,6 +482,7 @@
    {
     "id": "FM-03",
     "item": "Purge mode bypass",
+    "subsystem": "cooling",
     "function": "Let operators exhaust hot air quickly when controls malfunction",
     "failureMode": "Purge cannot be activated because it still runs through the hung PLCs",
     "effect": "The manual override fails; temperatures keep rising",
@@ -573,6 +576,7 @@
    {
     "id": "FM-04",
     "item": "RunInstances idempotency path",
+    "subsystem": "control-plane",
     "function": "Let customers and Auto Scaling launch replacement capacity safely",
     "failureMode": "Launches using the idempotency token fail across the Region",
     "effect": "Auto Scaling cannot replace lost capacity for 90 minutes",

@@ -274,6 +274,7 @@
    {
     "id": "FM-01",
     "item": "Edge software (12 May 2021 deployment)",
+    "subsystem": "software",
     "function": "Process valid customer configurations on every edge node without failing the request path",
     "failureMode": "A latent bug, triggered by a valid customer configuration under specific circumstances, makes about 85% of the network return errors",
     "effect": "Major sites including Amazon, Reddit, gov.uk, The New York Times, The Guardian and the BBC become unavailable worldwide; 95% of the network is normal again within 49 minutes and the majority of services by about 73 minutes",
@@ -376,6 +377,7 @@
    {
     "id": "FM-02",
     "item": "Pre-deployment software QA and testing",
+    "subsystem": "software",
     "function": "Catch configuration-triggerable defects before a deployment reaches the fleet",
     "failureMode": "QA and testing pass a bug that only a rare configuration state exercises, and it dwells in production for about 27 days",
     "effect": "The defect ships to essentially the entire edge fleet and waits for a customer input to activate it",
@@ -467,6 +469,7 @@
    {
     "id": "FM-03",
     "item": "Customer configuration propagation across the edge",
+    "subsystem": "configuration",
     "function": "Apply one customer's configuration change without exposing the whole network to it at once",
     "failureMode": "A single valid configuration change reaches the fleet almost simultaneously, with no canary, staged rollout or circuit-breaker",
     "effect": "The error condition spreads to about 85% of the global network before anyone can intervene",
@@ -559,6 +562,7 @@
    {
     "id": "FM-04",
     "item": "Incident remediation path",
+    "subsystem": "configuration",
     "function": "Identify and disable the trigger, and restore the network, quickly after detection",
     "failureMode": "No automatic suppression: the cause has to be found and disabled by hand",
     "effect": "Root cause identified about 40 minutes after onset; services begin to recover at 10:36 UTC, the majority by 11:00, and the incident is declared mitigated at 12:35 UTC",
@@ -655,6 +659,7 @@
    {
     "id": "FM-05",
     "item": "Customer sites served by a single CDN",
+    "subsystem": "dependency",
     "function": "Keep a site reachable when its CDN provider fails",
     "failureMode": "Sites that depend on Fastly alone go dark with it",
     "effect": "Reddit, gov.uk, Amazon, The New York Times, The Guardian and the BBC become unavailable at the same time",

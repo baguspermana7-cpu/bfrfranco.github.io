@@ -341,6 +341,7 @@
    {
     "id": "FM-01",
     "item": "Network traffic-shift step in the capacity upgrade",
+    "subsystem": "network",
     "function": "Move EBS traffic off one primary-network router onto another router in the same high-capacity primary network",
     "failureMode": "Traffic is shifted onto the lower-capacity redundant EBS network instead, which saturates while the primary path is withdrawn",
     "effect": "A large group of EBS nodes loses both primary and secondary connectivity at once, starting the re-mirroring storm that leads to about 90 hours of disruption",
@@ -440,6 +441,7 @@
    {
     "id": "FM-02",
     "item": "Redundant EBS network",
+    "subsystem": "network",
     "function": "Carry EBS traffic when the primary path is unavailable",
     "failureMode": "Sized only for inter-node control and backup traffic, so it cannot sustain primary load and fails when traffic lands on it",
     "effect": "Routing onto the redundant path removes redundancy instead of preserving it; nodes lose both paths simultaneously",
@@ -513,6 +515,7 @@
    {
     "id": "FM-03",
     "item": "EBS re-mirroring logic",
+    "subsystem": "storage",
     "function": "Re-establish a lost replica without consuming the spare capacity meant to absorb failures",
     "failureMode": "Every reconnected node searches for free space at once with no back-pressure or jitter, exhausting cluster capacity and looping on retries",
     "effect": "About 13% of the zone's volumes become stuck and cannot serve I/O",
@@ -609,6 +612,7 @@
    {
     "id": "FM-04",
     "item": "Region-wide EBS control plane",
+    "subsystem": "control-plane",
     "function": "Serve EBS API calls for every zone in the region without one zone's load affecting the others",
     "failureMode": "A flood of Create Volume and re-mirror negotiation calls from one zone starves the shared control plane's threads",
     "effect": "Elevated EBS error rates and latency in all zones; EBS-backed EC2 launches and attaches fail region-wide until Create Volume is disabled at 02:40 and the control-plane fix at 11:30",
@@ -710,6 +714,7 @@
    {
     "id": "FM-05",
     "item": "EBS node replication-request handling",
+    "subsystem": "storage",
     "function": "Close large numbers of replication requests concurrently without the node failing",
     "failureMode": "A latent, low-probability race condition makes nodes fail when closing many replication requests at once",
     "effect": "A second wave between 05:30 and 08:20 PDT pushes about 5% more of the zone's volumes into the stuck state; AWS severs the degraded cluster from the control plane",
@@ -783,6 +788,7 @@
    {
     "id": "FM-06",
     "item": "EBS recovery and capacity replacement",
+    "subsystem": "storage",
     "function": "Return stuck volumes to service and replace exhausted capacity quickly",
     "failureMode": "Recovery runs for days because failed nodes cannot be reused until every replica on them is re-mirrored and new capacity must be physically relocated",
     "effect": "2.2% of volumes still down after about 36 hours, 1.04% after about 84 hours; RDS recovery runs into the weekend; 0.07% of the zone's volumes are never recovered",
@@ -869,6 +875,7 @@
    {
     "id": "FM-07",
     "item": "RDS multi-AZ failover",
+    "subsystem": "storage",
     "function": "Fail a paid multi-AZ database over automatically when its primary storage stalls",
     "failureMode": "A previously un-encountered bug stops automatic failover for some multi-AZ instances",
     "effect": "2.5% of multi-AZ instances do not fail over; customers who paid for resilience stay down with the single-AZ fleet",
@@ -959,6 +966,7 @@
    {
     "id": "FM-08",
     "item": "Customer communication during the event",
+    "subsystem": "communication",
     "function": "Give customers frequent, specific status so they can decide whether to fail over",
     "failureMode": "Updates are slow and vague about which zones and how much is affected",
     "effect": "Customers cannot make informed failover decisions during a multi-day event",

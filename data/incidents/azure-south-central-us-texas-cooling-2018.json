@@ -339,6 +339,7 @@
    {
     "id": "FM-01",
     "item": "Chiller plant and its surge protection",
+    "subsystem": "cooling",
     "function": "Keep mechanical cooling running through utility voltage disturbances",
     "failureMode": "A lightning-scale voltage swell and sag shuts down and locks out the chillers despite surge suppressors",
     "effect": "Active cooling is lost in one datacenter at 08:42 UTC; the hall is left on its thermal buffer",
@@ -448,6 +449,7 @@
    {
     "id": "FM-02",
     "item": "Redundant cooling failover (MEP management control system)",
+    "subsystem": "cooling",
     "function": "Automatically invoke redundant cooling until the chiller plant recovers",
     "failureMode": "Does not take over: automatic failover was in manual mode and the cooling alerts were not actioned in time",
     "effect": "Temperatures rise unchecked once the thermal buffer is depleted, leading to integrity shutdown and hardware damage",
@@ -541,6 +543,7 @@
    {
     "id": "FM-03",
     "item": "Automated thermal integrity shutdown",
+    "subsystem": "cooling",
     "function": "Power down servers and storage cleanly before heat damages them",
     "failureMode": "Temperatures rise faster than shutdown in some zones, so hardware is damaged before it powers off",
     "effect": "A significant number of storage servers and a small number of network devices and power units damaged; recovery requires replacing hardware and migrating data",
@@ -623,6 +626,7 @@
    {
     "id": "FM-04",
     "item": "Storage recovery under asynchronous geo-replication",
+    "subsystem": "storage",
     "function": "Restore customer storage quickly after a datacenter loses hardware",
     "failureMode": "Failover is rejected because it would lose data, forcing a slow recover-in-place",
     "effect": "VSTS incident runs about 38 h 20 min with about 21 hours of primary recovery; broader Azure not fully mitigated until 08:40 UTC on 7 September",
@@ -714,6 +718,7 @@
    {
     "id": "FM-05",
     "item": "Azure Service Manager (ASM) metadata",
+    "subsystem": "control-plane",
     "function": "Serve classic-resource management operations globally while one region is down",
     "failureMode": "Primary metadata site in South Central US with no automatic failover, so management operations fail outside the region",
     "effect": "The widest impact for customers outside the region, until South Central US storage returned at 01:10 UTC on 5 September",
@@ -800,6 +805,7 @@
    {
     "id": "FM-06",
     "item": "North America Azure AD site in the affected datacenter",
+    "subsystem": "control-plane",
     "function": "Keep authentication available when one AAD site is lost",
     "failureMode": "Authentication degrades while traffic reroutes; scale-ahead depends on the impaired ASM API and throttling causes failures and timeouts",
     "effect": "Authentication failures and timeouts until AAD impact was mitigated at about 14:40 UTC on 4 September",
@@ -873,6 +879,7 @@
    {
     "id": "FM-07",
     "item": "Azure status page",
+    "subsystem": "communication",
     "function": "Stay available to tell customers what is impaired during an outage",
     "failureMode": "Fails to scale under incident traffic and returns intermittent HTTP 500 errors",
     "effect": "A subset of visitors cannot get status from about 12:30 to 23:05 UTC on 4 September",

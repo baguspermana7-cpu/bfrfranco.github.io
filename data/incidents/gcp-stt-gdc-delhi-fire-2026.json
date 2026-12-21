@@ -336,6 +336,7 @@
    {
     "id": "FM-01",
     "item": "Tenant-owned lithium battery units, third-floor battery room",
+    "subsystem": "ups-battery",
     "function": "Store energy for a tenant installation without becoming an ignition source inside a shared facility",
     "failureMode": "Battery units fail, reportedly through a suspected short circuit consistent with lithium-ion thermal runaway, and start a fire",
     "effect": "Fire on the third floor reportedly destroys server racks, ceiling panels and electrical infrastructure, affects about 50 Google racks and damages other tenants' equipment; two firefighters are reported injured, a figure a later report contradicts",
@@ -447,6 +448,7 @@
    {
     "id": "FM-02",
     "item": "In-facility fire detection for the battery room",
+    "subsystem": "fire",
     "function": "Detect a battery fault or early fire automatically, before open flame, and raise a timed alarm",
     "failureMode": "No automated detection or sensed-alarm time is documented; the only detection event is a human emergency call",
     "effect": "No evidence of warning before the fire was established; the firefighting response starts from the ~02:45 IST call",
@@ -542,6 +544,7 @@
    {
     "id": "FM-03",
     "item": "Battery-room fixed suppression and manual firefighting",
+    "subsystem": "fire",
     "function": "Contain a battery fire in its room before it damages the hall around it",
     "failureMode": "No fixed suppression discharge is evidenced; the fire is fought manually by the fire service for several hours",
     "effect": "Ten fire tenders work for several hours; the fire is confined to the third floor but that floor's racks and electrical infrastructure are reported destroyed",
@@ -654,6 +657,7 @@
    {
     "id": "FM-04",
     "item": "Shared-hall compartmentation and tenant energy-storage governance",
+    "subsystem": "building",
     "function": "Keep a fault in one tenant's equipment from reaching other tenants' equipment",
     "failureMode": "A tenant's lithium battery installation shares a floor with Google's peering hardware and other tenants' equipment without enough segregation",
     "effect": "One tenant's battery fire damages Google racks, Netflix and NCR ISP routers, and places about 20 years of Matrix Cellular data at risk",
@@ -746,6 +750,7 @@
    {
     "id": "FM-05",
     "item": "Google Cloud non-compute Delhi POP (edge peering and ingress)",
+    "subsystem": "network",
     "function": "Carry Delhi-metro ingress into Google Cloud so that losing one facility does not degrade traffic across metros",
     "failureMode": "The emergency power shutdown of networking equipment isolates one POP, and its loss reduces capacity enough to degrade ingress across three metros",
     "effect": "Traffic from Delhi, Chennai and Mumbai sees elevated latency, intermittent packet loss and non-optimal routing for Hybrid Connectivity, VPC and Media CDN, with no workaround, for about three weeks",
@@ -846,6 +851,7 @@
    {
     "id": "FM-06",
     "item": "Post-fire re-entry and capacity restoration",
+    "subsystem": "building",
     "function": "Return the lost edge capacity to service quickly after the fire is out",
     "failureMode": "Full restoration waits on fire and structural safety clearance before Google can re-access and re-energise its equipment",
     "effect": "Degraded ingress persists until all lost capacity is restored on 26 June; site access is reported around 22 June",
@@ -944,6 +950,7 @@
    {
     "id": "FM-07",
     "item": "Root-cause investigation and public disclosure",
+    "subsystem": "communication",
     "function": "Establish and publish the ignition cause and the performance of detection and suppression so tenants can assess residual risk",
     "failureMode": "Ignition mechanism, battery specification, detection and suppression performance remain undisclosed; the RCA is not public and the event is framed as force majeure",
     "effect": "Tenants and Google customers cannot verify whether the facility-side causes have been addressed; every facility action in this dossier carries an unknown status",

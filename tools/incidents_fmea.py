@@ -65,6 +65,34 @@ RUBRIC = {
     ],
 }
 
+# PRD-Q18 Phase 2 (D-Q18-2): the one part of the system each failure mode sits in. One value per mode, curated by
+# reading the mode (never by keyword), checked by validate_fmea. Order = the order of the patterns page.
+SUBSYSTEMS = {
+    "utility-power": ("Utility power", "Grid, transmission and the utility feeds up to the site boundary"),
+    "generator-fuel": ("Generators and fuel", "Standby generators, their start and paralleling controls, fuel"),
+    "ups-battery": ("UPS and batteries", "Static and rotary UPS, battery banks and their battery management"),
+    "distribution": ("Power distribution", "Switchgear, transformers, breakers, transfer switches, protection settings and"
+                     " power topology down to the server cord; isolation and re-energisation"),
+    "cooling": ("Cooling", "Chillers, cooling units, air handling, their controls, thermal protection and load-shed"),
+    "fire": ("Fire protection", "Fire detection, suppression, fire water, firefighting and fire-alarm actions"),
+    "building": ("Building and site", "Structure, envelope, compartments, site access and re-entry; the facility as a"
+                 " whole where the trigger is undetermined"),
+    "it-equipment": ("IT equipment", "Servers, racks and their hardware"),
+    "network": ("Network", "Routers, links, BGP, DNS, WAN, peering, load balancers and the network's own management path"),
+    "control-plane": ("Control plane", "Management APIs, identity and authorisation, quota, provisioning and orchestration"),
+    "storage": ("Storage and data", "Block, object and database storage, replication, backup and data recovery"),
+    "software": ("Service software", "Code of the service or product: bugs, limits, retry and restart behaviour"),
+    "configuration": ("Configuration delivery", "How configuration and content reach production: rollout stages,"
+                      " validation, propagation, rollback, kill switches"),
+    "monitoring": ("Monitoring and diagnosis", "Alarms, telemetry, operations tooling and incident diagnosis"),
+    "dependency": ("Fault domain and dependency", "Shared fate: what else fails with this part; single-site,"
+                   " single-zone or single-provider placement"),
+    "people-process": ("People and procedure", "Procedures, change approval, contractors, staffing, safety, manual"
+                       " recovery and repair logistics"),
+    "communication": ("Communication and disclosure", "Customer notices, status pages, support channels and"
+                      " post-incident disclosure"),
+}
+
 SRC_LABEL = {
     "soe": "Sequence of events",
     "metric": "Metric",
@@ -192,6 +220,8 @@ def validate_fmea(inc):
         for k in ("item", "function", "failureMode", "effect", "cause"):
             if not (m.get(k) or "").strip():
                 errs.append(f"{mid}: empty {k}")
+        if m.get("subsystem") not in SUBSYSTEMS:
+            errs.append(f"{mid}: subsystem {m.get('subsystem')!r} is not one of SUBSYSTEMS (PRD-Q18 D-Q18-2)")
         for k in ("S", "O", "D"):
             v = m.get(k)
             if not isinstance(v, int) or not 1 <= v <= 10:

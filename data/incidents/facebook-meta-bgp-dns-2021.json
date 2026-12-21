@@ -312,6 +312,7 @@
    {
     "id": "FM-01",
     "item": "Backbone maintenance command (capacity assessment)",
+    "subsystem": "network",
     "function": "Assess the availability of global backbone capacity during routine maintenance without changing it",
     "failureMode": "The command unintentionally takes down every connection in the backbone",
     "effect": "All of Meta's data centers are disconnected from each other and from the internet; Facebook, Messenger, Instagram, WhatsApp, Mapillary and Oculus fail worldwide for about six to seven hours",
@@ -419,6 +420,7 @@
    {
     "id": "FM-02",
     "item": "Change-audit tool",
+    "subsystem": "configuration",
     "function": "Audit backbone commands before execution and stop ones that would cause an outage",
     "failureMode": "A bug in the audit tool prevents it from stopping the command",
     "effect": "The erroneous command reaches production unchecked and the backbone is removed from operation",
@@ -507,6 +509,7 @@
    {
     "id": "FM-03",
     "item": "DNS health-check and BGP advertisement withdrawal",
+    "subsystem": "network",
     "function": "Route traffic around one unhealthy DNS location by withdrawing that location's BGP advertisements",
     "failureMode": "With the whole backbone gone, every DNS location declares itself unhealthy and withdraws at once, removing authoritative DNS from the internet",
     "effect": "facebook.com stops resolving on public resolvers at about 15:50 UTC; DNS prefixes are no longer announced from 15:58 UTC; every Meta property fails at once instead of degrading",
@@ -613,6 +616,7 @@
    {
     "id": "FM-04",
     "item": "Internal diagnostic and operations tooling",
+    "subsystem": "monitoring",
     "function": "Let engineers investigate and resolve a production outage",
     "failureMode": "The tools depend on the production DNS that failed, so they break with it",
     "effect": "Many of the internal tools normally used to investigate and resolve outages are unavailable, slowing diagnosis",
@@ -701,6 +705,7 @@
    {
     "id": "FM-05",
     "item": "Remote and physical access to hardened data centers",
+    "subsystem": "building",
     "function": "Let engineers reach and reset backbone equipment quickly when the network is down",
     "failureMode": "Remote access is impossible and on-site access is slowed by secure-access protocols and hardware designed to be hard to modify",
     "effect": "Engineers have to be dispatched on-site; it takes extra time to activate secure access, and renewed BGP activity is seen only from about 21:00 UTC, more than five hours after onset",
@@ -793,6 +798,7 @@
    {
     "id": "FM-06",
     "item": "Data-center electrical systems and caches during mass restart",
+    "subsystem": "distribution",
     "function": "Return tens of megawatts of load without stressing electrical systems or caches",
     "failureMode": "A sudden reversal of the power dips could put electrical systems and caches at risk, so restoration has to be staged",
     "effect": "Backbone and services are brought back in controlled steps, lengthening the tail of the restoration; no damage is recorded",
@@ -874,6 +880,7 @@
    {
     "id": "FM-07",
     "item": "Public recursive resolvers (third-party collateral)",
+    "subsystem": "network",
     "function": "Absorb failed lookups for an unreachable domain without overload",
     "failureMode": "Resolvers issue and cache SERVFAIL while clients worldwide retry relentlessly",
     "effect": "DNS resolvers worldwide handle about 30x more queries than usual, a load spike on infrastructure Meta does not own",

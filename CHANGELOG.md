@@ -39,6 +39,49 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.140.0 — 2026-12-22 — incident patterns by subsystem: every failure mode filed under the part it sits in
+
+PRD-Q18 Phase 2. D-Q18-2 was decided A by the main session under the owner's delegation (R198).
+
+### Added
+- **`subsystem` on every FMEA mode.** All 318 modes in the 50 dossiers carry one value from a fixed list of 17
+  (`SUBSYSTEMS` in `tools/incidents_fmea.py`, each with a one-line definition).
+  - Each value was assigned by reading the mode. The keyword rule of the PRD's dry run placed only 42.6 %.
+  - Rule: the part of the system the mode sits in, not the trigger. A fire that starts in a UPS room is a UPS mode;
+    the sprinklers that could not stop it are a fire-protection mode.
+  - The list grew from the dry run's 12 values. The new values are control plane, storage, IT equipment, fault domain
+    and dependency, and communication; without them the cloud dossiers had no home.
+- **`dc-incident-subsystems.html`** (root-only, noindex) shows failure modes by subsystem × where detection sat.
+  - Each mode counts once, so the rows add up to the library total.
+  - Every count opens its modes, and each mode opens its dossier row.
+  - The page and the category view link each other ("By category / By subsystem").
+- The FMEA gate now refuses a mode without a subsystem (QA standard writer rule 8).
+
+### Fixed
+- **Two dossiers read as one in the pattern lists.** AWS 2011, Azure 2023 and Google Cloud 2026 each named two or
+  three different dossiers. The month is now added where the label would be shared, as in "Azure Feb 2023" and
+  "Azure Aug 2023".
+
+### Changed
+- `_patterns.json` is now schema `rz-incident-patterns/2`: cells hold indexes into one `modes` list. It is 38 KB with
+  both views, down from 52 KB with one.
+- The subsystem view is its own page because its lists would have taken the category page past its 200 KB budget.
+
+### Gates
+- `tools/test-incident-patterns.mjs` covers both views:
+  - L1: subsystem rows equal a Node recount and add up to the total.
+  - L2–L6 and L8 read both pages.
+  - L3: one label names one dossier.
+  - L7: the builder writes dossiers + 4 outputs.
+- Red before green:
+  - with the new rule on v3.139.1 data, L1–L7 fail;
+  - the label law fails on the v3.139.0 page;
+  - `--self-test` turns all 13 planted violations red.
+
+### Docs
+- DC_INCIDENTS_STANDARD, DC_INCIDENTS_QA_STANDARD (writer rule 8, §4e), CONTENT_LINKAGE_PLAYBOOK §2.8.
+- UIUX ledger row 28, DECISIONS D-Q18-2, TRACKER, the PRD-Q18 Phase 2 delivery note and CLAUDE.md.
+
 ## v3.139.1 — 2026-12-21 — the hall air is classed against the ASHRAE envelope it names
 
 PRD-CONV-ENV-ENVELOPE (engine 2.14.0). Closes conventional audit row C-A13. E-C1 and E-C2 re-proven: no defect

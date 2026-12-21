@@ -301,6 +301,7 @@
    {
     "id": "FM-01",
     "item": "Auth/IAM control plane (global)",
+    "subsystem": "control-plane",
     "function": "Verify request signatures and operator permissions for every region without letting one fault reach all of them",
     "failureMode": "Runs as one globally-shared failure domain, so its failure stops Auth-gated services in every region at the same instant",
     "effect": "Console, OpenAPI, OSS, OTS, SLS and MNS fail in all global regions at once for about 3.5 hours",
@@ -382,6 +383,7 @@
    {
     "id": "FM-02",
     "item": "Change process for the shared Auth/permission service",
+    "subsystem": "configuration",
     "function": "Apply changes to the shared control plane in a way that limits how far a bad change can reach",
     "failureMode": "A change to the shared control plane takes effect everywhere at once, with no staged rollout or blast-radius cap recorded",
     "effect": "One change (or fault) fails every region simultaneously; the outage begins one day after the Singles Day (Double 11) peak",
@@ -461,6 +463,7 @@
    {
     "id": "FM-03",
     "item": "Auth bootstrap and recovery path",
+    "subsystem": "control-plane",
     "function": "Restore the permission service quickly without depending on a service it gates",
     "failureMode": "Recovery is slow because the permission service may depend on OSS, which itself needs a permission check (reconstructed deadlock, unconfirmed)",
     "effect": "Hangzhou and Beijing recover in about one hour; other availability zones take about three hours; full restoration at 21:11 CST, 207 minutes after onset",
@@ -543,6 +546,7 @@
    {
     "id": "FM-04",
     "item": "Console and OpenAPI management plane",
+    "subsystem": "control-plane",
     "function": "Let customers and operators view and manage resources during a control-plane fault",
     "failureMode": "Authenticates every operator action through the same failed Auth layer, so management is lost along with the gated services",
     "effect": "Customers worldwide cannot log in, view or manage resources even where data planes still run; operators lose the tools needed to diagnose and remediate",
@@ -621,6 +625,7 @@
    {
     "id": "FM-05",
     "item": "Auth-gated HTTP-API services and the apps built on them",
+    "subsystem": "dependency",
     "function": "Serve OSS, OTS, SLS and MNS requests, and the consumer apps that use them, while Auth is impaired",
     "failureMode": "Every request needs live AK/SK/IAM signature verification against central Auth, so the services fail with it",
     "effect": "OSS, OTS, SLS and MNS down globally; Taobao, Xianyu and DingTalk crash; payment, messaging and logistics systems degrade; affected products fall to 99.5% monthly availability",
@@ -699,6 +704,7 @@
    {
     "id": "FM-06",
     "item": "Post-incident review and disclosure",
+    "subsystem": "communication",
     "function": "Establish and publish the root cause and safeguards so customers can assess residual risk",
     "failureMode": "No root-cause post-mortem is published, so the triggering change and any safeguards remain unverified",
     "effect": "Customers cannot assess residual risk; a second console/OpenAPI failure hits database products in eight regions 15 days later, and the dossier cannot say whether it shared a cause",

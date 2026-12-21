@@ -325,6 +325,7 @@
    {
     "id": "FM-01",
     "item": "Cooling / chiller units serving one data hall",
+    "subsystem": "cooling",
     "function": "Remove the heat load of the hall's racks continuously",
     "failureMode": "Multiple cooling units fail near-simultaneously, and hall cooling capacity drops sharply",
     "effect": "Rack temperatures cross safe operating thresholds, servers shut down, and EC2 instances and EBS volumes in the hall lose power",
@@ -427,6 +428,7 @@
    {
     "id": "FM-02",
     "item": "In-hall cooling redundancy",
+    "subsystem": "cooling",
     "function": "Hold rack temperatures within operating thresholds when one or more cooling units are lost",
     "failureMode": "Remaining cooling capacity cannot carry the hall's load, so thresholds are breached",
     "effect": "Hall temperatures exceed safe operating thresholds; no numeric temperature or setpoint is disclosed",
@@ -522,6 +524,7 @@
    {
     "id": "FM-03",
     "item": "Server over-temperature protective shutdown",
+    "subsystem": "cooling",
     "function": "Protect server hardware from thermal damage when inlet temperatures exceed thresholds",
     "failureMode": "Shutdown works as designed but de-energises the affected racks, and some hardware is physically damaged by the power loss",
     "effect": "EC2 instances and EBS volumes on the affected racks lose power; some cannot be recovered in place",
@@ -606,6 +609,7 @@
    {
     "id": "FM-04",
     "item": "Thermal and hardware recovery path",
+    "subsystem": "cooling",
     "function": "Restore cooling and return the hall's compute and storage to service quickly and safely",
     "failureMode": "Recovery depends on deliberately staged re-cooling and physical hardware repair, which software orchestration cannot route around",
     "effect": "Cooling restored to pre-incident capacity about 21.5 hours after onset; incident marked resolved after about 28 hours with some EC2 instances and EBS volumes still impaired; customers told to restore from snapshots or relaunch elsewhere",
@@ -703,6 +707,7 @@
    {
     "id": "FM-05",
     "item": "AZ isolation and dependent AWS services",
+    "subsystem": "dependency",
     "function": "Contain the loss to the affected zone and keep dependent services running",
     "failureMode": "Traffic is shifted away from use1-az4 and the impairment stays inside the zone, but services depending on the hall's EC2 and EBS are impaired",
     "effect": "IoT Core, ELB, NAT Gateway and Redshift show elevated error rates and slower provisioning",
@@ -774,6 +779,7 @@
    {
     "id": "FM-06",
     "item": "Customer workloads with a single-AZ dependency",
+    "subsystem": "dependency",
     "function": "Survive the loss of one availability zone",
     "failureMode": "A major customer's systems, designed to tolerate one-AZ failure, do not survive the loss of use1-az4",
     "effect": "Coinbase reports about 7 hours in which users cannot trade or move funds",
@@ -866,6 +872,7 @@
    {
     "id": "FM-07",
     "item": "Post-event review and disclosure",
+    "subsystem": "communication",
     "function": "Publish the failed component, common cause, temperatures and corrective actions so customers can assess residual risk",
     "failureMode": "No post-event summary is published, so the cause and any safeguards remain unverified",
     "effect": "Customers cannot tell whether the multi-unit cooling failure has been addressed",

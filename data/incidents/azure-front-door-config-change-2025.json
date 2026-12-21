@@ -326,6 +326,7 @@
    {
     "id": "FM-01",
     "item": "AFD control plane during a rolling build deployment",
+    "subsystem": "control-plane",
     "function": "Compile customer configuration changes into consistent metadata, whichever build version processes them",
     "failureMode": "A valid sequence of changes processed across two coexisting build versions emits incompatible metadata",
     "effect": "Metadata that neither build alone would produce enters the propagation pipeline and arms a latent data-plane bug fleet-wide",
@@ -423,6 +424,7 @@
    {
     "id": "FM-02",
     "item": "AFD data-plane configuration processing",
+    "subsystem": "software",
     "function": "Apply a customer configuration on edge servers, or reject it, without crashing",
     "failureMode": "A latent bug crashes data-plane instances during asynchronous processing of the incompatible metadata",
     "effect": "Connection timeouts and DNS resolution failures for AFD and Azure CDN customers worldwide from 15:41 UTC",
@@ -508,6 +510,7 @@
    {
     "id": "FM-03",
     "item": "Health-gated configuration protection system",
+    "subsystem": "configuration",
     "function": "Halt propagation when a configuration makes pre-production or canary instances unhealthy",
     "failureMode": "Judges health before the asynchronous crash registers and lets the corrupt configuration advance",
     "effect": "The safeguard activates at 15:43 UTC, after the metadata had reached most edge sites; monitoring had reported healthy signals throughout",
@@ -600,6 +603,7 @@
    {
     "id": "FM-04",
     "item": "Global configuration propagation",
+    "subsystem": "configuration",
     "function": "Deliver one customer configuration to every edge site for a consistent experience",
     "failureMode": "Propagates the corrupt configuration to the whole fleet with no cell boundary",
     "effect": "Metadata reaches most edge sites by 15:39 UTC and all edge sites by 15:45 UTC; impact spans at least 13 named Azure services plus Microsoft 365, Dynamics 365, Entra ID and Copilot for Security",
@@ -702,6 +706,7 @@
    {
     "id": "FM-05",
     "item": "Edge server process layout",
+    "subsystem": "software",
     "function": "Keep traffic-serving instances up when configuration processing fails",
     "failureMode": "Configuration processing runs on the same instances that serve live traffic, so a configuration crash takes serving down",
     "effect": "The serving fleet crash-loops directly instead of losing only a sacrificial worker",
@@ -789,6 +794,7 @@
    {
     "id": "FM-06",
     "item": "Data-plane recovery path (Last Known Good reload)",
+    "subsystem": "configuration",
     "function": "Return the edge fleet to a good configuration quickly once the fault is identified",
     "failureMode": "Recovery takes about 4.5 hours and dominates the impact window",
     "effect": "Manual LKG update begins 17:10 UTC; DNS recovers 18:30, traffic management 20:20, full mitigation 00:05 UTC on 30 October — about 8 h 24 min of impact",
@@ -885,6 +891,7 @@
    {
     "id": "FM-07",
     "item": "Azure Portal fronted by AFD",
+    "subsystem": "dependency",
     "function": "Keep the management plane available to operators and customers during an AFD outage",
     "failureMode": "The Portal depends on AFD and goes down with it until manually failed away",
     "effect": "Portal impaired from 15:41 UTC until failed away from AFD at 17:26 UTC",

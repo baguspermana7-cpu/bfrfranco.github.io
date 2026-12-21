@@ -293,6 +293,7 @@
    {
     "id": "FM-01",
     "item": "Google cooling plant, building hosting europe-west2-a (design ambient margin)",
+    "subsystem": "cooling",
     "function": "Hold a safe hall temperature at the highest outside-air temperature the site will see",
     "failureMode": "Cooling capacity collapses on a 40.3C day and the building cannot maintain a safe operating temperature",
     "effect": "Google powers down part of europe-west2-a and limits preemptible launches; Compute Engine terminates VMs in the zone; resolved for all users after ~14h10m",
@@ -391,6 +392,7 @@
    {
     "id": "FM-02",
     "item": "Redundant cooling units, europe-west2-a building",
+    "subsystem": "cooling",
     "function": "Carry the cooling load when a duty unit fails",
     "failureMode": "Multiple redundant cooling systems fail simultaneously, so the redundancy does not deliver (attributed to Google's fuller report via The Register)",
     "effect": "No standby capacity is left to hold the hall temperature, so the zone power-down in FM-01 follows",
@@ -485,6 +487,7 @@
    {
     "id": "FM-03",
     "item": "Protective thermal load-shed (zone power-down)",
+    "subsystem": "cooling",
     "function": "Shed load to protect hardware while limiting the harm to running workloads",
     "failureMode": "The protective power-down terminates VMs abruptly rather than draining or migrating them",
     "effect": "VMs in the impacted datacenter are terminated: 'a small set' per the public status page, ~35% of the zone per The Register",
@@ -567,6 +570,7 @@
    {
     "id": "FM-04",
     "item": "Persistent Disk under abrupt de-energisation",
+    "subsystem": "storage",
     "function": "Keep replicated and HDD-backed volumes intact and fully redundant through an emergency power-down",
     "failureMode": "The abrupt power-down leaves replicated Persistent Disks in single-redundant mode and HDD-backed volumes with IO errors",
     "effect": "Storage impact persists after the 'resolved for all users' mark and stretches the official incident window to ~38h47m",
@@ -663,6 +667,7 @@
    {
     "id": "FM-05",
     "item": "Traffic-routing mitigation tooling for internal services",
+    "subsystem": "network",
     "function": "Steer internal-service traffic away from the impacted zone only",
     "failureMode": "Engineers inadvertently reroute internal-service traffic away from all three europe-west2 zones instead of europe-west2-a alone",
     "effect": "Customer impact widens beyond the physically affected zone to the region",
@@ -747,6 +752,7 @@
    {
     "id": "FM-06",
     "item": "Oracle UK South (London) cooling infrastructure",
+    "subsystem": "cooling",
     "function": "Hold safe operating temperature at the UK South data centre during the heatwave",
     "failureMode": "A subset of cooling infrastructure fails under unseasonal temperatures",
     "effect": "Oracle powers down service infrastructure that can be safely powered down to prevent further hardware failures; a subset of Oracle Integration Cloud stays impacted after cooling is restored",
@@ -835,6 +841,7 @@
    {
     "id": "FM-07",
     "item": "Post-incident disclosure",
+    "subsystem": "communication",
     "function": "Publish plant type, equipment and test history so customers and the industry can judge the residual risk",
     "failureMode": "Neither operator releases equipment make, model, age, refrigerant, plant type or maintenance/test history",
     "effect": "Whether the plant was economiser or mechanical, and whether redundant units were ever tested at high ambient, stays unknown; the design-limit cause cannot be verified",

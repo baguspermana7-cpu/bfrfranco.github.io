@@ -340,6 +340,7 @@
    {
     "id": "FM-01",
     "item": "Service Control quota-policy-check code path (added 29 May 2025)",
+    "subsystem": "software",
     "function": "Apply additional quota policy checks without endangering the Service Control binary",
     "failureMode": "The new path dereferences blank policy fields, the null pointer crashes the binary, and Service Control enters a global crash loop",
     "effect": "From about 10:51 AM PDT, IAM, Cloud Storage and dozens of other products return 503 errors worldwide; IAM cannot issue tokens",
@@ -447,6 +448,7 @@
    {
     "id": "FM-02",
     "item": "Policy-write boundary into the regional Spanner policy tables",
+    "subsystem": "configuration",
     "function": "Reject malformed policy records before they reach the tables Service Control reads",
     "failureMode": "A policy change containing unintended blank fields is accepted into the tables",
     "effect": "The malformed record becomes the input that triggers the null-pointer crash in every region",
@@ -531,6 +533,7 @@
    {
     "id": "FM-03",
     "item": "Global replication of policy metadata",
+    "subsystem": "configuration",
     "function": "Distribute policy changes to regional Service Control deployments without spreading a bad change everywhere at once",
     "failureMode": "Metadata replicates globally within seconds with no canary or staged propagation",
     "effect": "Every regional deployment ingests the blank-field policy and crash-loops near-simultaneously; onset cannot be contained",
@@ -616,6 +619,7 @@
    {
     "id": "FM-04",
     "item": "Service Control failure behaviour (API authorization and quota gate)",
+    "subsystem": "control-plane",
     "function": "Keep authorizing API calls, or degrade gracefully, when a quota-check component fails",
     "failureMode": "Service Control fails closed: the whole binary crash-loops and dependent APIs return 503s",
     "effect": "Most Google Cloud APIs fail worldwide, roughly 60-70+ products are listed as affected, and IAM token issuance stops",
@@ -703,6 +707,7 @@
    {
     "id": "FM-05",
     "item": "Service Control restart path in us-central1",
+    "subsystem": "control-plane",
     "function": "Bring recovering tasks back without overloading the underlying infrastructure",
     "failureMode": "Recovering tasks without randomized exponential backoff stampede the underlying infrastructure (herd effect)",
     "effect": "us-central1 takes up to about 2 h 40 min to fully recover after the red-button rollout fixed the other regions; engineers throttle task creation by hand and route multi-regionally",
@@ -794,6 +799,7 @@
    {
     "id": "FM-06",
     "item": "Cloud Service Health status infrastructure",
+    "subsystem": "communication",
     "function": "Tell customers about an outage while it is happening",
     "failureMode": "The status infrastructure shares fate with the failing system and is down in the outage",
     "effect": "The first public incident report is posted about an hour after the crashes began",
@@ -877,6 +883,7 @@
    {
     "id": "FM-07",
     "item": "Cloudflare Workers KV (downstream dependency)",
+    "subsystem": "dependency",
     "function": "Keep Workers KV and the Cloudflare products built on it available when its third-party cloud backend fails",
     "failureMode": "Workers KV, backed by a third-party cloud provider, loses availability with the Google Cloud failure",
     "effect": "Workers KV peaks at ~90% errors for Cloudflare's stated 2 h 28 min (17:52-20:28 UTC); AI Gateway peaks at 97%, Stream above 90%, Realtime TURN and Pages near 100%",

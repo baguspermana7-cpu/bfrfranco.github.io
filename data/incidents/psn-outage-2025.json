@@ -290,6 +290,7 @@
    {
     "id": "FM-01",
     "item": "PSN backend (failed component not disclosed)",
+    "subsystem": "software",
     "function": "Keep PSN backend services running through routine operations",
     "failureMode": "An undisclosed backend fault, described by Sony only as 'an operational issue', takes PSN services down globally",
     "effect": "Sign-in, PlayStation Store, multiplayer and PS5 disc-drive registration fail worldwide for a period reported between nearly 18 and over 24 hours",
@@ -390,6 +391,7 @@
    {
     "id": "FM-02",
     "item": "Shared sign-in/authentication and core-services layer (inferred)",
+    "subsystem": "control-plane",
     "function": "Serve identity and core services so that a fault in one PSN category does not take down the others",
     "failureMode": "Acts as one shared failure domain, so its fault fails every PSN category at the same time (inferred, not confirmed by Sony)",
     "effect": "Account sign-in, Store, multiplayer and disc-drive registration all fail together; 4+ service categories down simultaneously",
@@ -482,6 +484,7 @@
    {
     "id": "FM-03",
     "item": "Recovery and failover path",
+    "subsystem": "dependency",
     "function": "Restore PSN services quickly after a backend fault",
     "failureMode": "Recovery takes most of a day, with no evidence that any failover or DR path engaged",
     "effect": "Services restored only on the evening of 8 February after internal remediation; impact peaks on Saturday afternoon with nearly 8,000 US and over 7,300 UK Downdetector reports",
@@ -567,6 +570,7 @@
    {
     "id": "FM-04",
     "item": "Capacity headroom around partner launch windows",
+    "subsystem": "software",
     "function": "Absorb demand spikes such as a large partner open beta",
     "failureMode": "Load from a concurrent event exceeds backend capacity (unconfirmed hypothesis)",
     "effect": "If causal, the same global outage; onset coincided with the Monster Hunter Wilds second open-beta window, which Capcom rescheduled",
@@ -655,6 +659,7 @@
    {
     "id": "FM-05",
     "item": "Online-dependent console features (PS5 disc-drive registration, sign-in-gated launch)",
+    "subsystem": "dependency",
     "function": "Let owners use local content while PSN is unavailable",
     "failureMode": "Features that need online verification, including registration for physical media, stop working with PSN",
     "effect": "Disc-drive registration and game or app launches requiring sign-in fail during the outage",
@@ -723,6 +728,7 @@
    {
     "id": "FM-06",
     "item": "Live incident communication",
+    "subsystem": "communication",
     "function": "Tell users during the outage what is affected, why, and when it will return",
     "failureMode": "Near-silence during the outage: about two posts, no cause, no ETA",
     "effect": "Millions of users without status, cause or ETA; users feared a hack or data exposure because none was ruled out; sustained press criticism",
@@ -806,6 +812,7 @@
    {
     "id": "FM-07",
     "item": "Post-incident disclosure",
+    "subsystem": "communication",
     "function": "Publish a root cause, timeline and corrective actions so the fault can be judged and the fix verified",
     "failureMode": "No RCA and no start or restore timestamps are published",
     "effect": "The duration is unverifiable (nearly 18 to over 24 hours across outlets), users cannot tell an operational fault from a security incident, and no corrective action can be checked",

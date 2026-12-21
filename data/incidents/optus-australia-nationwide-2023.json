@@ -296,6 +296,7 @@
    {
     "id": "FM-01",
     "item": "Singtel international peering boundary to Optus AS4804",
+    "subsystem": "network",
     "function": "Absorb an upstream routing event without passing an abnormal flood into Optus's core",
     "failureMode": "A software upgrade at a North American Singtel exchange makes one router disconnect, and the resulting flood of ~940,000 BGP announcements in an hour reaches Optus unfiltered",
     "effect": "Optus's edge routers receive about 300 times their normal hourly announcement rate, which trips their route limits (FM-02)",
@@ -396,6 +397,7 @@
    {
     "id": "FM-02",
     "item": "Route-limit thresholds on Optus's Cisco Provider Edge routers",
+    "subsystem": "network",
     "function": "Protect each router from routing-update overload without cutting customers off the network",
     "failureMode": "The same Cisco default threshold trips on ~90 PE routers near-simultaneously and each tears down its BGP sessions, so the protective action isolates the whole IP core",
     "effect": "Nationwide loss of mobile and fixed service for more than 10 million people and 400,000 businesses; Melbourne trains, hospital phone lines and EFTPOS terminals disrupted",
@@ -502,6 +504,7 @@
    {
     "id": "FM-03",
     "item": "Recovery of tripped BGP sessions",
+    "subsystem": "network",
     "function": "Bring the PE routers back into service quickly once the flood has passed",
     "failureMode": "Tripped sessions do not re-establish on their own, and restoration proceeds by manual reconnection and reboot",
     "effect": "About 11% of the network restored by 11:30 AEDT and 88% by 13:00; full service after ~12-13 hours (some media report up to 14)",
@@ -587,6 +590,7 @@
    {
     "id": "FM-04",
     "item": "Triple-Zero (000) emergency calling",
+    "subsystem": "dependency",
     "function": "Connect emergency calls from Optus customers even when Optus's IP core is down",
     "failureMode": "Emergency 000 calls fail for affected customers, with no effective fallback during the IP-core loss",
     "effect": "Customers cannot reach emergency services; the exact number of failed calls is not in the retrievable record; this became the central concern of ACMA and the Senate inquiry",
@@ -678,6 +682,7 @@
    {
     "id": "FM-05",
     "item": "Change management across the Singtel-Optus boundary",
+    "subsystem": "people-process",
     "function": "Review and stage changes on shared upstream infrastructure for their blast radius on Optus",
     "failureMode": "An upstream upgrade proceeds with no recorded joint staged rollout, blast-radius review or coordinated rollback, and ownership of the change is disputed afterwards",
     "effect": "A change in North America reaches 10 million Australians; accountability is contested after the event",

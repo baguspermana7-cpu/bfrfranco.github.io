@@ -298,6 +298,7 @@
    {
     "id": "FM-01",
     "item": "Core-upgrade change process (phase 6 of 7)",
+    "subsystem": "people-process",
     "function": "Apply configuration changes to distribution routers without altering what routing state reaches the core",
     "failureMode": "The ACL policy filter is removed from the distribution routers' configuration, letting all possible Internet routes into the core",
     "effect": "A single distribution router releases over 900,000 routes into the core against about 10,000 normally; the core crashes within minutes and more than 12 million customers lose wireless and wireline service",
@@ -388,6 +389,7 @@
    {
     "id": "FM-02",
     "item": "Core router control plane (overload protection)",
+    "subsystem": "network",
     "function": "Reject or limit an excessive route injection instead of processing it to failure",
     "failureMode": "Core routers accept the route flood and crash within minutes",
     "effect": "The core control plane collapses and Rogers' ASN disappears from the global routing table",
@@ -469,6 +471,7 @@
    {
     "id": "FM-03",
     "item": "Converged wireless/wireline IP core",
+    "subsystem": "network",
     "function": "Contain a core fault to one service family",
     "failureMode": "Wireless and wireline share one IP core, so a single core failure takes down every service together",
     "effect": "Mobile voice and data, home Internet, enterprise services and 9-1-1 from Rogers mobiles drop simultaneously: 'a catastrophic loss of all services'",
@@ -563,6 +566,7 @@
    {
     "id": "FM-04",
     "item": "Management path to core nodes and NOC connectivity",
+    "subsystem": "network",
     "function": "Keep responders able to reach, diagnose and roll back core equipment while the core is down",
     "failureMode": "The management VPN to core nodes rides the failed network, so responders lose access",
     "effect": "Employees cannot quickly mobilise a team or identify the issue; recovery cannot be a simple rollback and must first regain management reach",
@@ -648,6 +652,7 @@
    {
     "id": "FM-05",
     "item": "Core recovery procedure",
+    "subsystem": "network",
     "function": "Rebuild the core route tables and services quickly and stably after a collapse",
     "failureMode": "Staged rebuild is slow and relapses, with prefixes withdrawn again and the core flapping",
     "effect": "Re-advertisement attempt at 14:30 UTC, renewed withdrawals around 15:45 UTC, partial traffic mostly after 00:15 UTC, about 76% of prior-day traffic by 08:40 UTC on 9 July; CRTC dates full restoration to 07:00 EDT on 9 July, about 26 hours after onset",
@@ -734,6 +739,7 @@
    {
     "id": "FM-06",
     "item": "9-1-1 access from Rogers mobiles",
+    "subsystem": "dependency",
     "function": "Keep emergency calling available when one carrier's core fails",
     "failureMode": "Rogers mobile users cannot reach 9-1-1, with no inter-carrier emergency-roaming fallback",
     "effect": "9-1-1 unavailable from Rogers mobiles; a Hamilton man reportedly could not call 911 as his sister was dying, though whether the death was avoidable is unclear",
@@ -818,6 +824,7 @@
    {
     "id": "FM-07",
     "item": "Third-party critical services carried on Rogers (Interac)",
+    "subsystem": "dependency",
     "function": "Keep services used by customers of other carriers running when one carrier fails",
     "failureMode": "Interac is taken offline by the Rogers outage",
     "effect": "Businesses nationwide cannot accept debit-card transactions, even on other ISPs; some stores temporarily close",

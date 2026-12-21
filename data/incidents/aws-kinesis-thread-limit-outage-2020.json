@@ -293,6 +293,7 @@
    {
     "id": "FM-01",
     "item": "Front-end shard-map coordination and OS thread limit",
+    "subsystem": "software",
     "function": "Build each front-end server's shard-map so it can authenticate, throttle and route requests to the right back-end shards",
     "failureMode": "Per-server thread demand crosses the OS-configured maximum on every server at once after a small capacity addition, and shard-map construction fails",
     "effect": "Front-end servers end up with useless shard-maps and cannot route; Kinesis errors and slows across US-EAST-1 for about 18.5 hours from the breach",
@@ -406,6 +407,7 @@
    {
     "id": "FM-02",
     "item": "Front-end fleet alarming",
+    "subsystem": "monitoring",
     "function": "Warn operators before the fleet runs out of the resource it is about to exhaust",
     "failureMode": "No alarm exists on thread consumption, so the first signal is downstream error rates and the cause takes hours to identify",
     "effect": "First alarm 1 h 28 min after the breach; root cause confirmed 5 h 52 min after the breach, delaying the start of recovery",
@@ -501,6 +503,7 @@
    {
     "id": "FM-03",
     "item": "Front-end fleet fault domain",
+    "subsystem": "dependency",
     "function": "Confine a resource exhaustion to part of the fleet",
     "failureMode": "The front-end fleet is not cellularized, so the thread-limit breach reaches every server at the same moment",
     "effect": "Routing fails fleet-wide rather than for a fraction of streams",
@@ -588,6 +591,7 @@
    {
     "id": "FM-04",
     "item": "Front-end cold-restart path",
+    "subsystem": "software",
     "function": "Bring the whole front-end fleet back into service quickly after a fleet-wide failure",
     "failureMode": "Restart throughput is capped at a few hundred servers per hour, because shard-map rebuild is metadata-heavy and a faster restart would re-trigger the failure",
     "effect": "Recovery span of 12 h 16 min from first restart (10:07 AM) to full Kinesis recovery (10:23 PM PST)",
@@ -689,6 +693,7 @@
    {
     "id": "FM-05",
     "item": "AWS services that buffer data through Kinesis (Cognito, Lambda, CloudWatch, EventBridge)",
+    "subsystem": "dependency",
     "function": "Keep serving their own requests while Kinesis is impaired",
     "failureMode": "Buffers toward Kinesis back up with no back-pressure ceiling, so dependents block or exhaust host memory and fail in turn",
     "effect": "Cognito authentication fails until 2:18 PM; Lambda error rates rise from host memory contention; CloudWatch PutMetricData and PutLogEvents error until 10:31 PM; EventBridge delays stall ECS and EKS cluster provisioning and scaling",

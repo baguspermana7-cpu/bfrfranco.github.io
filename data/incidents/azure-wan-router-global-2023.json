@@ -372,6 +372,7 @@
    {
     "id": "FM-01",
     "item": "IGP-database purge command on the third router vendor's platform",
+    "subsystem": "network",
     "function": "Clear the IGP database on the router being integrated, without touching other routers",
     "failureMode": "The command's default action on this platform is global, so every IGP-joined router in the backbone recomputes its topology and cannot forward packets correctly meanwhile",
     "effect": "Backbone-wide packet loss across client-to-Azure, datacenter-to-datacenter and ExpressRoute paths; BGP prefixes withdrawn and readvertised; Azure and most of Microsoft 365 degraded worldwide for a core 5 h 35 min",
@@ -478,6 +479,7 @@
    {
     "id": "FM-02",
     "item": "WAN capacity-expansion SOP and its qualification",
+    "subsystem": "people-process",
     "function": "Ensure every procedure run on the WAN has been validated in ONE and the lab, reviewed (Safe-Fly) and carries pre- and post-checks",
     "failureMode": "An SOP edited to fix problems from earlier runs goes live without re-testing or proper pre- and post-checks",
     "effect": "An untested purge step reaches a production router, and the edited SOP also omits the checks that would have told the engineer about the alerts",
@@ -584,6 +586,7 @@
    {
     "id": "FM-03",
     "item": "Safe-Deployment one-device-at-a-time access",
+    "subsystem": "configuration",
     "function": "Bound the damage of a change to the single device being worked on",
     "failureMode": "Device-level isolation gives no containment, because the accessible router is still IGP-joined to the whole backbone",
     "effect": "A command run on one router reaches every IGP-joined router in AS 8075",
@@ -653,6 +656,7 @@
    {
     "id": "FM-04",
     "item": "Alert path to the engineer executing the change",
+    "subsystem": "monitoring",
     "function": "Stop a change in progress as soon as monitoring sees network impact",
     "failureMode": "On-call is alerted within minutes but the executing engineer is not informed, and the same command is run on a second Madrid router",
     "effect": "A second wave of connectivity failures about 33 minutes after the first",
@@ -745,6 +749,7 @@
    {
     "id": "FM-05",
     "item": "Incident triage and service monitoring",
+    "subsystem": "monitoring",
     "function": "Identify the source of a wide outage quickly",
     "failureMode": "Investigation starts on DNS, tries Azure Front Door and an unrelated IPv6 revert, and per-farm alert noise hides the single service-wide event",
     "effect": "Fault confirmed inside the WAN at 07:40 and the WAN change identified as the source at 08:20 UTC, about 72 minutes after onset",
@@ -843,6 +848,7 @@
    {
     "id": "FM-06",
     "item": "WAN and BGP reconvergence",
+    "subsystem": "network",
     "function": "Restore forwarding and prefix reachability quickly after a network-wide topology recomputation",
     "failureMode": "Full prefix reconvergence takes about 1 h 40 min and two routers fail to recover automatically, leaving residual packet loss",
     "effect": "Teams recovers at 09:40, SharePoint and OneDrive by 09:50; region-specific packet loss in India at 10:11; downstream M365 impact persists to 12:43 UTC",
@@ -930,6 +936,7 @@
    {
     "id": "FM-07",
     "item": "Exchange Online CAFE components after machine restarts",
+    "subsystem": "software",
     "function": "Return to full service after restarts without a degraded cache",
     "failureMode": "A BitLocker / Shared Cache race condition after restarts leaves CAFE components degraded while still taking traffic",
     "effect": "Residual Outlook on the web impact tracked under EX502694 until 03:50 UTC on 26 January",

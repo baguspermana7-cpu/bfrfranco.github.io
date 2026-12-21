@@ -329,6 +329,7 @@
    {
     "id": "FM-01",
     "item": "Internal GCVE provisioning tool (now deprecated)",
+    "subsystem": "control-plane",
     "function": "Provision a Private Cloud only with explicitly chosen parameters",
     "failureMode": "A required input parameter left blank is accepted and silently replaced by an undocumented default fixed one-year term that carries automatic deletion",
     "effect": "A destructive timer is armed at provisioning and fires about a year later, deleting UniSuper's whole GCVE Private Cloud; 647,000+ members lose online services for nine days",
@@ -435,6 +436,7 @@
    {
     "id": "FM-02",
     "item": "Private Cloud lifecycle automation (term expiry)",
+    "subsystem": "control-plane",
     "function": "Act on a term expiry only when someone has chosen that outcome",
     "failureMode": "Term expiry is treated as a deletion instruction and executed unattended, with no alarm during the year-long dwell and no human confirmation",
     "effect": "The Private Cloud is deleted in early May 2024 with no human in the loop",
@@ -536,6 +538,7 @@
    {
     "id": "FM-03",
     "item": "Customer notification before deletion",
+    "subsystem": "communication",
     "function": "Give the customer notice before any deletion, whatever triggered it",
     "failureMode": "An operator-triggered deletion sends no customer notification",
     "effect": "Neither UniSuper nor Google gets a last chance to intervene before the Private Cloud is destroyed",
@@ -619,6 +622,7 @@
    {
     "id": "FM-04",
     "item": "Two-copy redundancy inside one Private Cloud subscription",
+    "subsystem": "dependency",
     "function": "Keep a second copy available if one location is lost",
     "failureMode": "A subscription-level delete removes both copies at once",
     "effect": "Both copies are deleted ('deletion across both of these geographies'); the primary disaster-recovery mechanism gives no protection",
@@ -693,6 +697,7 @@
    {
     "id": "FM-05",
     "item": "UniSuper out-of-band backups",
+    "subsystem": "storage",
     "function": "Hold recoverable copies outside the blast radius of a Private Cloud deletion",
     "failureMode": "Backups share fate with the deleted object, leaving no copy to rebuild from",
     "effect": "Did not occur: GCS backups in the same region, third-party backup software and backups at another cloud provider survived; no member funds or account data were lost",
@@ -779,6 +784,7 @@
    {
     "id": "FM-06",
     "item": "Private Cloud rebuild and restoration",
+    "subsystem": "storage",
     "function": "Return member services quickly after the Private Cloud is lost",
     "failureMode": "Rebuild from backups takes nine days",
     "effect": "Online portal and mobile app inaccessible for nine days while joint teams rebuild the Private Cloud, network and security configuration, applications and data, working 24x7; end-to-end disruption about 12 days (medium confidence)",
@@ -853,6 +859,7 @@
    {
     "id": "FM-07",
     "item": "Other GCVE Private Clouds",
+    "subsystem": "control-plane",
     "function": "Ensure no other deployment carries the same armed default term",
     "failureMode": "Other Private Clouds provisioned the same way carry a latent deletion term",
     "effect": "Did not occur in the record: the event affected no other customer, service or UniSuper Private Cloud",

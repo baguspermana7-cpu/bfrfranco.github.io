@@ -336,6 +336,7 @@
    {
     "id": "FM-01",
     "item": "Galaxy UPS output static switch (levels 1-4, building 8/9)",
+    "subsystem": "ups-battery",
     "function": "Transfer the critical output bus between inverter and bypass without a break and keep conditioned power on the risers",
     "failureMode": "The output static switch fails in service, emits smoke and forces the UPS offline",
     "effect": "Total loss of customer power on the busbar risers fed by that UPS (ISP8 and ISP9 per the RFO); levels 1-4 lose power from about 04:23-04:24 BST and the event runs about 17.5-18 hours to whole-site stable power",
@@ -437,6 +438,7 @@
    {
     "id": "FM-02",
     "item": "Customer A/B 'diverse' power feeds",
+    "subsystem": "distribution",
     "function": "Keep dual-corded customer equipment powered through the loss of one supply path",
     "failureMode": "Both the A and B feeds derive from the same UPS and output switch, so one fault drops both cords together",
     "effect": "Dual-fed customers, including LINX and Giganet, lose both feeds at once and their equipment in LD8 goes down",
@@ -553,6 +555,7 @@
    {
     "id": "FM-03",
     "item": "Fire-alarm response procedure (power-down and evacuation)",
+    "subsystem": "fire",
     "function": "Protect people from an electrical smoke event while de-energising no more than the fault requires",
     "failureMode": "The fire alarm from a smoking switch leads to a procedural power-down of all systems on levels 1-4 and evacuation of the IBX",
     "effect": "The whole four-level block is de-energised and engineers are kept out, delaying hands-on remediation",
@@ -653,6 +656,7 @@
    {
     "id": "FM-04",
     "item": "Power restoration path",
+    "subsystem": "distribution",
     "function": "Re-energise the affected floors within hours of a UPS fault",
     "failureMode": "No fast alternate-energisation path: load has to be migrated onto newly commissioned infrastructure",
     "effect": "Staggered recovery: BT services back by 08:03, LINX power from 11:46, all LINX devices by 13:42, whole-site stable power at 21:49 and final circuits about 22:20 BST",
@@ -753,6 +757,7 @@
    {
     "id": "FM-05",
     "item": "Site access-control system",
+    "subsystem": "building",
     "function": "Let customers and engineers reach their equipment during a power event",
     "failureMode": "Access control goes dark with the outage",
     "effect": "Customers queue outside unable to badge in; site access falls back to manual two-way-radio operation",
@@ -841,6 +846,7 @@
    {
     "id": "FM-06",
     "item": "Incident communication and root-cause disclosure",
+    "subsystem": "communication",
     "function": "Tell affected customers promptly what failed and when service will return, and publish the cause afterwards",
     "failureMode": "First public statement comes about seven and a half hours after onset, and no formal RCA is published",
     "effect": "Customers call the communication 'abysmal'; the deeper causes (why the switch failed, why it raised an alarm, why A/B were coupled) remain unanswered publicly",
@@ -946,6 +952,7 @@
    {
     "id": "FM-07",
     "item": "LINX point of presence and member connectivity at LD8",
+    "subsystem": "dependency",
     "function": "Keep peering available to members when one hosting facility loses power",
     "failureMode": "Members connected only at the LD8 PoP lose peering when LD8's power domain fails",
     "effect": "1 of 11 LINX LON1/LON2 PoPs goes down and about 150 members are directly affected; LINX itself rides through at network level on the other ten",

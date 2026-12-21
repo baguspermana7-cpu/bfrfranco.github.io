@@ -291,6 +291,7 @@
    {
     "id": "FM-01",
     "item": "Change-approval and peer-review gate",
+    "subsystem": "people-process",
     "function": "Stop a production change to the wireless core from being loaded until the required peer review is complete",
     "failureMode": "A new network element whose configuration did not conform to procedure is loaded into production without the required peer review",
     "effect": "The misconfiguration propagates downstream and triggers a nationwide Protection Mode shutdown three minutes later; more than 125 million devices lose voice and 5G data for at least twelve hours",
@@ -394,6 +395,7 @@
    {
     "id": "FM-02",
     "item": "Lab and post-installation testing",
+    "subsystem": "configuration",
     "function": "Detect a misconfigured element, and its network-wide impact, before and immediately after it is committed",
     "failureMode": "Lab testing and post-installation testing in the maintenance window do not reveal the improper configuration or its potential impact",
     "effect": "The misconfigured element reaches production and runs until it trips Protection Mode",
@@ -468,6 +470,7 @@
    {
     "id": "FM-03",
     "item": "Downstream elements' mitigating controls and Protection Mode",
+    "subsystem": "network",
     "function": "Contain a propagating configuration error to the element that caused it",
     "failureMode": "Downstream elements lack controls specific to the error, so the only available containment is an automated shutdown of all network connections",
     "effect": "Protection Mode isolates all voice and 5G data processing elements from towers and switching, disconnecting every registered device, including FirstNet, across all 50 states, DC, Puerto Rico and the US Virgin Islands",
@@ -569,6 +572,7 @@
    {
     "id": "FM-04",
     "item": "Device re-registration and network management capacity",
+    "subsystem": "network",
     "function": "Let devices re-attach to the network in a controlled way after Protection Mode is lifted",
     "failureMode": "All devices try to re-register simultaneously and the registration attempts far exceed what network management systems can handle",
     "effect": "Widespread congestion delays device registration and prolongs the outage; full remediation of the congestion takes more than 10 hours after restoration",
@@ -652,6 +656,7 @@
    {
     "id": "FM-05",
     "item": "911 and priority public-safety calling path",
+    "subsystem": "dependency",
     "function": "Route emergency and Wireless Priority Service calls while the core is impaired",
     "failureMode": "No 911 call from an AT&T Mobility-served device can be routed to its PSAP while voice is disconnected, and priority calls also fail",
     "effect": "More than 25,000 calls to 911/PSAPs blocked; Wireless Priority Service volume below two thirds of typical",
@@ -738,6 +743,7 @@
    {
     "id": "FM-06",
     "item": "FirstNet and public-safety outage notification",
+    "subsystem": "communication",
     "function": "Tell public-safety users promptly that their network is down",
     "failureMode": "FirstNet customer notification begins more than three hours after the outage started and nearly an hour after FirstNet was restored",
     "effect": "Public-safety users operate for over three hours without notice from the carrier; the first public statement follows at 07:05 CT",

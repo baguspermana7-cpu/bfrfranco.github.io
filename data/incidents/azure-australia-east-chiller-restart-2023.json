@@ -348,6 +348,7 @@
    {
     "id": "FM-01",
     "item": "Chiller Management System restart logic",
+    "subsystem": "cooling",
     "function": "Restart chillers automatically after a power disturbance",
     "failureMode": "A timing defect stops 13 chillers restarting after the voltage sag",
     "effect": "Cooling capacity lost across several datacenters; manual restarts needed",
@@ -440,6 +441,7 @@
    {
     "id": "FM-02",
     "item": "Manual restart procedure",
+    "subsystem": "people-process",
     "function": "Restore cooling to every hall quickly when automatic restart fails",
     "failureMode": "Restarts follow an adjacent sequence, so the last chillers are reached after their loop is too hot",
     "effect": "Five chillers cannot restart; two halls overheat",
@@ -539,6 +541,7 @@
    {
     "id": "FM-03",
     "item": "Data hall thermal protection",
+    "subsystem": "cooling",
     "function": "Protect hardware and data when cooling cannot keep up",
     "failureMode": "Equipment shuts down piecemeal from 10:30; full controlled shutdown waits until 11:34",
     "effect": "Uncontrolled loss of storage and compute, then a full shutdown of two halls",
@@ -642,6 +645,7 @@
    {
     "id": "FM-04",
     "item": "Storage and SQL recovery",
+    "subsystem": "storage",
     "function": "Bring storage and databases back quickly after power returns",
     "failureMode": "Fault-code resets, slow tooling, wrong health marking and one failed SQL ring stretch recovery to days",
     "effect": "Some storage accounts until 1 September and databases until 3 September",
@@ -746,6 +750,7 @@
    {
     "id": "FM-05",
     "item": "Zone redundancy of platform services",
+    "subsystem": "dependency",
     "function": "Keep regional and global control planes up when one zone fails",
     "failureMode": "ARM storage, the AKS queue database and a SQL gateway are not zone-redundant",
     "effect": "Management errors worldwide for Australia East resource groups; AKS impact in another region",

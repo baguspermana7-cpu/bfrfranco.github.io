@@ -1001,3 +1001,36 @@ Deviations from this PRD, each for a stated reason:
 
 Red before green: on v3.138.13, L1–L7 fail because the files are missing, and L8 fails on raw category ids on 6 pages.
 `--self-test` shows all 8 plants red. Evidence screenshots are in `05-test-evidence/Q18/`.
+
+## Delivery note — Phase 2 (2026-12-22, v3.140.0)
+
+D-Q18-2 decided A by the main session under the owner's delegation (R198, "Kmu yg putuskan"), with two changes to
+§10.5, both recorded in `DECISIONS.md`:
+- **Values read, not keyword-matched.** The Appendix A2 rule placed 42.6 % of modes. All 318 modes were read one by
+  one (item, short label, dossier context) and given one value. Rule: the part of the system the mode sits in, not
+  the incident's trigger (QA standard writer rule 8).
+- **17 values, not 12.** Added `control-plane`, `storage`, `it-equipment`, `dependency` and `communication`. Without
+  them, management APIs, storage recovery, shared-fate modes and disclosure modes from the cloud dossiers had no home
+  except `software` or `people-process`. Result at 50 dossiers: dependency 35, network 31, communication 29, cooling 27,
+  people-process 26, distribution 25, software 24, control-plane 23, configuration 21, storage 18, ups-battery 15,
+  fire 14, building 10, monitoring 9, utility-power 5, generator-fuel 4, it-equipment 2.
+
+Built:
+- the field on every mode (50 dossiers, +318 lines, nothing else changed in them);
+- `SUBSYSTEMS` and the `validate_fmea` rule in `tools/incidents_fmea.py`;
+- the subsystem matrix and drill-down on a second page, `dc-incident-subsystems.html`.
+
+Deviations, each with its reason:
+- **Second page instead of a second matrix on the same page.** The 318 extra list rows measured about 46 KB, which
+  would take the category page from 174 KB to about 220 KB, over the 200 KB budget (§15). The two pages link each
+  other as views. The subsystem page is 127 KB.
+- **`_patterns.json` schema 2.** Cells hold indexes into one `modes` list instead of repeating `slug#FM-nn` in every
+  view. With two views, schema 1 would have passed the 64 KB budget; schema 2 is 38 KB.
+- **Row labels gained the month where two dossiers shared "Operator Year".** This was already true in v1: AWS 2011,
+  Azure 2023 and Google Cloud 2026 each named two or three dossiers. Found on the Phase 2 screenshots, now held by L3.
+
+Red before green:
+- the new gate, run on v3.139.1 data with the new rule, fails L1–L7: the builder omits every FMEA because none has a
+  subsystem;
+- the label law fails on the v3.139.0 category page ("Azure 2023" names two dossiers);
+- `--self-test` turns all 13 planted violations red.

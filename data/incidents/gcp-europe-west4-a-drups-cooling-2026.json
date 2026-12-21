@@ -334,6 +334,7 @@
    {
     "id": "FM-01",
     "item": "Side A diesel rotary UPS (DRUPS)",
+    "subsystem": "ups-battery",
     "function": "Carry side A of the facility through a utility disturbance until diesel or utility power returns",
     "failureMode": "The DRUPS fails to take over the side A load because of electrical component failures",
     "effect": "Side A is lost; three rows must transfer to feed B, and one of them fails",
@@ -427,6 +428,7 @@
    {
     "id": "FM-02",
     "item": "Row 3 automatic transfer to feed B",
+    "subsystem": "distribution",
     "function": "Move each row's load to the surviving feed when one feed is lost",
     "failureMode": "Row 3's transfer trips an overload protection breaker and the row loses both feeds",
     "effect": "Complete power loss to every rack in Row 3",
@@ -519,6 +521,7 @@
    {
     "id": "FM-03",
     "item": "Chiller controller and chilled-water pumps",
+    "subsystem": "cooling",
     "function": "Keep chilled water flowing to the data hall through a power disturbance",
     "failureMode": "The chiller controller drops offline on the transient; pumps stop and do not restart, and chiller A shuts down",
     "effect": "No chilled water to the hall; temperature reaches 44°C and equipment is shut down",
@@ -628,6 +631,7 @@
    {
     "id": "FM-04",
     "item": "Redundant cooling source during construction",
+    "subsystem": "cooling",
     "function": "Provide a second source of cooling if the primary plant stops",
     "failureMode": "The redundant source is out of service for known construction work when the primary plant stops",
     "effect": "No fallback cooling; the single failure becomes a hall-wide thermal event",
@@ -707,6 +711,7 @@
    {
     "id": "FM-05",
     "item": "Thermal shutdown and recovery",
+    "subsystem": "cooling",
     "function": "Protect equipment in a thermal event and bring services back quickly",
     "failureMode": "Shutdown is manual and recovery needs an onsite technician for console servers",
     "effect": "Customer disruption lasts 14 hours 55 minutes, long after cooling returned at 21:05",

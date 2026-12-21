@@ -368,6 +368,7 @@
    {
     "id": "FM-01",
     "item": "Generator start logic in the dual master PLCs",
+    "subsystem": "generator-fuel",
     "function": "Start, synchronise and connect the generator plant when the critical load loses utility supply",
     "failureMode": "The start permissive reads live line-side voltage on open feeder B and decides a healthy source exists, so no generator start is commanded",
     "effect": "The generators never start; the UPS carries the load until its batteries are exhausted and the data halls lose power",
@@ -496,6 +497,7 @@
    {
     "id": "FM-02",
     "item": "Utility line-up during maintenance (feeder B open, 1N posture)",
+    "subsystem": "distribution",
     "function": "Keep two independent utility paths to the critical load, or compensate when one is out",
     "failureMode": "The site runs on feed A alone for six days with no proof that generator auto-start works in that line-up",
     "effect": "A single external utility fault becomes the trigger for total facility power loss",
@@ -595,6 +597,7 @@
    {
     "id": "FM-03",
     "item": "UPS ride-through and manual fallback",
+    "subsystem": "ups-battery",
     "function": "Bridge the critical load until generators or another source take over, and give operators time to act if automation fails",
     "failureMode": "About five minutes of battery autonomy runs out before the team can complete a manual transfer",
     "effect": "The data halls go dark at 07:00 BST, seven minutes after the utility loss",
@@ -694,6 +697,7 @@
    {
     "id": "FM-04",
     "item": "External utility cable (feed A)",
+    "subsystem": "utility-power",
     "function": "Supply primary utility power to the facility",
     "failureMode": "Underground cable fault on the utility network outside the facility",
     "effect": "Loss of the only live utility feed at 06:53 BST",
@@ -776,6 +780,7 @@
    {
     "id": "FM-05",
     "item": "Zonal failover and storage recovery",
+    "subsystem": "dependency",
     "function": "Move customer workloads to surviving zones and bring storage back without data loss",
     "failureMode": "Failover is limited by capacity in surviving zones and slow storage recovery; regional services see queueing and 500/503 errors",
     "effect": "Recovery takes more than six hours after about 80 minutes without power; regional degradation beyond the dark zone",

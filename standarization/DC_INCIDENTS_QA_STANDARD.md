@@ -104,6 +104,11 @@ severity overrides the product, because 9 × 2 × 9 hides a region-wide outage n
    several regions; one event is not counted at full weight in several modes.
 7. Physical incidents cover the physical chain where the dossier supports it — initiating equipment,
    detection, protection/suppression, isolation/transfer, recovery.
+8. Every mode carries `subsystem`: one id from `SUBSYSTEMS` in `tools/incidents_fmea.py` (17 values, each with a
+   one-line definition). Pick the part of the system the mode sits in, not the incident's trigger: a fire that starts
+   in a UPS room is `ups-battery`; the sprinklers that could not stop it are `fire`; customer notices are
+   `communication`. Read the mode, never a keyword. `validate_fmea` refuses a missing or unknown value (PRD-Q18 Phase 2,
+   D-Q18-2).
 
 **Exemplars.** Full official post-mortem: `aws-s3-us-east-1-2017`. Minimal disclosure, unconfirmed
 cause, every action undisclosed so every mode residual: `alibaba-cloud-global-2023`.
@@ -217,6 +222,12 @@ record describes. Only owner-accepted entries render (`decidedBy: owner`, `decid
 - A percentage needs a group of at least 10; below that the page prints counts only (gate L4).
 - Seeds are flagged everywhere and never counted in a researched figure (gate L5).
 - Gate: `node tools/test-incident-patterns.mjs --strict`.
+- **Subsystem view (Phase 2, v3.140.0).** `dc-incident-subsystems.html` files each mode under its `subsystem`
+  (writer rule 8), so its rows add up to the library total (gate L1). The 318 values of the first pass were assigned by
+  reading each mode (main session, D-Q18-2 decided under the owner's delegation, R198); a later change of a value is
+  an ordinary dossier edit, reviewed like any FMEA field.
+- Row labels name one dossier: "<operator> <year>", with the month where two dossiers would share it ("Azure Feb 2023",
+  "Azure Aug 2023"). Gate L3 fails a label shared by two dossiers.
 
 ## 5 · Model + process
 

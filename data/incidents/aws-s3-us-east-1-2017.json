@@ -291,6 +291,7 @@
    {
     "id": "FM-01",
     "item": "Capacity-removal tool",
+    "subsystem": "software",
     "function": "Remove a small, named set of servers from the S3 billing subsystem during debugging",
     "failureMode": "Accepts a mistyped input and removes far more servers than intended",
     "effect": "Index and placement capacity fall below their operating minimum; both need a full restart and S3 in US-EAST-1 cannot serve GET, LIST, PUT or DELETE for about four hours",
@@ -389,6 +390,7 @@
    {
     "id": "FM-02",
     "item": "Server-to-subsystem mapping",
+    "subsystem": "storage",
     "function": "Let operators act on one subsystem's servers without touching another's",
     "failureMode": "Servers scoped to billing also carry the index and placement subsystems, so a billing-scoped action starves the request path",
     "effect": "A change aimed at a back-office subsystem removes capacity from the two subsystems every S3 request depends on",
@@ -472,6 +474,7 @@
    {
     "id": "FM-03",
     "item": "Index subsystem (per region)",
+    "subsystem": "storage",
     "function": "Serve the metadata and location of every object in the region",
     "failureMode": "Runs as one regional failure domain, so losing it stalls every read and write at once",
     "effect": "GET, LIST, PUT and DELETE all stop together while the single regional index restarts",
@@ -555,6 +558,7 @@
    {
     "id": "FM-04",
     "item": "Cold-restart and metadata-validation procedure",
+    "subsystem": "people-process",
     "function": "Bring the index and placement subsystems back from zero within a predictable time",
     "failureMode": "Restart plus integrity validation takes hours longer than expected at current scale",
     "effect": "First partial recovery 2 h 49 min after the trigger; full restoration 4 h 17 min",
@@ -659,6 +663,7 @@
    {
     "id": "FM-05",
     "item": "Service Health Dashboard administration",
+    "subsystem": "communication",
     "function": "Tell customers which services are impaired, during the impairment",
     "failureMode": "The dashboard's own admin console depends on the S3 it reports on, so status cannot be updated",
     "effect": "Status icons stay green for about two hours of a region-wide outage; AWS falls back to Twitter and banner text",
@@ -751,6 +756,7 @@
    {
     "id": "FM-06",
     "item": "AWS services depending on regional S3",
+    "subsystem": "dependency",
     "function": "Launch EC2 instances, restore EBS volumes from snapshots, run Lambda and the S3 console while S3 is impaired",
     "failureMode": "Hard dependency on S3 in the same region, so they degrade with it",
     "effect": "New EC2 launches, EBS operations relying on snapshots, Lambda and the S3 console impaired; 11 or more major external sites down",

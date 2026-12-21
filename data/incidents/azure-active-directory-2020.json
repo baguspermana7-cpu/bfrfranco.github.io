@@ -325,6 +325,7 @@
    {
     "id": "FM-01",
     "item": "Safe Deployment Process (SDP) ring targeting",
+    "subsystem": "configuration",
     "function": "Confine a backend update to the customer-data-free validation ring until it has proven healthy",
     "failureMode": "A latent defect in SDP sends a validation-ring update straight into global production, bypassing validation",
     "effect": "The crashing update reaches Azure AD backend instances worldwide; authentication fails for Microsoft and third-party services across Azure Public and Government clouds for about three hours of primary impact",
@@ -430,6 +431,7 @@
    {
     "id": "FM-02",
     "item": "Azure AD backend service update",
+    "subsystem": "software",
     "function": "Start cleanly on every backend instance it is deployed to",
     "failureMode": "The update crashes the Azure AD backend service on startup",
     "effect": "Every instance that receives it stops serving authentication; with the ring escape in FM-01 that is the global backend",
@@ -514,6 +516,7 @@
    {
     "id": "FM-03",
     "item": "Automated rollback and its deployment metadata",
+    "subsystem": "configuration",
     "function": "Return the backend to its last known-good state quickly once a bad change is identified",
     "failureMode": "Rollback fails because the deployment metadata it depends on has been corrupted",
     "effect": "The fastest remedy is unavailable at 22:02 UTC; engineers fall back to a manual path and time to mitigate is significantly extended",
@@ -611,6 +614,7 @@
    {
     "id": "FM-04",
     "item": "Manual configuration-update path bypassing SDP",
+    "subsystem": "configuration",
     "function": "Restore healthy backend configuration when automated rollback is unavailable",
     "failureMode": "Manual recovery takes hours to reach normal operation",
     "effect": "Manual update starts 22:47 UTC, completes 23:59 UTC; normal operational parameters at 00:23 UTC and residual impact cleared at 02:25 UTC",
@@ -688,6 +692,7 @@
    {
     "id": "FM-05",
     "item": "Azure AD backup authentication system",
+    "subsystem": "control-plane",
     "function": "Absorb authentication load when the primary Azure AD backend fails",
     "failureMode": "Covers only some workloads, so failover masks only part of the outage",
     "effect": "Certain workloads were failed over, but authentication outside those workloads stayed impaired",
@@ -779,6 +784,7 @@
    {
     "id": "FM-06",
     "item": "Customer communications for Azure AD incidents",
+    "subsystem": "communication",
     "function": "Tell affected customers promptly that authentication is impaired",
     "failureMode": "No automated pipeline posts a first notice, so timely notification depends on manual steps",
     "effect": "Timely customer notification during a global identity outage was not guaranteed",

@@ -31,7 +31,7 @@ other session first.
 | PRD-Q03 | Q3 | 0 | P2 | Opus agent B | IMPLEMENTED — NOT VERIFIED (PRD written, 1023 lines; only 3 of 43 dossiers qualify; FR-13 asks peer P2 hooks) | 02-prds/PRD-Q03/PRD.md |
 | PRD-Q07 | Q7 | 0 | Q6 | Opus agent C | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q07/PRD.md |
 | PRD-Q17 | Q17 | 0 | Q1, P2 | Opus agent C | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q17/PRD.md |
-| PRD-Q18 | Q18 | 0 | Q1 | Opus agent C | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q18/PRD.md |
+| PRD-Q18 | Q18 | 0 | Q1 | Opus agent C → main session | SHIPPED v1 v3.139.0 (category view) + Phase 2 v3.140.0 (subsystem view, D-Q18-2 decided R198); L6b link lock waits for PRD-Q01 FR-13 | 02-prds/PRD-Q18/PRD.md |
 | PRD-Q09 | Q9 | 0 | — | Opus agent D | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q09/PRD.md |
 | PRD-Q15 | Q15 | 0 | — | Opus agent D | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q15/PRD.md |
 | PRD-Q10 | Q10 | 0 | owner approval | Opus agent E | IN PROGRESS | — |

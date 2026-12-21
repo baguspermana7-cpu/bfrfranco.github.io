@@ -315,6 +315,7 @@
    {
     "id": "FM-01",
     "item": "Generator paralleling PLC",
+    "subsystem": "generator-fuel",
     "function": "Synchronise generator phase and close the generators onto the bus after a utility loss",
     "failureMode": "The PLC does not complete connecting a portion of the generators",
     "effect": "Too little generation; UPS drains; most of the zone loses power",
@@ -418,6 +419,7 @@
    {
     "id": "FM-02",
     "item": "Zone network gear power",
+    "subsystem": "distribution",
     "function": "Keep the zone's network reachable through a power event",
     "failureMode": "Network gear loses power with the servers and comes back two hours after the first generators",
     "effect": "Instances that regained power stay unreachable until 13:49",
@@ -497,6 +499,7 @@
    {
     "id": "FM-03",
     "item": "EC2 regional management API",
+    "subsystem": "control-plane",
     "function": "Serve launches in healthy zones while one zone is down",
     "failureMode": "Management servers keep routing to the dead zone and queue launches for it, overloading the region",
     "effect": "Launch delays and API errors in every EU West zone until 12:00",
@@ -596,6 +599,7 @@
    {
     "id": "FM-04",
     "item": "EBS re-mirroring and consistency recovery",
+    "subsystem": "storage",
     "function": "Restore every volume quickly and safely after a power loss",
     "failureMode": "Spare capacity runs out during re-mirroring, and volumes that lost every replica need slow recovery snapshots via S3",
     "effect": "Some customers wait until 10 August for their volumes",
@@ -693,6 +697,7 @@
    {
     "id": "FM-05",
     "item": "RDS Multi-AZ failover",
+    "subsystem": "storage",
     "function": "Promote the standby database at once when the primary's zone fails",
     "failureMode": "A DNS issue blocks the health check, and a software bug stretches failover for some pairs",
     "effect": "A small subset of Multi-AZ databases stays unavailable well beyond the usual minutes",

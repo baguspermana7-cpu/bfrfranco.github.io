@@ -322,6 +322,7 @@
    {
     "id": "FM-01",
     "item": "ClickHouse permissions change process",
+    "subsystem": "people-process",
     "function": "Apply database access-control changes without altering what downstream jobs read",
     "failureMode": "A permissions change that made implicit table access explicit is deployed without analysis of its effect on the Bot Management metadata query",
     "effect": "The querying user can now see the r0 database alongside default; the feature-file query returns duplicate column rows and the generated file more than doubles in size",
@@ -415,6 +416,7 @@
    {
     "id": "FM-02",
     "item": "Bot Management feature-file generator (metadata query)",
+    "subsystem": "software",
     "function": "Build a feature file listing each machine-learning feature once, whatever the querying user can see",
     "failureMode": "The query on system.columns has no database-name filter, so it returns one row per visible database and duplicates every feature",
     "effect": "Feature rows more than double, pushing the file past the 200-feature runtime limit against about 60 features in normal use",
@@ -502,6 +504,7 @@
    {
     "id": "FM-03",
     "item": "Feature-file distribution and ingestion",
+    "subsystem": "configuration",
     "function": "Stop a malformed internally generated configuration file before it reaches every proxy",
     "failureMode": "The generated file is trusted and pushed network-wide every few minutes with no size or row sanity check",
     "effect": "The oversized file reaches customer-serving machines across the global network within minutes of being generated",
@@ -595,6 +598,7 @@
    {
     "id": "FM-04",
     "item": "FL2 core proxy (Rust) feature loading",
+    "subsystem": "software",
     "function": "Load the feature file into preallocated memory and keep serving traffic when the file is out of bounds",
     "failureMode": "Exceeding the hardcoded 200-feature limit returns an error that an unguarded unwrap() turns into a worker-thread panic",
     "effect": "FL2 worker threads die and core traffic returns HTTP 5xx network-wide; core dumps and error reports from the panicking process consume system resources and compound the impact",
@@ -705,6 +709,7 @@
    {
     "id": "FM-05",
     "item": "Legacy FL core proxy feature loading",
+    "subsystem": "software",
     "function": "Produce correct bot scores, or fail visibly, when the feature file is bad",
     "failureMode": "Fails silently: the oversized file does not crash the proxy but every request receives a bot score of zero",
     "effect": "Customer traffic on legacy FL is quietly mis-scored, with no error raised",
@@ -775,6 +780,7 @@
    {
     "id": "FM-06",
     "item": "Feature kill switch and rollback path",
+    "subsystem": "configuration",
     "function": "Disable a faulty feature or restore a last-known-good file network-wide within minutes",
     "failureMode": "No effective global kill switch for Bot Management; recovery needs manually stopping file generation and injecting a known-good file",
     "effect": "Main impact lasts about 3 hours (11:28 to 14:30 UTC); full restoration at 17:06 UTC, about 5 h 46 min end to end",
@@ -872,6 +878,7 @@
    {
     "id": "FM-07",
     "item": "Incident diagnosis under a mixed-fleet rollout",
+    "subsystem": "monitoring",
     "function": "Identify the faulty configuration quickly once the 5xx surge is detected",
     "failureMode": "Recover-then-fail flapping and a coincidental status-page failure lead responders to a hyper-scale DDoS hypothesis",
     "effect": "Correct diagnosis is delayed; work on rolling back the Bot Management file starts at 13:37 UTC, more than two hours after the incident call opened at 11:35",
@@ -968,6 +975,7 @@
    {
     "id": "FM-08",
     "item": "Products dependent on the core proxy (Turnstile, Workers KV, Access)",
+    "subsystem": "dependency",
     "function": "Keep dashboard login, key-value storage and access authentication available while the core proxy is failing",
     "failureMode": "Hard dependency on the failing core proxy, so the products fail with it",
     "effect": "Turnstile fails to load and blocks dashboard logins, Workers KV returns elevated 5xx, Access sees widespread authentication failures; Turnstile has a second outage window about 14:40 to 15:30 UTC",

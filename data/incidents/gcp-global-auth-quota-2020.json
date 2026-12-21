@@ -320,6 +320,7 @@
    {
     "id": "FM-01",
     "item": "Quota-system migration for the User ID Service (October 2020 change)",
+    "subsystem": "control-plane",
     "function": "Move the service to the new quota system with its usage reported correctly",
     "failureMode": "Parts of the old quota system are left in place and report the service's usage as 0",
     "effect": "A false zero-usage signal sits dormant for about 6-10 weeks and later drives the automated quota cut that takes down authentication worldwide",
@@ -425,6 +426,7 @@
    {
     "id": "FM-02",
     "item": "Automated quota enforcement and its grace period",
+    "subsystem": "control-plane",
     "function": "Adjust quotas from reported usage without starving a live service",
     "failureMode": "When the grace period expires, the automation acts on the zero-usage signal and cuts the account database's quota globally at once",
     "effect": "The Paxos leader can no longer write; authentication lookups begin failing worldwide at 03:46 US/Pacific",
@@ -532,6 +534,7 @@
    {
     "id": "FM-03",
     "item": "User ID account database (Paxos-replicated)",
+    "subsystem": "storage",
     "function": "Keep serving correct authentication reads when writes cannot be committed",
     "failureMode": "With the Paxos leader unable to write, most reads become outdated and authentication lookups fail",
     "effect": "OAuth token and cookie validation fails across all regions at once; all Google-account-authenticated services are affected for 47 minutes",
@@ -623,6 +626,7 @@
    {
     "id": "FM-04",
     "item": "Data planes of GCP services and authenticated Workspace apps",
+    "subsystem": "dependency",
     "function": "Keep serving data-plane requests while the identity service is impaired",
     "failureMode": "Dependent services fail their data-plane requests along with authentication",
     "effect": "BigQuery streaming ~75% errors and jobs ~10%; ~15% of Cloud Storage requests using OAuth, HMAC or email authentication impacted; ~4% of GKE control-plane API requests failed; all authenticated Workspace apps down for the duration",
@@ -720,6 +724,7 @@
    {
     "id": "FM-05",
     "item": "Incident mitigation path",
+    "subsystem": "configuration",
     "function": "Restore authentication quickly once the cause is known",
     "failureMode": "Recovery depends on engineers finding the cause and disabling quota enforcement by hand, one datacenter and then all",
     "effect": "Root cause and fix identified at 04:08, mitigation from 04:22 in one datacenter and 04:27 in all, error rates normal at 04:33: a 47-minute customer-facing outage",

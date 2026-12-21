@@ -412,6 +412,7 @@
    {
     "id": "FM-01",
     "item": "Lithium-ion UPS battery bank, 5th-floor server/UPS room",
+    "subsystem": "ups-battery",
     "function": "Store UPS energy safely, including while it is disconnected and moved",
     "failureMode": "A battery sparks for an undetermined reason during relocation work and thermal runaway propagates through the bank, causing an explosion and fire",
     "effect": "Fire in the server room; one worker suffers first-degree burns to face and arm; 96 systems, including the G-Drive store, are destroyed",
@@ -514,6 +515,7 @@
    {
     "id": "FM-02",
     "item": "Electrical isolation and discharge before battery relocation",
+    "subsystem": "people-process",
     "function": "Make the batteries electrically isolated and energetically safe before anyone handles them",
     "failureMode": "Batteries are moved while an auxiliary power system to the UPS battery backup remains energised and the cells sit at about 80-90% charge, without the required insulation materials",
     "effect": "Workers handle a pack holding near-maximum stored energy that is still connected; the ignition follows about 40 minutes after the battery power is switched off",
@@ -610,6 +612,7 @@
    {
     "id": "FM-03",
     "item": "Contractor qualification and subcontracting chain",
+    "subsystem": "people-process",
     "function": "Ensure energy-storage work is done by qualified, accountable crews",
     "failureMode": "The relocation is illegally subcontracted to crews with no battery-relocation experience, and battery manufacturers are excluded to cut costs",
     "effect": "Unqualified workers perform the high-energy task; five people are reportedly charged with professional negligence and NIRS is raided",
@@ -698,6 +701,7 @@
    {
     "id": "FM-04",
     "item": "Battery-level and room fire detection",
+    "subsystem": "fire",
     "function": "Catch cell venting or thermal runaway before open flame",
     "failureMode": "No battery off-gas or thermal-runaway early warning is disclosed; the event is noticed by people",
     "effect": "No pre-flame warning; the first report is human-noticed at ~20:15 KST",
@@ -788,6 +792,7 @@
    {
     "id": "FM-05",
     "item": "Suppression and firefighting in the server room",
+    "subsystem": "fire",
     "function": "Extinguish a battery fire quickly without destroying the equipment the room protects",
     "failureMode": "Gas/CO2 cannot arrest the self-oxidising runaway and water is held back to protect the servers, so the fire re-ignites and burns for hours",
     "effect": "Initial knockdown takes more than 10 hours; full extinguishment reportedly ~22 hours after ignition; ~101 firefighters and ~31 apparatus deployed",
@@ -889,6 +894,7 @@
    {
     "id": "FM-06",
     "item": "Shared power and cooling failure domain at Daejeon HQ",
+    "subsystem": "dependency",
     "function": "Confine the effect of a one-room fire to that room's systems",
     "failureMode": "The fire knocks out the room's HVAC/CRAC and NIRS powers down all 647 systems to prevent overheating",
     "effect": "Digital ID, postal banking, emergency GPS tracking, courts and tax systems paralysed nationwide; 709 services disrupted",
@@ -1004,6 +1010,7 @@
    {
     "id": "FM-07",
     "item": "G-Drive government cloud repository (backup and DR)",
+    "subsystem": "storage",
     "function": "Keep ministries' working documents recoverable after any single-site loss",
     "failureMode": "The repository has no backup or external copy, so its destruction in the fire is permanent",
     "effect": "All G-Drive documents for up to 30 ministries are permanently lost (~858 TB, press-derived); ministries report operations badly disrupted where work lived only on G-Drive",
@@ -1104,6 +1111,7 @@
    {
     "id": "FM-08",
     "item": "Service restoration",
+    "subsystem": "people-process",
     "function": "Restore national services in priority order within days",
     "failureMode": "Restoration runs for weeks: ~32.5% of systems back mid-recovery and 70.5% of services by 24 October",
     "effect": "Government services stay partly unavailable for weeks; a senior official overseeing restoration reportedly dies amid overwork concerns (press-derived; not a fire casualty)",

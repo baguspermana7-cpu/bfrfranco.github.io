@@ -295,6 +295,7 @@
    {
     "id": "FM-01",
     "item": "DRUPS input isolation breakers",
+    "subsystem": "ups-battery",
     "function": "Island the rotary UPS from a bad grid so its flywheel feeds only the load until the diesel engages",
     "failureMode": "During a long voltage sag the breakers do not open fast enough and the flywheel energy drains into the grid",
     "effect": "DRUPS trips; running generators cannot be connected; the line-up drops",
@@ -398,6 +399,7 @@
    {
     "id": "FM-02",
     "item": "Dual power line-ups of one design",
+    "subsystem": "distribution",
     "function": "Keep each instance powered if either line-up fails",
     "failureMode": "Both line-ups fail together because they share the same DRUPS design and weakness",
     "effect": "Instances lose primary and secondary power at once",
@@ -484,6 +486,7 @@
    {
     "id": "FM-03",
     "item": "Instance recovery software",
+    "subsystem": "software",
     "function": "Bring all instances back automatically when power returns",
     "failureMode": "A latent bug stops automatic recovery of part of the fleet",
     "effect": "The remaining instances need manual recovery over several hours",
@@ -583,6 +586,7 @@
    {
     "id": "FM-04",
     "item": "EBS storage servers",
+    "subsystem": "storage",
     "function": "Keep volume data durable through a power loss",
     "failureMode": "Hard drives fail on several storage servers; volumes with both replicas on failed servers cannot be restored automatically",
     "effect": "A very small share of volumes stays out much longer; some data is at risk",
@@ -661,6 +665,7 @@
    {
     "id": "FM-05",
     "item": "Instance launch APIs",
+    "subsystem": "control-plane",
     "function": "Let customers launch and scale in healthy zones during a zone failure",
     "failureMode": "Launch and scaling calls fail until the APIs are failed away from the degraded zone by hand",
     "effect": "Customers cannot launch or scale for about 77 minutes; later, stale state confuses them",

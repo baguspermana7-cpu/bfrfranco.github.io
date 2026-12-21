@@ -65,6 +65,11 @@ Sticky section nav (Summary · Timeline · Response · FMEA · Causes · Actions
 - **Budgets:** page ≤ 200 KB, JSON ≤ 64 KB (the builder refuses a larger JSON). Both measured at 50 dossiers:
   173 KB and 52 KB.
 - Every category id in use needs a label in `CATEGORY_LABEL`; the builder raises on an unlabelled category.
+- **Subsystem view (Phase 2, v3.140.0):** `dc-incident-subsystems.html`, the same matrix with one row per subsystem
+  (`fmea.modes[].subsystem`, one of the 17 ids in `incidents_fmea.SUBSYSTEMS`). One value per mode, so the rows add up
+  to the total. Its own page because the second set of drill-down lists would take the category page past its 200 KB
+  budget; the two views link each other ("By category / By subsystem"). In `_patterns.json` (schema
+  `rz-incident-patterns/2`) every cell holds indexes into one `modes` list, which keeps both views at 38 KB.
 
 ## Response by role (v3.18) — `tools/incidents_response.py`
 

@@ -260,6 +260,7 @@
    {
     "id": "FM-01",
     "item": "Utility supply and generator/UPS automatic transfer",
+    "subsystem": "distribution",
     "function": "Move the facilities to a stable on-site supply when utility power becomes unfit",
     "failureMode": "Under voltage sag/swell the utility stays present but unstable, and transfer is inconsistent: some datacenters move to generator, others do not",
     "effect": "Unstable voltage reaches protection inside the mechanical cooling plant in the facilities that stay on utility",
@@ -348,6 +349,7 @@
    {
     "id": "FM-02",
     "item": "Mechanical cooling plant protection",
+    "subsystem": "cooling",
     "function": "Protect cooling equipment from abnormal electrical conditions while keeping cooling available",
     "failureMode": "Protection latches into full lockout, with no staged or degraded operation and no automatic return once voltage is normal",
     "effect": "Cooling capacity drops at 04:24 UTC and stays down until restored by hand",
@@ -445,6 +447,7 @@
    {
     "id": "FM-03",
     "item": "Data-hall thermal ride-through and automated IT shutdown",
+    "subsystem": "cooling",
     "function": "Keep IT equipment within safe temperatures, and protect it if cooling is lost",
     "failureMode": "With cooling locked out, hall temperatures exceed safe thresholds within about 10–16 minutes and infrastructure shuts down across two availability zones",
     "effect": "Multi-service outage across AZ-01 and AZ-03; the shutdown protects hardware and no damage is reported",
@@ -520,6 +523,7 @@
    {
     "id": "FM-04",
     "item": "Cooling recovery process",
+    "subsystem": "cooling",
     "function": "Restore cooling quickly after a protective lockout",
     "failureMode": "Recovery depends on manual diagnosis and restoration under a process the PIR treats as needing better documentation",
     "effect": "Cooling restored and temperatures stabilised at about 05:55 UTC, about 1.5 hours after impact",
@@ -612,6 +616,7 @@
    {
     "id": "FM-05",
     "item": "Storage return-to-service",
+    "subsystem": "storage",
     "function": "Validate and return storage nodes to service so dependent compute can resume",
     "failureMode": "Storage validation runs for about 14 hours, constrained by platform limitations and manual, sequential coordination",
     "effect": "About 50% of VMs back by 06:15 UTC but about 95% only by 12:00 UTC; this tail sets most of the outage duration",
@@ -711,6 +716,7 @@
    {
     "id": "FM-06",
     "item": "Protective-state visibility tooling",
+    "subsystem": "monitoring",
     "function": "Show operators which devices have entered protective states and need manual recovery",
     "failureMode": "Weak tooling makes it hard to identify devices in protective states and prioritise foundational infrastructure",
     "effect": "Prioritised recovery across the two affected availability zones is slowed",
@@ -790,6 +796,7 @@
    {
     "id": "FM-07",
     "item": "Log Analytics and Application Insights telemetry",
+    "subsystem": "dependency",
     "function": "Restart cleanly and process backlogs after infrastructure returns",
     "failureMode": "Log Analytics cannot self-recover from transient initialisation failures and depends on a single cluster",
     "effect": "All other services recovered by 20:18 UTC; telemetry backlogs not cleared until 02:30 UTC on 30 May, the last part of the outage",

@@ -399,6 +399,7 @@
    {
     "id": "FM-01",
     "item": "UPS ASI2 and lead-acid battery bank (ground-floor energy rooms)",
+    "subsystem": "ups-battery",
     "function": "Carry the IT load through supply disturbances without itself becoming a source of fault",
     "failureMode": "Near-simultaneous electrical faults on inverter ASI2 and on the lead-acid batteries, in two separate rooms, ignite a fire",
     "effect": "Fire starts in the energy rooms at 00h35 and, through the defences that failed below, ends in the total loss of SBG2, partial loss of SBG1 and about 3.6 million websites offline",
@@ -510,6 +511,7 @@
    {
     "id": "FM-02",
     "item": "Fire protection in energy rooms and data halls",
+    "subsystem": "fire",
     "function": "Attack a fire at its source before it leaves the room of origin",
     "failureMode": "No automatic suppression exists, so a detected fire cannot be fought until the building is de-energised and the fire service commits water",
     "effect": "Detection works and the building is evacuated by 00h39, but nothing acts on the fire; the first floor is fully involved within an hour and SBG2 reaches generalised flashover around 02h00",
@@ -613,6 +615,7 @@
    {
     "id": "FM-03",
     "item": "SBG2 building envelope and compartmentation",
+    "subsystem": "building",
     "function": "Hold a fire and its smoke inside the compartment of origin and away from neighbouring buildings",
     "failureMode": "The free-cooling envelope lets fire and smoke climb vertically at high speed, and passive barriers are degraded",
     "effect": "Smoke reaches all floors in about 15 minutes; the whole six-level building is lost; fire spreads to SBG1 (4 of 12 rooms lost) and reaches SBG3, whose 2-hour firewall is weakened by fire-stop doors held open",
@@ -711,6 +714,7 @@
    {
     "id": "FM-04",
     "item": "Site electrical isolation (general cut-off, HT posts, generator logic, battery residual supply)",
+    "subsystem": "distribution",
     "function": "De-energise the burning building within minutes so firefighters can apply water safely",
     "failureMode": "The building stays live for well over an hour after the cut order",
     "effect": "Cut ordered ~00h58; the upstream substation cut is effective ~01h50; current is still present at 02h14; massive water attack starts only ~02h30, after flashover at ~02h00; the site is fully dead only at 03h28",
@@ -822,6 +826,7 @@
    {
     "id": "FM-05",
     "item": "On-site fire-water supply",
+    "subsystem": "fire",
     "function": "Deliver enough water for a widespread-fire scenario once the site is safe",
     "failureMode": "Water supply is far below what a building-scale fire needs",
     "effect": "Fire service works with one or two lances; the fireboat EUROPA is requested ~01h49 and arrives ~02h57, after which it is described as decisive in sparing SBG1 and SBG3",
@@ -914,6 +919,7 @@
    {
     "id": "FM-06",
     "item": "Customer data placement and backups",
+    "subsystem": "dependency",
     "function": "Keep a recoverable copy of customer data outside the failed facility",
     "failureMode": "Primary data and its only backups sit in the same building",
     "effect": "All customer data and backups stored in SBG2 are lost; about 3.6 million websites and 464,000 domains stop responding; customers who relied solely on SBG2 lose data outright, and court awards were later cut on appeal under contractual liability caps",
@@ -997,6 +1003,7 @@
    {
     "id": "FM-07",
     "item": "SBG1 battery room during recovery",
+    "subsystem": "ups-battery",
     "function": "Stay safe while the campus is being recovered",
     "failureMode": "A second fire breaks out in a battery room of SBG1",
     "effect": "A fresh site power-down on 19 March delays recovery",
@@ -1063,6 +1070,7 @@
    {
     "id": "FM-08",
     "item": "Night crew and evacuation",
+    "subsystem": "people-process",
     "function": "Get every person out of the building before the fire reaches them",
     "failureMode": "Staff exposed to smoke, fire or live electrical equipment",
     "effect": "Did not occur: the night crew was evacuated by 00h39 with zero fatalities and zero injuries",

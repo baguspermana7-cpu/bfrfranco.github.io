@@ -355,6 +355,7 @@
    {
     "id": "FM-01",
     "item": "Dyn authoritative nameservers and DDoS mitigation (US East coast first)",
+    "subsystem": "network",
     "function": "Keep answering authoritative DNS queries for customer zones during a volumetric and query-flood attack",
     "failureMode": "The port-53 flood from a Mirai botnet overwhelms the authoritative DNS infrastructure, so customer names stop resolving",
     "effect": "Several dozen named services, including Twitter, Spotify, Reddit and SoundCloud, are unreachable or degraded across the US and Europe in two attack windows of about 2 h 10 min and 1 h 10 min",
@@ -454,6 +455,7 @@
    {
     "id": "FM-02",
     "item": "Separation of attack queries from legitimate resolver retries",
+    "subsystem": "network",
     "function": "Drop malicious DNS queries while still answering real customers' lookups",
     "failureMode": "Pseudo-random-subdomain attack queries cannot be told apart from legitimate retries, so retries amplify the load and filtering by source risks dropping real lookups",
     "effect": "Apparent attack sources inflate to tens of millions of IP addresses against about 100,000 assessed malicious endpoints, and aggressive filtering is unsafe to apply",
@@ -556,6 +558,7 @@
    {
     "id": "FM-03",
     "item": "Anycast routing-policy re-steering",
+    "subsystem": "network",
     "function": "Shift attack load away from the targeted footprint to scrubbing-capable POPs",
     "failureMode": "Re-steering assumes a region-biased attack and fails when the second wave arrives from every region at once",
     "effect": "After the first wave ends at 9:36 a.m. ET, the second wave from 11:52 a.m. ET spreads the outage more broadly",
@@ -646,6 +649,7 @@
    {
     "id": "FM-04",
     "item": "Customer DNS delegation (sole authoritative provider)",
+    "subsystem": "dependency",
     "function": "Keep a web property resolvable when one DNS provider is degraded",
     "failureMode": "Properties delegate all their NS records to Dyn, so Dyn's degradation takes them fully offline",
     "effect": "Commerce, media, gaming, developer-infrastructure, payments and two Swedish government bodies lose resolution at once; multi-provider properties degrade far less",
@@ -745,6 +749,7 @@
    {
     "id": "FM-05",
     "item": "Consumer IoT device credentials and firmware (cameras, DVRs, routers)",
+    "subsystem": "software",
     "function": "Resist remote takeover of internet-connected consumer devices",
     "failureMode": "Devices accept one of 64 well-known default credential pairs over Telnet, so they are enrolled into the Mirai botnet",
     "effect": "Hundreds of thousands of devices are conscripted; Level 3 put the Mirai population at about 550,000 nodes, about 10 percent of them in the attack on Dyn",
@@ -864,6 +869,7 @@
    {
     "id": "FM-06",
     "item": "Post-incident record (Dyn analysis and corrective actions)",
+    "subsystem": "communication",
     "function": "Keep the operator's account of the attack and its corrective actions available so they can be verified",
     "failureMode": "Dyn's analysis is offline after the Oracle acquisition, so figures and corrective actions survive only through secondary reproduction",
     "effect": "The ~100,000-endpoint figure, the 1.2 Tbps claim, the third-wave outcome and any Dyn corrective actions cannot be re-verified; the outage end time is uncertain",

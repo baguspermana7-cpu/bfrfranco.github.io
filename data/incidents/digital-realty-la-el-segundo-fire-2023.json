@@ -281,6 +281,7 @@
    {
     "id": "FM-01",
     "item": "Customer rack in Colo 4, row 4 (originating equipment)",
+    "subsystem": "it-equipment",
     "function": "Carry IT load without igniting",
     "failureMode": "Equipment in a specific rack ignites at 01:40 on 21 May 2023",
     "effect": "The fire department closes two suites; Colo 4 is out of commission for several days and an unknown number of servers is lost",
@@ -380,6 +381,7 @@
    {
     "id": "FM-02",
     "item": "Fire detection in the colocation hall",
+    "subsystem": "fire",
     "function": "Detect an incipient rack fire before significant heat builds, in time to de-energise or knock it down",
     "failureMode": "No early (aspirating or smoke) detection or first-alarm time is on record; the first recorded response is a heat-activated sprinkler",
     "effect": "Heat and smoke had already built up in the cabinet before any response on record, ruling out an incipient-stage intervention",
@@ -477,6 +479,7 @@
    {
     "id": "FM-03",
     "item": "Water sprinkler over live IT in the colocation hall",
+    "subsystem": "fire",
     "function": "Stop fire spread without destroying the IT equipment it protects",
     "failureMode": "The sprinkler contains the fire but discharges water onto energised servers in row 4 and adjacent rows",
     "effect": "Water damage to many servers; damage was particularly severe for Evocative (operating as Krypt), and the loss mode shifts from thermal to water",
@@ -573,6 +576,7 @@
    {
     "id": "FM-04",
     "item": "Fire-response power shutdown zoning between suites",
+    "subsystem": "distribution",
     "function": "De-energise only the fire-origin suite during the fire response",
     "failureMode": "Power is cut to both Colo 3 and Colo 4, including Colo 3 which a tenant reported 'appears to be safe'",
     "effect": "Customers in the unburned Colo 3 lose power for about an hour",
@@ -668,6 +672,7 @@
    {
     "id": "FM-05",
     "item": "Recovery of Colo 4",
+    "subsystem": "building",
     "function": "Return the fire-origin suite to service once the fire is out",
     "failureMode": "Colo 4 stays de-energised for several days",
     "effect": "Colo 4 is still without power about three days after the fire; tenants are locked out a day later",
@@ -741,6 +746,7 @@
    {
     "id": "FM-06",
     "item": "Customer incident communication",
+    "subsystem": "communication",
     "function": "Give affected tenants status updates and recovery ETAs during the outage",
     "failureMode": "The operator gives no substantive statement or recovery ETA through a multi-day outage",
     "effect": "Tenants cannot plan recovery; one describes the operator as 'tight-lipped, only responding with empty words'",
@@ -828,6 +834,7 @@
    {
     "id": "FM-07",
     "item": "Root-cause investigation and disclosure",
+    "subsystem": "communication",
     "function": "Establish and publish the ignition source so the initiating fault can be prevented",
     "failureMode": "No operator or fire-authority root-cause analysis is published and the cause stays 'undetermined'",
     "effect": "No corrective action can target the initiating fault; this FMEA cannot score the ignition beyond 'undetermined', and maintenance history can be neither confirmed nor excluded",

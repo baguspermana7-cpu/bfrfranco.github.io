@@ -331,6 +331,7 @@
    {
     "id": "FM-01",
     "item": "Chiller compressor control cards (chillers 6–8)",
+    "subsystem": "cooling",
     "function": "Restart the chillers automatically after a power dip",
     "failureMode": "The control cards stop responding after the dip and block restart",
     "effect": "53% of cooling capacity unavailable",
@@ -424,6 +425,7 @@
    {
     "id": "FM-02",
     "item": "Emergency operating procedure",
+    "subsystem": "people-process",
     "function": "Get tripped chillers running again quickly",
     "failureMode": "The procedure lacks the cold-reset step, so manual restarts fail",
     "effect": "Hours lost until supplier technicians arrive",
@@ -523,6 +525,7 @@
    {
     "id": "FM-03",
     "item": "Chilled-water loop and thermal lockout",
+    "subsystem": "cooling",
     "function": "Keep the loop cool enough for chillers to restart",
     "failureMode": "The loop passes 28°C and the chillers lock out",
     "effect": "Even repaired chillers cannot start; the zone is shut down",
@@ -605,6 +608,7 @@
    {
     "id": "FM-04",
     "item": "ARM regional control plane",
+    "subsystem": "control-plane",
     "function": "Keep management working in the region and its neighbours during a zone failure",
     "failureMode": "Metadata store not zone-resilient; traffic shifted to East Asia overloads it",
     "effect": "Management failures in two regions; customers cannot run their continuity plans",
@@ -709,6 +713,7 @@
    {
     "id": "FM-05",
     "item": "BCDR services (Site Recovery, Backup, GRS failover)",
+    "subsystem": "storage",
     "function": "Let customers fail over or restore when a zone or region fails",
     "failureMode": "Site Recovery depends on a non-zonal Service Bus; Backup and storage failover hit configuration and check faults",
     "effect": "Customer continuity plans fail or are delayed",

@@ -1667,8 +1667,8 @@ def main():
         outputs[f"incident-{inc['slug']}.html"] = render_incident(inc, i)
     # PRD-Q18: the pattern page and its data file, under the same freshness check as every page.
     agg = incidents_patterns.aggregate(incidents, CATEGORY_LABEL)
-    # compact: one line per record would put the file near its 64 KB budget at 50 dossiers (PRD-Q18 V7)
-    pjson = json.dumps(agg, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
+    # compact, cells as indexes into one mode list: keeps two matrices inside the 64 KB budget (PRD-Q18 V7)
+    pjson = incidents_patterns.to_json(agg)
     if len(pjson.encode("utf-8")) > incidents_patterns.BUDGET_BYTES:
         raise SystemExit(f"[build-incidents] _patterns.json is {len(pjson.encode('utf-8'))} bytes, over the"
                          f" {incidents_patterns.BUDGET_BYTES} budget (PRD-Q18 V7)")
@@ -1679,6 +1679,13 @@ def main():
         "Failure modes across the incident library by category and where detection sat, official postmortems,"
         " recurring operators — every count linked to the rows behind it.",
         "dc-incident-patterns.html", incidents_patterns.render_page(agg, incidents),
+        head_extra=f"<style>{incidents_patterns.CSS}</style>").replace(
+        "\n</body>\n</html>\n", "\n" + incidents_patterns.SCRIPT + "\n</body>\n</html>\n")
+    outputs["dc-incident-subsystems.html"] = page_shell(
+        "Incident patterns by subsystem — DC Incidents",
+        "Failure modes across the incident library by the subsystem they sit in and where detection sat — every count"
+        " linked to the rows behind it.",
+        "dc-incident-subsystems.html", incidents_patterns.render_subsystem_page(agg, incidents),
         head_extra=f"<style>{incidents_patterns.CSS}</style>").replace(
         "\n</body>\n</html>\n", "\n" + incidents_patterns.SCRIPT + "\n</body>\n</html>\n")
 

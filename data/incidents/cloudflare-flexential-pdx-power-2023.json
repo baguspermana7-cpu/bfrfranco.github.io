@@ -317,6 +317,7 @@
    {
     "id": "FM-01",
     "item": "12,470 V ground-fault protection and generator coordination",
+    "subsystem": "distribution",
     "function": "Clear a utility-side transformer fault while the on-site generators keep carrying the facility",
     "failureMode": "The protective trip that clears the ground fault also shuts down all ten generators",
     "effect": "With one utility feed already lost since 08:50 UTC, PDX-04 loses its remaining feed and all on-site generation together and runs on UPS batteries alone",
@@ -423,6 +424,7 @@
    {
     "id": "FM-02",
     "item": "UPS battery bank",
+    "subsystem": "ups-battery",
     "function": "Bridge the facility for about 10 minutes until generators restart",
     "failureMode": "Batteries begin failing after about 4 minutes instead of the rated 10",
     "effect": "Between 11:44 and 12:01 UTC the batteries run out and all customers of the data center lose power; no time is left for a manual generator restart",
@@ -524,6 +526,7 @@
    {
     "id": "FM-03",
     "item": "Manual generator restart (access control and overnight staffing)",
+    "subsystem": "people-process",
     "function": "Restart the generators by hand quickly when automatic restart does not occur",
     "failureMode": "Restart is delayed because the access-control system is off battery backup and, per unconfirmed employee accounts, the overnight shift lacks an experienced electrical operator",
     "effect": "Generators restart at 12:48 UTC, about 1 h 04 min after Cloudflare's routers dropped, so the facility stays dark for most of an hour",
@@ -628,6 +631,7 @@
    {
     "id": "FM-04",
     "item": "Cloudflare circuit breakers at PDX-04",
+    "subsystem": "distribution",
     "function": "Re-energise Cloudflare's circuits once facility power returns",
     "failureMode": "Breakers are found faulty on re-energisation",
     "effect": "Partial facility power at 12:48 UTC does not reach Cloudflare; clean power is confirmed only at 22:48 UTC after the breakers are replaced, about 11 hours after the fault",
@@ -717,6 +721,7 @@
    {
     "id": "FM-05",
     "item": "Power-state observability and facility-to-tenant notification",
+    "subsystem": "monitoring",
     "function": "Tell Cloudflare when PDX-04 is running on generators or in an abnormal power state",
     "failureMode": "Flexential does not notify Cloudflare of the generator failover, and Cloudflare's monitoring cannot see the power source",
     "effect": "Cloudflare has no warning during the 2 h 50 min on degraded power; its first signal is its routers going offline at 11:44 UTC, and Flexential's first notice arrives 44 minutes later",
@@ -816,6 +821,7 @@
    {
     "id": "FM-06",
     "item": "Cloudflare control-plane and analytics backends (Kafka, ClickHouse)",
+    "subsystem": "dependency",
     "function": "Keep the dashboard, API, analytics and logs running through the loss of any one Hillsboro-area data center",
     "failureMode": "Kafka and ClickHouse exist only in PDX-04, with dependents in the high-availability cluster, so one site's power loss breaks the control plane",
     "effect": "Dashboard and API configuration changes, analytics, Stream, Magic WAN and Logpush fail for Cloudflare customers globally; the data plane keeps serving traffic",
@@ -933,6 +939,7 @@
    {
     "id": "FM-07",
     "item": "Failover and cold-start recovery of control-plane and analytics services",
+    "subsystem": "control-plane",
     "function": "Move services to surviving sites and bring them back within hours of a facility loss",
     "failureMode": "Failover is slow and recovery runs into a second day",
     "effect": "Full restoration only at 04:25 UTC on 4 November, about 40 h 41 min after the routers dropped; raw logs down for most customers for the whole incident and some Logpush logs dropped unrecoverably",

@@ -290,6 +290,7 @@
    {
     "id": "FM-01",
     "item": "Regional facility infrastructure (power or cooling chain — trigger undetermined)",
+    "subsystem": "building",
     "function": "Keep the China North 3 region's scale units powered, cooled and serving",
     "failureMode": "An undetermined infrastructure failure takes regional services down",
     "effect": "Claimed regional outage of about 50 hours for enterprise customers; which services, availability zones and customers were affected is unknown",
@@ -371,6 +372,7 @@
    {
     "id": "FM-02",
     "item": "Regional recovery and restoration",
+    "subsystem": "people-process",
     "function": "Return regional services to customers within a bounded time after an infrastructure failure",
     "failureMode": "Restoration takes about 50 hours (claimed, unverified)",
     "effect": "Enterprise customers without another region are down for roughly two days",
@@ -447,6 +449,7 @@
    {
     "id": "FM-03",
     "item": "Customer deployment confined to China North 3",
+    "subsystem": "dependency",
     "function": "Keep a customer's workload available when its region fails",
     "failureMode": "No in-country failover, so the customer absorbs the full regional outage",
     "effect": "Whatever the trigger, a customer deployed only in China North 3 is down for the whole outage; availability zones do not cover a whole-region event",
@@ -536,6 +539,7 @@
    {
     "id": "FM-04",
     "item": "Sovereign-cloud incident notification channel",
+    "subsystem": "communication",
     "function": "Tell customers and the wider record that the region is impaired, while it is impaired",
     "failureMode": "Notices sit only on China-only endpoints outside the standard global-Azure discovery path",
     "effect": "No first notice, tracking ID or status entry for the claimed outage can now be found; whether customers were informed in time is unknown",
@@ -617,6 +621,7 @@
    {
     "id": "FM-05",
     "item": "Post-incident review publication and retention",
+    "subsystem": "communication",
     "function": "Keep a durable public record of root cause, scope and timeline after a regional outage",
     "failureMode": "No post-incident review for the event survives in public hosting",
     "effect": "Root cause, impact scope, duration and any maintenance or protection-system lapse cannot be confirmed or excluded; customers cannot use the event to judge the region's risk",

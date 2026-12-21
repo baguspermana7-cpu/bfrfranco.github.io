@@ -261,6 +261,7 @@
    {
     "id": "FM-01",
     "item": "AGGREGATES-OUT BGP export policy (MCP spines)",
+    "subsystem": "network",
     "function": "Advertise the site-local prefixes of each MCP location and reject everything else",
     "failureMode": "A reorder moves the site-local advertisement terms below the REJECT-THE-REST catch-all, so first-match evaluation rejects and withdraws the site-local prefixes",
     "effect": "All 19 MCP data centers go offline at 06:27 UTC; about 50% of Cloudflare's total requests cannot be served for about 75 minutes",
@@ -360,6 +361,7 @@
    {
     "id": "FM-02",
     "item": "Staggered rollout of network-configuration changes",
+    "subsystem": "configuration",
     "function": "Expose a change to a small, representative set of sites first so a fault is caught at minimal blast radius",
     "failureMode": "The stagger includes no MCP data center until the final step, so the change reaches all MCP spines at once",
     "effect": "Two earlier stages (03:56 and 06:17 UTC) pass with zero impact and give false confidence; the final step takes down all 19 MCP sites together",
@@ -464,6 +466,7 @@
    {
     "id": "FM-03",
     "item": "Pre-deploy validation for MCP-tier changes",
+    "subsystem": "configuration",
     "function": "Test a network change against the MCP architecture before it is deployed there",
     "failureMode": "The change pipeline has no MCP-specific test, so an edit that is inert elsewhere is not checked on the tier where it is destructive",
     "effect": "The inverted export policy reaches production MCP spines unvalidated",
@@ -549,6 +552,7 @@
    {
     "id": "FM-04",
     "item": "Site-local prefixes and Multimog load balancing in MCP sites",
+    "subsystem": "network",
     "function": "Keep each MCP site reachable from outside, able to reach origins, and able to forward requests between its servers",
     "failureMode": "One prefix withdrawal removes inbound reachability, outbound reachability to origins and east-west forwarding together",
     "effect": "Sites that are about 4% of the network carry about 50% of requests and lose all three paths at once; even surviving servers inside a site cannot be reached",
@@ -628,6 +632,7 @@
    {
     "id": "FM-05",
     "item": "Automated rollback of network configuration",
+    "subsystem": "configuration",
     "function": "Revert a bad commit automatically if it is not confirmed",
     "failureMode": "No commit-confirm auto-revert exists, so recovery is fully manual",
     "effect": "Root cause is found at 06:58 UTC, about 31 minutes in, but final reverts complete only at 07:42 UTC",
@@ -727,6 +732,7 @@
    {
     "id": "FM-06",
     "item": "Engineer access path to affected sites",
+    "subsystem": "network",
     "function": "Let engineers reach the routers they must fix during a reachability failure",
     "failureMode": "Direct access depends on the site-local prefixes the fault withdrew, so engineers are locked out of the sites they need to fix",
     "effect": "Engineers fall back to backup take-control procedures, slowing reversion",
@@ -802,6 +808,7 @@
    {
     "id": "FM-07",
     "item": "Manual emergency reversion",
+    "subsystem": "people-process",
     "function": "Revert the change on all affected spines in one coordinated pass",
     "failureMode": "Engineers overwrite each other's changes and revert previous reverts",
     "effect": "The fault re-appears intermittently during reversion; final reverts slip to 07:42 UTC",

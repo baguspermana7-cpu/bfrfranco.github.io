@@ -4,7 +4,8 @@ One generated, root-only page `dc-incident-patterns.html` and its data file `dat
 written by `tools/build-incidents.py`. Every figure is a count of the library's own records; every count is the length
 of a stored list of mode or dossier references, so a count can never disagree with the rows behind it.
 
-    aggregate(incidents, labels) -> dict      schema rz-incident-patterns/1 (PRD-Q18 §10.3)
+    aggregate(incidents, labels) -> dict      every figure, cells as "slug#FM-nn" references
+    to_json(agg)                 -> str       schema rz-incident-patterns/2: cells as indexes into one "modes" list
     render_page(agg, incidents)  -> str       body HTML for page_shell
     CSS, SCRIPT                               page CSS and the drill-down opener
 
@@ -12,14 +13,15 @@ Seed versus researched is not decided here: `tools/lib/incident_rules.is_seed` (
 Gate: `node tools/test-incident-patterns.mjs --strict` (laws L1-L8, independent recount in Node).
 """
 import html
+import json
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import incident_rules  # noqa: E402
-from incidents_fmea import validate_fmea  # noqa: E402
+from incidents_fmea import SUBSYSTEMS, validate_fmea  # noqa: E402
 
-SCHEMA = "rz-incident-patterns/1"
+SCHEMA = "rz-incident-patterns/2"
 SEED_RULE = "PRD-Q09 sourcing.state == 'seed' (tools/lib/incident_rules.is_seed)"
 # Bands follow the D rubric anchors (tools/incidents_fmea.py RUBRIC["D"]); an in-between score falls with the anchor
 # below it, except 7, which sits with 6 because 8 is the first "after impact" anchor.
@@ -66,6 +68,9 @@ def aggregate(incidents, labels):
     side = lambda slug: "seed" if seed[slug] else "verified"  # noqa: E731
 
     cats, total, pm_all = {}, {b["id"]: _split() for b in BANDS}, _split()
+    subs = {k: {"id": k, "label": lab, "definition": d, "cells": {b["id"]: _split() for b in BANDS}}
+            for k, (lab, d) in SUBSYSTEMS.items()}
+    modes = []
     ops, pairs, years = {}, {}, {}
     sample = {"dossiers": len(valid), "verified": 0, "seed": 0, "modes": 0, "modesVerified": 0, "modesSeed": 0,
               "excluded": sorted(x["slug"] for x in excluded)}
@@ -90,6 +95,8 @@ def aggregate(incidents, labels):
             ref = f'{slug}#{m["id"]}'
             b = band_of(m["D"])
             total[b][s].append(ref)
+            modes.append(ref)
+            subs[m["subsystem"]]["cells"][b][s].append(ref)  # validate_fmea guarantees a known value
             sample["modes"] += 1
             sample["modesSeed" if s == "seed" else "modesVerified"] += 1
             for c in clist:
@@ -114,6 +121,13 @@ def aggregate(incidents, labels):
     for sp in total.values():
         for k in sp:
             sp[k].sort(key=mode_key)
+    for rec in subs.values():
+        for sp in rec["cells"].values():
+            for k in sp:
+                sp[k].sort(key=mode_key)
+
+    def nmodes(rec, side=None):
+        return sum(len(sp[side]) if side else n(sp) for sp in rec["cells"].values())
 
     agg = {
         "schema": SCHEMA,
@@ -122,6 +136,10 @@ def aggregate(incidents, labels):
         "sample": sample,
         "categories": sorted(cats.values(), key=lambda r: (-len(r["dossiers"]["verified"]), -n(r["dossiers"]), r["id"])),
         "total": {"cells": total},
+        "modes": sorted(modes, key=mode_key),
+        # PRD-Q18 Phase 2 (D-Q18-2): one subsystem per mode, so these rows add up to the total row
+        "subsystems": sorted((r for r in subs.values() if nmodes(r)),
+                             key=lambda r: (-nmodes(r, "verified"), -nmodes(r), r["id"])),
         "postmortem": pm_all,
         "operators": sorted(({"name": k, **v} for k, v in ops.items() if n(v) >= 2),
                             key=lambda r: (-len(r["verified"]), -n(r), r["name"])),
@@ -130,6 +148,64 @@ def aggregate(incidents, labels):
         "years": [{"year": y, **years[y]} for y in sorted(years)],
     }
     return agg
+
+
+def to_json(agg):
+    """The data file. Cells hold indexes into agg["modes"] instead of repeating "slug#FM-nn" in every view, which keeps
+    the file inside BUDGET_BYTES with two matrices (PRD-Q18 V7). Readers resolve modes[i]."""
+    idx = {ref: i for i, ref in enumerate(agg["modes"])}
+
+    def cells(c):
+        return {b: {k: [idx[r] for r in sp[k]] for k in sp} for b, sp in c.items()}
+
+    out = dict(agg)
+    out["categories"] = [{**c, "cells": cells(c["cells"])} for c in agg["categories"]]
+    out["subsystems"] = [{**r, "cells": cells(r["cells"])} for r in agg["subsystems"]]
+    out["total"] = {"cells": cells(agg["total"]["cells"])}
+    return json.dumps(out, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def dossier_labels(incidents):
+    """Row label per dossier: "<operator> <year>", with the month added where two dossiers would share that label
+    (AWS 2011 twice, Azure 2023 twice, Google Cloud 2026 three times), and the slug as the last resort. Each label
+    names exactly one dossier (gate L3)."""
+    def base(x):
+        return f'{_op(x)} {str(x.get("date", ""))[:4]}'.strip()
+
+    def with_month(x):
+        d = str(x.get("date", ""))
+        m = int(d[5:7]) if len(d) >= 7 and d[5:7].isdigit() and 1 <= int(d[5:7]) <= 12 else 0
+        return f'{_op(x)} {_MONTHS[m - 1]} {d[:4]}' if m else base(x)
+
+    out, seen = {}, {}
+    for x in incidents:
+        seen.setdefault(base(x), []).append(x)
+    for b, xs in seen.items():
+        for x in xs:
+            out[x["slug"]] = b if len(xs) == 1 else with_month(x)
+    counts = {}
+    for v in out.values():
+        counts[v] = counts.get(v, 0) + 1
+    for k, v in out.items():
+        if counts[v] > 1:
+            out[k] = f"{v} ({k})"
+    return out
+
+
+TABS = (("category", "dc-incident-patterns.html", "By category"),
+        ("subsystem", "dc-incident-subsystems.html", "By subsystem"))
+
+
+def tabs(current):
+    """The two pattern views, one per page (each page under the 200 KB budget of PRD-Q18 §15)."""
+    out = []
+    for key, href, label in TABS:
+        cur = ' aria-current="page"' if key == current else ""
+        out.append(f'<a href="{href}"{cur}>{label}</a>')
+    return f'<nav class="pt-tabs" aria-label="Pattern views">{"".join(out)}</nav>'
 
 
 # ── render ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -151,9 +227,10 @@ def render_page(agg, incidents):
     s = agg["sample"]
     bl = {b["id"]: b for b in agg["bands"]}
 
+    labels = dossier_labels(incidents)
+
     def short(slug):
-        x = by_slug[slug]
-        return f'{_op(x)} {str(x.get("date", ""))[:4]}'.strip()
+        return labels[slug]
 
     def band_head(b):
         lo, hi = b["min"], b["max"]
@@ -327,6 +404,7 @@ def render_page(agg, incidents):
     return f"""        <a class="backlink" href="dc-incidents.html">← Library</a>
         <div class="eyebrow">Root-only · Generated from the dossiers</div>
         <h1>Incident patterns across the library</h1>
+        {tabs("category")}
         {sample}
         {matrix}
         {drill}
@@ -382,6 +460,12 @@ CSS = r"""
     .pt-method li { margin:0.3rem 0; }
     .pt-method code { font-family:'JetBrains Mono',monospace; font-size:0.84em; }
     .pt-years { max-width:26rem; }
+    .pt-tabs { display:flex; gap:1.4rem; border-bottom:1px solid var(--line); margin:0.4rem 0 1rem; }
+    .pt-tabs a { padding:0.4rem 0; color:var(--muted); text-decoration:none; border-bottom:2px solid transparent;
+      margin-bottom:-1px; transition-property:color, border-color; transition-duration:var(--rz-dur-fast,150ms); }
+    .pt-tabs a:hover { color:var(--text-strong); }
+    .pt-tabs a[aria-current="page"] { color:var(--text-strong); border-bottom-color:var(--amber); }
+    .pt-def { color:var(--muted); font-size:0.84rem; margin:0 0 0.4rem; max-width:78ch; }
     @media (max-width:640px){
       .pt-matrix thead { display:none; }
       .pt-matrix caption { display:block; width:100%; }
@@ -403,7 +487,7 @@ CSS = r"""
 SCRIPT = r"""<script>
 (function(){
   function open(){
-    var id=location.hash.slice(1); if(!/^c-[a-z0-9-]+$/.test(id))return;
+    var id=location.hash.slice(1); if(!/^[cs]-[a-z0-9-]+$/.test(id))return;
     var h=document.getElementById(id); if(!h)return;
     var d=h.closest('details'); if(d)d.open=true;
     if(h.tagName==='H3')h.focus({preventScroll:false});
@@ -411,3 +495,120 @@ SCRIPT = r"""<script>
   window.addEventListener('hashchange',open); document.addEventListener('DOMContentLoaded',open);
 })();
 </script>"""
+
+
+def render_subsystem_page(agg, incidents):
+    """Phase 2 view (D-Q18-2): failure modes by the subsystem they sit in x where detection sat. One subsystem per
+    mode, so the rows add up to the library total; the same drill-down rules as the category page."""
+    by_slug = {x["slug"]: x for x in incidents}
+    s = agg["sample"]
+
+    labels = dossier_labels(incidents)
+
+    def short(slug):
+        return labels[slug]
+
+    def band_head(b):
+        return f'D {b["min"]}' if b["min"] == b["max"] else f'D {b["min"]}–{b["max"]}'
+
+    def nd(refs):
+        return len({r.split("#")[0] for r in refs})
+
+    head = "".join(f'<th scope="col"><span class="pt-bh">{band_head(b)}</span><span class="pt-bl">{esc(b["label"])}</span></th>'
+                   for b in agg["bands"])
+    rows, lists = [], []
+    for r in agg["subsystems"]:
+        cells, parts = [], []
+        allv = alls = 0
+        refs_v = []
+        for b in agg["bands"]:
+            sp = r["cells"][b["id"]]
+            v, k = _cnt(sp)
+            allv += v
+            alls += k
+            refs_v += sp["verified"]
+            cid = f's-{r["id"]}-{b["id"]}'
+            band = esc(band_head(b) + " · " + b["label"])
+            if v + k:
+                lab = f'{v} {r["label"]} modes, {band_head(b)} {b["label"]}, {k} more in seed dossiers'
+                cells.append(f'<td data-band="{band}"><a href="#{cid}" data-cell="{cid}" data-count="{v}" data-seed="{k}"'
+                             f' aria-label="{esc(lab)}">{v}{_seed_small(k)}</a></td>')
+                items = []
+                for side in ("verified", "seed"):
+                    for ref in sp[side]:
+                        slug, fm = ref.split("#")
+                        mode = next(m for m in by_slug[slug]["fmea"]["modes"] if m["id"] == fm)
+                        items.append(f'<li{" data-seed-item" if side == "seed" else ""}>'
+                                     f'<a href="incident-{esc(slug)}.html#{esc(fm)}"><b>{esc(short(slug))} · {esc(fm)}</b>'
+                                     f' · {esc(mode.get("short") or mode["failureMode"])}</a>'
+                                     f'{" · seed" if side == "seed" else ""}</li>')
+                parts.append(
+                    f'<h3 id="{cid}" tabindex="-1">{esc(r["label"])} · {band_head(b)} · {esc(b["label"])}'
+                    f' — {_pl(v, "mode")} in {_pl(nd(sp["verified"]), "dossier")}</h3>'
+                    f'<ol class="pt-list" data-list="{cid}" data-count="{v}" data-seed="{k}">{"".join(items)}</ol>')
+            else:
+                cells.append(f'<td data-band="{band}" data-cell="{cid}" data-count="0" data-seed="0">0</td>')
+        late = sum(len(r["cells"][b]["verified"]) for b in ("d8", "d9-10"))
+        share = (f'<span class="pt-share" data-n="{allv}">{round(100 * late / allv)}% after impact</span>'
+                 if allv >= MIN_N_FOR_PERCENT else "")
+        dv = nd(refs_v)
+        rows.append(
+            f'<tr data-sub="{r["id"]}"><th scope="row"><span class="pt-cl">{esc(r["label"])}</span>'
+            f'<span class="pt-cd">{_pl(dv, "dossier")}</span>{share}</th>{"".join(cells)}'
+            f'<td class="pt-all" data-band="All" data-count="{allv}" data-seed="{alls}"><span>{allv}{_seed_small(alls)}</span></td></tr>')
+        lists.append(
+            f'<details class="pt-cat" id="s-{r["id"]}"><summary>{esc(r["label"])} — {_pl(allv, "mode")}'
+            f'{f" (+{alls} seed)" if alls else ""}</summary><p class="pt-def">{esc(r["definition"])}.</p>{"".join(parts)}</details>')
+    tv = tk = 0
+    tcells = []
+    for b in agg["bands"]:
+        v, k = _cnt(agg["total"]["cells"][b["id"]])
+        tv += v
+        tk += k
+        tcells.append(f'<td data-band="{esc(band_head(b) + " · " + b["label"])}" data-cell="stotal-{b["id"]}" data-count="{v}"'
+                      f' data-seed="{k}"><span>{v}{_seed_small(k)}</span></td>')
+    foot = (f'<tr data-sub="_all"><th scope="row">All subsystems</th>{"".join(tcells)}'
+            f'<td class="pt-all" data-band="All" data-count="{tv}" data-seed="{tk}"><span>{tv}{_seed_small(tk)}</span></td></tr>')
+    sample = (
+        f'<p class="pt-sample" data-dossiers="{s["dossiers"]}" data-verified="{s["verified"]}" data-seed="{s["seed"]}"'
+        f' data-modes="{s["modes"]}" data-modes-verified="{s["modesVerified"]}" data-modes-seed="{s["modesSeed"]}">'
+        f'{s["modes"]} failure modes from {s["dossiers"]} dossiers: {s["modesVerified"]} from the {s["verified"]} researched'
+        f' in depth, {s["modesSeed"]} from {s["seed"]} seed dossiers. Each mode sits in exactly one subsystem, read from the'
+        f' mode itself, so the rows add up to the total. Main figures count researched dossiers only; seed counts appear'
+        f' beside them as "+n seed". This is a curated library of major, publicly reported incidents, not a random sample:'
+        f' the counts describe this library, not how often these failures happen in the industry. Percentages appear only'
+        f' where a group holds at least {MIN_N_FOR_PERCENT}.</p>')
+    matrix = (
+        '<section id="matrix"><h2>Where detection sat, by subsystem</h2>'
+        '<div class="table-wrap pt-wrap"><table class="pt-matrix"><caption>Failure modes by the subsystem they sit in and by'
+        ' where detection sat. Researched dossiers; seed dossiers beside as "+n seed". Open a count for the modes behind'
+        ' it.</caption>'
+        f'<thead><tr><th scope="col">Subsystem</th>{head}<th scope="col">All</th></tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody><tfoot>{foot}</tfoot></table></div>'
+        '<p class="pt-note">Subsystem: the part of the system the failure mode sits in, not the trigger of the incident.'
+        ' A fire that starts in a UPS room is a UPS mode; the sprinklers that could not stop it are a fire-protection'
+        ' mode. Detection scores are this library\'s retrospective FMEA scores (rubric in the'
+        ' <a href="dc-incidents.html#fmea-corpus">FMEA section</a>).</p></section>')
+    drill = f'<section id="lists"><h2>Failure modes behind each count</h2>{"".join(lists)}</section>'
+    method = (
+        '<section id="method"><h2>How these counts are made</h2><ul class="pt-method">'
+        '<li><b>Subsystem</b> is the field <code>subsystem</code> on each failure mode, one value from a fixed list of'
+        f' {len(SUBSYSTEMS)} (<code>tools/incidents_fmea.py</code> <code>SUBSYSTEMS</code>). It was assigned by reading each'
+        ' mode, not by keyword, and the FMEA gate refuses a mode without one.</li>'
+        '<li><b>Seed dossier:</b> written from the first public reports and still waiting for research'
+        ' (<code>sourcing.state</code>, PRD-Q09). Seed figures are shown beside the researched ones, never added in.</li>'
+        '<li><b>Detection bands</b> as on the <a href="dc-incident-patterns.html#method">category view</a>.</li>'
+        '<li>Counts generated by <code>tools/build-incidents.py</code>; the same figures are in'
+        ' <a href="data/incidents/_patterns.json">_patterns.json</a> under <code>subsystems</code>.</li></ul></section>')
+    if not s["dossiers"]:
+        return ('<a class="backlink" href="dc-incidents.html">← Library</a><h1>Incident patterns by subsystem</h1>'
+                '<p>No dossier has a valid FMEA yet.</p>')
+    return f"""        <a class="backlink" href="dc-incidents.html">← Library</a>
+        <div class="eyebrow">Root-only · Generated from the dossiers</div>
+        <h1>Incident patterns by subsystem</h1>
+        {tabs("subsystem")}
+        {sample}
+        {matrix}
+        {drill}
+        {method}
+"""
