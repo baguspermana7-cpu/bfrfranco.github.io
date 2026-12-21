@@ -39,6 +39,41 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.140.2 — 2026-12-22 — a data hall excursion is a drill the operator runs
+
+PRD-CONV-DH-DRILL. Closes conventional audit rows C-A4 and C-A5.
+
+### Measured (v3.139.1)
+- `datahall.html` started a thermal excursion by itself 30 s after load and then every 2 min. A die roll
+  (`Math.random`) picked the row, a "CRAH affected", the duration (10–15 s) and the inlet (27.5–30 °C). With no
+  input, the alarm summary went from 0 to 1 warning, and two visitors saw different alarms.
+- The banner flashed without end (0.6 s, infinite).
+- A hall switch during an excursion left the banner naming the old hall's row, and the clear timer then wrote
+  into the new hall.
+
+### Changed
+- **No timer, no die roll.** An excursion runs only from the new **Drill** button beside Events.
+  - The row with the hottest base rack inlet goes to 28.5 °C, inside the 27–30 °C warning band, for 15 s.
+  - The banner reads "DRILL (SIMULATED)" with the row and the inlet. It names no CRAH, because nothing on the page
+    links one to a row.
+- **Static banner.** The flash animation is removed.
+- **Hall switch.** It cancels a running drill before it rebuilds the hall.
+- The datahall manual and PRD (FR-22) describe the drill.
+- **Words and scale.** The Drill button would have taken the data hall to 121 visible words, over its budget of 120.
+  "Air path" became "Airflow" (the view button, the section head and the row-panel button), so the hall stays at
+  120. The data hall buttons moved from 12 px to 13 px, and the manual notes from 13.76 px to 14 px. Both are now on
+  the type scale. The editorial ratchet fell on both pages and was tightened.
+
+### Re-proven, still open
+- C-A1: the fuel alarm list types 30 / 60 / 95 % beside the engine's `level_*_pct`.
+- C-A2: the fuel UST trend is still mapped to 80–90 %.
+- C-A3: the water trend adds a `Math.random` ripple.
+
+### Proof
+- `tools/test-conv-dh-drill.mjs` DR1–DR5 (new ship-gate line). On v3.139.1 it gave 12 findings, including warn 0 → 1
+  with no input and a stale banner after a hall switch. It passes now.
+- Full Conventional release set green.
+
 ## v3.140.1 — 2026-12-22 — incident pattern views on the design scale; the editorial ratchet is green again
 
 ### Fixed

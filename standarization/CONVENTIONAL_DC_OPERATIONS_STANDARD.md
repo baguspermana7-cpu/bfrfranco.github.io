@@ -404,6 +404,23 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-22 — a data hall excursion is a drill the operator runs (PRD-CONV-DH-DRILL, v3.140.2)
+
+- **Drill rule (C-A4).** No cockpit starts an alarm or excursion by itself, on a timer or a die roll. The data hall
+  excursion runs only from the **Drill** button (or the gate hook `window.__fireDatahallExcursion`), and it is
+  deterministic:
+  - the row with the hottest base rack inlet (lowest index on a tie) goes to 28.5 °C, inside the 27–30 °C warning
+    band, for 15 s;
+  - the banner says "DRILL (SIMULATED)" and names the row and the inlet only. No cause is named that nothing
+    computed: the old random "CRAH affected" is gone;
+  - the banner is static. The 0.6 s infinite flash is removed.
+- **Scope rule (C-A5).** A hall switch cancels a running drill (`cancelDrill()` before the rebuild). A timer from
+  one hall never writes into another.
+- **Lesson.** The first red run missed the autonomous excursion. The excursion fired at 30 s and cleared before
+  the 33 s read, and only its text was left. An event that comes and goes is counted from first paint with a
+  `MutationObserver`, not sampled once. Gate: `tools/test-conv-dh-drill.mjs` DR1–DR5. On v3.139.1 it gave
+  12 findings, including warn 0 → 1 with no input and a stale banner after `selectHall('B')`.
+
 ### 2026-12-21 — the hall air is classed against the envelope it names (PRD-CONV-ENV-ENVELOPE, engine 2.14.0, v3.139.1)
 
 - **Envelope rule (C-A13).** Hall air is classed by the engine: `environment.avg_dew_point_c` (Magnus form,

@@ -180,7 +180,7 @@
             background: transparent; color: var(--txt-dim); border: 1px solid var(--border); }
         .dh-btn {
             min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 3px; background: transparent;
-            color: var(--txt-dim); font: 600 12px/1 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer;
+            color: var(--txt-dim); font: 600 13px/1 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer;
         }
         .dh-btn:hover { color: var(--txt-main); border-color: var(--txt-faint); }
         .dh-btn[aria-expanded="true"] { color: var(--txt-main); border-color: var(--txt-main); background: rgba(255,255,255,.08); }
@@ -343,8 +343,7 @@
             box-shadow: 0 8px 22px rgba(154,52,47,0.4); z-index: 940; display: none;
             border: 1px solid rgba(255,255,255,0.15);
         }
-        .excursion-banner.on { display: block; animation: eb-flash 0.6s ease-in-out infinite alternate; }
-        @keyframes eb-flash { from { opacity: 0.85; } to { opacity: 1; } }
+        .excursion-banner.on { display: block; }
 
         /* --- TOOLTIP --- */
         #tooltip {
@@ -496,7 +495,7 @@
          CRAH grid + all displayed values are unchanged. P1 datahall metadata. -->
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261219-a64a4a20" defer></script>
-    <script src="js/rz-version.js?v=20261221-6bf7678d" defer></script>
+    <script src="js/rz-version.js?v=20261221-158a1246" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -598,6 +597,7 @@
             <div data-rz-telemetry-banner-slot data-rz-telemetry-compact data-rz-telemetry-label="Simulated"></div>
             <button type="button" class="dh-btn dh-i" data-dh-disclose="info" aria-expanded="false" aria-controls="dh-info" aria-label="Hall details and provenance" title="Hall details and provenance">&#9432;</button>
             <button type="button" class="dh-btn" data-dh-disclose="events" aria-expanded="false" aria-controls="dh-events">Events</button>
+            <button type="button" class="dh-btn" id="dh-drill" title="Run a 15 s thermal excursion drill on the row with the hottest rack inlet (simulated)">Drill</button>
         </div>
     </div>
 
@@ -699,7 +699,7 @@
             <div class="mode-bar">
                 <span class="view-seg" role="group" aria-label="Stage view">
                     <button class="view-btn active" data-view="plan" aria-pressed="true" onclick="setStageView('plan')" disabled>Plan</button>
-                    <button class="view-btn" data-view="air" aria-pressed="false" onclick="setStageView('air')" disabled>Air path</button>
+                    <button class="view-btn" data-view="air" aria-pressed="false" onclick="setStageView('air')" disabled>Airflow</button>
                 </span>
                 <button class="mode-btn"        data-mode="power" aria-pressed="false"  onclick="setMode('power')" disabled>Power</button>
                 <button class="mode-btn active" data-mode="temp" aria-pressed="true"   onclick="setMode('temp')" disabled>Inlet temp</button>
@@ -748,7 +748,7 @@
             <!-- v3.69.0 — the air path of one row as a schematic section (js/conv/air-section.js). -->
             <div class="air-sec" id="air-sec"
                  data-rz-authored-basis="Section readings restate the selected row of the floor field above (row heat, rack inlet, hot aisle, air-side delta-T, return air and row airflow are the row values that field reconciles against hall.it_load_kw, cooling.rack_inlet_target_c and cooling.hot_aisle_c), the CRAH fan and valve position of the CRAH status list, and the engine supply-air and chilled-water planes. The drawing is a schematic cut, not to scale; the air temperature colour ramp spans a declared 24 to 40 C display range.">
-                <div class="air-sec-head"><b>Air path</b><span id="air-sec-title"></span><span>schematic, not to scale · line colour = air temperature · speed = airflow</span></div>
+                <div class="air-sec-head"><b>Airflow</b><span id="air-sec-title"></span><span>schematic, not to scale · line colour = air temperature · speed = airflow</span></div>
                 <div class="as-rows" id="as-rows" role="group" aria-label="Row of the section"></div>
                 <div id="air-sec-host"></div>
             </div>
@@ -2028,7 +2028,7 @@
                 rowPanelReadings(z, letter, occ) +
                 '<div class="lh">Line 1</div><ul class="rp-list">' + lines[0] + '</ul>' +
                 '<div class="lh">Line 2</div><ul class="rp-list">' + lines[1] + '</ul>' +
-                '<div class="rp-actions"><button type="button" data-rp-air="' + z + '">Air path</button></div>';
+                '<div class="rp-actions"><button type="button" data-rp-air="' + z + '">Airflow</button></div>';
             inspRow = z;
             window.__sectionRow(z);
             document.getElementById('crahPop').classList.remove('open');
@@ -2086,63 +2086,80 @@
             if (e.target === this) window.closeModal();
         });
 
-        /* --- Excursion simulator (v1.41.4) --------------------------------
-         * Every 2 min, pick a random zone (row) + CRAH. For 10-15 s the zone's
-         * rack-inlet temp jumps to 27.5-30°C and the corresponding CRAH cell + all
-         * racks in the row flash red. Then it normalises back to baseline.
+        /* --- Excursion drill (PRD-CONV-DH-DRILL, audit rows C-A4 / C-A5) ----------------
+         * The page used to start an excursion by itself 30 s after load and every 2 min, on a die roll
+         * (row, CRAH, 10-15 s, 27.5-30 C). Now an excursion is an operator action: the Drill button.
+         * Deterministic: the row with the hottest base rack inlet (lowest index on a tie) goes to
+         * DRILL_INLET_C, the middle of this page's warn band (above RACK_INLET_RECOMMENDED_MAX_C 27 C,
+         * at or below the 30 C critical line), for DRILL_MS, then returns to its base inlet.
+         * No CRAH is named: nothing on this page links a CRAH to a row.
          */
-        var excursionState = null;  // { zoneZ, crahN, expiresAt }
-        function dhRand(min, max) { return Math.random() * (max - min) + min; }
-        function dhRandInt(min, max) { return Math.floor(dhRand(min, max + 1)); }
-        function fireExcursion() {
-            if (excursionState) return;  // already excursing
-            var zoneZ = dhRandInt(0, ZONES - 1);
-            var crahN = dhRandInt(1, CRAH_TOTAL);
-            var durMs = dhRandInt(10000, 15000);
-            var excursTemp = Math.round(dhRand(27.5, 30.0) * 10) / 10;
-            var endAt = Date.now() + durMs;
+        var DRILL_INLET_C = 28.5;
+        var DRILL_MS = 15000;
+        var excursionState = null;  // { zoneZ, expiresAt, timer }
+        function drillZone() {
+            var best = 0;
+            for (var i = 1; i < zones.length; i++) if (zones[i].baseRackInletC > zones[best].baseRackInletC) best = i;
+            return best;
+        }
+        function restoreZone(zoneZ) {
             zones = zones.map(function (zone, index) {
                 if (index !== zoneZ) return zone;
-                var next = zoneWithRackInlet(zone, excursTemp);
-                next.excursionUntil = endAt;
+                var next = zoneWithRackInlet(zone, zone.baseRackInletC);
+                next.excursionUntil = 0;
                 return next;
             });
-            excursionState = { zoneZ: zoneZ, crahN: crahN, expiresAt: endAt };
+        }
+        function repaintAfterDrill() {
             refreshAlarmState();
             paintAlarmList();
             paintAlarmStrip();
-            // Update banner
-            var banner = document.getElementById('excursionBanner');
-            banner.textContent = '⚠ EXCURSION SIMULATED — ' + zoneAisleTag(zoneZ) + ' (Row ' + String.fromCharCode(65 + zoneZ) + ') · ' + crahTag(crahN) + ' affected · rack inlet ' + excursTemp.toFixed(1) + '°C (design ' + RACK_INLET_DESIGN_C.toFixed(1) + '°C) · ' + Math.round(durMs/1000) + 's';
-            banner.classList.add('on');
-            // Mark CRAH cell affected
-            var crahCell = document.querySelector('.crah-cell[data-crah="' + crahN + '"]');
-            if (crahCell) crahCell.classList.add('cc-affected');
-            log('Excursion · ' + zoneAisleTag(zoneZ) + ' inlet ' + excursTemp.toFixed(1) + ' °C · ' + crahTag(crahN), 'warn');
             repaintRacks();
             paintEnvironment();
-            // Auto-clear
-            setTimeout(function () {
-                zones = zones.map(function (zone, index) {
-                    if (index !== zoneZ) return zone;
-                    var next = zoneWithRackInlet(zone, zone.baseRackInletC);
-                    next.excursionUntil = 0;
-                    return next;
-                });
+        }
+        /* cancel a running drill without repainting (selectHall rebuilds the hall right after) */
+        function cancelDrill() {
+            if (!excursionState) return false;
+            clearTimeout(excursionState.timer);
+            excursionState = null;
+            var banner = document.getElementById('excursionBanner');
+            banner.classList.remove('on');
+            banner.textContent = '';
+            return true;
+        }
+        function fireExcursion() {
+            if (excursionState) return;  // a drill is already running
+            var zoneZ = drillZone();
+            var endAt = Date.now() + DRILL_MS;
+            zones = zones.map(function (zone, index) {
+                if (index !== zoneZ) return zone;
+                var next = zoneWithRackInlet(zone, DRILL_INLET_C);
+                next.excursionUntil = endAt;
+                return next;
+            });
+            excursionState = { zoneZ: zoneZ, expiresAt: endAt, timer: 0 };
+            repaintAfterDrill();
+            var banner = document.getElementById('excursionBanner');
+            banner.textContent = 'DRILL (SIMULATED) — ' + zoneAisleTag(zoneZ) + ' (Row ' + String.fromCharCode(65 + zoneZ) + ') · rack inlet ' + DRILL_INLET_C.toFixed(1) + '°C (design ' + RACK_INLET_DESIGN_C.toFixed(1) + '°C) · ' + Math.round(DRILL_MS / 1000) + 's';
+            banner.classList.add('on');
+            log('Drill · ' + zoneAisleTag(zoneZ) + ' inlet ' + DRILL_INLET_C.toFixed(1) + ' °C', 'warn');
+            excursionState.timer = setTimeout(function () {
+                restoreZone(zoneZ);
                 banner.classList.remove('on');
-                if (crahCell) crahCell.classList.remove('cc-affected');
-                log('Cleared · ' + zoneAisleTag(zoneZ) + ' ' + zones[zoneZ].baseRackInletC.toFixed(1) + ' °C', 'info');
+                banner.textContent = '';
+                log('Drill cleared · ' + zoneAisleTag(zoneZ) + ' ' + zones[zoneZ].baseRackInletC.toFixed(1) + ' °C', 'info');
                 excursionState = null;
-                refreshAlarmState();
-                paintAlarmList();
-                paintAlarmStrip();
-                repaintRacks();
-                paintEnvironment();
-            }, durMs);
+                repaintAfterDrill();
+            }, DRILL_MS);
         }
         window.__fireDatahallExcursion = fireExcursion;
-        // Fire first excursion 30 s after load, then every 2 min
-        setTimeout(function () { fireExcursion(); setInterval(fireExcursion, 120000); }, 30000);
+        /* read-only drill state for tools/test-conv-dh-drill.mjs */
+        window.__dhDrillState = function () {
+            var ex = zones.filter(function (z) { return z.excursionUntil > 0; }).map(function (z) { return z.z; });
+            return { excursing: ex, hottestBaseZone: drillZone(), inletC: ex.length ? zones[ex[0]].rackInletC : null };
+        };
+        var drillBtn = document.getElementById('dh-drill');
+        if (drillBtn) drillBtn.addEventListener('click', fireExcursion);
 
         /* --- Heatmap mode toggle ----------------------------------------- */
         window.setMode = function (mode) {
@@ -2209,6 +2226,7 @@
             HALL = CALC.getHallSnapshot(hall) || HALL;
             SITE_IT_KW = HALL.it_load_kw;
             TOTAL_RACKS = HALL.racks;
+            cancelDrill();  /* C-A5: a drill belongs to the hall it ran on */
             setHallSeed(hall);
             buildRackField();
             buildZoneField();
