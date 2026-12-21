@@ -92,6 +92,8 @@ gate "incident reproduce — owner-accepted links decode to baseline + set, vali
 gate "incident reproduce — each link restores the calculator and shows the gap, section clean at 390/1440 (Q03)" node tools/test-incidents-reproduce.mjs
 gate "incident figures — drawn by the diagram engine, zero warnings, file current" node tools/build-incident-diagrams.mjs --check
 gate "incident patterns — every count equals a recount, links to its modes, sample stated, seeds flagged (PRD-Q18)" node tools/test-incident-patterns.mjs --strict
+gate "relations — accepted links render on both ends, resolve, and are static (PRD-Q01, phase 0)" node tools/test-relations.mjs --strict --phase 0
+gate "relations — data rules, proposal rules, decisions and splicing (PRD-Q01 unit U1-U18)" python3 tools/test-relations-lib.py
 gate "diagram engine — adoption ratchet (hand-authored geometry may fall, never rise)" node tools/test-diagram-engine-adoption.mjs
 gate "diagram engine — one real diagram renders with zero collisions" node tools/demo-rz-diagram.mjs
 gate "DC AI GB300 engine — identities, balance, cliff, perturbation" node tools/test-dcai-engine.mjs

@@ -1986,3 +1986,13 @@ rail, underline again below 900 px). No filled active pill, no gradient, no hove
 one thin-line icon set with `aria-hidden`. A page adopts it by adding `rz-cockpit-nav rz-cockpit-nav--strip`
 or `rz-cockpit-nav rz-cockpit-nav--rail` to its existing `<nav>`; ids, classes and handlers stay, so the
 gates that pin them (`test-datahall-ai-operator-ui.mjs` asserts the AI `.tabs{…}` rule verbatim) are untouched.
+
+## Relation rows (PRD-Q01, v3.141.0)
+
+Generated "Related tools, incidents and terms" rows on journal articles, "NN / Related" on tool pages and `#related` on
+incident dossiers, written by `tools/build-relations.py` and `tools/build-incidents.py` from `data/relations.json`
+(accepted edges only) between generator-owned marker pairs. A key word (Tool, Incident, Terms, Article) is followed by a
+plain link, an optional one-line why, and the words "Root access" for dossier targets. There is no badge, pill, card,
+transition or transform; one stylesheet `css/rz-related.css` serves three registers by token fallback. Contract, rules and
+gates: `standarization/RELATIONS_STANDARD.md`.
+

@@ -124,6 +124,7 @@ register-clean shell plus the fragments:
 | OG card | never a hand-made card: `python3 tools/build-og-images.py --apply --discover` renders `assets/og/article-N.webp` (a NEW page is only found with `--discover`) from the page's title and its first content image; `python3 tools/test-og-card-freshness.py` |
 | Stage first | `git add article-N.html …` — the crawler inventory only sees TRACKED files, so sitemap/llms skip an unstaged page |
 | Crawl artefacts | in this order: `build-sitemap.py --apply`, `build-llms-txt.py --apply`, `build-llms-full.py --apply`, `build-search-sections.py --apply`, `build-indexing-list.py --apply`; then `python3 tools/test-generator-freshness.py`, `python3 tools/crawler_audit.py --strict`, `node tools/test-page-metadata.mjs` |
+| Relations | `python3 tools/build-relations.py propose --scope article-N`, decide or exempt, then `--apply` (RELATIONS_STANDARD §2; PRD-Q01). The assembler strips the shell article's block, so a new page starts without one |
 | Tokens | `node tools/test-asset-cache-tokens.mjs --fix <every asset you added or changed>` |
 | Social drafts | §7 |
 | Version | `js/rz-version.js` + CHANGELOG (quote the owner) + `sync-sw-version.py` + `build-changelog-html.py --apply` |

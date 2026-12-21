@@ -1118,3 +1118,24 @@ ai-engineering-maintenance, capex-calculator, carbon-footprint, cdu-checklist, c
 | C5 | `grep -c 'incident-' sitemap.xml llms.txt search-index.json search-sections.json` → 0 each |
 | C6 | node eval of `js/rz-explain-db.js`, count `entries[*].link`, intersect with `id="term-…"` in `glossary.html` → 430/430 |
 | C7 | node dry run of operator matching over visible text → 193 pairs; proximity rule → 17 |
+
+## Delivery note — phase 0 (v3.141.0, 2026-12-22, main session, R198)
+
+- Shipped T-1…T-6, T-8, T-9: `data/relations.json` (32 tools with curated keywords and incident categories, 404
+  proposals, 118 `pending-review` records), `tools/relations_lib.py`, `tools/build-relations.py`, `css/rz-related.css`
+  (1,955 B), empty marker pairs on 36 journal pages and 32 tool pages, the dossier hook in `tools/build-incidents.py`
+  (no-op until an edge is accepted), the assembler strip, `tools/test-relations-lib.py` (U1–U18) and
+  `tools/test-relations.mjs` (phase 0 laws + `--self-test`).
+- Changes from v1.1, each measured:
+  - Rule A2I-a matches only site codes that mix letters and digits. The capitalised-word reading of FR-4(a) proposed
+    108 article→incident pairs on the first dry run ("Virginia", "Active", "Search"); the tightened rule proposes 14.
+  - Planted fixtures (§20.5) are built in a scratch tree of symlinks under `~/.cache` at test time instead of committed
+    trees; `--self-test` requires all 11 to go red with their named line. The render fixtures are generated each run and
+    gitignored.
+  - `decidedBy` accepts `owner` or `delegate` (D-Q01-2, chosen with a change: the owner delegated decisions, R198).
+  - Request ids match `^R[0-9]{3,4}$` (DECISIONS.md D15), not `{2,4}`.
+  - L4 checks every expected row per page (an accepted edge renders on two pages, so one edge is "0/2" when missing).
+- Red proofs: unit mutations (escaping off, caps off, append instead of replace) fail U8, U13, U18; the gate's 11
+  fixtures each fail their law; the L4 fixture also has a green control (same scratch tree after `--apply`: 2/2).
+- Not done in phase 0: decisions (T-10), the `auth.js` matcher (T-7, D-Q01-3 still PROPOSED), dossier render fixture.
+

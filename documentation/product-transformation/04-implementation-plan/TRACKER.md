@@ -27,7 +27,7 @@ other session first.
 |---|---|---|---|---|---|---|
 | PRD-Q06 | Q6 | 0 (PRD) | — | Opus agent A | IMPLEMENTED — NOT VERIFIED (PRD written, 1687 lines, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q06/PRD.md |
 | PRD-Q04 | Q4 | 0 | — | Opus agent A | IMPLEMENTED — NOT VERIFIED (PRD written, 1844 lines; 60 local PUE paths, DCMOC carbon levy country bug; owner decisions D-1..D-9) | 02-prds/PRD-Q04/PRD.md |
-| PRD-Q01 | Q1 | 0 | — | Opus agent B | IMPLEMENTED — NOT VERIFIED (PRD written, 1041 lines, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q01/PRD.md |
+| PRD-Q01 | Q1 | 0 | — | Opus agent B → main session | PHASE 0 SHIPPED v3.141.0 (relation file, CLI, 404 proposals, 118 pending-review, empty markers on 36 articles + 32 tool pages, dossier hook, gate L2 L3 L5 L7 L8 L9 + 11 planted fixtures, unit U1–U18; D-Q01-1/2 decided R198). Next: phase 1 decisions (tool + term rows), phase 2 after D-Q01-3 | 02-prds/PRD-Q01/PRD.md |
 | PRD-Q03 | Q3 | 0 | P2 | Opus agent B | IMPLEMENTED — NOT VERIFIED (PRD written, 1023 lines; only 3 of 43 dossiers qualify; FR-13 asks peer P2 hooks) | 02-prds/PRD-Q03/PRD.md |
 | PRD-Q07 | Q7 | 0 | Q6 | Opus agent C | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q07/PRD.md |
 | PRD-Q17 | Q17 | 0 | Q1, P2 | Opus agent C | IMPLEMENTED — NOT VERIFIED (PRD written, self-score ≥4 all 12; main QA pending) | 02-prds/PRD-Q17/PRD.md |

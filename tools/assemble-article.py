@@ -29,6 +29,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from relations_lib import strip_generated as _strip_relations  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -131,6 +134,10 @@ def main(n):
     # shell pieces
     body_open = src[src.index('<body'):src.index('<header class="article-hero">')]
     tail = src[src.index('<div class="author-bio">'):]
+    # PRD-Q01 FR-14: the previous article's relation block and its CSS link are its own, never the new page's;
+    # build-relations.py --apply gives the new article its own block after the owner decides its relations.
+    tail = _strip_relations(tail)
+    head = _strip_relations(head)
     for old in ('rz-llm-calc.js', 'rz-agent-calc.js', 'rz-calc-utils.js'):
         tail = re.sub(r'\n?<script src="js/' + re.escape(old) + r'\?v=[^"]*" defer></script>', '', tail)
     # the calculator scripts go where the shell keeps them: just before the TOC script at the end of the body.

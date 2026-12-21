@@ -22,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import incidents_fmea  # noqa: E402  — retrospective FMEA section + its CSS
 import incidents_response  # noqa: E402  — who did what / who should, by role
+import relations_lib  # noqa: E402  — PRD-Q01 dossier #related rows from data/relations.json
 import incidents_reproduce  # noqa: E402  — PRD-Q03: reproduce the record's stated conditions in a calculator
 import incidents_patterns  # noqa: E402  — PRD-Q18: pattern analytics page + _patterns.json
 
@@ -1496,7 +1497,21 @@ def _figure(svg, caption, narrow=None):
 
 
 _SECTIONS = [("summary", "Summary"), ("timeline", "Timeline"), ("response", "Response"), ("fmea", "FMEA"), ("reproduce", "Reproduce"),
-             ("causes", "Causes"), ("actions", "Actions"), ("sources", "Sources")]
+             ("causes", "Causes"), ("actions", "Actions"), ("sources", "Sources"), ("related", "Related")]
+
+# PRD-Q01 FR-11: accepted relation edges, loaded and validated once by main(); an invalid file fails this build.
+_REL = {"rel": None, "site": None}
+
+
+def _load_relations():
+    if not os.path.exists(os.path.join(ROOT, relations_lib.REL_PATH)):
+        return
+    rel = relations_lib.load(root=ROOT)
+    site = relations_lib.Site(ROOT)
+    errs, _ = relations_lib.validate(rel, site=site, root=ROOT, check_files=False)
+    if errs:
+        sys.exit("build-incidents: data/relations.json is invalid:\n  " + "\n  ".join(errs))
+    _REL.update(rel=rel, site=site)
 
 NAV_JS = r"""<script>(function(){
 var nav=document.querySelector('.inc-nav');if(!nav||!('IntersectionObserver' in window))return;
@@ -1567,8 +1582,11 @@ def render_incident(inc, rank):
     )
     dur_txt = (_dur(inc.get('durationMin')) + ' — ' if inc.get('durationMin') else '') + (inc.get('durationBasis') or 'Basis not recorded')
     rp_html = incidents_reproduce.reproduce_section(inc, _RP_BASELINES) if inc.get("reproduce") else ""
+    rel_html = (relations_lib.render_incident_block(_REL["rel"], inc["slug"], site=_REL["site"])
+                if _REL["rel"] else "")
     nav = "".join(f'<a href="#{k}">{v}</a>' for k, v in _SECTIONS
-                  if (k != "response" or inc.get("response")) and (k != "reproduce" or rp_html))
+                  if (k != "response" or inc.get("response")) and (k != "reproduce" or rp_html)
+                  and (k != "related" or rel_html))
     body = f"""        <div class="reading-col">
         <a class="backlink" href="dc-incidents.html">← All incidents</a>
         <div class="eyebrow">Incident dossier · Rank #{rank} · magnitude {inc['_score']:.1f}</div>
@@ -1633,7 +1651,7 @@ def render_incident(inc, rank):
         <ul class="refs">{refs}</ul>
         <p class="disclaimer">Quotes are short, attributed, and for provenance only; the analysis is original. Last verified {esc(inc.get('sourcing',{}).get('lastVerified','—'))}.</p>
         </section>
-        {SHARE_BAR}
+        {rel_html}{SHARE_BAR}
         </div>
 """
     head = ""
@@ -1641,6 +1659,8 @@ def render_incident(inc, rank):
         head += (f"<style>{incidents_fmea.CSS}</style>"
                  f'<script src="js/rz-fmea-sim.js?v={_asset_token("js/rz-fmea-sim.js")}" defer></script>')
     head += f"<style>{incidents_response.CSS}{DOSSIER_CSS}{incidents_reproduce.CSS if rp_html else ''}</style>"
+    if rel_html:
+        head += relations_lib.css_link(relations_lib.css_token(ROOT))
     body += incidents_response.SCRIPT + NAV_JS
     return page_shell(inc["title"], inc.get("brief", "")[:180], f"incident-{inc['slug']}.html", body, base="",
                       head_extra=head)
@@ -1653,6 +1673,7 @@ def main():
                     help="exit 1 if any generated page differs from what this builder produces")
     args = ap.parse_args()
 
+    _load_relations()
     files = sorted(f for f in glob.glob(os.path.join(DATA_DIR, "*.json")) if not os.path.basename(f).startswith("_"))
     incidents = []
     for f in files:

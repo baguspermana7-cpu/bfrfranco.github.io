@@ -39,6 +39,44 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.141.0 — 2026-12-22 — one relation file for articles, tools, incidents and terms (phase 0: tooling, no visible change)
+
+PRD-Q01 phase 0. The owner delegated the decisions (R198 "Kmu yg putuskan"): D-Q01-1 A, and D-Q01-2 A with one change.
+Under D-Q01-2 the main session records edges as `delegate`, and every delegated edge is listed so the owner can retire it.
+
+### Added
+- **`data/relations.json` (schema `rz-relations/1`).** Every link between a journal article, a tool page, an incident
+  dossier and a glossary term is one edge with a status, a verbatim evidence quote and a decision record.
+  - 32 tool pages are registered with curated keywords. `cx-calculator.html` is excluded because a peer owns it.
+  - There are 404 proposals: 87 article→tool, 14 article→incident, 38 tool→incident and 265 article→term. None is
+    accepted yet, so nothing renders.
+  - 118 pages are recorded as waiting for a decision.
+- **`tools/build-relations.py`.** Commands: propose, report, decide, edit, retire, exempt, pending, `--apply`, `--check`,
+  `--render-fixture`.
+  - **`tools/relations_lib.py`** holds rules V1–V15, the renderers and the marker splicing.
+  - **`css/rz-related.css`** is 1,955 B and serves the article, tool and dossier registers through token fallbacks.
+- **Generator-owned markers.** 36 journal pages and 32 tool pages carry empty marker pairs. The dossier builder adds
+  `#related` only when a dossier has accepted edges. The article assembler strips a block it would copy from the
+  previous article.
+- **Gates.**
+  - `tools/test-relations-lib.py`: U1–U18.
+  - `tools/test-relations.mjs --strict --phase 0`: L2 both ends, L3 links resolve, L5 only accepted edges render, L7
+    fresh render, L8 coverage and render at 390/1440 in both themes with axe, L9 idempotent.
+  - `--self-test`: 11 planted fixtures, each red with its named line.
+  - The builder joins the generator-freshness gate.
+  - Standard: `standarization/RELATIONS_STANDARD.md`.
+
+### Changed from the PRD, measured
+- The incident rule now matches only site codes that mix letters and digits, such as SBG2, LD8 and us-east-1.
+  Matching capitalised words proposed 108 pairs, including "Virginia", "Active" and "Search"; the new rule proposes 14.
+
+### Proof
+- Unit mutations fail U8, U13 and U18: escaping off, caps off, and append instead of replace.
+- `--self-test`: 11 of 11 fixtures red.
+- The L4 fixture is red at 0/2 and its green control (blocks served) passes at 2/2.
+- A second `--apply` wrote 0 of 68 pages.
+- `build-incidents.py --check` stays CURRENT.
+
 ## v3.140.2 — 2026-12-22 — a data hall excursion is a drill the operator runs
 
 PRD-CONV-DH-DRILL. Closes conventional audit rows C-A4 and C-A5.
