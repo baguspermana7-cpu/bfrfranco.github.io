@@ -9,6 +9,7 @@
  *       = baseline + 1, criticals unchanged; a second fresh load drills the same row with the same text
  *   DR4 (C-A5) drill running, selectHall('B'): banner hidden, no row excursing, warnings = the hall B baseline
  *   DR5 banner animation-name is none; 0 page errors
+ *   DR6 at 1440 and 390 px the drill banner covers no button, link, point or strip reading
  *
  * Run: node tools/test-conv-dh-drill.mjs [--browser]
  */
@@ -90,9 +91,28 @@ if (process.argv.includes('--browser')) {
     /* DR3 determinism */
     const p2 = await open(); const d2 = await drill(p2);
     ok(d2.text === d1.text && JSON.stringify(d2.st) === JSON.stringify(d1.st), `DR3 two loads drilled differently: "${d1.text}" vs "${d2.text}"`);
+    /* DR6: the drill banner covers no control and no reading, desktop and phone */
+    const covers = (t) => t.evaluate(() => {
+      const b = document.getElementById('excursionBanner'); if (!b || getComputedStyle(b).display === 'none') return ['banner hidden'];
+      const r = b.getBoundingClientRect(), hit = [];
+      document.querySelectorAll('button, a, [role="button"], [data-point], .as-val, .as-lbl, .kpi-value').forEach((el) => {
+        if (b.contains(el) || el.contains(b)) return; const q = el.getBoundingClientRect(); if (q.width < 1 || q.height < 1) return;
+        if (getComputedStyle(el).visibility === 'hidden') return;
+        const ix = Math.min(r.right, q.right) - Math.max(r.left, q.left), iy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+        if (ix > 1 && iy > 1) hit.push((el.id || el.className || el.tagName).toString().slice(0, 30) + ' "' + (el.textContent || '').trim().slice(0, 12) + '"');
+      });
+      return hit;
+    });
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      await p2.setViewport({ width: w, height: h }); await wait(700);
+      const st = await p2.evaluate(() => window.__dhDrillState && window.__dhDrillState());
+      if (!st || !st.excursing.length) { await drill(p2); }
+      const hit = await covers(p2);
+      ok(hit.length === 0, `DR6 at ${w} px the drill banner covers ${hit.length}: ${hit.slice(0, 5).join(', ')}`);
+    }
     for (const [k, t] of [['load 1', p1], ['hall B', pB], ['load 2', p2]]) ok(t.errs.length === 0, `DR5 ${k} page errors: ${t.errs.join(' | ')}`);
   } finally { await browser.close(); srv.close(); }
 }
 
 if (fails.length) { console.log(`FAIL conv datahall drill — ${fails.length} finding(s)`); fails.forEach((f) => console.log('  ' + f)); process.exit(1); }
-console.log(`PASS conv datahall drill — DR1${process.argv.includes('--browser') ? '-DR5 browser' : ''}: no die roll, no timer; a drill is an operator action`);
+console.log(`PASS conv datahall drill — DR1${process.argv.includes('--browser') ? '-DR6 browser' : ''}: no die roll, no timer; a drill is an operator action`);

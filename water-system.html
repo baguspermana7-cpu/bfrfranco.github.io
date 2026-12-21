@@ -92,7 +92,7 @@
     <script src="js/conv-engine.js?v=2.14.0"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261221-4addd469"></script>
+    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -480,7 +480,7 @@
 /* PRD-COCKPIT-QUIET R5: the P&ID subtitle is the title's tooltip (kept for screen readers) */
 .ws-sub-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
-    <script src="js/rz-version.js?v=20261221-16819da4" defer></script>
+    <script src="js/rz-version.js?v=20261221-f4a5e7e0" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -734,9 +734,8 @@
         // ALL engineering values come from window.CONV_CALC (js/conv-engine.js):
         // the single conventional-BMS scenario basis. WUE is COMPUTED as
         // (WUE-included water volume / IT energy), never a static literal.
-        // NO Math.random for any engineering number — deterministic, stable on
-        // reload. Math.random is only used for the cosmetic trend ripple while
-        // Simulation Mode is ON (clearly labelled, not an engineering value).
+        // NO Math.random anywhere — deterministic, stable on reload. Simulation
+        // Mode rolls the trend's deterministic 24 h shape forward (C-A3).
         // ===================================================================
         (function () {
             'use strict';
@@ -1336,6 +1335,10 @@
 
             // ---- Chart: Filter DP + makeup flow, with threshold bands -----
             var chart = null;
+            /* the one deterministic 24 h shape per series (C-A3): the chart seed and Simulation Mode both read these */
+            function dpShapeAt(h) { h = ((h % 24) + 24) % 24; return 0.38 + 0.06 * Math.sin(h / 24 * Math.PI * 2) + (h > 18 ? 0.03 : 0); }
+            function mkShapeAt(h) { h = ((h % 24) + 24) % 24; return makeupLpm + 3 * Math.sin((h + 3) / 24 * Math.PI * 2); }
+            var simHour = 24;  // the next hour Simulation Mode appends (the seed holds hours 0-23)
             var cnv = document.getElementById('pressureTrend');
             var trendUnavailable = document.getElementById('pressureTrendUnavailable');
             var chartAuthorityAvailable = siteBalanceAvailable && !!window.Chart;
@@ -1350,9 +1353,9 @@
                 var labels = [], dpSeed = [], mkSeed = [];
                 for (var i = 0; i < 24; i++) {
                     labels.push(((i) < 10 ? '0' : '') + i + ':00');
-                    // deterministic gentle daily shape (no PRNG)
-                    dpSeed.push(0.38 + 0.06 * Math.sin(i / 24 * Math.PI * 2) + (i > 18 ? 0.03 : 0));
-                    mkSeed.push(makeupLpm + 3 * Math.sin((i + 3) / 24 * Math.PI * 2));
+                    // deterministic gentle daily shape (no PRNG); Simulation Mode rolls the same shape forward
+                    dpSeed.push(dpShapeAt(i));
+                    mkSeed.push(mkShapeAt(i));
                 }
                 var makeupAxisMin = Math.max(0, Math.floor((makeupLpm * 0.9) / 10) * 10);
                 var makeupAxisMax = Math.ceil((makeupLpm * 1.1) / 10) * 10;
@@ -1420,13 +1423,12 @@
                     b.classList.add('sim-on');
                     simTimer = setInterval(function () {
                         if (!chart) return;
-                        // cosmetic trend ripple ONLY (not an engineering value)
+                        // C-A3: roll the deterministic daily shape forward one hour per tick (no die roll)
                         var d0 = chart.data.datasets[0].data;
                         var d1 = chart.data.datasets[1].data;
-                        d0.shift(); d0.push(0.40 + (Math.random() * 0.06 - 0.03));
-                        d1.shift(); d1.push(siteBalanceAvailable
-                            ? makeupLpm + (Math.random() * 4 - 2)
-                            : null);
+                        d0.shift(); d0.push(dpShapeAt(simHour));
+                        d1.shift(); d1.push(siteBalanceAvailable ? mkShapeAt(simHour) : null);
+                        simHour++;
                         chart.update('none');
                     }, 2500);
                 } else {
@@ -1436,7 +1438,7 @@
                 }
                 /* PRD-Q06 Amendment 1: the trend's provenance line says what the ripple is while it runs */
                 if (window.RZProvenance) {
-                    if (simOn) window.RZProvenance.mark('rz-prov-water-trend', { kind: 'simulated', basis: 'trend ripple is random noise around the model value; the model value does not move' });
+                    if (simOn) window.RZProvenance.mark('rz-prov-water-trend', { kind: 'simulated', basis: 'Simulation Mode replays the deterministic 24 h shape around the model value, one hour per tick; the model value does not move' });
                     else window.RZProvenance.clear('rz-prov-water-trend');
                 }
             };

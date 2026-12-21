@@ -43,3 +43,12 @@ Source rows **C-A4** and **C-A5** (`standarization/Audit result/CONV_TOTAL_AUDIT
   `excursionUntil > 0`, and returns the warning count to the hall B baseline.
 - **DR5** browser: the banner's computed `animation-name` is `none`. 0 page errors.
 - Unchanged: PC7 (`test-conv-point-coverage`) and `test-datahall-operator-engineering` pass.
+
+## Amendment (v3.141.1): the banner sits in the stage
+
+The live check of v3.140.2 at 390 px showed the fixed banner (`top: 56px`) over the hall buttons A/B and the strip
+readings. At 1440 px it covered the Cooling and PUE cells. It now sits in the flow, inside `#dh-stage` above the
+mode bar, and pushes the floor down while a drill runs instead of covering anything.
+
+**DR6**: at 1440 and 390 px the banner intersects no button, link, `[data-point]` or strip reading. Red on v3.140.2:
+12 elements at 390 px, and the Cooling/PUE cells at 1440 px. Green now. The screenshots at both widths were read.

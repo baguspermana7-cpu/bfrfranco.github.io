@@ -675,7 +675,7 @@
     <script src="js/rz-line-model.js?v=20260920-c4511df5"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261221-4addd469"></script>
+    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -708,7 +708,7 @@
     <script src="js/datahall-ai/alarm-query.js?v=20260920-4d06f77a" defer></script>
     <script src="js/conv-alarm-events.js?v=20260920-05aca3f2" defer></script>
     <script src="js/conv-alarm-workspace.js?v=20260920-a6e2efa0" defer></script>
-    <script src="js/rz-version.js?v=20261221-16819da4" defer></script>
+    <script src="js/rz-version.js?v=20261221-f4a5e7e0" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -763,7 +763,7 @@
             <div class="as-cell"><span class="as-dot r" id="as-dot-c"></span><span class="lbl">Critical</span><span class="num" id="as-crit">&mdash;</span></div>
             <div class="as-cell"><span class="as-dot y" id="as-dot-w"></span><span class="lbl">Warning</span><span class="num" id="as-warn">&mdash;</span></div>
             <div class="as-cell"><span class="lbl">Stale Pts</span><span class="num" id="as-stale">&mdash;</span></div>
-            <div class="as-cell"><span class="lbl">Since render</span><span class="num" aria-describedby="rz-prov-fuel-strip" id="as-upd" data-const>0s</span></div>
+            <div class="as-cell"><span class="lbl">Last render</span><span class="num" aria-describedby="rz-prov-fuel-strip" id="as-upd" data-const>--</span></div>
             <div class="as-cell"><span class="lbl">Scenario</span><span class="num" id="as-scn">UNAVAILABLE</span></div>
         </div>
         <p class="rz-prov" id="rz-prov-fuel-strip" data-quiet=".topbar" data-rz-provenance="simulated" data-rz-prov-basis="conv-engine.js bulk fuel model; day-tank levels are local simulated state; since render = seconds since the model last drew"><b>Simulated</b> · conv-engine.js bulk fuel model; day-tank levels are local simulated state; since render = seconds since the model last drew</p>
@@ -968,10 +968,10 @@
             <div class="panel">
                 <div class="panel-header"><span>UST Level Trend <span data-const>(1 h)</span></span><i class="fas fa-chart-line ph-ic"></i></div>
                 <svg viewBox="0 0 200 56" preserveAspectRatio="none" style="width:100%;height:60px;background:var(--panel-bg-2);border:1px solid var(--border-soft);border-radius:5px;">
-                    <line x1="0" y1="28" x2="200" y2="28" stroke="#243043" stroke-width="0.5" stroke-dasharray="3 3"/>
+                    <g id="ust-trend-thresholds"></g>
                     <polyline id="ust-trend" fill="none" stroke="var(--diesel-main)" stroke-width="1.6" points="0,15 200,15"/>
                 </svg>
-                <div class="data-row" style="margin-top:6px;"><span class="data-lbl" style="font-size:0.66rem;">Range</span><span class="data-val" style="font-size:0.68rem;color:var(--text-dim);" data-const data-rz-authored-basis="The DAY-TANK inventory (levels, volumes and their fill setpoints) is simulated local state. conv-engine.js models the BULK fuel system - tank capacity, usable fraction, burn rate and the autonomy those produce - and publishes no day-tank schedule: how many day tanks exist, how large they are and at what level each refills are local design decisions no engine parameter carries. The bulk figures on this page are engine-bound and stay in the denominator.">80&ndash;90% &middot; 60 min</span></div>
+                <div class="data-row" style="margin-top:6px;"><span class="data-lbl" style="font-size:0.66rem;">Range</span><span class="data-val" style="font-size:0.68rem;color:var(--text-dim);" data-const data-rz-authored-basis="The DAY-TANK inventory (levels, volumes and their fill setpoints) is simulated local state. conv-engine.js models the BULK fuel system - tank capacity, usable fraction, burn rate and the autonomy those produce - and publishes no day-tank schedule: how many day tanks exist, how large they are and at what level each refills are local design decisions no engine parameter carries. The bulk figures on this page are engine-bound and stay in the denominator.">0&ndash;100% &middot; 60 min</span></div>
             </div>
         </div>
     </main>
@@ -1108,7 +1108,6 @@
             manualPump: false,
             amps: 0.0, vib: 0.20, flow: 0, dp: 0.10,
             tick: 0,
-            lastUpdate: 0,
             filling: false,
             acked: false,
             interlocks: { leak: false, bund: false, water: false, polish: true, dtll: false, pumpfail: false }
@@ -1390,15 +1389,17 @@
                 });
             });
             // UST low / low-low
-            if (state.ustPct < 30) alarms.push({ sev: 'crit', t: tnow, tag: 'LIT-101 LO-LO', msg: 'UST-01 critically low (' + fmt1(state.ustPct) + '% &lt; 30%) — autonomy at risk' });
-            else if (state.ustPct < 60) alarms.push({ sev: 'warn', t: tnow, tag: 'LIT-101 LO', msg: 'UST-01 low (' + fmt1(state.ustPct) + '% &lt; 60%) — schedule delivery' });
+            /* C-A1: the thresholds are the engine's fuel.level_*_pct (the same numbers the tank marks draw);
+               a threshold the engine does not publish is not evaluated */
+            if (isNum(FUEL.level_low_low_pct) && state.ustPct < FUEL.level_low_low_pct) alarms.push({ sev: 'crit', t: tnow, tag: 'LIT-101 LO-LO', msg: 'UST-01 critically low (' + fmt1(state.ustPct) + '% &lt; ' + FUEL.level_low_low_pct + '%) — autonomy at risk' });
+            else if (isNum(FUEL.level_low_pct) && state.ustPct < FUEL.level_low_pct) alarms.push({ sev: 'warn', t: tnow, tag: 'LIT-101 LO', msg: 'UST-01 low (' + fmt1(state.ustPct) + '% &lt; ' + FUEL.level_low_pct + '%) — schedule delivery' });
             // Interlocks
             if (state.interlocks.leak) alarms.push({ sev: alarmClassFor('leak'), t: tnow, tag: 'LDS-101 WET', msg: 'Double-wall interstitial leak detector WET — transfer and fill inhibited' });
             if (state.interlocks.bund) alarms.push({ sev: alarmClassFor('bund'), t: tnow, tag: 'LS-102 HIGH', msg: 'Bund sump high — transfer and fill inhibited' });
             if (state.interlocks.water) alarms.push({ sev: alarmClassFor('water'), t: tnow, tag: 'WIF HI', msg: 'Water-in-fuel above limit — continuous polishing requested' });
             if (!state.interlocks.polish) alarms.push({ sev: alarmClassFor('polish'), t: tnow, tag: 'FPU-01 UNAVAILABLE', msg: 'Fuel-conditioning package unavailable — maintenance response required' });
             if (state.interlocks.pumpfail) alarms.push({ sev: alarmClassFor('pumpfail'), t: tnow, tag: 'P-101 FAIL', msg: 'Transfer pump commanded ON, no flow within 10 s' });
-            if (state.filling && state.ustPct > 95) alarms.push({ sev: 'warn', t: tnow, tag: 'UST OVERFILL', msg: 'UST-01 &gt; 95% during fill — overfill prevention engaging' });
+            if (state.filling && isNum(FUEL.level_overfill_pct) && state.ustPct > FUEL.level_overfill_pct) alarms.push({ sev: 'warn', t: tnow, tag: 'UST OVERFILL', msg: 'UST-01 &gt; ' + FUEL.level_overfill_pct + '% during fill — overfill prevention engaging' });
             return alarms;
         }
 
@@ -1554,7 +1555,15 @@
             set('ust-mark-overfill', FUEL.level_overfill_pct, 'overfill');
             set('ust-mark-low', FUEL.level_low_pct, 'low');
             set('ust-mark-lowlow', FUEL.level_low_low_pct, 'low-low');
+            /* C-A2: the trend draws the same three thresholds, at the same engine values */
+            var g = $('ust-trend-thresholds');
+            if (g) g.innerHTML = [FUEL.level_overfill_pct, FUEL.level_low_pct, FUEL.level_low_low_pct].filter(isNum).map(function (pct) {
+                var y = ustTrendY(pct).toFixed(1);
+                return '<line data-ust-threshold="' + pct + '" x1="0" y1="' + y + '" x2="200" y2="' + y + '" stroke="var(--text-dim)" stroke-opacity="0.45" stroke-width="0.5" stroke-dasharray="3 3"/>';
+            }).join('');
         }
+        /* UST trend scale (C-A2): 0-100 % of the tank onto the 4-54 px plot band (it was 80-90 %, clamped) */
+        function ustTrendY(pct) { var p = Math.max(0, Math.min(100, pct)); return 54 - p / 100 * 50; }
 
         function bindBasisChip() {
             var chip = $('cb-basis');
@@ -1948,8 +1957,7 @@
             var pts = [];
             for (var i = 0; i < trend.length; i++) {
                 var x = (i / 59) * 200;
-                var y = 56 - ((trend[i] - 80) / 10) * 50; // map 80-90% -> 56..6
-                if (y < 4) y = 4; if (y > 54) y = 54;
+                var y = ustTrendY(trend[i]); // C-A2: the whole tank, 0-100 %
                 pts.push(x.toFixed(1) + ',' + y.toFixed(1));
             }
             $('ust-trend').setAttribute('points', pts.join(' '));
@@ -1965,8 +1973,9 @@
             updateInterlockCards();
             ptSync();
 
-            state.lastUpdate = 0;
-            $('as-upd').textContent = '0s';
+            /* C-A12: one writer. The cell is the clock time of this render (it used to be a 0 s / 1 s pair
+               fought over by this line and a second 1 s ticker) */
+            $('as-upd').textContent = new Date().toLocaleTimeString('en-GB');
         }
 
         /* ---- Hall selector + operating mode (F1, F2) -------------------------------------------------------
@@ -2040,13 +2049,6 @@
             if (!FUEL_AUTHORITY_AVAILABLE) return;
             stepPhysics();
             render();
-        }, 1000);
-
-        // "updated Ns ago" ticker between renders
-        setInterval(function () {
-            if (!FUEL_AUTHORITY_AVAILABLE) return;
-            state.lastUpdate += 1;
-            var el = $('as-upd'); if (el) el.textContent = state.lastUpdate + 's';
         }, 1000);
 
         /* ---- Controls ----------------------------------------------- */

@@ -337,10 +337,10 @@
 
         /* --- EXCURSION BANNER (v1.41.4 simulator) --- */
         .excursion-banner {
-            position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
-            background: rgba(154,52,47,0.96); color: #fff; padding: 6px 18px;
-            border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
-            box-shadow: 0 8px 22px rgba(154,52,47,0.4); z-index: 940; display: none;
+            /* in the stage, above the mode bar, in the flow: fixed at top: 56px it covered the hall buttons and the
+               strip readings on a phone and the Cooling/PUE cells on a desktop (gate DR6) */
+            margin: 0 0 8px; background: rgba(154,52,47,0.96); color: #fff; padding: 6px 12px;
+            border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; display: none;
             border: 1px solid rgba(255,255,255,0.15);
         }
         .excursion-banner.on { display: block; }
@@ -474,7 +474,7 @@
          page used to carry its own hand-written basisFor dictionary; a drawer that restates
          provenance by hand is how v1.132.0 shipped a drawer explaining a density it had not
          derived. The drawer renders the registry now, so it cannot claim what is not there. -->
-    <script src="js/conv-parameters.js?v=20261221-4addd469"></script>
+    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
     <link rel="stylesheet" href="css/conv-vfx.css?v=20261118-5eed9b2f">
     <script src="js/conv/vfx.js?v=20261123-3fd25115"></script>
     <script src="js/conv/air-section.js?v=20261117-99ef3c34"></script>
@@ -495,7 +495,7 @@
          CRAH grid + all displayed values are unchanged. P1 datahall metadata. -->
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261219-a64a4a20" defer></script>
-    <script src="js/rz-version.js?v=20261221-16819da4" defer></script>
+    <script src="js/rz-version.js?v=20261221-f4a5e7e0" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -526,8 +526,6 @@
 
     <div id="tooltip"></div>
 
-    <!-- v1.41.4 — Excursion simulator banner -->
-    <div class="excursion-banner" id="excursionBanner" role="status" aria-live="polite"></div>
 
     <!-- Equipment inspector modal (kept for any non-CRAH inspector use) -->
     <div class="modal-overlay" id="unitModal">
@@ -696,6 +694,7 @@
 
         <!-- STAGE: mode bar + the floor (js/conv/floor-plan.js draws the hall into #zone-field) or the air path of one row -->
         <div class="center-stage" id="dh-stage">
+            <div class="excursion-banner" id="excursionBanner" role="status" aria-live="polite"></div>
             <div class="mode-bar">
                 <span class="view-seg" role="group" aria-label="Stage view">
                     <button class="view-btn active" data-view="plan" aria-pressed="true" onclick="setStageView('plan')" disabled>Plan</button>

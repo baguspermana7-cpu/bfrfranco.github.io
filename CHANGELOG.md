@@ -39,6 +39,37 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.141.1 — 2026-12-22 — fuel alarms and trends read the engine; the water trend rolls no dice
+
+PRD-CONV-FUEL-WATER-TRUTH. Closes conventional audit rows C-A1, C-A2, C-A3 and C-A12.
+
+### Measured (v3.139.1)
+- The fuel UST alarms tested `< 30`, `< 60` and `> 95` as literals, beside the engine's `fuel.level_*_pct`. The tank
+  marks already drew the engine values. With the engine low threshold at 90 % and the tank at 85 %, no alarm was
+  raised.
+- The UST trend mapped 80–90 % onto the plot and clamped the rest. A 40 % tank drew a flat line on the floor.
+- Water Simulation Mode added `Math.random` noise to filter DP and make-up, so two loads drew different series.
+- The fuel strip's "Since render" cell had two writers, `render()` and a second 1 s ticker. It only ever read
+  0 s or 1 s.
+
+### Changed
+- **Fuel alarms.** The UST alarms compare with the engine thresholds and print them. A threshold the engine does
+  not publish is not evaluated.
+- **Fuel trend.** It spans 0–100 % of the tank and draws the overfill, low and low-low thresholds as hairlines.
+  The range row reads "0–100 % · 60 min".
+- **Water trend.** Simulation Mode rolls the chart's own deterministic 24 h shape forward, one hour per tick. The
+  page has no `Math.random` left.
+- **Fuel strip.** The cell reads "Last render" with the clock time of the render. It has one writer.
+
+- **Drill banner (live check of v3.140.2).** At 390 px the fixed banner covered the hall buttons and the strip
+  readings. At 1440 px it covered the Cooling and PUE cells. It now sits in the flow above the mode bar. The new law
+  DR6 checks it against every control and reading at both widths (12 elements covered at 390 px on v3.140.2).
+
+### Proof
+- `tools/test-conv-fuel-water-truth.mjs` FW1–FW6 (new ship-gate line). It found 16 findings on v3.139.1 and
+  passes now.
+- Full Conventional release set green.
+
 ## v3.141.0 — 2026-12-22 — one relation file for articles, tools, incidents and terms (phase 0: tooling, no visible change)
 
 PRD-Q01 phase 0. The owner delegated the decisions (R198 "Kmu yg putuskan"): D-Q01-1 A, and D-Q01-2 A with one change.

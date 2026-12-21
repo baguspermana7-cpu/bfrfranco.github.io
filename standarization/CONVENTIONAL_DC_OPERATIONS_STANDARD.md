@@ -404,6 +404,28 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-22 — fuel alarms and trends read the engine; the water trend rolls no dice (PRD-CONV-FUEL-WATER-TRUTH, v3.141.1)
+
+- **Threshold rule (C-A1).** A page alarm compares with the engine's published threshold and prints that value. A
+  threshold the engine does not publish is not evaluated: there is no literal fallback. The fuel UST alarms read
+  `fuel.level_low_low_pct`, `level_low_pct` and `level_overfill_pct`, the same values the tank marks draw.
+- **Scale rule (C-A2).** A level trend spans the quantity's whole range (UST: 0–100 % of the tank) and draws the
+  engine thresholds as hairlines. It never clamps to a window the simulation leaves.
+- **Simulation rule (C-A3).** Simulation Mode replays a deterministic shape. On water it is the chart's own 24 h
+  daily shape, one hour per tick, from one function per series. It never adds noise.
+- **One writer (C-A12).** A displayed value has one writer. The fuel strip's render cell is written by `render()`
+  only, as the clock time of that render.
+- **Lesson.** The v1.134.9 comment said the thresholds and the alarm logic "cannot disagree", yet the alarms kept
+  their own literals. A comment that claims a property is a pointer, not a proof. Gate:
+  `tools/test-conv-fuel-water-truth.mjs` FW1–FW5. On v3.139.1 it gave 13 findings, including no alarm at an engine
+  low of 90 %, a trend clamped at y 54 for a 40 % tank, and Simulation Mode series that differed between two loads.
+
+### 2026-12-22 — an event banner sits in the flow (v3.141.1, gate DR6)
+
+- A cockpit banner (drill or event) is placed in the page flow above the drawing it concerns. It is never a fixed
+  overlay. The fixed data hall banner covered the hall buttons and readings on a phone. Gate
+  `tools/test-conv-dh-drill.mjs` DR6 checks the banner box against every control and reading at 1440 and 390 px.
+
 ### 2026-12-22 — a data hall excursion is a drill the operator runs (PRD-CONV-DH-DRILL, v3.140.2)
 
 - **Drill rule (C-A4).** No cockpit starts an alarm or excursion by itself, on a timer or a die roll. The data hall

@@ -308,6 +308,7 @@ gate "Conventional water balance — WB1-WB6: tower evaporation carries the reje
 gate "Conventional chiller flow + COP — CF1-CF5: each chiller loop runs the flow its own duty needs (= its primary pump), chiller COP divides the compressors and plant COP the whole plant input, both printed as named pairs" node tools/test-conv-chiller-flow-cop.mjs --browser
 gate "Conventional hall air envelope — EV1-EV5: the engine derives the dew point and classes the hall air against ASHRAE A1 (recommended / allowable / outside); the dc-conventional alarm summary counts that class, the RH callout says hall, no retired 40-60 % or 20-80 % band is called recommended" node tools/test-conv-env-envelope.mjs --browser
 gate "Conventional data hall drill — DR1-DR5: no die roll and no timer start an excursion; the Drill button runs a deterministic one, a hall switch cancels it (C-A4, C-A5)" node tools/test-conv-dh-drill.mjs --browser
+gate "Conventional fuel and water truth — FW1-FW5: UST alarms and trend read the engine thresholds over the whole tank; water Simulation Mode rolls the deterministic daily shape; one writer of the fuel render cell (C-A1, C-A2, C-A3, C-A12)" node tools/test-conv-fuel-water-truth.mjs --browser
 gate "AI data hall — complete model/calculation authority" node tools/test-datahall-ai-authority.mjs
 gate "SCADA cockpit — authorized audit evidence contract" node tools/test-cockpit-audit-state.mjs
 gate "SCADA cockpit — responsive operator regressions" node tools/test-operator-cockpit-regressions.mjs
