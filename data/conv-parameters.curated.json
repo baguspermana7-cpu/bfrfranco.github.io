@@ -1190,8 +1190,44 @@
         "ref": "conv/review/09-engineering-basis-and-calculations.md",
         "asOf": "2026-08-28",
         "section": "environment row",
-        "method": "ASHRAE recommended 40-60 % band midpoint; not measured."
+        "method": "Project operating basis; not measured. At 22.4 C it is a 10.9 C dew point, inside the ASHRAE A1 recommended envelope (dew point -9 to 15 C, RH <= 60 %). Not the retired 40-60 % RH band."
       }
+    },
+    {
+      "id": "environment.avg_dew_point_c",
+      "label": "Average dew point",
+      "unit": "degC",
+      "scope": "hall",
+      "evidenceClass": "DERIVED",
+      "formula": "Magnus(avg_temp_c, avg_rh_pct)",
+      "deps": [
+        "environment.avg_temp_c",
+        "environment.avg_rh_pct"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-21",
+        "method": "PRD-CONV-ENV-ENVELOPE (audit C-A13). Magnus form, Alduchov & Eskridge (1996), a = 17.625, b = 243.04 C."
+      },
+      "formulaNotExpressible": "Magnus dew point needs ln(); the registry expression language has no logarithm. The engine check is tools/test-conv-env-envelope.mjs EV1."
+    },
+    {
+      "id": "environment.envelope_class",
+      "label": "ASHRAE A1 envelope class",
+      "unit": "",
+      "scope": "hall",
+      "evidenceClass": "DERIVED",
+      "formula": "recommended | allowable | outside against model.environment.envelope_a1",
+      "deps": [
+        "environment.avg_temp_c",
+        "environment.avg_rh_pct"
+      ],
+      "source": {
+        "ref": "ASHRAE TC 9.9, Thermal Guidelines for Data Processing Environments, 5th ed. (2021), Class A1",
+        "asOf": "2026-12-21",
+        "method": "recommended 18-27 C, dew point -9 to 15 C, RH <= 60 %; allowable 15-32 C, dew point -12 to 17 C, RH 8-80 %."
+      },
+      "formulaNotExpressible": "A class label, not a number. Checked by tools/test-conv-env-envelope.mjs EV2."
     },
     {
       "id": "environment.avg_temp_c",

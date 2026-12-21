@@ -39,6 +39,45 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.139.1 — 2026-12-21 — the hall air is classed against the ASHRAE envelope it names
+
+PRD-CONV-ENV-ENVELOPE (engine 2.14.0). Closes conventional audit row C-A13. E-C1 and E-C2 re-proven: no defect
+left in their evidence.
+
+### Measured (v3.138.13)
+- The dc-conventional alarm summary said "ASHRAE A1 recommended 18-27 C, 20-80% RH". It warned only outside
+  20–80 % RH, which is the old allowable band, and went critical only above 32 °C, so a 14 °C hall counted only a
+  warning. The recommended envelope bounds moisture by dew point (−9 to 15 °C) and 60 % RH.
+- The RH callout said "RH (outdoor)" over `environment.avg_rh_pct`, the hall average.
+- The engine comment, the registry and `manual/dc-conventional.html` called 48 % the "ASHRAE 40–60 % band
+  midpoint". ASHRAE retired that band in 2008.
+
+### Changed
+- **Engine 2.14.0.**
+  - New `environment.avg_dew_point_c` (Magnus form), published to 0.1 K: 10.9 °C at 22.4 °C / 48 %
+    (10.8525 °C; a two-decimal value printed with one decimal would have read 10.8).
+  - New `environment.envelope_class`: recommended, allowable or outside, against `model.environment.envelope_a1`
+    (ASHRAE TC 9.9, 5th ed. 2021, Class A1).
+- **dc-conventional.**
+  - The alarm summary counts `allowable` as a warning and `outside` as critical. The page keeps no band of its own.
+  - The callout reads "RH (hall)".
+  - A "Dew point" row in the Environment panel. Its 10 px value would raise the page in the editorial render
+    ratchet (277 to 278), so the panel titles' dot gap moves from 6 px to 8 px, on the 4 px grid. The page now has
+    262 off-scale values and the ratchet is tightened to 262. Values at 11 px were tried and dropped: three
+    right-panel values wrapped to two lines.
+- **Manual and registry.** Both give the dew point inside the recommended envelope, not the retired band.
+- **Engine token.** `conv-engine.js?v=2.14.0` on the eight cockpits.
+
+### Re-proven
+- E-C1 / E-C2: the EPMS "2.5 MW" genset and "3150 kVA" transformer literals are gone.
+- The "180 L/min transfer pump vs 258 L/min burn" finding compared one hall's P-101 with the whole site's burn.
+  Per hall: 7 running sets × 3,000 kW × 0.356 L/kWh = 124.7 L/min at rating, so 180 L/min is 1.44×.
+
+### Proof
+- `tools/test-conv-env-envelope.mjs` EV1–EV5 (new ship-gate line). On v3.138.13 it found 18 static and 3 browser
+  findings: RH 70 added no warning, RH 85 no critical, and the label read "outdoor". It passes now.
+- Full Conventional release set green.
+
 ## v3.139.0 — 2026-12-21 — incident patterns: every count across the library, linked to the rows behind it
 
 PRD-Q18 v1. A new root-only page, `dc-incident-patterns.html`, generated with `data/incidents/_patterns.json` by

@@ -539,6 +539,24 @@
         return facilityLoadKw(m) * m.environment.carbon_kg_per_facility_kwh;
     }
 
+    /* Hall dew point (C) by the Magnus form, Alduchov & Eskridge (1996): a = 17.625, b = 243.04 C.
+     *   check: 22.4 C, 48 % -> gamma = ln 0.48 + 17.625 x 22.4 / 265.44 = 0.7534 ; Td = 243.04 x 0.7534 / 16.872 = 10.85 C
+     */
+    function dewPointC(tC, rhPct) {
+        var a = 17.625, b = 243.04, g = Math.log(rhPct / 100) + a * tC / (b + tC);
+        return b * g / (a - g);
+    }
+
+    /* Class of the hall air against the ASHRAE A1 envelope (model.environment.envelope_a1):
+     * 'recommended' inside every recommended bound, 'allowable' outside it but inside A1 allowable, else 'outside'. */
+    function envelopeClass(m) {
+        var e = m.environment, t = e.avg_temp_c, rh = e.avg_rh_pct, dp = dewPointC(t, rh);
+        var R = e.envelope_a1.recommended, A = e.envelope_a1.allowable;
+        if (t >= R.t_min_c && t <= R.t_max_c && dp >= R.dp_min_c && dp <= R.dp_max_c && rh <= R.rh_max_pct) return 'recommended';
+        if (t >= A.t_min_c && t <= A.t_max_c && dp >= A.dp_min_c && dp <= A.dp_max_c && rh >= A.rh_min_pct && rh <= A.rh_max_pct) return 'allowable';
+        return 'outside';
+    }
+
     /* Active-rack estimate at a given density (kW/rack).
      * source: 09-engineering-basis-and-calculations.md lines 51-63
      *   check: 30,000 / 6 = 5,000 ; / 8 = 3,750 ; / 10 = 3,000
@@ -584,8 +602,18 @@
             // source: 01-dashboard-review.md §"Right-Side Stats Panel" (Avg Temp shown) —
             //         conventional cold-aisle setpoint band, ASHRAE TC9.9 recommended
             avg_temp_c: 22.4,
-            // source: 09-/01- environment row (RH%) — ASHRAE recommended 40-60% band midpoint
-            avg_rh_pct: 48
+            /* source: 09-/01- environment row (RH%) — project operating basis. v2.14.0: no longer called the "ASHRAE
+             * 40-60 % band midpoint"; ASHRAE replaced that band with dew-point limits in 2008. At 22.4 C it gives a
+             * dew point of 10.9 C, inside the recommended envelope below. */
+            avg_rh_pct: 48,
+            /* v2.14.0 (PRD-CONV-ENV-ENVELOPE, audit C-A13) — the Class A1 envelope the hall air is classed against.
+             * source: ASHRAE TC 9.9, Thermal Guidelines for Data Processing Environments, 5th ed. (2021), Class A1.
+             *   recommended: 18-27 C dry bulb, dew point -9 to 15 C, RH <= 60 %
+             *   allowable:   15-32 C dry bulb, dew point -12 C and RH 8 % up to dew point 17 C and RH 80 % */
+            envelope_a1: {
+                recommended: { t_min_c: 18, t_max_c: 27, dp_min_c: -9, dp_max_c: 15, rh_max_pct: 60 },
+                allowable: { t_min_c: 15, t_max_c: 32, dp_min_c: -12, dp_max_c: 17, rh_min_pct: 8, rh_max_pct: 80 }
+            }
         },
         cooling: {
             /* v2.1.0 — DERIVED from the adopted rack-inlet target; see the THERMAL
@@ -969,7 +997,7 @@
             basis: 'Adopted project scenario — simulated, not measured telemetry',
             basis_doc: 'conv/review/09-engineering-basis-and-calculations.md',
             study_doc: 'js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)',
-            version: '2.13.0'
+            version: '2.14.0'
         }
     };
 
@@ -2021,6 +2049,8 @@
             environment: {
                 avg_temp_c: m.environment.avg_temp_c,
                 avg_rh_pct: m.environment.avg_rh_pct,
+                avg_dew_point_c: round1(dewPointC(m.environment.avg_temp_c, m.environment.avg_rh_pct)),
+                envelope_class: envelopeClass(m),
                 wue_l_per_kwh: wueDerived,
                 carbon_kg_per_facility_kwh: m.environment.carbon_kg_per_facility_kwh,
                 carbon_kg_per_hr: round1(carbonKgPerHr(m))

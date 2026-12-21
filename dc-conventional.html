@@ -513,7 +513,7 @@ body[data-conv-authority="unavailable"] .stats-panel .stat-value {
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .stats-title .dot {
@@ -930,18 +930,18 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261221-24d6481b" defer></script>
+    <script src="js/rz-version.js?v=20261221-da0546fc" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for
          all derived KPIs (IT/facility/non-IT load, PUE, CHW, fuel, WUE, carbon).
          Loaded NON-deferred so window.CONV_CALC exists before the inline
          dashboard script runs. Basis: conv/review/09-engineering-basis-and-calculations.md -->
-    <script src="js/rz-engine-versions.js?v=20261220-a68fb201"></script>
-    <script src="js/conv-engine.js?v=2.13.0" data-conv-engine-authority></script>
+    <script src="js/rz-engine-versions.js?v=20261221-752eba4a"></script>
+    <script src="js/conv-engine.js?v=2.14.0" data-conv-engine-authority></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261220-e5c9d170"></script>
+    <script src="js/conv-parameters.js?v=20261221-4addd469"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -1217,8 +1217,8 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
                 <div class="callout-value" id="cFuel" data-point="fuel.level_pct" data-pt-label="Fuel level" data-pt-unit="%" data-pt-digits="0" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</div>
             </div>
 
-            <div class="callout blue" style="bottom: 3%; right: 20%;" data-basis-param="environment.avg_rh_pct" tabindex="0" role="button" aria-label="RH (outdoor) — click for basis">
-                <div class="callout-label">RH (outdoor)</div>
+            <div class="callout blue" style="bottom: 3%; right: 20%;" data-basis-param="environment.avg_rh_pct" tabindex="0" role="button" aria-label="RH (hall) — click for basis">
+                <div class="callout-label">RH (hall)</div>
                 <div class="callout-value" id="cRh" data-point="environment.avg_rh_pct" data-pt-label="Average relative humidity" data-pt-unit="%" data-pt-digits="0" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</div>
             </div>
         </div>
@@ -1344,6 +1344,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
             <div class="stats-title"><span class="dot" style="background: var(--accent-green)"></span> Environment</div>
             <div class="stat-row" data-basis-param="environment.avg_temp_c" tabindex="0" role="button"><span class="stat-label">Temp</span><span class="stat-value green" id="sTempAvg" data-point="environment.avg_temp_c" data-pt-label="Average temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
             <div class="stat-row" data-basis-param="environment.avg_rh_pct" tabindex="0" role="button"><span class="stat-label">RH</span><span class="stat-value green" id="sRhAvg" data-point="environment.avg_rh_pct" data-pt-label="Average relative humidity" data-pt-unit="%" data-pt-digits="0" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
+            <div class="stat-row" data-basis-param="environment.avg_dew_point_c" tabindex="0" role="button"><span class="stat-label">Dew point</span><span class="stat-value" id="sDewPt" data-point="environment.avg_dew_point_c" data-pt-label="Average dew point (ASHRAE A1 recommended -9 to 15 °C)" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
             <div class="stat-row"><span class="stat-label">DP</span><span class="stat-value" title="UNAVAILABLE — no differential-pressure point in the current snapshot">&mdash;</span></div>
         </div>
 
@@ -1401,7 +1402,7 @@ var CONV_AUTHORITY_NUMERIC_PATHS = Object.freeze([
     'electrical.metering_tolerance_pct', 'cooling.chws_c', 'cooling.chwr_c',
     'cooling.chw_delta_t', 'cooling.heat_rejection_kw', 'cooling.flow_lps',
     'cooling.chillers_running', 'cooling.chillers_total', 'cooling.chiller_unit_kw_th',
-    'environment.avg_temp_c', 'environment.avg_rh_pct', 'environment.wue_l_per_kwh',
+    'environment.avg_temp_c', 'environment.avg_rh_pct', 'environment.avg_dew_point_c', 'environment.wue_l_per_kwh',
     'environment.carbon_kg_per_facility_kwh', 'environment.carbon_kg_per_hr',
     'fuel.level_pct', 'fuel.tank_capacity_l', 'fuel.usable_l',
     'fuel.generator_consumption_lph', 'fuel.autonomy_hr', 'fire.reserve_capacity_m3',
@@ -1424,7 +1425,7 @@ var CONV_AUTHORITY_VALUE_IDS = Object.freeze([
     'sbHalls', 'sbDesign', 'sbUtil', 'sbRacks', 'sbRackKw', 'sbUpsRed', 'sbChRed',
     'sbNameplate', 'sPue', 'sWue', 'sCue', 'sCueIt', 'sTotalLoad', 'sItLoad',
     'sUpsA', 'sUpsB', 'sChillerLoad', 'sChillers', 'sChwSup', 'sChwRet',
-    'sTempAvg', 'sRhAvg', 'sFuelMain', 'sAutonomy'
+    'sTempAvg', 'sRhAvg', 'sDewPt', 'sFuelMain', 'sAutonomy'
 ]);
 
 function convAuthorityValueAt(source, path) {
@@ -1568,8 +1569,9 @@ function syncPoints() {
  *   - PUE > target 1.5  -> warning (efficiency excursion)
  *   - Cooling redundancy: chillers_running - 1 must still cover -> N+1; if a
  *     standby chiller exists it is counted as Maintenance/Bypass spare.
- *   - Avg temp outside ASHRAE A1 recommended 18-27 C -> warn (>27/<18),
- *     crit at >32 C. Avg RH outside 20-80% -> warn.
+ *   - Hall air vs the ASHRAE A1 envelope (engine environment.envelope_class, v2.14.0):
+ *     outside recommended (18-27 C, dew point -9..15 C, RH <= 60 %) -> warn;
+ *     outside A1 allowable (15-32 C, dew point -12..17 C, RH 8-80 %) -> crit.
  *   - Fuel autonomy < 24 h -> warn, < 12 h -> crit (resilience floor).
  *   - Comms: engine snapshot present + version string -> OK, else FAULT.
  *   - Stale: snapshot age vs the page's own load time. The scenario is a
@@ -1588,11 +1590,9 @@ function paintAlarmStrip(s) {
     // Maintenance/Bypass = chillers held in standby (spares not online).
     var maint = Math.max(0, chTot - chRun);
 
-    // Environment band (ASHRAE A1 recommended 18-27 C, 20-80% RH).
-    var t = s.environment.avg_temp_c;
-    var rh = s.environment.avg_rh_pct;
-    if (t > 32) crit++; else if (t > 27 || t < 18) warn++;
-    if (rh > 80 || rh < 20) warn++;
+    // Hall air vs the ASHRAE A1 envelope, classed by the engine (PRD-CONV-ENV-ENVELOPE, audit C-A13).
+    var env = s.environment.envelope_class;
+    if (env === 'outside') crit++; else if (env === 'allowable') warn++;
 
     // Fuel resilience floor.
     var au = s.fuel.autonomy_hr;
@@ -1712,6 +1712,7 @@ function updateData() {
     setText('sChwRet', chwRet + '°C');
     setText('sTempAvg', temp + '°C');
     setText('sRhAvg', rh + '%');
+    setText('sDewPt', s.environment.avg_dew_point_c.toFixed(1) + '°C');
     setText('sFuelMain', fuel + '%');
     setText('sAutonomy', s.fuel.autonomy_hr.toFixed(0) + ' hrs · bulk tank @ campus load');
 

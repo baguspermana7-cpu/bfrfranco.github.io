@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/build-conv-parameter-registry.mjs",
-  "engineVersion": "2.13.0",
+  "engineVersion": "2.14.0",
   "note": "GENERATED — do not hand-edit. Curated metadata lives in data/conv-parameters.curated.json; limits in data/conv-limits.curated.json.",
   "parameters": [
     {
@@ -12019,6 +12019,44 @@
       }
     },
     {
+      "id": "environment.avg_dew_point_c",
+      "label": "Average dew point",
+      "unit": "degC",
+      "kind": "derived",
+      "value": 10.9,
+      "formula": "Magnus(avg_temp_c, avg_rh_pct)",
+      "formulaNotExpressible": "Magnus dew point needs ln(); the registry expression language has no logarithm. The engine check is tools/test-conv-env-envelope.mjs EV1.",
+      "deps": [
+        "environment.avg_temp_c",
+        "environment.avg_rh_pct"
+      ],
+      "scope": "hall",
+      "evidenceClass": "DERIVED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "environment.avg_rh_pct",
+        "environment.avg_temp_c"
+      ],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 6
+        }
+      ],
+      "tests": [
+        "test-conv-env-envelope.mjs",
+        "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
+      ],
+      "docs": [
+        "standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-21",
+        "method": "PRD-CONV-ENV-ENVELOPE (audit C-A13). Magnus form, Alduchov & Eskridge (1996), a = 17.625, b = 243.04 C."
+      }
+    },
+    {
       "id": "environment.avg_rh_pct",
       "label": "Average relative humidity",
       "unit": "%",
@@ -12035,7 +12073,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 16
+          "reads": 14
         },
         {
           "page": "datahall.html",
@@ -12043,17 +12081,19 @@
         }
       ],
       "tests": [
+        "test-conv-env-envelope.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
       ],
       "docs": [
-        "manual/datahall.html"
+        "manual/datahall.html",
+        "standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md"
       ],
       "source": {
         "ref": "conv/review/09-engineering-basis-and-calculations.md",
         "asOf": "2026-08-28",
         "section": "environment row",
-        "method": "ASHRAE recommended 40-60 % band midpoint; not measured."
+        "method": "Project operating basis; not measured. At 22.4 C it is a 10.9 C dew point, inside the ASHRAE A1 recommended envelope (dew point -9 to 15 C, RH <= 60 %). Not the retired 40-60 % RH band."
       }
     },
     {
@@ -12073,7 +12113,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 19
+          "reads": 17
         },
         {
           "page": "chiller-plant.html",
@@ -12081,6 +12121,7 @@
         }
       ],
       "tests": [
+        "test-conv-env-envelope.mjs",
         "test-conv-point-status-core.mjs",
         "test-conv-trend-ranges.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
@@ -12170,6 +12211,44 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-28"
+      }
+    },
+    {
+      "id": "environment.envelope_class",
+      "label": "ASHRAE A1 envelope class",
+      "unit": "",
+      "kind": "derived",
+      "value": "recommended",
+      "formula": "recommended | allowable | outside against model.environment.envelope_a1",
+      "formulaNotExpressible": "A class label, not a number. Checked by tools/test-conv-env-envelope.mjs EV2.",
+      "deps": [
+        "environment.avg_temp_c",
+        "environment.avg_rh_pct"
+      ],
+      "scope": "hall",
+      "evidenceClass": "DERIVED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "environment.avg_rh_pct",
+        "environment.avg_temp_c",
+        "environment.envelope_a1.recommended.t_min_c"
+      ],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 3
+        }
+      ],
+      "tests": [
+        "test-conv-env-envelope.mjs"
+      ],
+      "docs": [
+        "standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md"
+      ],
+      "source": {
+        "ref": "ASHRAE TC 9.9, Thermal Guidelines for Data Processing Environments, 5th ed. (2021), Class A1",
+        "asOf": "2026-12-21",
+        "method": "recommended 18-27 C, dew point -9 to 15 C, RH <= 60 %; allowable 15-32 C, dew point -12 to 17 C, RH 8-80 %."
       }
     },
     {
@@ -14396,7 +14475,7 @@
       "label": "Engine version",
       "unit": null,
       "kind": "authored",
-      "value": "2.13.0",
+      "value": "2.14.0",
       "formula": null,
       "formulaNotExpressible": "The engine's own version string.",
       "deps": [],

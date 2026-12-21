@@ -404,6 +404,19 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-21 — the hall air is classed against the envelope it names (PRD-CONV-ENV-ENVELOPE, engine 2.14.0, v3.139.1)
+
+- **Envelope rule (C-A13).** Hall air is classed by the engine: `environment.avg_dew_point_c` (Magnus form,
+  Alduchov & Eskridge 1996) and `environment.envelope_class` ∈ recommended / allowable / outside against
+  `model.environment.envelope_a1`. That model block holds ASHRAE TC 9.9, 5th ed. (2021), Class A1: recommended
+  18–27 °C, dew point −9 to 15 °C, RH ≤ 60 %; allowable 15–32 °C, dew point −12 to 17 °C, RH 8–80 %.
+  - A page counts `allowable` as a warning and `outside` as critical. No page types its own RH or temperature band.
+  - 40–60 % RH (retired 2008) and 20–80 % RH (the old allowable) are never called "recommended".
+  - `environment.avg_rh_pct` is the hall average, never "outdoor".
+- **Lesson.** The audit row said "comment only". The comment sat on top of code that applied the same wrong band,
+  so re-proving the row meant reading the code under the comment. Gate: `tools/test-conv-env-envelope.mjs` EV1–EV5
+  (red 18 static + 3 browser on v3.138.13).
+
 ### 2026-12-20 — one machine, one flow; every COP names its boundary (PRD-CONV-CHILLER-FLOW-COP, engine 2.13.0, v3.138.12)
 
 - **Loop flow rule (E-M2).** A chiller loop's design flow is `chiller_unit_chw_flow_lps` (one machine's duty, IT + UPS
