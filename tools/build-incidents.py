@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import incidents_fmea  # noqa: E402  — retrospective FMEA section + its CSS
 import incidents_response  # noqa: E402  — who did what / who should, by role
 import incidents_reproduce  # noqa: E402  — PRD-Q03: reproduce the record's stated conditions in a calculator
+import incidents_patterns  # noqa: E402  — PRD-Q18: pattern analytics page + _patterns.json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data", "incidents")
@@ -33,6 +34,9 @@ CATEGORY_LABEL = {
     "power": "Power", "cooling": "Cooling", "network": "Network",
     "software": "Software", "human": "Human error", "fire": "Fire",
     "flood": "Flood/Water", "supply": "Supply chain",
+    # PRD-Q18 FR-9: every category in use carries a label (gate L8: no raw id on any page)
+    "config-error": "Configuration error", "control-plane": "Control plane", "authentication": "Authentication",
+    "storage": "Storage", "change-management": "Change management",
 }
 CATEGORY_TONE = {
     "power": "amber", "cooling": "cyan", "network": "cyan", "software": "amber",
@@ -634,9 +638,9 @@ def render_hub(incidents):
             <h4>Access</h4>
             <p>Root-only. The library is excluded from the public sitemap and search index.</p>
         </div></details>
-        <nav class="iv-tabs"><a href="#dashboard" class="on">Overview</a><a href="#incMap">Risk map</a><a href="#semantic">Semantic map</a><a href="#fmea-corpus">FMEA</a><a href="#roles-corpus">Roles</a><a href="#all-incidents">Incident list</a></nav>
+        <nav class="iv-tabs"><a href="#dashboard" class="on">Overview</a><a href="#incMap">Risk map</a><a href="#semantic">Semantic map</a><a href="#fmea-corpus">FMEA</a><a href="dc-incident-patterns.html">Patterns</a><a href="#roles-corpus">Roles</a><a href="#all-incidents">Incident list</a></nav>
         {hero_dashboard(incidents)}
-        {incidents_fmea.corpus_section(incidents)}
+        {incidents_fmea.corpus_section(incidents, CATEGORY_LABEL)}
         {incidents_response.corpus_section(incidents)}
 
         <h2 id="all-incidents">All incidents</h2>
@@ -1661,6 +1665,22 @@ def main():
     outputs = {"dc-incidents.html": render_hub(incidents)}
     for i, inc in enumerate(incidents, 1):
         outputs[f"incident-{inc['slug']}.html"] = render_incident(inc, i)
+    # PRD-Q18: the pattern page and its data file, under the same freshness check as every page.
+    agg = incidents_patterns.aggregate(incidents, CATEGORY_LABEL)
+    # compact: one line per record would put the file near its 64 KB budget at 50 dossiers (PRD-Q18 V7)
+    pjson = json.dumps(agg, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
+    if len(pjson.encode("utf-8")) > incidents_patterns.BUDGET_BYTES:
+        raise SystemExit(f"[build-incidents] _patterns.json is {len(pjson.encode('utf-8'))} bytes, over the"
+                         f" {incidents_patterns.BUDGET_BYTES} budget (PRD-Q18 V7)")
+    if not os.environ.get("RZ_Q18_PLANT_DROP_JSON"):  # test seam: gate L7's red proof drops this output
+        outputs["data/incidents/_patterns.json"] = pjson
+    outputs["dc-incident-patterns.html"] = page_shell(
+        "Incident patterns — DC Incidents",
+        "Failure modes across the incident library by category and where detection sat, official postmortems,"
+        " recurring operators — every count linked to the rows behind it.",
+        "dc-incident-patterns.html", incidents_patterns.render_page(agg, incidents),
+        head_extra=f"<style>{incidents_patterns.CSS}</style>").replace(
+        "\n</body>\n</html>\n", "\n" + incidents_patterns.SCRIPT + "\n</body>\n</html>\n")
 
     if args.check:
         # FRESHNESS GATE. Sweeps since v1.134.20 hand-edited these generated pages

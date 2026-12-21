@@ -91,6 +91,7 @@ gate "incident response by role — quoted from the record, playbook cites a bas
 gate "incident reproduce — owner-accepted links decode to baseline + set, validated, rendered (Q03)" python3 tools/test-incidents-reproduce.py
 gate "incident reproduce — each link restores the calculator and shows the gap, section clean at 390/1440 (Q03)" node tools/test-incidents-reproduce.mjs
 gate "incident figures — drawn by the diagram engine, zero warnings, file current" node tools/build-incident-diagrams.mjs --check
+gate "incident patterns — every count equals a recount, links to its modes, sample stated, seeds flagged (PRD-Q18)" node tools/test-incident-patterns.mjs --strict
 gate "diagram engine — adoption ratchet (hand-authored geometry may fall, never rise)" node tools/test-diagram-engine-adoption.mjs
 gate "diagram engine — one real diagram renders with zero collisions" node tools/demo-rz-diagram.mjs
 gate "DC AI GB300 engine — identities, balance, cliff, perturbation" node tools/test-dcai-engine.mjs

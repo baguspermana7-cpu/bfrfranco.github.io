@@ -978,3 +978,26 @@ first 8 unmatched items: ['auth bootstrap and recovery path', 'console and opena
 - `sed -n 230,236p js/rz-feature-flags.js`; `sed -n 493,496p js/rz-feature-flags.js`.
 - `grep -n 'is_noindex' tools/build-sitemap.py`; `grep -c dc-incidents sitemap.xml llms.txt search-index.json` → 0, 0, 0.
 - `grep -n "incident-" tools/test-fmea-sim.mjs | head` (dossier glob at `:26`).
+
+## Delivery note — v1 (2026-12-21, v3.139.0)
+
+Built: T-1 to T-7. Phase 2 (T-8, subsystem axis) waits for D-Q18-2; L6 (b) link lock stays in report mode until PRD-Q01 FR-13.
+
+Measured at release (50 dossiers, 15 seed, 318 modes, 12 categories): page 173 KB, `_patterns.json` 52 KB.
+
+Deviations from this PRD, each for a stated reason:
+- **List rows use the mode's own `short` label** (≤ 30 characters), not `failureMode` (median 103). With `failureMode`, the
+  622 rows made the page 266 KB, over the §15 budget of 200 KB. The row still links to the full mode.
+- **`_patterns.json` is compact JSON** (sorted keys, no indent). `indent=1` measured 64.0 KB at 50 dossiers, at the V7
+  budget of 64 KB. The builder refuses a file over the budget.
+- **Planted violations live in the gate as `--plant <name>`** (in-memory mutations of the real tree), not as fixture
+  directories. `--self-test` runs all eight, and each law fails with its expected line. L7's plant uses the builder
+  seam `RZ_Q18_PLANT_DROP_JSON`.
+- **Seed and FMEA validity come from python.** The gate asks `incident_rules.is_seed` and `incidents_fmea.validate_fmea`
+  through one python call. No dossier carries `sourcing.state` yet (Q09 T-2 has not migrated them), so reading the
+  field directly would count every dossier as researched. The counting itself is re-implemented in Node.
+- **The L8 browser run removes the sign-in overlay.** auth.js opens it for a signed-out visitor, and it would turn axe
+  contrast into "incomplete". The gate also keeps `body.locked` off while it measures.
+
+Red before green: on v3.138.13, L1–L7 fail because the files are missing, and L8 fails on raw category ids on 6 pages.
+`--self-test` shows all 8 plants red. Evidence screenshots are in `05-test-evidence/Q18/`.

@@ -39,6 +39,46 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.139.0 — 2026-12-21 — incident patterns: every count across the library, linked to the rows behind it
+
+PRD-Q18 v1. A new root-only page, `dc-incident-patterns.html`, generated with `data/incidents/_patterns.json` by
+`tools/build-incidents.py` from the 50 dossiers.
+
+### Added
+- **Where detection sat, by category.** Failure modes by incident category × detection band (D 1–5 before impact,
+  6–7 at onset, 8 after impact, 9–10 through customers). Every category a dossier lists counts; the total row counts
+  each mode once. Each non-zero cell opens the list of exactly those modes, and each row opens its dossier at `#FM-nn`.
+- **Seed dossiers flagged everywhere.** Main figures count the 35 researched dossiers; the 15 seeds show beside as
+  "+n seed" and are never added in (rule from `tools/lib/incident_rules.py`).
+- **Sample statement:** a curated library, not a random sample. Percentages only where a group holds ≥ 10.
+- Official postmortems by category (13 of 50 dossiers have none, 6 of 35 researched), operators with two or more
+  dossiers, categories listed together, dossiers by year, method.
+
+### Fixed
+- **The hub's two category counts no longer look contradictory.** The FMEA table reads "Primary category" with a
+  caption saying why it is lower than the Top categories bars, plus a link to the patterns page. The hub nav gains
+  "Patterns".
+- **Five categories rendered as raw ids** (config-error, control-plane, authentication, storage, change-management) on
+  the hub and three dossiers. All 12 now carry labels, and the build refuses an unlabelled category.
+
+### Gates
+- `tools/test-incident-patterns.mjs --strict` (ship gate):
+  - L1 the JSON equals an independent Node recount;
+  - L2 page numbers equal the JSON;
+  - L3 every cell lists exactly its modes, and all 622 rows resolve to an FM row;
+  - L4 sample sentence and the ≥ 10 rule;
+  - L5 seeds;
+  - L6 root-only, noindex, absent from 31 discovery files;
+  - L7 builder outputs = dossiers + 3;
+  - L8 labels, plus at 390/1440 × dark/light: no side scroll, axe 0 (a planted line is caught first), no
+    `transition: all`, radius ≤ 4, Plex/JetBrains, and a cell click opens its list.
+- Red on v3.138.13 (L8: raw ids on 6 pages). `--self-test`: all 8 planted violations red.
+
+### Docs
+- DC_INCIDENTS_STANDARD (patterns section, gates), DC_INCIDENTS_QA_STANDARD §4e, CONTENT_LINKAGE_PLAYBOOK §2.8,
+  UIUX ledger row 27, PRD-Q18 delivery note (deviations: short labels for the 200 KB page budget, compact JSON for the
+  64 KB budget, in-memory plants), CLAUDE.md.
+
 ## v3.138.13 — 2026-12-20 — the register standard names the files pages actually load
 
 Closes UIUX ledger row B, the last open row of that ledger besides A's ungated parts.

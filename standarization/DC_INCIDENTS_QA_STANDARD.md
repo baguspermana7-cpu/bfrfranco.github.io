@@ -208,6 +208,16 @@ record describes. Only owner-accepted entries render (`decidedBy: owner`, `decid
   item; tier Physical below defaults — and the section is clean at 390/1440 in both themes, axe serious/critical 0).
   The baselines file is in `test-generator-freshness.py`.
 
+## 4e · Library aggregates (PRD-Q18, 2026-12-21, v3.139.0)
+
+- Aggregates across dossiers are generated (`tools/incidents_patterns.py`), never typed. A new or researched dossier
+  moves the patterns page on the next `build-incidents.py --apply`.
+- Every category id a dossier uses must have a label in `CATEGORY_LABEL` (the build fails otherwise; gate L8 fails a raw
+  id on any page).
+- A percentage needs a group of at least 10; below that the page prints counts only (gate L4).
+- Seeds are flagged everywhere and never counted in a researched figure (gate L5).
+- Gate: `node tools/test-incident-patterns.mjs --strict`.
+
 ## 5 · Model + process
 
 Research/QA runs on the **top Opus tier (Opus-5 class)**, multi-agent: crawlers (official · fire-authority/regulator · engineering/technical · facility-forensic) → assembler (this §2 prompt) → adversarial reviewer (this §3 checklist), minimum iterations until the depth floor is met with zero unverified claims. Batched (≤5 incidents/run) to respect session limits; ingest via `tools/_ingest_rca.py`; regenerate; run the §4 visual-QA gate; then the standard gate suite before ship.

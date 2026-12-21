@@ -96,6 +96,16 @@ right column in the SAME change. Verify, then tick it in the CHANGELOG entry.
 | UI/UX or responsive layout | `docs/design/` intent/reference, Puppeteer screenshots at 390/768/1440/1920, zero overlap, no document horizontal overflow and proof that the last control is reachable. |
 | Durable handoff | `CONVENTIONAL_DC_OPERATIONS_STANDARD.md`, `CHANGELOG.md`, Obsidian mirror, bug tracker and cross-CLI path+revision note. |
 
+## 2.8 New / updated INCIDENT DOSSIER (`data/incidents/<slug>.json`)
+
+| Touch | What |
+|---|---|
+| **Generated pages** | `python3 tools/build-incidents.py --apply` writes the dossier page, the hub, `dc-incident-patterns.html` and `data/incidents/_patterns.json` (PRD-Q18). Never edit any of them by hand. |
+| **Labels** | A new category id needs a `CATEGORY_LABEL` entry in `tools/build-incidents.py` first; the build raises otherwise. |
+| **Figures** | `node tools/build-incident-diagrams.mjs --apply` for the failure chain and fishbone. |
+| **Gates** | `python3 tools/build-incidents.py --check`, `python3 tools/test-incidents-fmea.py --strict --require-all`, `node tools/test-incident-patterns.mjs --strict`, `node tools/test-fmea-sim.mjs --strict`. |
+| **Discovery** | None: the library is root-only and noindex (not in sitemap, llms or search). |
+
 ## 3. EVERY shipped change (always — no exceptions)
 
 1. `js/rz-version.js` — bump semver **and** `RZ_VERSION_DATE` (today's date).

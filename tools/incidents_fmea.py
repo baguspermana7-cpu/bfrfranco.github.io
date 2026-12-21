@@ -524,7 +524,7 @@ def _short(inc):
     return f'{inc.get("operatorShort") or inc.get("operator", "")} {str(inc.get("date", ""))[:4]}'.strip()
 
 
-def corpus_section(incidents):
+def corpus_section(incidents, labels=None):
     """The library-wide FMEA: what 43 retrospectives say together.
 
     Every number is summed from the per-incident FMEAs; nothing is scored here.
@@ -575,7 +575,7 @@ def corpus_section(incidents):
         a0 = sum(rpn(m) for m in ms)
         a1 = sum(rpn(m["revised"]) if m.get("revised") else rpn(m) for m in ms)
         crow.append(
-            f'<tr><th scope="row">{esc(c.capitalize())}</th><td class="fc-opt">{len(xs)}</td><td>{len(ms)}</td>'
+            f'<tr><th scope="row">{esc((labels or {}).get(c, c.capitalize()))}</th><td class="fc-opt">{len(xs)}</td><td>{len(ms)}</td>'
             f'<td class="fc-opt">{round(statistics.median(rpn(m) for m in ms))}</td>'
             f'<td>{round(100 * sum(1 for m in ms if m["D"] >= 8) / len(ms))}%</td>'
             f'<td>{round(100 * sum(1 for m in ms if not m.get("revised")) / len(ms))}%</td>'
@@ -615,7 +615,8 @@ def corpus_section(incidents):
           </section>
         </div>
         <h3 class="fc-h3">By incident category</h3>
-        <div class="table-wrap"><table class="fc-tbl"><thead><tr><th scope="col">Category</th><th scope="col" class="fc-opt">Incidents</th><th scope="col">Modes</th><th scope="col" class="fc-opt">Median RPN</th><th scope="col" title="D ≥ 8">After impact</th><th scope="col">No action</th><th scope="col">RPN cut</th></tr></thead>
+        <p class="fc-cap" id="fc-primary-cap">Each incident counted once, under the first category it lists, so these numbers are lower than the Top categories bars above, which count every category. <a href="dc-incident-patterns.html">Incident patterns</a> counts every category and links each count to its failure modes.</p>
+        <div class="table-wrap"><table class="fc-tbl"><thead><tr><th scope="col">Primary category</th><th scope="col" class="fc-opt">Incidents</th><th scope="col">Modes</th><th scope="col" class="fc-opt">Median RPN</th><th scope="col" title="D ≥ 8">After impact</th><th scope="col">No action</th><th scope="col">RPN cut</th></tr></thead>
         <tbody>{"".join(crow)}</tbody></table></div>
         <h3 class="fc-h3">Most risk still standing</h3>
         <p class="fc-cap">Total RPN after every published action. Thin bar: as found.</p>
