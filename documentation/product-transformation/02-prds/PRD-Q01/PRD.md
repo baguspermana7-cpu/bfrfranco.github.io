@@ -1139,3 +1139,11 @@ ai-engineering-maintenance, capex-calculator, carbon-footprint, cdu-checklist, c
   fixtures each fail their law; the L4 fixture also has a green control (same scratch tree after `--apply`: 2/2).
 - Not done in phase 0: decisions (T-10), the `auth.js` matcher (T-7, D-Q01-3 still PROPOSED), dossier render fixture.
 
+## Delivery note — phase 1 (v3.142.0, 2026-12-22, main session, R198 delegation)
+
+- T-10 done under the delegation: 259 edges accepted (39 article→tool, 220 article→term), 93 rejected, 15 articles
+  exempt from the Tool row. The id lists are in the v3.142.0 CHANGELOG entry.
+- Article→incident (14) and tool→incident (38) proposals stay `proposed` until D-Q01-3 (phase 2).
+- Measured defect fixed: the article block inherited `.article-body ul/li/section` (27 px indent, 108 px padding); two-class
+  selectors fix it. L8 now renders tool pages as well as articles.
+

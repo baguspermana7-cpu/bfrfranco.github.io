@@ -72,7 +72,7 @@ proposed again.
 - Visual rules: 1 px hairlines, mono 11 px keys, sans 16 px links, the access word as plain text, 44 px row links on
   phones.
 - The file carries none of these:
-  - transition, transform, animation;
+  - transition (except `transition:none`, which cancels a page rule), transform, animation;
   - box-shadow, gradient, backdrop-filter;
   - a radius above 4 px;
   - a border-left wider than 1 px.

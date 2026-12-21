@@ -39,6 +39,55 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.142.0 — 2026-12-22 — articles and tool pages link to each other: related tools and glossary terms, written into the page
+
+PRD-Q01 phase 1. Under the owner's delegation (R198 "Kmu yg putuskan", D-Q01-2), the main session decided relation edges.
+It read every proposal with its evidence quote, then accepted 259 edges and rejected 93.
+Any decision can be reversed by id with `build-relations.py retire rel-NNNN --request R<nnn>`.
+
+### Added
+- **Related tools and terms on 35 journal articles (21 with a Tool row).** Each article lists up to 3 tool pages and up to 8 glossary terms,
+  as static links.
+  - The 39 accepted article-to-tool links also show on 14 tool pages as "NN / Related — Articles that use this tool".
+  - There are 220 term links.
+  - Rows are written by `tools/build-relations.py` from `data/relations.json`. No script runs in the page, so a reader
+    or crawler without JavaScript sees the same rows.
+- **15 articles are exempt from the tool row.** The cause: no tool on the site models their subject, or every proposal
+  matched a cited source or a word used in another sense. The articles: FF-1, FF-2, article-2, article-6, article-8, article-11, article-21, article-22, article-25, article-27, article-28, article-30, geopolitics-1, geopolitics-2, geopolitics-3.
+- **Gate.** `test-relations.mjs` now runs phase 1 in the ship gate. L1 requires a Tool row or an exemption on every
+  article. L8 renders three articles and three tool pages at 390 and 1440 px, in both themes.
+
+### Fixed before release
+- On articles, the block inherited `.article-body ul`, `li` and `section` rules. The rows sat 27 px to the right of the
+  heading, inside 108 px of section padding. Two-class selectors in `css/rz-related.css` (2,024 B) now hold them.
+
+### Delegated decisions (edge ids, rel-NNNN)
+- Tool links accepted: 17, 19, 28, 39, 41, 57, 58, 67, 68, 69, 83, 93, 103, 104, 105, 111, 112, 113, 122, 123, 133, 150, 183, 184, 185, 195, 221, 222, 251, 252, 263, 281, 292, 294, 314, 315, 316, 335, 337.
+- Tool links rejected:
+  - Uptime Institute or ASHRAE cited only as a source;
+  - "Tier IV" meaning a diesel emission tier;
+  - "redundancy" meaning supply chain;
+  - generic cost words.
+
+  The ids: 7, 8, 9, 18, 29, 30, 40, 50, 51, 56, 81, 82, 92, 94, 124, 140, 141, 151, 152, 162, 163, 164, 172, 173, 174, 194, 196, 208, 209, 223, 232, 233, 234, 261, 262, 272, 282, 283, 293, 303, 304, 305, 325, 326, 336, 349, 350, 351.
+- Term links rejected, where the word carries another sense in that article:
+  - attention, temperature, parameters and workflow in the everyday sense, not the LLM sense;
+  - footprint (carbon or water);
+  - land zoning;
+  - expansion, yield, zone and time horizon;
+  - Joule the journal;
+  - cognitive bandwidth.
+
+  The ids: 2, 4, 5, 6, 12, 24, 45, 47, 54, 85, 107, 110, 119, 144, 145, 147, 154, 157, 169, 171, 180, 191, 193, 219, 220, 264, 266, 269, 270, 271, 288, 308, 313, 321, 328, 331, 346, 347, 348, 354, 356, 358, 359, 362, 363. All other term proposals were accepted.
+- Article-to-incident and tool-to-incident proposals stay proposed. Those rows link root-only dossiers and wait for the
+  auth.js matcher (D-Q01-3, phase 2).
+
+### Proof
+- `test-relations.mjs --strict --phase 1`: L1 passes with 36 journal pages, 15 of them exempt. L2 finds 259 accepted
+  edges and 298 page ends. L3 resolves 298 links, L5 passes, and L7 matches a fresh render. L8 passes with render clean
+  on 8 pages. L9 passes: a second `--apply` writes 0.
+- Screenshots: article-7, article-13 and tier-advisor at 1440 and 390, in both themes.
+
 ## v3.141.1 — 2026-12-22 — fuel alarms and trends read the engine; the water trend rolls no dice
 
 PRD-CONV-FUEL-WATER-TRUTH. Closes conventional audit rows C-A1, C-A2, C-A3 and C-A12.

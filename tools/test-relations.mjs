@@ -176,13 +176,14 @@ const LAWS = {
       else if (!covered.has(node)) out.push(`uncovered ${node.split(':')[1]} (no block, not pending-review, not exempt)`);
     }
     const css = rd(root, 'css/rz-related.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [re, what] of [[/(?<![-\w])transition(-[a-z]+)?\s*:/, 'transition'], [/(?<![-\w])transform\s*:/, 'transform'], [/(?<![-\w])animation(-[a-z]+)?\s*:/, 'animation'], [/box-shadow/, 'box-shadow'], [/gradient\(/, 'gradient'], [/backdrop-filter/, 'backdrop-filter'], [/border-left\s*:\s*([2-9]|\d{2,})px/, 'border-left > 1px']]) if (re.test(css)) out.push(`css/rz-related.css carries ${what}`);
+    for (const [re, what] of [[/(?<![-\w])transition(-[a-z]+)?\s*:(?!\s*none\s*(!important\s*)?[;}])/, 'transition (other than none)'], [/(?<![-\w])transform\s*:/, 'transform'], [/(?<![-\w])animation(-[a-z]+)?\s*:/, 'animation'], [/box-shadow/, 'box-shadow'], [/gradient\(/, 'gradient'], [/backdrop-filter/, 'backdrop-filter'], [/border-left\s*:\s*([2-9]|\d{2,})px/, 'border-left > 1px']]) if (re.test(css)) out.push(`css/rz-related.css carries ${what}`);
     for (const m of css.matchAll(/border-radius\s*:\s*(\d+)px/g)) if (+m[1] > 4) out.push(`css/rz-related.css radius ${m[1]}px`);
     if (fs.statSync(path.join(root, 'css/rz-related.css')).size > 2048) out.push('css/rz-related.css over 2,048 B');
     if (exists(root, 'search-sections.json') && /rz-rel/.test(rd(root, 'search-sections.json'))) out.push('a relation heading reached search-sections.json');
     const targets = Object.values(inv.pages).filter((p) => exists(root, p) && blocks(rd(root, p)).length);
     const fixtures = fx || renderFixtures(root);
-    const render = [...new Set([...targets.slice(0, 6), ...fixtures])];
+    const tools = new Set(inv.rel.nodes.tools.map((t) => t.url));
+    const render = [...new Set([...targets.filter((p) => !tools.has(p)).slice(0, 3), ...targets.filter((p) => tools.has(p)).slice(0, 3), ...fixtures])];
     if (!STATIC) out.push(...await renderChecks(root, render));
     return { errs: out, ok: `coverage: ${withBlock} block(s), ${inv.rel.pendingReview.length} pending-review, ${inv.rel.exemptions.length} exempt; ${STATIC ? 'render skipped (--static)' : `render clean on ${render.length} page(s) (${render.map((p) => path.basename(p)).join(', ')}) at 390/1440 x dark/light`}` };
   },
@@ -290,6 +291,9 @@ function scratch(root) {
 }
 const own = (d, p) => { const f = path.join(d, p); const s = fs.readFileSync(f, 'utf8'); fs.rmSync(f); fs.writeFileSync(f, s); return s; };
 const put = (d, p, s) => { const f = path.join(d, p); fs.rmSync(f, { force: true }); fs.writeFileSync(f, s); };
+// replace whatever sits between a marker pair (empty in phase 0, a block from phase 1 on)
+const ART = /<!-- rz:related -->[\s\S]*?<!-- \/rz:related -->/, TOOL = /<!-- rz-related:start -->[\s\S]*?<!-- rz-related:end -->/;
+const fill = (s, re, inner) => { if (!re.test(s)) throw new Error('fixture: marker pair not found'); return s.replace(re, (m) => m.slice(0, m.indexOf('-->') + 3) + inner + m.slice(m.lastIndexOf('<!--'))); };
 const relOf = (d) => JSON.parse(fs.readFileSync(path.join(d, 'data/relations.json'), 'utf8'));
 const saveRel = (d, r) => fs.writeFileSync(path.join(d, 'data/relations.json'), JSON.stringify(r, null, 1) + '\n');
 const Q7 = 'Two Tier III data centers, both validated against the same topology standard';
@@ -303,22 +307,25 @@ const FIXTURES = {
     const r = clearPending(relOf(d), ['article:article-7']); r.edges = [mk('rel-0001', 'article:article-7', 'term:2n')]; saveRel(d, r); apply(d); }],
   'l2-one-sided-edge': ['L2', 'rel-0001 missing on tier-advisor.html', (d) => {
     const r = clearPending(relOf(d), ['article:article-7', 'tool:tier-advisor']); r.edges = [mk('rel-0001', 'article:article-7', 'tool:tier-advisor')]; saveRel(d, r); apply(d);
-    const s = own(d, 'tier-advisor.html'); put(d, 'tier-advisor.html', s.replace(/<!-- rz-related:start -->[\s\S]*?<!-- rz-related:end -->/, '<!-- rz-related:start --><!-- rz-related:end -->')); }],
+    const s = own(d, 'tier-advisor.html'); put(d, 'tier-advisor.html', fill(s, TOOL, '')); }],
   'l3-dangling-href': ['L3', 'dangling no-such-page.html in article-7.html', (d) => {
     const s = own(d, 'article-7.html');
-    put(d, 'article-7.html', s.replace('<!-- rz:related --><!-- /rz:related -->', '<!-- rz:related --><section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row"><a href="no-such-page.html" data-edge="rel-0001">x</a> <a href="glossary.html#term-nope">y</a></li></ul></section><!-- /rz:related -->')); }],
+    put(d, 'article-7.html', fill(s, ART, '<section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row"><a href="no-such-page.html" data-edge="rel-0001">x</a> <a href="glossary.html#term-nope">y</a></li></ul></section>')); }],
   'l4-stale-live': ['L4', '0/2', null],
   'l5-unaccepted-rendered': ['L5', 'unaccepted edge rendered rel-0002', (d) => {
     const r = clearPending(relOf(d), ['article:article-7', 'tool:tier-advisor']); r.edges = [mk('rel-0002', 'article:article-7', 'tool:tier-advisor', 'proposed')]; saveRel(d, r);
     const s = own(d, 'article-7.html');
-    put(d, 'article-7.html', s.replace('<!-- rz:related --><!-- /rz:related -->', '<!-- rz:related --><section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="tool"><a href="tier-advisor.html" data-edge="rel-0002">Tier</a></li></ul></section><!-- /rz:related -->')); }],
+    put(d, 'article-7.html', fill(s, ART, '<section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="tool"><a href="tier-advisor.html" data-edge="rel-0002">Tier</a></li></ul></section>')); }],
   'l6-old-matcher': ['L6', 'matcher incident-ovhcloud-sbg2-fire-2021.html', (d) => {
     const s = own(d, 'article-7.html');
-    put(d, 'article-7.html', s.replace('<!-- rz:related --><!-- /rz:related -->', '<!-- rz:related --><section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="incident"><a class="rz-rel-a" href="incident-ovhcloud-sbg2-fire-2021.html" data-edge="rel-0004">OVH</a></li></ul></section><!-- /rz:related -->')); }],
+    put(d, 'article-7.html', fill(s, ART, '<section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="incident"><a class="rz-rel-a" href="incident-ovhcloud-sbg2-fire-2021.html" data-edge="rel-0004">OVH</a></li></ul></section>')); }],
   'l7-hand-edit': ['L7', 'stale article-7.html', (d) => {
     const r = clearPending(relOf(d), ['article:article-7', 'tool:tier-advisor']); r.edges = [mk('rel-0001', 'article:article-7', 'tool:tier-advisor', 'accepted', { why: 'Classify a design against Tier III and IV topology' })]; saveRel(d, r); apply(d);
     const s = own(d, 'article-7.html'); put(d, 'article-7.html', s.replace('Classify a design against Tier III and IV topology', 'Hand-edited why line')); }],
-  'l8-uncovered': ['L8', 'uncovered article-7 (no block, not pending-review, not exempt)', (d) => { saveRel(d, clearPending(relOf(d), ['article:article-7'])); }],
+  'l8-uncovered': ['L8', 'uncovered article-7 (no block, not pending-review, not exempt)', (d) => {
+    const r = clearPending(relOf(d), ['article:article-7']); r.exemptions = r.exemptions.filter((x) => x.node !== 'article:article-7');
+    r.edges = r.edges.filter((e) => e.from !== 'article:article-7' && e.to !== 'article:article-7'); saveRel(d, r);
+    const s = own(d, 'article-7.html'); put(d, 'article-7.html', fill(s, ART, '')); }],
   'l8-render-bad': ['L8', 'register render-fixture-bad.html', (d) => {
     const fx = renderFixtures(d); const src = fs.readFileSync(path.join(d, fx[0]), 'utf8');
     const bad = src.replace('</head>', '<style>.rz-rel a{transition:all .2s}.rz-rel-row{border-radius:8px}</style></head>');
@@ -326,7 +333,7 @@ const FIXTURES = {
     return ['tools/fixtures/relations/render-fixture-bad.html']; }],
   'l9-double-block': ['L9', '2 blocks on tier-advisor.html', (d) => {
     const s = own(d, 'tier-advisor.html'); const b = '<section class="rz-related rz-rel rz-rel--tool" data-rz-rel="1"><ul></ul></section>';
-    put(d, 'tier-advisor.html', s.replace('<!-- rz-related:start --><!-- rz-related:end -->', `<!-- rz-related:start -->${b}<!-- rz-related:end -->\n${b}`)); }],
+    put(d, 'tier-advisor.html', fill(s, TOOL, b) + `\n${b}`); }],
   'l9-split-markers': ['L9', 'build refused', (d) => {
     const s = own(d, 'tier-advisor.html'); put(d, 'tier-advisor.html', s.replace('<!-- rz-related:end -->', '')); }],
 };
