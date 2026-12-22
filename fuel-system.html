@@ -654,10 +654,10 @@
 @media (max-width: 768px) { .tank-table { display: table !important; white-space: normal !important; overflow: visible; } .tank-table td.r, .tank-table .tag { white-space: nowrap; } .tank-table .mini-bar { display: block; margin: 3px 0 0 auto; } }
 @media (max-width: 600px) { .fuel-hallbar { flex-wrap: nowrap; overflow-x: auto; gap: 8px; } .fuel-hallbar .fuel-seg { flex: 0 0 auto; } .fuel-hallbar .fuel-seg-btn { padding: 0 10px; } }
 </style>
-    <script src="js/rz-engine-versions.js?v=20261221-752eba4a"></script>
+    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
     <link rel="stylesheet" href="css/rz-hmi.css?v=20261204-e2f02ba2">
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
-    <script src="js/rz-hmi-sheet.js?v=20261219-a258f56c"></script>
+    <script src="js/rz-hmi-sheet.js?v=20261222-2726735a"></script>
     <link rel="stylesheet" href="css/conv-hmi-depth.css?v=20261216-427328a2">
     <script src="js/conv/hmi-depth.js?v=20261120-05f86b64"></script>
     <link rel="stylesheet" href="css/conv-vfx.css?v=20261118-5eed9b2f">
@@ -671,18 +671,18 @@
     <script src="js/conv/internals/genset.js?v=20261219-fb82f54d"></script>
     <script src="js/conv/equipment-modal.js?v=20261126-fb07133b"></script>
     <script src="js/rz-inspector.js?v=20261204-18436a8a" defer></script>
-    <script src="js/conv-engine.js?v=2.14.0"></script>
+    <script src="js/conv-engine.js?v=2.15.0"></script>
     <script src="js/rz-line-model.js?v=20260920-c4511df5"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
+    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
          Loaded BEFORE the basis drawer, which wires the keys from the registry. -->
-    <script src="js/rz-explain-db.js?v=20261115-9c8be43f" defer></script>
+    <script src="js/rz-explain-db.js?v=20261222-49741071" defer></script>
     <script src="js/rz-explain.js?v=20261103-f581e6ac" defer></script>
-    <script src="js/rz-basis-drawer.js?v=20261120-1b2aa7f7"></script>
+    <script src="js/rz-basis-drawer.js?v=20261222-66645b76"></script>
     <!-- PRD-CONV-POINT-STATUS-TREND T2/T3: every number shows its state from the limits registry and opens its trend -->
     <script src="js/rz-sheet.js?v=20261121-67db3ea5" defer></script>
     <link rel="stylesheet" href="css/conv-point.css?v=20261120-8daa6374">
@@ -693,7 +693,7 @@
     <script src="js/rz-diagram-metrics.js?v=20261016-1994fd2b"></script>
     <script src="js/rz-diagram-layout.js?v=20261016-a82d8709"></script>
     <script src="js/rz-diagram.js?v=20261109-b50004b8"></script>
-    <script src="js/rz-sequences.js?v=20261126-31f8c503"></script>
+    <script src="js/rz-sequences.js?v=20261222-33c14f6c"></script>
     <script src="js/conv/sequence-view.js?v=20261130-7c95e2ef"></script>
     <script src="js/conv/point-status.js?v=20261123-0de9d3e8"></script>
 <script src="js/conv/motion.js?v=20261121-f2d16763" defer></script>
@@ -708,7 +708,7 @@
     <script src="js/datahall-ai/alarm-query.js?v=20260920-4d06f77a" defer></script>
     <script src="js/conv-alarm-events.js?v=20260920-05aca3f2" defer></script>
     <script src="js/conv-alarm-workspace.js?v=20260920-a6e2efa0" defer></script>
-    <script src="js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -717,7 +717,7 @@
 [data-theme="dark"] .skip-link{background:#E8B563;color:#0E0F12}
 </style>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
-    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6">
+    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261222-4ef27be1">
 <style>
 /* Mobile form controls: 16px, or iOS Safari zooms the viewport on focus and does not zoom back.
    This page does not load styles.min.css, so it carries the rule itself. */
@@ -838,7 +838,7 @@
                     </div>
                     <p class="fuel-hall-facts" id="fuel-hall-facts" aria-live="polite" data-const data-cv="detail">UNAVAILABLE</p>
                 </div>
-                <p class="fuel-dt-basis" id="fuel-dt-basis" data-cv="detail" data-rz-authored-basis="Day-tank capacity is the page's assumed design basis: the set rating and engine specific consumption (fuel.specific_consumption_l_per_kwh) times DT_CAP_HR hours; the engine has no day-tank model, the info popover shows the arithmetic."><span data-basis-line data-const>&mdash;</span><button type="button" class="fuel-info" popovertarget="fuel-dt-basis-pop" aria-label="Day-tank basis" title="Day-tank basis">i</button></p>
+                <p class="fuel-dt-basis" id="fuel-dt-basis" data-cv="detail" data-rz-authored-basis="Day-tank capacity is the page's assumed design basis: the set rating and engine specific consumption (fuel.specific_consumption_l_per_kwh) times the engine's fuel.day_tank_hr hours (an ASSUMED design selection); the info popover shows the arithmetic."><span data-basis-line data-const data-basis-param="fuel.day_tank_l_per_set" tabindex="0" role="button">&mdash;</span><button type="button" class="fuel-info" popovertarget="fuel-dt-basis-pop" aria-label="Day-tank basis" title="Day-tank basis">i</button></p>
                 <div class="fuel-pop" id="fuel-dt-basis-pop" popover role="note" aria-label="Day-tank basis">&mdash;</div>
                 <div class="pid-wrap">
                 <div id="fuel-sheet-host" class="fuel-sheet-host hmi-depth" data-theme="dark" data-rz-authored-basis="FU-M-101 · Every value drawn on this process diagram is either the engine's bulk-tank level, capacity and usable reserve (traced on the cards above) or SIMULATED local operating state — day-tank levels, pump flow and pressure, valve, genset and leak-point states — which conv-engine.js does not publish: it carries the fuel reserve, the burn rate and the autonomy figure, not a pump schedule, day-tank sizing, instrument readings or per-device state. Pipe sizes and instrument tags are page-authored design selections."></div>
@@ -1198,10 +1198,11 @@
            tools/test-conv-fuel-truth.mjs).
            One 1 s scan = SIM_MIN_PER_SCAN simulated minute(s). PUMP_LPM is the P-101 nameplate the page prints. */
         /* PRD-SETPOINT-SIM P9: fill start / stop, the level kept while fill is available and the low-low alarm come from the
-           control registry (convPageSetpoints); value() throws when one is missing. DT_CAP_HR is the tank sizing, not a
+           control registry (convPageSetpoints); value() throws when one is missing. DT_CAP_HR is the tank sizing (engine
+           fuel.day_tank_hr since 2.15.0, audit E-L4; it was a page literal), not a
            control number. */
         var CPV = window.RZControlPoints.value;
-        var DT_CAP_HR = 4, DT_FILL_START = CPV('conv.fuel-system.day_tank_fill_start'), DT_FILL_STOP = CPV('conv.fuel-system.day_tank_fill_stop'),
+        var DT_CAP_HR = FUEL.day_tank_hr, DT_FILL_START = CPV('conv.fuel-system.day_tank_fill_start'), DT_FILL_STOP = CPV('conv.fuel-system.day_tank_fill_stop'),
             DT_LOW_PCT = CPV('conv.fuel-system.day_tank_min_pct'), DT_LOWLOW = CPV('conv.fuel-system.day_tank_lowlow');
         var DT_BASIS_HR = DT_CAP_HR * DT_LOW_PCT / 100;
         var SIM_MIN_PER_SCAN = 1, PUMP_LPM = 180;
@@ -1353,7 +1354,7 @@
             var a = autonomyHr(state.ustPct);
             var n1 = slaMarginHr(state.ustPct);
             $('kpi-autonomy').textContent = fmt1(a);
-            $('kpi-autonomy-sub').textContent = grp(usableL(state.ustPct)) + ' L ÷ ' + GEN_LPH + ' L/hr';
+            $('kpi-autonomy-sub').textContent = grp(usableL(state.ustPct)) + ' L ÷ ' + GEN_LPH + ' L/hr · ' + fmt1(usableL(state.ustPct) / FUEL.generator_consumption_design_lph) + ' h at design load';
             $('kpi-usable').textContent = grp(usableL(state.ustPct));
             $('kpi-usable-sub').textContent = 'of ' + grp(TANK_CAP) + ' L × ' + fmt1(USABLE_FRACTION * 100) + '%';
             $('kpi-consumption').textContent = grp(GEN_LPH);

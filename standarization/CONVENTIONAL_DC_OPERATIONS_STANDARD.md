@@ -404,6 +404,64 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-22 — a register sheet that says dark-only is dark-only (PRD-COCKPIT-LIGHT-GATE, v3.142.1, gate LG1-LG3)
+
+- Every selector in a dark-only register sheet carries `:not([data-theme="light"])`. One unscoped rule beats the
+  light theme of a shared component (auth.js) and paints it dark under light-theme ink.
+- A gate checks the page in the state a visitor first sees it: signed out, both themes, desktop and phone.
+
+### 2026-12-22 — destroy releases everything mount created (PRD-CONV-SHEET-DESTROY, v3.142.1, gate HS1-HS2)
+
+- A component's `destroy()` undoes every observer, media-query listener, timer and frame its mount created, not only
+  its DOM listeners. Prove it with a forced GC and a count of detached roots, not by reading the code.
+
+### 2026-12-22 — one basis drawer shell (PRD-CONV-BASIS-ENTRY, v3.142.1, gate BE1-BE3)
+
+- A basis record that the registry cannot hold (a page-derived ratio, a placeholder state, an UNAVAILABLE metric)
+  opens through `RZBasisDrawer.openEntry(entry)`. A page never builds its own dialog: the shell owns Escape, focus
+  and close, and every field is rendered as text.
+
+### 2026-12-22 — an example is not a requirement (PRD-CONV-FUEL-BASIS, v3.142.1, gate FB1-FB4)
+
+- A number taken from a worked example in a review document is not a design requirement. Call it what it is: the
+  arithmetic of an example. Only a Basis of Design figure is a target.
+- A value back-solved from a figure reproduces that figure. Every surface that prints it says so, and it is never
+  shown as a check passed against that figure.
+- An autonomy, a runtime or any per-load figure names the load it holds at. The design-load value sits beside the
+  operating one (`fuel.autonomy_design_hr`).
+- Gate: `tools/test-conv-fuel-basis.mjs --browser` (FB1-FB7). Red on v3.142.1 with 13 findings, then 6 for FB5-FB6.
+
+### 2026-12-22 — the white-space temperature is the rack inlet (PRD-CONV-INLET-PLANE, engine 2.15.0, v3.142.1)
+
+- **Plane rule (E-H4).** `environment.avg_temp_c` is the white-space cold aisle: the CRAH supply plus the
+  supply-path mixing, which is the adopted rack inlet target (25.4 °C). It is DERIVED and has one meaning on
+  every page. It is not an ambient, and not a typed setpoint. The ASHRAE A1 envelope class reads it, because
+  ASHRAE defines the envelope at the IT inlet.
+- **No invented inventory (E-H7).** A count the basis does not define is shown as pending with its reason, never
+  filled in. The ICT access layer shows the study's logical groups (42 per hall); the physical switch count waits for
+  a network brief. No page prints a rack count above the installed positions; density is IT per position
+  (E-L1). Gate: `tools/test-conv-ict-access.mjs` IA1–IA4.
+- **One basis per quantity (E-L4).** A design value two pages print (the day tank: hours of rated burn per set) lives
+  in the engine and its registry row, never as a page literal. Gate: `tools/test-conv-day-tank.mjs` DT1–DT3.
+- **Installed-fleet rule (E-H2).** An installed count comes from the design load and never changes with the
+  operating load (chillers since 2.x, CRAH since 2.15.0: 78 per hall). Running and required counts follow the load.
+  N+1 capacity is (installed − 1) × unit. "Maint" counts units in maintenance, never the standby. Gate:
+  `tools/test-conv-crah-installed.mjs` CI1–CI4.
+- **Non-IT rule (E-M1).** The PUE residual (facility − IT) is "non-IT load", never "cooling". The Tech Spec
+  itemises the parts the engine models: UPS losses and the mechanical plant (chillers + pumps + tower fans). The
+  rest it names as not itemised (CRAH fans, lighting, distribution, ancillaries). At the adopted point that is
+  1,250 + 4,479.5 + 7,770.5 = 13,500 kW. Gate: `tools/test-conv-nonit-breakdown.mjs` NB1–NB3.
+- **PUE basis rule (E-H3, partial).** The conventional PUE is the design-point dPUE, applied at the operating load.
+  The KPI says so (`dPUE · 75 % load`) and never shows a target as its caption. A part-load PUE waits for an
+  approved part-load curve.
+- **Document rule.** A generated paper document sets `color-scheme: light` and a white page. Its escape helper
+  keeps the entities the builder writes. Before the fix, 113 `&minus;`-style entities printed as text, and a dark
+  OS theme painted the canvas black.
+- **Lesson.** One number carried three meanings: "cold-aisle setpoint band" 22.4 °C (engine comment), "site
+  annual average" (chiller-plant) and "white-space average" (limits). Meanwhile the engine's own thermal chain put
+  the cold aisle at 25.4 °C. The audit row asked only for a caption check. Re-proving it meant reading every place
+  that names the value. Gate: `tools/test-conv-inlet-plane.mjs` IP1–IP3. On v3.140.0 it gave 7 findings.
+
 ### 2026-12-22 — fuel alarms and trends read the engine; the water trend rolls no dice (PRD-CONV-FUEL-WATER-TRUTH, v3.141.1)
 
 - **Threshold rule (C-A1).** A page alarm compares with the engine's published threshold and prints that value. A

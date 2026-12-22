@@ -425,8 +425,8 @@
                     <tr><td>Current IT load basis</td><td><code>IT_kW = 30,000 kW</code></td><td>CONV_CALC v2.0.0 <code>snapshot.site.it_load_kw</code></td></tr>
                     <tr><td>Current facility load</td><td><code>43,500 kW</code></td><td><code>30,000 × 1.45</code>; deterministic simulated authority</td></tr>
                     <tr><td>Installed rack positions</td><td><code>2,000 = 4 × 500</code></td><td><code>snapshot.campus.racks_total</code>; current position inventory</td></tr>
-                    <tr><td>8 kW rack-equivalent</td><td><code>round(30,000 / 8) = 3,750</code></td><td>Power-planning equivalence from <code>snapshot.racks.at_8kw</code>; explicitly not physical rack inventory</td></tr>
-                    <tr><td>Current access inventory</td><td><code>20 switches</code></td><td>Authored installed inventory; not back-solved from rack-equivalent power</td></tr>
+                    <tr><td>IT per rack position</td><td><code>30,000 / 2,000 = 15.0 kW</code></td><td>Current IT over the installed positions (<code>campus.racks_total</code>). An 8 kW rack-equivalent count (3,750) is no longer shown: it exceeded the 2,000 positions the campus has (audit E-L1).</td></tr>
+                    <tr><td>Access layer</td><td><code>4 × 42 = 168 logical groups</code></td><td>The physical access-switch count is not defined: it waits for an approved network brief (audit E-H7)</td></tr>
                     <tr><td>Logical grouping</td><td><code>max 12 racks/group</code></td><td>Project planning assumption; 42 logical groups/hall at 500 installed positions/hall</td></tr>
                     <tr><td>Observed traffic</td><td><code>14.2 Gbps</code></td><td>Authored deterministic telemetry scenario independent of IT kW</td></tr>
                     <tr><td>Core capacity</td><td><code>80 installed / 40 usable / 40 survivable Gbps</code></td><td>Authored protected-capacity contract</td></tr>
@@ -472,11 +472,11 @@
         <!-- 6. WORKED EXAMPLE -->
         <section class="mn-section" id="worked-example">
             <h2><span class="mn-num">06</span> Worked example</h2>
-            <p class="mn-lead">BKS01 governed power context: 30.00 MW current IT, 43.50 MW facility, 2,000 installed rack positions and 3,750 rack-equivalents at 8 kW. The authored network scenario remains 80 Gbps installed / 40 Gbps usable and 14.2 Gbps traffic. Rack-equivalent is not physical inventory.</p>
+            <p class="mn-lead">BKS01 governed power context: 30.00 MW current IT, 43.50 MW facility, 2,000 installed rack positions, 15.0 kW of IT per position. The authored network scenario remains 80 Gbps installed / 40 Gbps usable and 14.2 Gbps traffic.</p>
             <div class="mn-worked">
                 <ol>
                     <li>Active device inventory: <code>servers + switches + firewalls + APs</code> — example: <code>450 + 22 + 4 + 8 =</code> <span class="mn-result">484 active devices</span></li>
-                    <li>Current access inventory: <span class="mn-result">20 switches</span> (authored installed state, not calculated from IT power).</li>
+                    <li>Physical access switches: <span class="mn-result">not defined</span> (pending an approved network brief; the page shows the 168 logical groups).</li>
                     <li>Four-hall logical grouping: <code>ceil(500 / 12) =</code> <span class="mn-result">42 logical access groups per hall</span>; physical switch topology remains pending.</li>
                     <li>Observed traffic: <span class="mn-result">14.2 Gbps</span> from the authored traffic scenario, independent of the 30.00 MW power context.</li>
                     <li>Core utilisation: <code>14.2 / 40 × 100 =</code> <span class="mn-result">35.5 %</span> → well under 80% warn threshold ✓</li>
@@ -500,7 +500,7 @@
                 <li><b>ANSI/EIA-310-D</b> — Cabinets, Racks, Panels, and Associated Equipment: 42U standard full-height cabinet definition.</li>
                 <li><b>SNMP v2c/v3 (RFC 1157 / RFC 3411)</b> — Simple Network Management Protocol: device polling, sensor freshness, and trap-based alarm sourcing used in live deployments.</li>
                 <li><b>NFPA 75</b> — Standard for the Fire Protection of Information Technology Equipment: network and IT room requirements informing physical security and segmentation design.</li>
-                <li><b>conv-engine.js</b> — CONV_CALC v2.0.0 power/campus context (30,000 kW current IT, 43,500 kW facility, 2,000 installed positions, 3,750 power-equivalents at 8 kW); not the network-inventory or traffic authority.</li>
+                <li><b>conv-engine.js</b> — CONV_CALC v2.0.0 power/campus context (30,000 kW current IT, 43,500 kW facility, 2,000 installed positions, 15.0 kW IT per position); not the network-inventory or traffic authority.</li>
                 <li><b>conv-design-basis.js</b> — four-hall design envelope (10 MW and 500 positions per hall); 40 MW is planning/design capacity, while current load comes from CONV_CALC.</li>
                 <li><b>rz-line-model.js · rz-alarm-state.js · rz-inspector.js</b> — shared BMS cockpit modules providing semantic line metadata, alarm state management, and inspector panel wiring.</li>
             </ul>
@@ -574,7 +574,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="../js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

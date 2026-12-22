@@ -213,10 +213,10 @@ const DOCUMENT_CONTRACTS = Object.freeze([
       /2,000 installed rack positions/,
       /500 per hall/,
       /40 MW IT figure is planning\/design capacity only/,
-      /3,750[^<]*8 kW/,
+      /15\.0 kW of IT per position/,
       /fails closed/,
     ]),
-    forbidden: Object.freeze([/IT_kW = 1850/, /round\(1850 \/ 8\)/, /231 rack-equivalents/, /IT 1\.85 MW/]),
+    forbidden: Object.freeze([/IT_kW = 1850/, /round\(1850 \/ 8\)/, /231 rack-equivalents/, /IT 1\.85 MW/, /3,750 rack-equivalents/]),
   }),
   Object.freeze({
     path: 'prd/index.html',

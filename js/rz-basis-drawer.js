@@ -335,6 +335,45 @@
         if (panel) panel.scrollTop = 0;
     }
 
+    /* v2.2.0 (PRD-CONV-BASIS-ENTRY, row C-A8) — a basis the registry cannot hold: a page-derived ratio or a
+       placeholder state. The page supplies the record; this module owns the shell (one Escape listener, focus in
+       and back, one close path). Two pages used to carry their own drawer, drifted apart, and added a keydown
+       listener on every open that only an Escape ever removed. Every field is text: nothing is parsed as HTML. */
+    function openEntry(entry) {
+        if (!entry) return false;
+        var host = ensureHost();
+        if (!lastFocus) lastFocus = document.activeElement;
+        var panel = document.getElementById('rz-basis-drawer-panel');
+        if (!panel) return false;
+        var inputs = '';
+        for (var i = 0; i < (entry.inputs || []).length; i++) {
+            inputs += '<div>' + esc(entry.inputs[i][0]) + ': <span style="color:#fff">' + esc(entry.inputs[i][1]) + '</span></div>';
+        }
+        var mode = String(entry.mode || 'UNAVAILABLE');
+        var html = '<h2 id="rz-basis-drawer-title" style="margin:0 0 4px;font-size:16px">' + esc(entry.title) + '</h2>'
+            + '<div style="font-size:11.5px;color:#8fa2b8;margin-bottom:10px">Page basis &middot; not a registry parameter</div>';
+        html += row('Formula', esc(entry.formula));
+        if (inputs) html += row('Inputs', inputs);
+        html += row('Output', '<span role="status" data-output-state="' + esc(mode) + '" style="color:#fff;font-weight:600">' + esc(entry.output) + '</span>');
+        html += row('Evidence', esc(mode));
+        if (entry.scope) html += row('Scope', esc(entry.scope));
+        if (entry.denominator) html += row('Denominator', esc(entry.denominator));
+        html += row('Source', esc(entry.source || 'No source in the current basis'));
+        if (entry.updated) html += row('Last update', esc(entry.updated));
+        if (entry.note) html += '<p style="margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#c9d4e2">' + esc(entry.note) + '</p>';
+        html += '<div style="margin-top:14px;display:flex;justify-content:flex-end">'
+            + '<button type="button" data-basis-close style="background:#191b1f;color:#dbe5f0;'
+            + 'border:1px solid #2e3138;border-radius:4px;padding:7px 14px;cursor:pointer;'
+            + 'font:inherit;font-size:12.5px">Close</button></div>';
+        panel.innerHTML = html;
+        host.style.display = 'flex';
+        host.setAttribute('aria-hidden', 'false');
+        var closeBtn = host.querySelector('[data-basis-close]');
+        if (closeBtn && closeBtn.focus) closeBtn.focus({ preventScroll: true });
+        panel.scrollTop = 0;
+        return true;
+    }
+
     document.addEventListener('click', function (event) {
         var target = event.target;
         while (target && target !== document.body) {
@@ -460,6 +499,7 @@
 
     root.RZBasisDrawer = {
         open: open,
+        openEntry: openEntry,
         close: close,
         get: byId,
         /* v2.1.0 — the record HTML, for any host that is not this modal. */

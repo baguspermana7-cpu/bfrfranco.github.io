@@ -217,8 +217,8 @@ console.log('\n=== DC Conv accuracy probes (dc-conventional.html) ===');
     kpiCarbon:'0.42', sCue:'0.42 kg/kWh facility', sCueIt:'0.61 kg/kWh IT',
     kpiIt:'30,000', cIt:'30.00 MW', sItLoad:'30,000 kW', sTotalLoad:'43,500 kW',
     cChw:'19.4°C', sChwSup:'19.4°C', sChwRet:'27.0°C',
-    kpiTemp:'22.4', cTemp:'22.4°C', sTempAvg:'22.4°C', cRh:'48%', sRhAvg:'48%',
-    cFuel:'85%', sFuelMain:'85%', sAutonomy:'48 hrs · bulk tank @ campus load'
+    kpiTemp:'25.4', cTemp:'25.4°C', sTempAvg:'25.4°C', cRh:'48%', sRhAvg:'48%',
+    cFuel:'85%', sFuelMain:'85%', sAutonomy:'48 hrs · bulk tank at 43,500 kW · 36 at design'
   };
   const rawExpectedSurfaces = [...Object.keys(expectedSurfaces), 'kpiUptime'];
   const rawHtml = await readFile(path.resolve(process.cwd(), 'dc-conventional.html'), 'utf8');
@@ -335,7 +335,7 @@ console.log('\n=== DC Conv accuracy probes (dc-conventional.html) ===');
   });
   await new Promise(r => setTimeout(r, 250));
   const uptimeDrawer = await page.evaluate(() => {
-    const output = document.querySelector('#kpiBasisDrawer [data-output-state="UNAVAILABLE"]');
+    const output = document.querySelector('#rz-basis-drawer [data-output-state="UNAVAILABLE"]');
     if (!output) return null;
     const style = getComputedStyle(output);
     return {
@@ -643,9 +643,9 @@ console.log('\n=== datahall.html ops-rollup basis drawers ===');
      engine-backed KPIs use the canonical registry drawer. Both variants must
      expose the same semantic provenance contract. */
   const drawerCases = [
-    {id:'state', selector:'#dh-ops-rollup [data-basis="state"]', dialogId:'kpiBasisDrawer'},
+    {id:'state', selector:'#dh-ops-rollup [data-basis="state"]', dialogId:'rz-basis-drawer'},
     {id:'rackload', selector:'#dh-ops-rollup [data-basis-param="hall.it_load_kw"]', dialogId:'rz-basis-drawer'},
-    {id:'margin', selector:'#dh-ops-rollup [data-basis="margin"]', dialogId:'kpiBasisDrawer'},
+    {id:'margin', selector:'#dh-ops-rollup [data-basis="margin"]', dialogId:'rz-basis-drawer'},
     {id:'pue', selector:'#dh-ops-rollup [data-basis-param="site.pue"]', dialogId:'rz-basis-drawer'},
     {id:'density', selector:'#dh-ops-rollup [data-basis-param="hall.rack_actual_avg_kw"]', dialogId:'rz-basis-drawer'}
   ];

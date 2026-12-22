@@ -3900,7 +3900,7 @@ The console is a deterministic teaching SCADA, not a live BMS endpoint. Read it 
 
  | Cooling margin | `dh-cooling-margin`, `bb-cool` | %, kW | Available CRAH capacity minus selected Hall IT sensible demand. | 58 required × 130 kW = 7,540 kW; 40 kW headroom. |
 
- | Cooling N+1 | `bb-np1` | PASS / FAIL | The installed standby unit replaces one failed running unit and preserves 7,540 kW available. | 59 installed; 58 required/running at the current hall load. |
+ | Cooling N+1 | `bb-np1` | PASS / FAIL | With the largest unit out, the installed fleet still carries the hall: (78 − 1) × 130 = 10,010 kW available. | 78 installed (N+1 on the 10,000 kW design hall, engine 2.15.0); 58 required/running at the current hall load; 20 standby. |
 
  | CHW plant | `chws`, `chwr`, `chdt`, `chflow` | state, °C, L/s | Central plant 7/10; 943.0 L/s is the governed IT sensible-load reference, not a measured header-flow value. | `CONV_CALC.snapshot.cooling`. |
 
@@ -3932,7 +3932,7 @@ The rack field deliberately separates deterministic basis data from the temporar
  currentActiveAverage ≈ 7,500 / 463 = 16.2 kW/active rack
  coolingAvailable = 58 × 130 = 7,540 kW
  coolingHeadroom = 7,540 − 7,500 = 40 kW
- N+1 replacement = 59 installed − 1 failed = 58 available → 7,540 kW ≥ 7,500 kW → PASS
+ N+1 = 78 installed − 1 failed = 77 available → 10,010 kW ≥ 7,500 kW (and ≥ the 10,000 kW design) → PASS
  The fixed integer hash chooses roughly 8% spare cells and bounded occupied weights, then a normalization and residual correction force the exact EPMS reconciliation total. datahall.html rack model · CONV_CALC.snapshot
 
 
@@ -3948,7 +3948,7 @@ The rack field deliberately separates deterministic basis data from the temporar
 
  | Rack-inlet temperature | 18–27 °C recommended envelope; project target 25.4 °C | Outside the recommended envelope | >30 °C project critical threshold | 18–27 °C remains green; below 18 °C is amber, 27–30 °C is elevated, and above 30 °C is red. |
 
- | CRAH availability | 58 required/running + 1 available standby | Loss of standby redundancy | Available capacity below 7,500 kW | N+1 chip reports the capacity comparison, not a decorative state. |
+ | CRAH availability | 58 required/running + 20 available standby (78 installed for the design load) | Loss of standby redundancy | Available capacity below 7,500 kW | N+1 chip reports the capacity comparison, not a decorative state. |
 
  | Communications / quality | OK / GOOD | Stale or degraded when implemented | Unavailable when implemented | Current page is simulated and does not poll a live transport. |
 
@@ -4753,9 +4753,9 @@ There are no user inputs. The table distinguishes authored/adopted inputs from t
 
  | Grid carbon intensity | `carbon_kg_per_facility_kwh` | 0.42 | kgCO₂/kWh | doc-09 line 14, denominator = facility kWh |
 
- | Cold-aisle average temperature | `avg_temp_c` | 22.4 | °C | doc-01 §Right-Side Stats Panel; ASHRAE TC9.9 recommended band |
+ | Cold-aisle (rack inlet) temperature | `avg_temp_c` | 25.4 | °C | derived (engine 2.15.0): CRAH supply + supply-path mixing = the rack-inlet target. ASHRAE classes hall air at this plane |
 
- | Average relative humidity | `avg_rh_pct` | 48 | % | doc-01/09 environment row; project operating basis. Dew point 10.9 °C: inside ASHRAE A1 recommended (dew point −9 to 15 °C, ≤ 60 % RH) |
+ | Average relative humidity | `avg_rh_pct` | 48 | % | doc-01/09 environment row; project operating basis. Dew point 13.6 °C at the 25.4 °C cold aisle: inside ASHRAE A1 recommended (dew point −9 to 15 °C, ≤ 60 % RH) |
 
  | Rack-inlet target | `rack_inlet_target_c` | 25.4 | °C | Adopted project target |
 
@@ -4771,7 +4771,7 @@ There are no user inputs. The table distinguishes authored/adopted inputs from t
 
  | EPMS metering tolerance | `metering_tolerance_pct` | 2 | % | doc-12 line 9 "within 2%" |
 
- | Fuel tank capacity | `tank_capacity_l` | 972 737 | L | Assumed tank sizing to retain the 48 h target at current campus burn |
+ | Fuel tank capacity | `tank_capacity_l` | 972 737 | L | Assumed; back-solved so the simulated 85 % level gives 48 h at the campus burn. The 48 h is a worked example in review doc 09, not a requirement |
 
  | Tank usable fraction | `usable_fraction` | 0.90 | — | doc-09 line 141 |
 
@@ -5201,7 +5201,7 @@ The dashboard is a facility overview rather than a command HMI. Its controls nav
 
  | Uptime basis | `data-basis="uptime"` | Explain — / UNAVAILABLE and the required downtime event log. | No numeric or healthy-state placeholder is allowed until an authenticated outage ledger is bound. |
 
- | Temperature basis | `data-basis="temp"` | Explain 22.4°C against the referenced thermal band. | Simulated aggregate, not a sensor roll-up. |
+ | Temperature basis | `data-basis="temp"` | Explain the 25.4°C cold aisle (rack inlet) against the ASHRAE A1 band. | Derived from the thermal chain, not a sensor roll-up. |
 
  | Chiller basis | `data-basis-param="cooling.chillers_running"` | Explain 7/10 operation, 5,000 kW th /unit assumption and central N+1 sizing. | Three non-running units include capacity headroom and are not automatically maintenance/bypass events. |
 
@@ -7687,7 +7687,7 @@ All inputs are locked engine values. The cockpit does not expose user input fiel
 
 
 
- | Bulk tank capacity | `tank_capacity_l` | `972,737` | L | CONV_CALC v2.0.0; assumed sizing to preserve the 48 h target at campus burn |
+ | Bulk tank capacity | `tank_capacity_l` | `972,737` | L | CONV_CALC v2.0.0; assumed; back-solved so the simulated 85 % level gives 48 h at campus burn (the 48 h is a worked example in review doc 09, not a requirement) |
 
  | Usable fraction | `usable_fraction` | `0.90` | — | conv/review/09 line 141 — bottom 10% not reliably pumpable (sump/suction limits) |
 
@@ -7883,7 +7883,7 @@ Governed scenario: four halls at 7,500 kW each, UST-01 at a simulated 85% level 
 
 - Burn rate: `43,500 × 0.356384 =` 15,502.704 L/hr → displayed 15,503 L/hr.
 
-- Autonomy: `744,143.805 / 15,502.704 =` 48.0 hr ✓ exceeds the authored 24 hr duration objective.
+- Autonomy: `744,143.805 / 15,502.704 =` 48.0 hr ✓ exceeds the authored 24 hr duration objective. The 48.0 hr itself reproduces the tank sizing; it is not a check against a requirement.
 
 - N+1 electrical adequacy: UNAVAILABLE until the campus fleet, derating and dispatch model are approved.
 
@@ -7927,7 +7927,7 @@ Governed scenario: four halls at 7,500 kW each, UST-01 at a simulated 85% level 
 ## 08 Assumptions & limitations
 
 
-The 0.356384 L/kWh specific-consumption rate is inferred from a retired source pair, not a vendor curve for the current campus. Real consumption varies with dispatch, generator loading, ambient conditions, engine age and fuel specification. The 972,737 L tank is an assumed design sizing that preserves a 48 h target at the adopted load; the 85% level is simulated. Actual pumpable volume, tank geometry, fuel-return behavior, generator quantity, derating and N+1 capacity require approved design and commissioning evidence. This manual and cockpit remain an **engineering education and pre-planning aid**, not live telemetry or operating authorization.
+The 0.356384 L/kWh specific-consumption rate is inferred from a retired source pair, not a vendor curve for the current campus. Real consumption varies with dispatch, generator loading, ambient conditions, engine age and fuel specification. The 972,737 L tank is assumed and back-solved so the simulated 85% level gives 48 h at the adopted load. No autonomy requirement has been supplied. Actual pumpable volume, tank geometry, fuel-return behavior, generator quantity, derating and N+1 capacity require approved design and commissioning evidence. This manual and cockpit remain an **engineering education and pre-planning aid**, not live telemetry or operating authorization.
 
 
 
@@ -8130,9 +8130,9 @@ All authored constants have a comment-tag in the source indicating their origin.
 
  | Installed rack positions | `2,000 = 4 × 500` | `snapshot.campus.racks_total`; current position inventory |
 
- | 8 kW rack-equivalent | `round(30,000 / 8) = 3,750` | Power-planning equivalence from `snapshot.racks.at_8kw`; explicitly not physical rack inventory |
+ | IT per rack position | `30,000 / 2,000 = 15.0 kW` | Current IT over the installed positions (`campus.racks_total`). An 8 kW rack-equivalent count (3,750) is no longer shown: it exceeded the 2,000 positions the campus has (audit E-L1). |
 
- | Current access inventory | `20 switches` | Authored installed inventory; not back-solved from rack-equivalent power |
+ | Access layer | `4 × 42 = 168 logical groups` | The physical access-switch count is not defined: it waits for an approved network brief (audit E-H7) |
 
  | Logical grouping | `max 12 racks/group` | Project planning assumption; 42 logical groups/hall at 500 installed positions/hall |
 
@@ -8216,7 +8216,7 @@ All authored constants have a comment-tag in the source indicating their origin.
 ## 06 Worked example
 
 
-BKS01 governed power context: 30.00 MW current IT, 43.50 MW facility, 2,000 installed rack positions and 3,750 rack-equivalents at 8 kW. The authored network scenario remains 80 Gbps installed / 40 Gbps usable and 14.2 Gbps traffic. Rack-equivalent is not physical inventory.
+BKS01 governed power context: 30.00 MW current IT, 43.50 MW facility, 2,000 installed rack positions, 15.0 kW of IT per position. The authored network scenario remains 80 Gbps installed / 40 Gbps usable and 14.2 Gbps traffic.
 
 
 
@@ -8224,7 +8224,7 @@ BKS01 governed power context: 30.00 MW current IT, 43.50 MW facility, 2,000 inst
 
 - Active device inventory: `servers + switches + firewalls + APs` — example: `450 + 22 + 4 + 8 =` 484 active devices
 
-- Current access inventory: 20 switches (authored installed state, not calculated from IT power).
+- Physical access switches: not defined (pending an approved network brief; the page shows the 168 logical groups).
 
 - Four-hall logical grouping: `ceil(500 / 12) =` 42 logical access groups per hall ; physical switch topology remains pending.
 
@@ -8267,7 +8267,7 @@ BKS01 governed power context: 30.00 MW current IT, 43.50 MW facility, 2,000 inst
 
 - **NFPA 75** — Standard for the Fire Protection of Information Technology Equipment: network and IT room requirements informing physical security and segmentation design.
 
-- **conv-engine.js** — CONV_CALC v2.0.0 power/campus context (30,000 kW current IT, 43,500 kW facility, 2,000 installed positions, 3,750 power-equivalents at 8 kW); not the network-inventory or traffic authority.
+- **conv-engine.js** — CONV_CALC v2.0.0 power/campus context (30,000 kW current IT, 43,500 kW facility, 2,000 installed positions, 15.0 kW IT per position); not the network-inventory or traffic authority.
 
 - **conv-design-basis.js** — four-hall design envelope (10 MW and 500 positions per hall); 40 MW is planning/design capacity, while current load comes from CONV_CALC.
 

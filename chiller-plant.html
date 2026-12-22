@@ -585,7 +585,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for the
@@ -595,17 +595,17 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
          window.CONV_CALC exists before the inline SCADA script runs.
          Basis: conv/review/09-engineering-basis-and-calculations.md ;
          CHW-relabel decision: conv/review/04-chiller-plant-review.md -->
-    <script src="js/rz-engine-versions.js?v=20261221-752eba4a"></script>
-    <script src="js/conv-engine.js?v=2.14.0"></script>
+    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
+    <script src="js/conv-engine.js?v=2.15.0"></script>
     <!-- v1.134.2 — generated parameter registry + the shared basis drawer. -->
-    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
+    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
          Loaded BEFORE the basis drawer, which wires the keys from the registry. -->
-    <script src="js/rz-explain-db.js?v=20261115-9c8be43f" defer></script>
+    <script src="js/rz-explain-db.js?v=20261222-49741071" defer></script>
     <script src="js/rz-explain.js?v=20261103-f581e6ac" defer></script>
-    <script src="js/rz-basis-drawer.js?v=20261120-1b2aa7f7"></script>
+    <script src="js/rz-basis-drawer.js?v=20261222-66645b76"></script>
 <script src="js/rz-ask.js?v=20261113-42137266" data-rz-ask-index="data/explain/chiller-plant.json" defer></script>
     <!-- v1.42.4 — Semantic line + breaker model libraries. Foundation for
          review docs 27/28 §3.1 + 17/18 §3.2 cross-page adoption. Non-deferred
@@ -618,7 +618,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
     <link rel="stylesheet" href="css/conv-vfx.css?v=20261118-5eed9b2f">
     <script src="js/conv/hmi-depth.js?v=20261120-05f86b64"></script>
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
-    <script src="js/rz-hmi-sheet.js?v=20261219-a258f56c"></script>
+    <script src="js/rz-hmi-sheet.js?v=20261222-2726735a"></script>
     <script src="js/conv/chiller-sheet.js?v=20261219-bbc031b3"></script>
     <script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
     <script src="js/conv/payloads.js?v=20261219-d10a0c12"></script>
@@ -644,7 +644,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
     <script src="js/rz-diagram-metrics.js?v=20261016-1994fd2b"></script>
     <script src="js/rz-diagram-layout.js?v=20261016-a82d8709"></script>
     <script src="js/rz-diagram.js?v=20261109-b50004b8"></script>
-    <script src="js/rz-sequences.js?v=20261126-31f8c503"></script>
+    <script src="js/rz-sequences.js?v=20261222-33c14f6c"></script>
     <script src="js/conv/sequence-view.js?v=20261130-7c95e2ef"></script>
     <script src="js/conv/loops-card.js?v=20261126-260307ff"></script>
     <script src="js/conv/point-status.js?v=20261123-0de9d3e8"></script>
@@ -683,7 +683,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
 [data-theme="dark"] .skip-link{background:#E8B563;color:#0E0F12}
 </style>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
-    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6">
+    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261222-4ef27be1">
 <style>
 /* Mobile form controls: 16px, or iOS Safari zooms the viewport on focus and does not zoom back.
    This page does not load styles.min.css, so it carries the rule itself. */
@@ -2194,9 +2194,9 @@ function renderSupervisory(){
     + `<span class="v${cls?" "+cls:""}">${v}</span></div>`;
   const AMBIENT_BASIS = 'data-rz-authored-basis="Ambient dry-bulb is an OPERATOR INPUT on this '
     + 'cockpit — the slider the scenario controls drive — not an engine quantity. conv-engine.js '
-    + 'publishes a site annual average (environment.avg_temp_c) which is a different thing from '
-    + 'the instantaneous ambient this mimic simulates against, so binding the two would be the '
-    + 'wrong-plane defect this programme exists to remove."';
+    + 'publishes no outdoor temperature: its environment.avg_temp_c is the white-space cold aisle '
+    + '(rack inlet), an indoor plane, so binding the two would be the wrong-plane defect this '
+    + 'programme exists to remove."';
   const REFRIGERANT_BASIS = 'data-rz-authored-basis="The refrigerant designation is a machine '
     + 'SPECIFICATION of the adopted water-cooled centrifugal type, not a measurement. R-1234ze(E) '
     + 'carries no numeric quantity an engine parameter could publish; the digits in the ASHRAE '

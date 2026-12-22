@@ -243,7 +243,7 @@ try {
   assert.equal(healthy.controlsEnabled, true);
 
   await current.click('[data-basis="margin"]');
-  const drawer = await current.$eval('#kpiBasisDrawer', (node) => node.textContent.replace(/\s+/g, ' ').trim());
+  const drawer = await current.$eval('#rz-basis-drawer', (node) => node.textContent.replace(/\s+/g, ' ').trim());
   assert.match(drawer, /7,500 kW/);
   assert.match(drawer, /7,540 kW/);
   assert.match(drawer, /40 kW/);

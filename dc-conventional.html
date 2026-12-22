@@ -930,25 +930,25 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for
          all derived KPIs (IT/facility/non-IT load, PUE, CHW, fuel, WUE, carbon).
          Loaded NON-deferred so window.CONV_CALC exists before the inline
          dashboard script runs. Basis: conv/review/09-engineering-basis-and-calculations.md -->
-    <script src="js/rz-engine-versions.js?v=20261221-752eba4a"></script>
-    <script src="js/conv-engine.js?v=2.14.0" data-conv-engine-authority></script>
+    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
+    <script src="js/conv-engine.js?v=2.15.0" data-conv-engine-authority></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
+    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
          Loaded BEFORE the basis drawer, which wires the keys from the registry. -->
-    <script src="js/rz-explain-db.js?v=20261115-9c8be43f" defer></script>
+    <script src="js/rz-explain-db.js?v=20261222-49741071" defer></script>
     <script src="js/rz-explain.js?v=20261103-f581e6ac" defer></script>
-    <script src="js/rz-basis-drawer.js?v=20261120-1b2aa7f7"></script>
+    <script src="js/rz-basis-drawer.js?v=20261222-66645b76"></script>
 <script src="js/rz-ask.js?v=20261113-42137266" data-rz-ask-index="data/explain/dc-conventional.json" defer></script>
     <script src="js/conv-design-basis.js?v=20260920-debe07b1"></script>
     <script src="js/rz-design-studio.js?v=20260920-6a4d3c17"></script>
@@ -968,7 +968,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
 [data-theme="dark"] .skip-link{background:#E8B563;color:#0E0F12}
 </style>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
-    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6">
+    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261222-4ef27be1">
     <link rel="stylesheet" href="css/rz-cockpit-nav.css?v=20260920-8e948f05">
     <link rel="stylesheet" href="css/rz-design-studio.css?v=20260920-972eff8b">
 <style>
@@ -1123,7 +1123,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
             <div class="kpi-card" data-basis-param="site.pue" tabindex="0" role="button" aria-label="PUE — click for basis" style="cursor:pointer">
                 <div class="kpi-label">PUE</div>
                 <div class="kpi-value" style="color: var(--accent-cyan)" id="kpiPue" data-basis-param="site.pue" tabindex="0" role="button">&mdash;</div>
-                <div class="kpi-unit">Target ≤1.5</div>
+                <div class="kpi-unit" id="kpiPueBasis" data-const>dPUE</div>
             </div>
             <div class="kpi-card" data-basis-param="environment.wue_l_per_kwh" tabindex="0" role="button" aria-label="WUE — click for basis" style="cursor:pointer">
                 <div class="kpi-label">WUE</div>
@@ -1153,8 +1153,8 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
             </div>
             <div class="kpi-card" data-basis-param="environment.avg_temp_c" tabindex="0" role="button" aria-label="Temperature — click for basis" style="cursor:pointer">
                 <div class="kpi-label">Temp</div>
-                <div class="kpi-value" id="kpiTemp" data-point="environment.avg_temp_c" data-pt-label="Average temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</div>
-                <div class="kpi-unit">°C Avg</div>
+                <div class="kpi-value" id="kpiTemp" data-point="environment.avg_temp_c" data-pt-label="Cold-aisle (rack inlet) temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</div>
+                <div class="kpi-unit">°C inlet</div>
             </div>
             <div class="kpi-card" data-basis-param="cooling.chillers_running" tabindex="0" role="button" aria-label="Chillers — click for basis" style="cursor:pointer">
                 <div class="kpi-label">Chillers</div>
@@ -1209,7 +1209,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
 
             <div class="callout green" style="top: 40%; right: 2%;" data-basis-param="environment.avg_temp_c" tabindex="0" role="button" aria-label="Temp — click for basis">
                 <div class="callout-label">Temp</div>
-                <div class="callout-value" id="cTemp" data-point="environment.avg_temp_c" data-pt-label="Average temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</div>
+                <div class="callout-value" id="cTemp" data-point="environment.avg_temp_c" data-pt-label="Cold-aisle (rack inlet) temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</div>
             </div>
 
             <div class="callout purple" style="top: 60%; right: 2%;" data-basis-param="fuel.level_pct" tabindex="0" role="button" aria-label="Fuel — click for basis">
@@ -1342,7 +1342,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
 
         <div class="stats-section">
             <div class="stats-title"><span class="dot" style="background: var(--accent-green)"></span> Environment</div>
-            <div class="stat-row" data-basis-param="environment.avg_temp_c" tabindex="0" role="button"><span class="stat-label">Temp</span><span class="stat-value green" id="sTempAvg" data-point="environment.avg_temp_c" data-pt-label="Average temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
+            <div class="stat-row" data-basis-param="environment.avg_temp_c" tabindex="0" role="button"><span class="stat-label">Temp</span><span class="stat-value green" id="sTempAvg" data-point="environment.avg_temp_c" data-pt-label="Cold-aisle (rack inlet) temperature" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
             <div class="stat-row" data-basis-param="environment.avg_rh_pct" tabindex="0" role="button"><span class="stat-label">RH</span><span class="stat-value green" id="sRhAvg" data-point="environment.avg_rh_pct" data-pt-label="Average relative humidity" data-pt-unit="%" data-pt-digits="0" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
             <div class="stat-row" data-basis-param="environment.avg_dew_point_c" tabindex="0" role="button"><span class="stat-label">Dew point</span><span class="stat-value" id="sDewPt" data-point="environment.avg_dew_point_c" data-pt-label="Average dew point (ASHRAE A1 recommended -9 to 15 °C)" data-pt-unit="°C" data-pt-digits="1" data-pt-cls="ENGINE" tabindex="0" role="button">&mdash;</span></div>
             <div class="stat-row"><span class="stat-label">DP</span><span class="stat-value" title="UNAVAILABLE — no differential-pressure point in the current snapshot">&mdash;</span></div>
@@ -1651,7 +1651,7 @@ function updateData() {
     var pue = s.site.pue.toFixed(2);                       // 1.45
     var wue = s.environment.wue_l_per_kwh.toFixed(2);      // derived, engine 2.12.0
     var carbon = s.environment.carbon_kg_per_facility_kwh.toFixed(2); // 0.42
-    var temp = s.environment.avg_temp_c.toFixed(1);        // 22.4
+    var temp = s.environment.avg_temp_c.toFixed(1);        // 25.4 (cold aisle = rack inlet, engine 2.15.0)
     var rh = Math.round(s.environment.avg_rh_pct);         // 48
     var chwSup = s.cooling.chws_c.toFixed(1);              // 19.4
     var chwRet = s.cooling.chwr_c.toFixed(1);              // 27.0
@@ -1661,6 +1661,8 @@ function updateData() {
 
     // KPI Strip
     setText('kpiPue', pue);
+    /* E-H3: the engine applies the design-point dPUE at every load; part-load PUE is not modelled (no approved curve) */
+    setText('kpiPueBasis', 'dPUE · ' + Math.round(s.site.it_load_kw / s.site.it_design_kw * 100) + ' % load');
     setText('kpiWue', wue);
     setText('kpiCarbon', carbon);
     setText('kpiIt', itLoadKw.toLocaleString());
@@ -1714,7 +1716,7 @@ function updateData() {
     setText('sRhAvg', rh + '%');
     setText('sDewPt', s.environment.avg_dew_point_c.toFixed(1) + '°C');
     setText('sFuelMain', fuel + '%');
-    setText('sAutonomy', s.fuel.autonomy_hr.toFixed(0) + ' hrs · bulk tank @ campus load');
+    setText('sAutonomy', s.fuel.autonomy_hr.toFixed(0) + ' hrs · bulk tank at ' + Math.round(s.site.facility_load_kw).toLocaleString('en-US') + ' kW · ' + s.fuel.autonomy_design_hr.toFixed(0) + ' at design');
 
     /* v1.134.5 — DESIGN BASIS panel. Every value here was published by the engine and rendered
        by no cockpit; the registry reported the whole campus.* branch as read by zero pages. */
@@ -1868,7 +1870,9 @@ prefersDark.addEventListener('change',e=>{if(!localStorage.getItem('theme'))appl
 'use strict';
 var d=document;
 function gid(x){return d.getElementById(x);}
-function E(s){ return (''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* Escapes markup but keeps an entity the builder wrote on purpose (&minus;, &divide;, &#8722;): escaping its '&'
+   printed "&minus;" as text in every Tech Spec basis column and formula (PRD-CONV-NONIT-BREAKDOWN). */
+function E(s){ return (''+s).replace(/&(?![A-Za-z][A-Za-z0-9]{1,31};|#[0-9]{1,7};|#x[0-9A-Fa-f]{1,6};)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function grp(n){ var s=(''+n).split('.'); var i=s[0]; i=i.replace(/\B(?=(\d{3})+(?!\d))/g,','); return s.length>1?i+'.'+s[1]:i; }
 function snap(){
   var authority=typeof window.RZConvCurrentAuthority==='function'?window.RZConvCurrentAuthority():null;
@@ -2066,11 +2070,14 @@ function buildTechSpecHtml(issue){
     R([
       ['Total racks (campus, 4 halls)',racks!=null?grp(racks):'unavailable','snapshot.campus.racks_total'],
       ['Per-rack design power',rackKW.toFixed(2)+' kW','derived'],
-      ['Hall average temperature',s.environment.avg_temp_c.toFixed(1)+' &deg;C','environment.avg_temp_c'],
+      ['Cold-aisle (rack inlet) temperature',s.environment.avg_temp_c.toFixed(1)+' &deg;C','environment.avg_temp_c'],
       ['Hall average RH',Math.round(s.environment.avg_rh_pct)+' %','environment.avg_rh_pct'],
-      ['Fuel level (day-tank)',Math.round(s.fuel.level_pct)+' %','fuel.level_pct'],
+      ['Fuel level (bulk tank)',Math.round(s.fuel.level_pct)+' %','fuel.level_pct'],
       ['IT-to-facility ratio',(itKw/facKw*100).toFixed(1)+' %','1 &divide; PUE'],
-      ['Cooling overhead',grp(Math.round(facKw-itKw))+' kW','facility_kw &minus; it_kw'],
+      ['Non-IT load (PUE '+pue.toFixed(2)+' residual)',grp(Math.round(facKw-itKw))+' kW','facility_kw &minus; it_kw'],
+      ['UPS losses',grp(Math.round(s.electrical.ups_loss_kw))+' kW','snapshot.electrical.ups_loss_kw'],
+      ['Mechanical plant (chillers + pumps + tower fans)',grp(round1(s.cooling.mech_plant_input_kw))+' kW','snapshot.cooling.mech_plant_input_kw'],
+      ['Not itemised (CRAH fans, lighting, distribution, ancillaries: not modelled)',grp(round1(s.cooling.mech_plant_headroom_kw))+' kW','non-IT &minus; UPS &minus; mechanical (cooling.mech_plant_headroom_kw)'],
       ['Compliance posture','Uptime Tier-III intent','design']
     ])+
     '</section>';
@@ -2095,8 +2102,8 @@ function buildTechSpecHtml(issue){
        grp(Math.round(itKw))+' kW &divide; '+grp(racks),
        rackKW.toFixed(2)+' kW per rack',
        'derived')+
-    WK('Cooling overhead share',
-       'P_cooling_overhead = (PUE &minus; 1) &times; P_IT',
+    WK('Non-IT load (PUE residual)',
+       'P_non_IT = (PUE &minus; 1) &times; P_IT',
        '('+pue.toFixed(3)+' &minus; 1) &times; '+grp(Math.round(itKw))+' kW',
        grp(Math.round((pue-1)*itKw))+' kW',
        'derived')+
@@ -2182,11 +2189,16 @@ function buildTechSpecHtml(issue){
        grp(Math.round(evapDuty))+' + '+round1(s.cooling.chiller_input_kw_e),
        round1(towerRejection)+' kW',
        'snapshot.cooling.tower_rejection_kw_th')+
-    WK('Cooling overhead share',
-       'P_cool = (PUE &minus; 1) &times; IT',
+    WK('Non-IT load (PUE residual)',
+       'P_non_IT = (PUE &minus; 1) &times; IT',
        '('+pue.toFixed(3)+' &minus; 1) &times; '+grp(itKw),
        grp(Math.round((pue-1)*itKw))+' kW',
-       'PUE residual')+
+       'PUE residual: not all of it is cooling, see the next example')+
+    WK('Mechanical plant input',
+       'P_mech = P_chillers + P_pumps + P_tower_fans',
+       round1(s.cooling.chiller_input_kw_e)+' (chillers) + '+round1(s.cooling.pump_fleet_input_kw)+' (pumps) + '+round1(s.cooling.tower_fan_fleet_kw)+' (tower fans)',
+       grp(round1(s.cooling.mech_plant_input_kw))+' kW',
+       'snapshot.cooling.mech_plant_input_kw; CRAH fan power is not modelled')+
     '<h4>4.4 CRAH topology</h4>'+TC('Air-side topology')+R([
       ['Cold-aisle setpoint',s.environment.avg_temp_c.toFixed(1)+' &deg;C','ASHRAE TC 9.9 recommended'],
       ['Relative humidity',Math.round(s.environment.avg_rh_pct)+' %','ASHRAE recommended: dew point &minus;9 to 15 &deg;C, &le; 60 %'],
@@ -2391,14 +2403,15 @@ function buildTechSpecHtml(issue){
 
   /* 7. Fuel System */
   H+='<section class="page"><h3>7. Fuel System &mdash; Day Tank, Bulk Tank, Autonomy</h3>'+
-    '<p>Generator fuel is stored in a bulk tank of '+grp(fuelTankL)+' L with a usable fraction of '+Math.round(s.fuel.usable_fraction*100)+' % (pump-suction reserve), tracked by level transmitter as '+Math.round(fuelLevelPct)+' % full. At full facility load ('+grp(Math.round(facKw))+' kW), generator consumption is '+grp(fuelLph)+' L/hr giving an autonomy of '+fuelAutonomy.toFixed(1)+' hours from the current fuel level.</p>'+
+    '<p>Generator fuel is stored in a bulk tank of '+grp(fuelTankL)+' L with a usable fraction of '+Math.round(s.fuel.usable_fraction*100)+' % (pump-suction reserve), tracked by level transmitter as '+Math.round(fuelLevelPct)+' % full. At the operating facility load ('+grp(Math.round(facKw))+' kW), generator consumption is '+grp(fuelLph)+' L/hr giving an autonomy of '+fuelAutonomy.toFixed(1)+' hours from the current fuel level. At the design load ('+grp(Math.round(s.site.it_design_kw*s.site.pue))+' kW) the same fuel lasts '+s.fuel.autonomy_design_hr.toFixed(1)+' hours.</p>'+
     '<h4>7.1 Assumptions &amp; inputs</h4>'+TC('Fuel assumptions')+R([
-      ['Bulk tank capacity',grp(fuelTankL)+' L','MODEL.fuel.tank_capacity_l'],
+      ['Bulk tank capacity',grp(fuelTankL)+' L','ASSUMED &middot; back-solved from the autonomy figure, not a surveyed tank'],
       ['Usable fraction',Math.round(s.fuel.usable_fraction*100)+' %','MODEL.fuel.usable_fraction'],
       ['Current level',Math.round(fuelLevelPct)+' %','snapshot.fuel.level_pct'],
-      ['Consumption at full load',grp(fuelLph)+' L/hr','MODEL.fuel.generator_consumption_lph'],
+      ['Consumption at operating load',grp(fuelLph)+' L/hr','MODEL.fuel.generator_consumption_lph'],
       ['Usable litres now',grp(fuelUsableL)+' L','derived'],
-      ['Autonomy now',fuelAutonomy.toFixed(1)+' hr','derived']
+      ['Autonomy now',fuelAutonomy.toFixed(1)+' hr','derived'],
+      ['Autonomy at design load',s.fuel.autonomy_design_hr.toFixed(1)+' hr','fuel.autonomy_design_hr &middot; IT design &times; dPUE']
     ])+
     '<h4>7.2 Governing formulae</h4><ul class="fl">'+
     '<li><code>V_usable = V_tank &times; f_usable &times; (level / 100)</code></li>'+
@@ -2414,12 +2427,12 @@ function buildTechSpecHtml(issue){
        'Autonomy = V_usable &divide; LPH',
        grp(fuelUsableL)+' L &divide; '+grp(fuelLph)+' L/hr',
        fuelAutonomy.toFixed(1)+' hr',
-       'doc-09 line 144-147 &mdash; matches 48 hr canonical')+
-    WK('Day-tank refill cadence (engineering target)',
-       'refill_cadence = day_tank_L &divide; LPH',
-       '2,000 L (typical day tank) &divide; '+grp(fuelLph)+' L/hr',
-       (2000/fuelLph).toFixed(1)+' hr per refill',
-       'NFPA 110 &mdash; day-tank top-up sequence')+
+       'reproduces the back-solved tank sizing (ASSUMED)')+
+    WK('Day tank per generator set',
+       'day_tank_L = day_tank_hr &times; set rating &times; specific consumption',
+       s.fuel.day_tank_hr+' h &times; '+grp(s.electrical.genset_unit_kw)+' kW &times; '+s.fuel.specific_consumption_l_per_kwh.toFixed(3)+' L/kWh',
+       grp(Math.round(s.fuel.day_tank_l_per_set))+' L per set ('+s.fuel.day_tank_hr+' h at rated burn)',
+       'fuel.day_tank_l_per_set &mdash; ASSUMED tank sizing, the same basis as the fuel cockpit')+
     '<h4>7.4 Fuel quality &amp; maintenance</h4><ul class="fl">'+
     '<li>Polishing cadence: monthly micro-filtration to keep ISO 4406 class &lt; 18/16/13.</li>'+
     '<li>Water content: weekly check; max 200 ppm (EN 590 + EN 14274).</li>'+
@@ -2607,12 +2620,12 @@ function buildTechSpecHtml(issue){
       ['Level 50 %',(fuelTankL*0.90*0.50/fuelLph).toFixed(1)+' hr','derived'],
       ['Level 25 % (refill trigger)',(fuelTankL*0.90*0.25/fuelLph).toFixed(1)+' hr','derived']
     ])+
-    '<h4>B.4 Rack-density assumption sensitivity</h4>'+
-    '<p>The engine reports active-rack estimates at three densities to flag the difference between under-used floor area (sparse) and dense AI hall (compact).</p>'+
-    TC('Active racks at density (IT '+grp(itKw)+' kW)')+R([
-      ['At 6 kW/rack',s.racks.at_6kw+' racks',''],
-      ['At 8 kW/rack',s.racks.at_8kw+' racks',''],
-      ['At 10 kW/rack',s.racks.at_10kw+' racks','']
+    '<h4>B.4 Rack density</h4>'+
+    '<p>Density is IT load divided by the installed rack positions. A rack count at an assumed density (IT &divide; 6, 8 or 10 kW) is not shown: it gives 3,000 to 5,000 racks for a campus with '+grp(s.campus.racks_total)+' positions.</p>'+
+    TC('Rack positions and density (IT '+grp(itKw)+' kW)')+R([
+      ['Installed rack positions',grp(s.campus.racks_total),'campus.racks_total'],
+      ['IT per position, current load',(itKw/s.campus.racks_total).toFixed(1)+' kW','site.it_load_kw &divide; campus.racks_total'],
+      ['Design average per position',s.campus.rack_design_avg_kw+' kW','campus.rack_design_avg_kw']
     ])+
     '</section>';
 
@@ -2639,6 +2652,8 @@ function buildTechSpecHtml(issue){
     '</section>';
 
   var CSS='*{box-sizing:border-box}'+
+    /* a paper document: light in every OS theme (a dark preference painted the canvas #121212 under #222 text) */
+    'html{color-scheme:light;background:#fff}'+
     'body{font-family:"IBM Plex Sans",Helvetica,Arial,sans-serif;color:#222;font-size:11pt;line-height:1.45;margin:0}'+
     '.page{padding:18mm 14mm 16mm;page-break-after:always}.page.title{padding-top:0}'+
     'h1{font-size:24pt;margin:18pt 0 6pt}h2{font-size:14pt;margin:4pt 0 14pt;color:#555;font-weight:600}'+
@@ -2729,6 +2744,8 @@ function convIssuePage(issue){
     (issue.revisionNote?'<h3>Revision note</h3><p>'+convIssueEsc(issue.revisionNote)+'</p>':'')+study+'</section>';
 }
 function convInjectIssue(html,issue){ return issue?html.replace('</body>',convIssuePage(issue)+'</body>'):html; }
+/* read-only test seam (PRD-CONV-NONIT-BREAKDOWN): the Tech Spec HTML without opening a window */
+window.__convTechSpecHtml=function(issue){ return buildTechSpecHtml(issue||{}); };
 function exportTechSpecPdf(issue){
   var html=buildTechSpecHtml(issue);
   if(html) html=convInjectIssue(html,issue);
@@ -2869,42 +2886,10 @@ function basisFor(id){
   return dict[id]||null;
 }
 function showBasisDrawer(id){
-  var b=basisFor(id);if(!b)return;
-  var ex=d.getElementById('kpiBasisDrawer');if(ex)ex.remove();
-  var ov=d.createElement('div');
-  ov.id='kpiBasisDrawer';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','kbdTitle');
-  ov.style.cssText='position:fixed;inset:0;background:rgba(15,16,20,.82);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;';
-  var box=d.createElement('div');
-  box.style.cssText='background:#121316;border:1px solid #2a2d33;border-radius:4px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;color:#dbe5f0;font-family:"IBM Plex Sans",sans-serif;';
-  var hdr='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid #2a2d33;">'+
-    '<h3 id="kbdTitle" style="margin:0;font-size:14px;color:#67e8f9;letter-spacing:.05em;text-transform:uppercase;">'+b.title+'</h3>'+
-    '<span style="font-size:10px;background:rgba(56,189,248,.12);color:#67e8f9;padding:3px 8px;border-radius:4px;border:1px solid rgba(56,189,248,.3);letter-spacing:.06em;">'+b.mode+'</span>'+
-    '<button id="kbdCloseConv" type="button" aria-label="Close" style="background:none;border:1px solid #8f6161;color:#e7bcbc;width:28px;height:28px;border-radius:5px;cursor:pointer;font-size:14px;">×</button>'+
-    '</div>';
-  var unavailable=b.mode==='UNAVAILABLE';
-  var outputStyle=unavailable
-    ? 'font-family:JetBrains Mono,monospace;background:#3a2e17;color:#fbbf24;border:1px solid #8a6b20;border-radius:6px;padding:8px 11px;margin-top:4px;font-size:13px;font-weight:700;'
-    : 'font-family:JetBrains Mono,monospace;background:#0a7d28;color:#fff;border:1px solid #159447;border-radius:6px;padding:8px 11px;margin-top:4px;font-size:13px;font-weight:700;';
-  var body='<div style="padding:14px 18px 18px;overflow-y:auto;font-size:12.5px;line-height:1.55;">';
-  body+='<div style="margin-bottom:12px;"><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Formula</span><div style="font-family:JetBrains Mono,monospace;background:#16181d;border:1px solid #2a2d33;border-radius:6px;padding:8px 11px;margin-top:4px;color:#fbbf24;font-size:12px;">'+b.formula+'</div></div>';
-  body+='<div style="margin-bottom:12px;"><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Inputs</span><table style="width:100%;border-collapse:collapse;margin-top:4px;font-size:12px;">';
-  for(var i=0;i<b.inputs.length;i++){body+='<tr><td style="padding:5px 6px;border-bottom:1px solid rgba(55,59,70,.5);color:#94a3b8;">'+b.inputs[i][0]+'</td><td style="padding:5px 6px;border-bottom:1px solid rgba(55,59,70,.5);font-family:JetBrains Mono,monospace;color:#dbe5f0;text-align:right;">'+b.inputs[i][1]+'</td></tr>';}
-  body+='</table></div>';
-  body+='<div style="margin-bottom:12px;"><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Output</span><div role="status" data-output-state="'+b.mode+'" style="'+outputStyle+'">'+b.output+'</div></div>';
-  body+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">';
-  body+='<div><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Scope</span><div style="color:#dbe5f0;margin-top:3px;">'+b.scope+'</div></div>';
-  body+='<div><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Denominator</span><div style="color:#dbe5f0;margin-top:3px;font-family:JetBrains Mono,monospace;">'+b.denominator+'</div></div>';
-  body+='</div>';
-  body+='<div style="margin-bottom:12px;"><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Source object</span><div style="font-family:JetBrains Mono,monospace;color:#94a3b8;margin-top:3px;font-size:12px;">'+b.source+'</div></div>';
-  body+='<div style="margin-bottom:12px;"><span style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;">Last update</span><div style="font-family:JetBrains Mono,monospace;color:#dbe5f0;margin-top:3px;font-size:12px;">'+nowStamp()+' (engine snapshot — deterministic)</div></div>';
-  if(b.note){body+='<div style="border-left:3px solid #fbbf24;padding:8px 11px;background:rgba(245,158,11,.06);color:#fde68a;font-size:12px;line-height:1.5;">'+b.note+'</div>';}
-  body+='</div>';
-  box.innerHTML=hdr+body;
-  ov.appendChild(box);
-  d.body.appendChild(ov);
-  ov.addEventListener('click',function(e){if(e.target===ov){ov.remove();}});
-  d.getElementById('kbdCloseConv').addEventListener('click',function(){ov.remove();});
-  d.addEventListener('keydown',function esc(e){if(e.key==='Escape'){ov.remove();d.removeEventListener('keydown',esc);}});
+  /* PRD-CONV-BASIS-ENTRY (C-A8): the shell is js/rz-basis-drawer.js; this page supplies only the record. */
+  var b=basisFor(id);if(!b||!window.RZBasisDrawer||!window.RZBasisDrawer.openEntry)return;
+  b.updated=nowStamp();
+  window.RZBasisDrawer.openEntry(b);
 }
 d.addEventListener('click',function(e){
   var card=e.target.closest('.kpi-card[data-basis]');

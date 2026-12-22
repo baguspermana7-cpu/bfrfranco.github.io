@@ -39,6 +39,92 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.142.1 — 2026-12-22 — the white-space temperature is the rack inlet; air handlers are installed for the design load
+
+PRD-CONV-INLET-PLANE, PRD-CONV-CRAH-INSTALLED (engine 2.15.0), PRD-CONV-ICT-ACCESS, PRD-CONV-DAY-TANK, PRD-CONV-NONIT-BREAKDOWN, PRD-CONV-FUEL-BASIS, PRD-CONV-BASIS-ENTRY, PRD-CONV-SHEET-DESTROY and PRD-COCKPIT-LIGHT-GATE. Closes conventional audit rows E-H4, E-H2, E-M1,
+E-L1, E-L4, E-L5, C-A8, C-A10 and U1; E-H3, E-H7 and E-M4 partly.
+
+### Measured (v3.140.0)
+- `environment.avg_temp_c` was an authored 22.4 °C, called a "cold-aisle setpoint band". The engine's own thermal
+  chain supplies the cold aisle at 25.4 °C: CRAH supply = rack inlet target, with 0 K mixing under containment.
+  dc-conventional printed 22.4 while datahall and the plant ran on 25.4.
+- The same number was called a "site annual average" on chiller-plant and a "white-space average" in the limits.
+- Since v3.139.1 the ASHRAE A1 envelope class read this number. ASHRAE defines the envelope at the IT inlet, so
+  the class was taken 3 K cold.
+
+### Changed
+- **One basis drawer shell (C-A8).** `RZBasisDrawer.openEntry` renders the page-local records (uptime, hall
+  state, cooling margin) in the shared drawer. Two inline copies leaked a keydown listener per open (10 → 12 after
+  five cycles), painted the output green and drew a note stripe. They are gone; focus moves in and back.
+- **Sheet destroy (C-A10).** `RZHmiSheet.destroy()` now disconnects its observers and its media-query listener. Before,
+  every destroyed drawing stayed in memory: 12 hall switches on fuel-system left 12 detached sheets. Now 0.
+- **Light-theme sign-in gate (U1).** On dc-conventional and datahallAI in light theme the sign-in panel stayed
+  black under light-theme ink (title 1.26:1), and PRD / Manual sat dark on a dark scrim (1.21–1.25:1). The register
+  sheet's auth rules now apply to dark theme only, as its header said; light theme gets a light scrim. axe finds 0
+  contrast failures on 10 cockpits × 2 themes × 2 widths.
+- **Site chrome.** Since v3.141.0 the relation stylesheet link sat after the chrome block on 68 pages, so
+  `sweep-site-chrome.py --check` failed. The sweep moved it; `build-relations.py --check` stays current.
+- **Sequences.** The CRAH sequence of operations counts the installed fleet (78, was 59). The generator had not been
+  re-run after E-H2; the full gate set caught it.
+- **Fuel basis.** Review doc 09 gives 48 h only as a worked example (60,000 L at 956 L/h). It states no requirement.
+  The engine, registry, both manuals and the Tech Spec now say the 972,737 L tank is back-solved to 48 h at the
+  simulated 85 % level. A full tank gives 56.5 h. No surface calls 48 h a sourced target. No value changed.
+- **Autonomy names its load (E-M4, part).** The 48 h holds at the operating 43,500 kW only. The engine now
+  publishes `fuel.autonomy_design_hr`: the same fuel at IT design × dPUE (58,000 kW) lasts 36.0 h. The fuel KPI
+  line, the dc-conventional autonomy row and Tech Spec §7 print it. Tech Spec §7 called 43,500 kW "full load"; it
+  now says operating load. The specific consumption (0.356 L/kWh) still needs a named genset curve.
+- **Engine 2.15.0.** `environment.avg_temp_c` is derived: CRAH supply + supply-path mixing = 25.4 °C. The dew point
+  becomes 13.6 °C, still A1 recommended. The token is `conv-engine.js?v=2.15.0` on the eight cockpits.
+- **dc-conventional.** The KPI caption reads "°C inlet". The point label reads "Cold-aisle (rack inlet)
+  temperature".
+- **Text.** chiller-plant names the plane: indoor, not an ambient. The limits nominal is 25.4. The manual rows give
+  the derivation.
+- **Gates.** The accuracy probe expects 25.4. The envelope gate plants RH 57, which is allowable at 25.4 °C.
+
+- **Tech Spec non-IT (E-M1).** The Tech Spec printed the PUE residual, facility − IT = 13,500 kW, as "Cooling
+  overhead". The engine's own mechanical plant is 4,479.5 kW. The residual now splits into UPS losses 1,250,
+  mechanical plant 4,479.5 (chillers + pumps + tower fans) and not itemised 7,770.5. The not-itemised part is CRAH
+  fans, lighting, distribution and ancillaries, which are not modelled. A worked example shows the mechanical sum.
+- **Installed CRAH (E-H2).** The engine set installed air handlers to "required + 1", so a hall grew units as
+  its load rose: 40, 59 or 78 at 5,000, 7,500 or 10,000 kW per hall. Installed is now fixed by the 10,000 kW design
+  hall with one standby: 78 per hall. 58 run at the adopted load. N+1 capacity is 10,010 kW. The data hall draws
+  the 78 units. Its "Maint" cell had counted standby units as maintenance; it now reads 0.
+- **ICT access layer (E-H7, partial).** The ICT page listed 20 installed access switches, five per hall, each
+  "5 / 5 UP", for 2,000 racks. Its own manual says the study defines 42 logical access groups per hall and that the
+  physical switch count waits for a network brief. The page now shows the groups and says the switch count is
+  pending. The Bases line takes the PUE from the engine instead of a typed 1.45.
+- **Rack counts (E-L1).** The ICT page printed 3,750 rack-equivalents at 8 kW and the Tech Spec printed 5,000,
+  3,750 and 3,000 racks at 6, 8 and 10 kW. The campus has 2,000 positions. Both now show the positions and the IT per
+  position: 15.0 kW at the current load, 20 kW design average.
+- **Day tank (E-L4).** The fuel cockpit sized each set's day tank at 4 h of rated burn, 4,277 L. The Tech Spec
+  typed a 2,000 L tank, divided it by the whole campus burn, and called the bulk-tank level the day-tank level. The
+  engine now holds the 4 h basis and the litres, and both pages read them.
+- **PUE basis (E-H3, partial).** The PUE KPI was captioned "Target ≤1.5". It now reads "dPUE · 75 % load". The
+  engine applies the design-point PUE at the operating load, and the registry says part-load PUE is not modelled. A
+  real part-load PUE needs an approved part-load curve.
+- **Tech Spec document.** The escape helper printed 113 entities as text (`&minus;`, `&divide;`). The page had no
+  background, so a dark OS theme rendered #222 text on black. Entities now render, and the paper stays white.
+
+### Proof
+- `tools/test-cockpit-light-gate.mjs` LG1–LG3 (new ship-gate line). Red with 25 findings. It passes now.
+- `tools/test-hmi-sheet-destroy.mjs` HS1–HS2 (new ship-gate line). Red: 12 detached sheets. Green: 0.
+- `tools/test-conv-basis-entry.mjs` BE1–BE3 (new ship-gate line). Red with 16 findings. It passes now.
+- `tools/test-conv-fuel-basis.mjs` FB1–FB7 (new ship-gate line). FB1–FB4 red with 13 findings, FB5–FB6 red with 6.
+  It passes now.
+- `tools/test-conv-day-tank.mjs` DT1–DT3 (new ship-gate line). Red on v3.140.0 with 4 findings.
+- `tools/test-conv-ict-access.mjs` IA1–IA4 (new ship-gate line). Red on v3.140.0 with 8 findings.
+- `tools/test-conv-crah-installed.mjs` CI1–CI4 (new ship-gate line). Red on v3.140.0 with the installed count
+  40 / 59 / 78 across loads.
+- `tools/test-conv-nonit-breakdown.mjs` NB1–NB4 (new ship-gate line). Red on v3.140.0 with 4 findings. Mutating the
+  escape back gives 113 literal entities. Green now. The table screenshot was read.
+- `tools/test-conv-inlet-plane.mjs` IP1–IP3 (new ship-gate line). On v3.140.0 it found 7 findings. It passes now.
+  The probe passes 82/82.
+- Full Conventional release set green.
+
+### Docs
+- The v3.141.1 entry now says the 90 % low threshold was a served test value. The shipped thresholds are
+  30 / 60 / 95 %.
+
 ## v3.142.0 — 2026-12-22 — articles and tool pages link to each other: related tools and glossary terms, written into the page
 
 PRD-Q01 phase 1. Under the owner's delegation (R198 "Kmu yg putuskan", D-Q01-2), the main session decided relation edges.
@@ -94,8 +180,8 @@ PRD-CONV-FUEL-WATER-TRUTH. Closes conventional audit rows C-A1, C-A2, C-A3 and C
 
 ### Measured (v3.139.1)
 - The fuel UST alarms tested `< 30`, `< 60` and `> 95` as literals, beside the engine's `fuel.level_*_pct`. The tank
-  marks already drew the engine values. With the engine low threshold at 90 % and the tank at 85 %, no alarm was
-  raised.
+  marks already drew the engine values. In a test that served the engine low threshold at 90 % with the tank at
+  85 %, no alarm was raised. The shipped thresholds are 30 / 60 / 95 %, so the page shows no alarm at 85 %.
 - The UST trend mapped 80–90 % onto the plot and clamped the rest. A 40 % tank drew a flat line on the floor.
 - Water Simulation Mode added `Math.random` noise to filter DP and make-up, so two loads drew different series.
 - The fuel strip's "Since render" cell had two writers, `render()` and a second 1 s ticker. It only ever read

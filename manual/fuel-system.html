@@ -335,7 +335,7 @@
             <table class="mn-table">
                 <thead><tr><th>Parameter</th><th>Symbol</th><th>Value</th><th>Unit</th><th>Source</th></tr></thead>
                 <tbody>
-                    <tr><td>Bulk tank capacity</td><td><code>tank_capacity_l</code></td><td><code>972,737</code></td><td>L</td><td>CONV_CALC v2.0.0; assumed sizing to preserve the 48 h target at campus burn</td></tr>
+                    <tr><td>Bulk tank capacity</td><td><code>tank_capacity_l</code></td><td><code>972,737</code></td><td>L</td><td>CONV_CALC v2.0.0; assumed; back-solved so the simulated 85 % level gives 48 h at campus burn (the 48 h is a worked example in review doc 09, not a requirement)</td></tr>
                     <tr><td>Usable fraction</td><td><code>usable_fraction</code></td><td><code>0.90</code></td><td>—</td><td>conv/review/09 line 141 — bottom 10% not reliably pumpable (sump/suction limits)</td></tr>
                     <tr><td>Scenario level</td><td><code>level_pct</code></td><td><code>85</code></td><td>%</td><td>Deterministic simulated state; not measured telemetry</td></tr>
                     <tr><td>Specific consumption</td><td><code>specific_consumption_l_per_kwh</code></td><td><code>0.356384</code></td><td>L/kWh</td><td>Rate inferred from the retired sourced pair 956 L/h at 2,682.5 kW</td></tr>
@@ -456,7 +456,7 @@
                     <li>Facility load: <code>30,000 kW × 1.45 =</code> <span class="mn-result">43,500 kW</span>.</li>
                     <li>Usable fuel: <code>972,737 × 0.90 × (85/100) =</code> <span class="mn-result">744,143.805 L</span> → displayed 744,144 L.</li>
                     <li>Burn rate: <code>43,500 × 0.356384 =</code> <span class="mn-result">15,502.704 L/hr</span> → displayed 15,503 L/hr.</li>
-                    <li>Autonomy: <code>744,143.805 / 15,502.704 =</code> <span class="mn-result">48.0 hr</span> ✓ exceeds the authored 24 hr duration objective.</li>
+                    <li>Autonomy: <code>744,143.805 / 15,502.704 =</code> <span class="mn-result">48.0 hr</span> ✓ exceeds the authored 24 hr duration objective. The 48.0 hr itself reproduces the tank sizing; it is not a check against a requirement.</li>
                     <li>N+1 electrical adequacy: <span class="mn-result">UNAVAILABLE</span> until the campus fleet, derating and dispatch model are approved.</li>
                     <li>Days to empty: <code>48.0 / 24 =</code> <span class="mn-result">2.0 days</span></li>
                     <li>The three Cat 3516E symbols remain an illustrative local mimic and are not presented as the 43.5 MW campus generator design.</li>
@@ -482,7 +482,7 @@
         <!-- 8. ASSUMPTIONS -->
         <section class="mn-section" id="limitations">
             <h2><span class="mn-num">08</span> Assumptions &amp; limitations</h2>
-            <p class="mn-lead">The 0.356384 L/kWh specific-consumption rate is inferred from a retired source pair, not a vendor curve for the current campus. Real consumption varies with dispatch, generator loading, ambient conditions, engine age and fuel specification. The 972,737 L tank is an assumed design sizing that preserves a 48 h target at the adopted load; the 85% level is simulated. Actual pumpable volume, tank geometry, fuel-return behavior, generator quantity, derating and N+1 capacity require approved design and commissioning evidence. This manual and cockpit remain an <strong>engineering education and pre-planning aid</strong>, not live telemetry or operating authorization.</p>
+            <p class="mn-lead">The 0.356384 L/kWh specific-consumption rate is inferred from a retired source pair, not a vendor curve for the current campus. Real consumption varies with dispatch, generator loading, ambient conditions, engine age and fuel specification. The 972,737 L tank is assumed and back-solved so the simulated 85% level gives 48 h at the adopted load. No autonomy requirement has been supplied. Actual pumpable volume, tank geometry, fuel-return behavior, generator quantity, derating and N+1 capacity require approved design and commissioning evidence. This manual and cockpit remain an <strong>engineering education and pre-planning aid</strong>, not live telemetry or operating authorization.</p>
         </section>
 
         <a class="mn-toollink" href="../fuel-system.html">▶ Open the simulated Fuel System Cockpit</a>
@@ -538,7 +538,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="../js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

@@ -27,12 +27,14 @@ includes('traffic scenario independent of IT power', 'ICT must disclose traffic 
 includes('js/conv-design-basis.js', 'ICT must load the governed four-hall study instead of duplicating it');
 includes('var STUDY_ACCESS_GROUPS', 'ICT must derive study access groups from the governed rack basis');
 includes('max 12 racks/group · physical switch topology pending', 'study grouping must expose its assumption and open design dependency');
-includes('rack-equivalents @ 8 kW (not physical inventory)', 'current power equivalence must not masquerade as a physical rack count');
+includes("' rack positions · '", 'the Bases line must show installed rack positions and IT per position (E-L1)');
+assert.equal(html.includes('rack-equivalents'), false, 'a rack-equivalent count (3,750 at 8 kW) exceeds the 2,000 positions and must not be shown (E-L1)');
 assert.equal(html.includes('active racks @ 8 kW/rack'), false, 'ICT must not relabel rack-equivalent power as installed racks');
 assert.equal(manual.includes('IT_kW × 0.00768'), false, 'manual must not restore a power-to-bandwidth heuristic');
 assert.match(manual, /42 logical access groups per hall/);
 assert.match(manual, /not a Tier certification result/);
-assert.match(manual, /rack-equivalents at 8 kW/);
+assert.match(manual, /15\.0 kW of IT per position/);
+assert.equal(/20 switches/.test(manual), false, 'manual must not restore the typed 20 access switches (E-H7)');
 
 for (const id of [
   'alarm-filter-toggle', 'alarm-filter-panel', 'alarm-filter-from', 'alarm-filter-to',

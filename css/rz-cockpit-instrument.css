@@ -98,14 +98,14 @@ html[data-rz-register="instrument"] .rz-user-btn:hover{
   color:var(--c,#06b6d4);
   transform:none;
 }
-html[data-rz-register="instrument"] .rz-user-avatar{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-user-avatar{
   background:var(--bg3,#1D1F24);
   border:1px solid var(--bd2,#2a2d33);
   border-radius:2px;
   color:var(--c,#06b6d4);
 }
-html[data-rz-register="instrument"] .rz-user-dropdown,
-html[data-rz-register="instrument"] .rz-modal{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-user-dropdown,
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal{
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
   background:var(--bg1,#121316);
@@ -113,39 +113,49 @@ html[data-rz-register="instrument"] .rz-modal{
   border-radius:4px;
   box-shadow:none;
 }
-html[data-rz-register="instrument"] .rz-user-dropdown.show{transform:none;}
-html[data-rz-register="instrument"] .rz-dd-badge.pro{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-user-dropdown.show{transform:none;}
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-dd-badge.pro{
   background:var(--bg3,#1D1F24);
   border:1px solid var(--c,#06b6d4);
   border-radius:2px;
   color:var(--c,#06b6d4);
 }
-html[data-rz-register="instrument"] .rz-modal-overlay{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal-overlay{
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-html[data-rz-register="instrument"] .rz-modal-close,
-html[data-rz-register="instrument"] .rz-modal input[type="email"],
-html[data-rz-register="instrument"] .rz-modal input[type="password"],
-html[data-rz-register="instrument"] .rz-modal .rz-submit-btn{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal-close,
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal input[type="email"],
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal input[type="password"],
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal .rz-submit-btn{
   border-radius:3px;
   box-shadow:none;
 }
-html[data-rz-register="instrument"] .rz-modal input:focus{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal input:focus{
   border-color:var(--c,#06b6d4);
   box-shadow:0 0 0 1px var(--c,#06b6d4);
 }
-html[data-rz-register="instrument"] .rz-modal .rz-submit-btn,
-html[data-rz-register="instrument"] .rz-modal .rz-submit-btn:hover{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal .rz-submit-btn,
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal .rz-submit-btn:hover{
   background:var(--bg3,#1D1F24);
   border:1px solid var(--c,#06b6d4);
   box-shadow:none;
   color:var(--c,#06b6d4);
   transform:none;
 }
-html[data-rz-register="instrument"] .rz-modal h3 i,
-html[data-rz-register="instrument"] .rz-modal .rz-modal-legal a{
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal h3 i,
+html[data-rz-register="instrument"]:not([data-theme="light"]) .rz-modal .rz-modal-legal a{
   color:var(--c,#06b6d4) !important;
 }
+
+/* PRD-COCKPIT-LIGHT-GATE (U1): the rules above are dark-only, as this file's header says. In light theme the sign-in
+   gate takes auth.js's light panel, and the scrim is light so the public PRD / Manual links (dark ink on the light
+   bar face) stay readable above it. */
+html[data-rz-register="instrument"][data-theme="light"] .rz-modal-overlay{
+  background:rgba(240,244,248,.92);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+html[data-rz-register="instrument"][data-theme="light"] .rz-modal .rz-error{color:#b91c1c;}
 
 /* This stylesheet adds no decorative motion. */

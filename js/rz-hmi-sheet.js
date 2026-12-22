@@ -319,7 +319,7 @@
     }
     function panSoon() { if (!panQueued) panQueued = requestAnimationFrame(panCue); }
     panVp.addEventListener('scroll', panSoon, { passive: true });
-    if (typeof ResizeObserver === 'function') { var panRo = new ResizeObserver(panSoon); panRo.observe(panVp); panRo.observe(svg); }
+    var panRo = null; if (typeof ResizeObserver === 'function') { panRo = new ResizeObserver(panSoon); panRo.observe(panVp); panRo.observe(svg); }
     panSoon();
 
     /* ── zoom / pan through the viewBox (fit-to-width at 1×) ───────────────────────────────── */
@@ -583,9 +583,9 @@
     /* the key-link lanes are scored while every reading still reads "—", and a page may write its readings itself: whenever
        the readings grow longer than ever before (first values, a wider number), score the lanes again, once per frame; a
        steady sheet stops re-scoring after the first ticks */
-    var keysOnChars = 0, keysOnQueued = false;
+    var keysOnChars = 0, keysOnQueued = false, keysMo = null;
     if (svg.querySelector('path.hmi-key-link') && typeof MutationObserver === 'function') {
-      new MutationObserver(function () {
+      keysMo = new MutationObserver(function () {
         if (keysOnQueued) return; keysOnQueued = true;
         (root.requestAnimationFrame || setTimeout)(function () {
           keysOnQueued = false; if (!svg.isConnected || !svg.clientWidth) return;
@@ -797,8 +797,9 @@
     }
     /* settle once the sheet has a layout (a sheet mounted in a hidden tab settles on its first non-zero size), and
        again once the web fonts are in, since they widen the labels after first paint */
+    var cropRo = null;
     if (!settle() && typeof ResizeObserver === 'function') {
-      var cropRo = new ResizeObserver(function () { if (settle()) cropRo.disconnect(); });
+      cropRo = new ResizeObserver(function () { if (settle()) cropRo.disconnect(); });
       cropRo.observe(svg);
     }
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { if (!svg.isConnected) return; cropped = false; settle(); });
@@ -824,6 +825,11 @@
       view: function () { return { x: view.x, y: view.y, w: view.w, h: view.h, z: view.z }; },
       node: function (id) { return nodes[id]; }, graph: graph, center: centerNode, destroy: function () {
         root.removeEventListener('pointermove', onPanMove); root.removeEventListener('pointerup', onPanEnd);
+        /* PRD-CONV-SHEET-DESTROY (C-A10): the observers and the media-query listener held the whole drawing alive after
+           its host was emptied, one per mount (12 detached sheets after 12 hall switches). Let go of all of them. */
+        if (panRo) panRo.disconnect(); if (cropRo) cropRo.disconnect(); if (keysMo) keysMo.disconnect();
+        if (panQueued) cancelAnimationFrame(panQueued); panQueued = 0;
+        if (phoneMq && onPhone) { if (phoneMq.removeEventListener) phoneMq.removeEventListener('change', onPhone); else if (phoneMq.removeListener) phoneMq.removeListener(onPhone); }
         clearTimeout(tipTimer); clearTimeout(movingT); host.innerHTML = ''; hideTip();
       } };
     apply();

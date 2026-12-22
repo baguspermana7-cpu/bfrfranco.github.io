@@ -823,16 +823,17 @@
       "unit": "None",
       "scope": "hall",
       "evidenceClass": "DERIVED",
-      "formula": "crah_required + 1",
+      "formula": "ceil(hall design IT / crah_unit_sensible_kw) + 1 (N+1 on the DESIGN hall load)",
       "deps": [
-        "cooling.crah_required"
+        "cooling.crah_unit_sensible_kw",
+        "hall.it_design_kw"
       ],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-09-05",
-        "method": "N+1 per the study resilience contract: one standby that auto-starts on a trip."
+        "asOf": "2026-12-22",
+        "method": "N+1 per the study resilience contract, on the DESIGN hall load like the chillers: 10,000 / 130 -> 77 + 1 = 78. Engine 2.15.0 (PRD-CONV-CRAH-INSTALLED, audit E-H2); before it was crah_required + 1, so the installed fleet grew with the operating load (40 / 59 / 78 at 5,000 / 7,500 / 10,000 kW per hall)."
       },
-      "formulaExpr": "cooling.crah_required + 1",
+      "formulaExpr": "ceil(hall.it_design_kw / cooling.crah_unit_sensible_kw) + 1",
       "explainKey": "crah"
     },
     {
@@ -886,7 +887,7 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-09-05",
-        "method": "Measured against the INSTALLED fleet because the standby starts. An earlier page form used (running - 1) and silently ignored the standby; at 17/20 it still passed, so the modelling error never surfaced. It coincides with crah_available_kw under the current standby rule and would diverge the moment that rule changed, which is why both are published."
+        "method": "Measured against the INSTALLED fleet because the standby starts. Since engine 2.15.0 the installed fleet is set by the design load, so this is (78 - 1) x 130 = 10,010 kW per hall and no longer coincides with crah_available_kw (running x unit, 7,540 kW at the adopted load). Before 2.15.0 the engine computed it from the running count, i.e. the load, contrary to this formula (audit E-H2)."
       },
       "formulaExpr": "(cooling.crah_installed - 1) * cooling.crah_unit_sensible_kw",
       "explainKey": "n-plus-1"
@@ -1231,14 +1232,20 @@
     },
     {
       "id": "environment.avg_temp_c",
-      "label": "Average cold-aisle temperature",
+      "label": "Cold-aisle (rack inlet) temperature",
       "unit": "degC",
       "scope": "hall",
-      "evidenceClass": "SIMULATED",
+      "evidenceClass": "DERIVED",
+      "formula": "rack_inlet_target_c",
+      "deps": [
+        "cooling.rack_inlet_target_c"
+      ],
+      "formulaExpr": "cooling.rack_inlet_target_c",
       "source": {
-        "ref": "conv/review/09-engineering-basis-and-calculations.md",
-        "asOf": "2026-08-28",
-        "method": "Conventional cold-aisle setpoint band; not measured."
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "section": "THERMAL CHAIN",
+        "method": "PRD-CONV-INLET-PLANE (audit E-H4), engine 2.15.0: the white-space cold aisle is the CRAH supply plus the supply-path mixing, which is the adopted rack inlet target (containment, 0 K). It was an authored 22.4 C beside the chain's 25.4 C. The ASHRAE A1 envelope is defined at this plane, the IT inlet."
       }
     },
     {
@@ -1782,9 +1789,48 @@
       "source": {
         "ref": "conv/review/09-engineering-basis-and-calculations.md",
         "asOf": "2026-08-28",
-        "section": "lines 133-147"
+        "section": "lines 133-147",
+        "method": "Formula from review doc 09. At the simulated level the value reproduces the tank sizing (the tank was back-solved to it), so it is not an independent check against a requirement; the 24 h SLA comparison is."
       },
       "formulaExpr": "fuel.usable_l / fuel.generator_consumption_lph",
+      "explainKey": "fuel-autonomy"
+    },
+    {
+      "id": "fuel.generator_consumption_design_lph",
+      "label": "Fleet fuel burn at design load",
+      "unit": "L/h",
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "formula": "it_design_kw x pue x specific consumption",
+      "deps": [
+        "site.it_design_kw",
+        "site.pue",
+        "fuel.specific_consumption_l_per_kwh"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "PRD-CONV-FUEL-BASIS (E-M4): the design load is IT design x the design-point PUE; the current autonomy holds at the operating load only."
+      },
+      "formulaExpr": "site.it_design_kw * site.pue * fuel.specific_consumption_l_per_kwh"
+    },
+    {
+      "id": "fuel.autonomy_design_hr",
+      "label": "Generator autonomy at design load",
+      "unit": "h",
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "formula": "usable_l / generator_consumption_design_lph",
+      "deps": [
+        "fuel.usable_l",
+        "fuel.generator_consumption_design_lph"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "PRD-CONV-FUEL-BASIS (E-M4): the design load is IT design x the design-point PUE; the current autonomy holds at the operating load only."
+      },
+      "formulaExpr": "fuel.usable_l / fuel.generator_consumption_design_lph",
       "explainKey": "fuel-autonomy"
     },
     {
@@ -1886,7 +1932,7 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-28",
-        "method": "Sized to hold the autonomy target at the campus load. Not a surveyed tank."
+        "method": "Back-solved: 48 h x the campus burn / (0.90 usable x the simulated 0.85 level). The 48 h is the arithmetic of a worked example in review doc 09 (60,000 L at 956 L/h), not a stated requirement. Not a surveyed tank; a full tank gives 56.5 h."
       }
     },
     {
@@ -1899,6 +1945,37 @@
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-29",
         "method": "Fraction of stored volume drawable above the suction point. No tank drawing has been supplied."
+      }
+    },
+    {
+      "id": "fuel.day_tank_hr",
+      "label": "Day tank per set (hours of rated burn)",
+      "unit": "h",
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "Design selection: each generator set has its own day tank holding this many hours of that set's rated burn. No tank schedule has been supplied."
+      }
+    },
+    {
+      "id": "fuel.day_tank_l_per_set",
+      "label": "Day tank per set",
+      "unit": "L",
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "formula": "day_tank_hr x genset_unit_kw x specific_consumption_l_per_kwh",
+      "formulaExpr": "fuel.day_tank_hr * electrical.genset_unit_kw * fuel.specific_consumption_l_per_kwh",
+      "deps": [
+        "fuel.day_tank_hr",
+        "electrical.genset_unit_kw",
+        "fuel.specific_consumption_l_per_kwh"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "Hours of rated burn held by one set's day tank, in litres"
       }
     },
     {
@@ -2235,7 +2312,8 @@
       "source": {
         "ref": "conv/review/09-engineering-basis-and-calculations.md",
         "asOf": "2026-08-28",
-        "section": "line 167"
+        "section": "line 167",
+        "method": "IT load x the design-point dPUE. Part-load PUE is not modelled (no approved curve, audit E-H3), so at 75 % load this is the design-point ratio applied off-design, not a part-load estimate."
       },
       "formulaExpr": "site.it_load_kw * site.pue"
     },
@@ -2342,7 +2420,7 @@
         "ref": "js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)",
         "asOf": "2026-08-28",
         "section": "pue.designPoint",
-        "method": "dPUE per ISO/IEC 30134-2. Off-design values are UNAVAILABLE without an approved curve."
+        "method": "dPUE per ISO/IEC 30134-2 at the design point. The engine applies this design-point value at the operating load (75 % of design in the adopted scenario): part-load PUE is not modelled, because no approved part-load curve exists (audit E-H3). Facility load, non-IT load and carbon inherit this."
       },
       "explainKey": "pue"
     },

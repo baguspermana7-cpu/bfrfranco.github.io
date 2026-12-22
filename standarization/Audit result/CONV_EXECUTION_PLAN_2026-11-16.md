@@ -313,13 +313,13 @@ Do NOT edit datahallAI.html or js/datahall-ai/*. Do NOT commit to main or push.
 | F-1 | C-A8, A9, A10, A11 | Ark | OPEN |
 | F-2 | C-A1…A6, A12 | Ark | OPEN |
 | F-3 | E-H4, E-H6, C-A13 | Ark | OPEN |
-| F-4 | U1, U2, U3 | Ark | OPEN |
+| F-4 | U1, U2, U3 | Ark | **DONE v3.142.1** (PRD-COCKPIT-LIGHT-GATE: U1 fixed, the register sheet's auth rules were unscoped and painted the light gate black; U2 and U3 re-proven closed since v3.117.29; LG1-LG3) |
 | F-5 | U5 | Ark | OPEN |
 | E-1 | E-C1, C2, M4, M5, L3, L4, L5 | Opus | OPEN |
 | E-2 | E-H1, M2, M3, M9, M10, L2 | Opus | OPEN |
 | E-3 | E-H2, H3, M1 | Opus | OPEN |
 | E-4 | E-H5, M6, M7, M8, C-A7 | Opus | **DONE v3.138.7** (PRD-CONV-FIRE-BASIS, engine 2.11.0, gate `test-conv-fire-basis.mjs` FB1–FB6); C-A7 was closed earlier by PRD-SETPOINT-SIM P9 (registry setpoints, law C16) |
-| E-5 | E-H7, L1 | Ark | OPEN |
+| E-5 | E-H7, L1 | Ark | **PARTIAL v3.142.1** (PRD-CONV-ICT-ACCESS: typed 20 switches removed, access shown as 42 logical groups/hall, switch count pending; Law 1 needs ports per rack + oversubscription from a network brief (owner data); Law 2 closed by E-L1: no page prints a rack count above the 2,000 positions) |
 | H-1 | C-A14, A15 | Ark | OPEN |
 | H-2 | C-B1, B2, B3 | Opus | OPEN |
 | H-3 | U6, U7, G2 | Opus | OPEN |
@@ -341,6 +341,17 @@ This table had not moved since 2026-11-16. The rows below were re-checked agains
 | C-A3 | **DONE v3.141.1** | same PRD: water Simulation Mode rolls `dpShapeAt` / `mkShapeAt` forward; no `Math.random` left on the page (FW1, FW5) |
 | C-A13 | **DONE v3.139.1** | PRD-CONV-ENV-ENVELOPE (engine 2.14.0): it was LOGIC, not only a comment. The alarm summary warned on its own 20–80 % RH band (the retired allowable) and only went critical above 32 °C. It now counts `environment.envelope_class` (ASHRAE A1, 5th ed.: allowable → warn, outside → crit) from the engine dew point (10.85 °C nominal). The callout "RH (outdoor)" became "RH (hall)", and the 40–60 % "recommended" claim was removed from the engine and the manual. Gate `test-conv-env-envelope` EV1–EV5 (red 18 + 3) |
 | C-A12 | **DONE v3.141.1** | same PRD: `render()` is the one writer of the fuel strip's render cell (clock time); the second 1 s ticker is gone (FW6) |
+| E-H7 | **PARTIAL v3.142.1** | PRD-CONV-ICT-ACCESS: no invented access-switch count; 42 logical groups per hall shown; E-5 Law 1 waits for a network brief |
+| E-L1 | **DONE v3.142.1** | PRD-CONV-ICT-ACCESS §5: rack-equivalent counts (5,000 / 3,750 / 3,000 > 2,000 positions) no longer printed; ICT Bases and Tech Spec B.4 show positions and IT per position (15.0 kW) |
+| E-L4 | **DONE v3.142.1** | PRD-CONV-DAY-TANK: engine fuel.day_tank_hr (4 h, ASSUMED) and day_tank_l_per_set (4,277 L) read by the fuel cockpit and the Tech Spec; the typed 2,000 L ÷ campus burn is gone; bulk level no longer labelled day-tank |
+| E-H2 | **DONE v3.142.1** | PRD-CONV-CRAH-INSTALLED (engine 2.15.0): installed CRAH = ceil(design 10,000 / 130) + 1 = 78 per hall at every load (was required + 1: 40 / 59 / 78); N+1 10,010 kW; datahall Maint no longer counts standby |
+| E-H3 | **PARTIAL v3.142.1** | the PUE KPI reads "dPUE · 75 % load" (was "Target ≤1.5"); registry site.pue / facility_load_kw say part-load PUE is not modelled. OPEN: a part-load PUE needs an approved part-load curve (owner data; conv-design-basis.js already validates one) |
+| E-M1 | **DONE v3.142.1** | PRD-CONV-NONIT-BREAKDOWN: the Tech Spec itemises UPS 1,250 + mechanical 4,479.5 + not itemised 7,770.5 = non-IT 13,500 kW (was "Cooling overhead" 13,500); also fixed 113 literal entities and the dark-canvas document |
+| E-H4 | **DONE v3.142.1** | PRD-CONV-INLET-PLANE (engine 2.15.0): `environment.avg_temp_c` is derived = rack inlet target 25.4 °C (was an authored 22.4 beside the chain's 25.4); the envelope class now reads the IT inlet; chiller-plant no longer calls it an annual average |
+| E-L5 | **DONE v3.142.1** | PRD-CONV-FUEL-BASIS: review doc 09 gives 48 h only as a worked example (60,000 L at 956 L/h), so the engine, registry, both manuals and the Tech Spec now say the 972,737 L tank is back-solved to it at the simulated 85 % level; no surface calls 48 h a sourced target. FB1-FB4 red 13 → green. ICT PUE half closed by PRD-CONV-ICT-ACCESS. Parked: the EPMS Uptime "48 hr requirement" citation (needs the standard text) and a real autonomy requirement (owner data). |
+| E-M4 | **PARTIAL v3.142.1** | PRD-CONV-FUEL-BASIS §7: engine `fuel.autonomy_design_hr` (36.0 h at IT design × dPUE = 58,000 kW) beside the 48 h at the operating 43,500 kW on dc-conventional, the fuel KPI line and Tech Spec §7 (which called 43,500 kW "full load"). FB5-FB7. Open: specific consumption 0.356 L/kWh needs a named genset curve (owner data). |
+| C-A8 | **DONE v3.142.1** | PRD-CONV-BASIS-ENTRY: `RZBasisDrawer.openEntry` (module 2.2.0) renders the page-local records (uptime, hall state, cooling margin) in the shared shell; both inline drawers, the per-open keydown listener (10 → 12 and 11 → 13 after five cycles), the green output fill and the note stripe are gone. BE1-BE3. |
+| C-A10 | **DONE v3.142.1** | PRD-CONV-SHEET-DESTROY: the window listeners were already removed (v3.63.3); `destroy()` now also disconnects the pan-rail and crop ResizeObservers, the key MutationObserver and the media-query listener. 12 hall switches on fuel-system left 12 detached drawings, now 0. HS1-HS2. |
 | E-C1 / E-C2 | re-proven 2026-12-21 | the EPMS "2.5 MW" and "3150 kVA" literals are gone. The "180 L/min pump vs 258 L/min burn" compared one hall's P-101 with the SITE burn: per hall, 7 running × 3,000 kW × 0.356 L/kWh = 124.7 L/min at rating, so 180 L/min gives 1.44× margin. No defect left in this row's evidence |
 | F-AB1 | **DONE v3.138.8** | the stage machine is a double interlock: Stage 4 "release ready", a fused head drops the supervisory pressure, Stage 5 trips the valve; no abort, no countdown, ABT-01 off FS-M-101; header and pumps hold until Stage 5 (gate AB1-AB3) |
 | F-MR1 | **DONE v3.138.9** | MCP-01 on FS-M-101 opens the new page class `fire:manualStation` "Manual call point" (raises Stage 3, releases nothing: the pre-action valve trips only on the double interlock); the generic `manualStation` stays a release station for other systems; law MR1 in `test-conv-sheet-source.mjs` (red 3 on v3.138.8) |

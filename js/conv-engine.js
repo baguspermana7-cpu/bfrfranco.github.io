@@ -337,6 +337,14 @@
             ? Math.ceil(perHall / m.cooling.crah_unit_sensible_kw) : 0;
     }
 
+    /* CRAH units INSTALLED per hall: fixed by the DESIGN hall load with one standby (N+1), not by the operating load.
+       Before engine 2.15.0 it was crahRequired(m) + 1, so a hall grew air handlers when its load rose
+       (PRD-CONV-CRAH-INSTALLED, audit E-H2). */
+    function crahInstalled(m) {
+        var perHall = m.campus.halls.length ? (m.site.it_design_kw / m.campus.halls.length) : 0;
+        return m.cooling.crah_unit_sensible_kw ? Math.ceil(perHall / m.cooling.crah_unit_sensible_kw) + 1 : 0;
+    }
+
     function chwDeltaT(m) {
         return m.cooling.chw_delta_t_k;
     }
@@ -345,6 +353,11 @@
        THERMAL CHAIN block above for the evidence class of each authored input. */
     function crahSupplyAirC(m) {
         return m.cooling.rack_inlet_target_c - m.cooling.supply_path_mixing_k;
+    }
+    /* White-space cold-aisle (rack inlet) air: the CRAH supply plus the supply-path mixing, i.e. the adopted rack
+       inlet target (PRD-CONV-INLET-PLANE, engine 2.15.0). It was an authored 22.4 C beside this chain's 25.4 C. */
+    function coldAisleC(m) {
+        return crahSupplyAirC(m) + m.cooling.supply_path_mixing_k;
     }
     function chwsC(m) {
         return crahSupplyAirC(m) - m.cooling.chw_coil_approach_k;
@@ -490,8 +503,9 @@
 
     /* Fuel autonomy (hr) = usable litres / generator consumption L/hr.
      * source: 00-overview-audit.md line 86 ; 09 lines 132-147
-     *   The sourced 48 hr autonomy TARGET is preserved across the rebaseline;
-     *   the tank was re-sized to hold it at the campus burn rate.
+     *   Doc 09 gives the formula and a worked example (60,000 L at 85 % lasts 48 h at 956 L/h).
+     *   It states no autonomy requirement. The tank below is back-solved so the simulated level
+     *   gives 48 h at the campus burn, so 48.0 h here reproduces the sizing (PRD-CONV-FUEL-BASIS).
      *   check: 744,143.805 / 15,503 = 47.99999 -> 48.0 hr
      */
     function fuelAutonomyHr(m) {
@@ -550,7 +564,7 @@
     /* Class of the hall air against the ASHRAE A1 envelope (model.environment.envelope_a1):
      * 'recommended' inside every recommended bound, 'allowable' outside it but inside A1 allowable, else 'outside'. */
     function envelopeClass(m) {
-        var e = m.environment, t = e.avg_temp_c, rh = e.avg_rh_pct, dp = dewPointC(t, rh);
+        var e = m.environment, t = coldAisleC(m), rh = e.avg_rh_pct, dp = dewPointC(t, rh);
         var R = e.envelope_a1.recommended, A = e.envelope_a1.allowable;
         if (t >= R.t_min_c && t <= R.t_max_c && dp >= R.dp_min_c && dp <= R.dp_max_c && rh <= R.rh_max_pct) return 'recommended';
         if (t >= A.t_min_c && t <= A.t_max_c && dp >= A.dp_min_c && dp <= A.dp_max_c && rh >= A.rh_min_pct && rh <= A.rh_max_pct) return 'allowable';
@@ -599,12 +613,12 @@
             //         ("Carbon intensity 0.42 kgCO2/kWh"), denominator = facility kWh
             //         per 09 line 167 / 01-dashboard-review.md §3
             carbon_kg_per_facility_kwh: 0.42,
-            // source: 01-dashboard-review.md §"Right-Side Stats Panel" (Avg Temp shown) —
-            //         conventional cold-aisle setpoint band, ASHRAE TC9.9 recommended
-            avg_temp_c: 22.4,
+            /* avg_temp_c is DERIVED since engine 2.15.0 (coldAisleC: the rack inlet target through the thermal chain,
+               PRD-CONV-INLET-PLANE). It was an authored 22.4 C from 01-dashboard-review §Right-Side Stats Panel, which
+               contradicted the 25.4 C cold aisle the same engine supplies. */
             /* source: 09-/01- environment row (RH%) — project operating basis. v2.14.0: no longer called the "ASHRAE
-             * 40-60 % band midpoint"; ASHRAE replaced that band with dew-point limits in 2008. At 22.4 C it gives a
-             * dew point of 10.9 C, inside the recommended envelope below. */
+             * 40-60 % band midpoint"; ASHRAE replaced that band with dew-point limits in 2008. At the 25.4 C cold aisle
+             * (2.15.0) it gives a dew point of 13.6 C, inside the recommended envelope below. */
             avg_rh_pct: 48,
             /* v2.14.0 (PRD-CONV-ENV-ENVELOPE, audit C-A13) — the Class A1 envelope the hall air is classed against.
              * source: ASHRAE TC 9.9, Thermal Guidelines for Data Processing Environments, 5th ed. (2021), Class A1.
@@ -891,6 +905,10 @@
             // source: 09-engineering-basis-and-calculations.md line 141
             //         ("Usable fraction = 90%")
             usable_fraction: 0.90,
+            /* Day tank per generator set, in hours of that set's RATED burn. ASSUMED design selection: it lived as
+             * DT_CAP_HR = 4 on fuel-system.html while the Tech Spec typed "2,000 L (typical day tank)" and divided it
+             * by the CAMPUS burn (audit E-L4). One number, read by both. */
+            day_tank_hr: 4,
             /* SOURCED specific consumption, preserved across the rebaseline.
              * The doc's sourced pair is 956 L/hr AT 2,682.5 kW facility:
              *   956 / 2,682.5 = 0.356384 L/kWh
@@ -904,14 +922,15 @@
              * therefore autonomy did not follow a change of load. generatorConsumptionLph()
              * had existed and gone unused. Removing the literal makes the break impossible
              * rather than merely fixed. */
-            /* Bulk fuel inventory re-sized to PRESERVE the sourced 48 hr autonomy
-             * target at the campus burn rate — ASSUMED:
+            /* Bulk fuel inventory BACK-SOLVED from the 48 h of a worked example in doc 09
+             * (60,000 L x 0.90 x 0.85 / 956 L/h). No autonomy requirement has been supplied.
+             * ASSUMED, sized at the SIMULATED 85 % level (a full tank gives 56.5 h):
              *   usable litres needed = 15,503 L/hr x 48 hr = 744,144 L
              *   tank capacity        = 744,144 / (0.90 usable x 0.85 level)
              *                        = 972,737.25 -> 972,737 L
              *   verify: 972,737 x 0.90 x 0.85 / 15,503 = 48.0 hr
              * source: 09-engineering-basis-and-calculations.md lines 133-147
-             *         (48 hr autonomy target preserved; inventory re-derived).
+             *         (the 48 h is that example's arithmetic, not a requirement).
              * evidenceClass: 'ASSUMED' — project design decision pending
              * Basis-of-Design confirmation. NOT measured, NOT vendor-approved. */
             tank_capacity_l: 972737,
@@ -997,7 +1016,7 @@
             basis: 'Adopted project scenario — simulated, not measured telemetry',
             basis_doc: 'conv/review/09-engineering-basis-and-calculations.md',
             study_doc: 'js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)',
-            version: '2.14.0'
+            version: '2.15.0'
         }
     };
 
@@ -1786,7 +1805,7 @@
             }
         } else if (kind === 'crah') {
             run = crahRequired(m);
-            for (i = 1; i <= run + 1; i++) {
+            for (i = 1; i <= crahInstalled(m); i++) {   /* the installed fleet, set by the design load (2.15.0) */
                 out.push(unit(i, 'CRAH-' + hall.code + pad2(i), i <= run, r2(p.crahLoad), {
                     dutyKw: r2(p.crahDuty), chwFlowLps: r2(p.crahChw), fanSpeedPct: r2(p.crahLoad), hz: round2(c.motor_base_frequency_hz * p.crahLoad / 100)
                 }, { sensibleKw: c.crah_unit_sensible_kw }));
@@ -1964,10 +1983,11 @@
                 crah_unit_sensible_kw: m.cooling.crah_unit_sensible_kw,
                 water_cp_kj_per_kg_k: m.cooling.water_cp_kj_per_kg_k,
                 crah_required: crahRequired(m),
-                crah_installed: crahRequired(m) + 1,
+                crah_installed: crahInstalled(m),
                 crah_running: crahRequired(m),
                 crah_available_kw: round1(crahRequired(m) * m.cooling.crah_unit_sensible_kw),
-                crah_n1_available_kw: round1(crahRequired(m) * m.cooling.crah_unit_sensible_kw),
+                /* capacity with the largest unit out: installed - 1 (2.15.0; it was the running count, i.e. the load) */
+                crah_n1_available_kw: round1((crahInstalled(m) - 1) * m.cooling.crah_unit_sensible_kw),
                 return_path_mixing_k: m.cooling.return_path_mixing_k,
                 hot_aisle_c: round2(m.cooling.rack_inlet_target_c + m.cooling.airside_delta_t_k),
                 crah_return_air_c: round2(m.cooling.rack_inlet_target_c
@@ -2047,9 +2067,9 @@
                 nameplate_evidence_class: m.meta.nameplate_evidence_class
             }),
             environment: {
-                avg_temp_c: m.environment.avg_temp_c,
+                avg_temp_c: round1(coldAisleC(m)),
                 avg_rh_pct: m.environment.avg_rh_pct,
-                avg_dew_point_c: round1(dewPointC(m.environment.avg_temp_c, m.environment.avg_rh_pct)),
+                avg_dew_point_c: round1(dewPointC(coldAisleC(m), m.environment.avg_rh_pct)),
                 envelope_class: envelopeClass(m),
                 wue_l_per_kwh: wueDerived,
                 carbon_kg_per_facility_kwh: m.environment.carbon_kg_per_facility_kwh,
@@ -2063,6 +2083,8 @@
                 /* v1.134.9 — the usable fraction and the tank level thresholds were page
                    constants restated in three places on the fuel cockpit. */
                 usable_fraction: m.fuel.usable_fraction,
+                day_tank_hr: m.fuel.day_tank_hr,
+                day_tank_l_per_set: round1(m.fuel.day_tank_hr * m.electrical.genset_unit_kw * m.fuel.specific_consumption_l_per_kwh),
                 level_overfill_pct: m.fuel.level_overfill_pct,
                 level_low_pct: m.fuel.level_low_pct,
                 level_low_low_pct: m.fuel.level_low_low_pct,
@@ -2072,6 +2094,10 @@
                    stayed put. The registry caught it (the path depended only on itself). */
                 generator_consumption_lph: Math.round(generatorConsumptionLph(m)),
                 autonomy_hr: round1(autonomy),
+                /* PRD-CONV-FUEL-BASIS (E-M4): the same tank at the DESIGN load, IT design x dPUE. The current
+                   autonomy holds at the operating load only; a page that prints it names that load. */
+                generator_consumption_design_lph: Math.round(m.site.it_design_kw * m.site.pue * m.fuel.specific_consumption_l_per_kwh),
+                autonomy_design_hr: round1(fuelUsable / (m.site.it_design_kw * m.site.pue * m.fuel.specific_consumption_l_per_kwh)),
                 nameplate_evidence_class: m.meta.nameplate_evidence_class
             },
             fire: (function () {

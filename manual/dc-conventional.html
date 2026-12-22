@@ -355,8 +355,8 @@
                     <tr><td>Power usage effectiveness</td><td><code>pue</code></td><td>1.45</td><td>—</td><td>doc-09 line 11</td></tr>
                     <tr><td>Water usage effectiveness</td><td><code>wue_l_per_kwh</code></td><td>1.94</td><td>L/kWh</td><td>derived: make-up × 60 / IT (engine 2.12.0)</td></tr>
                     <tr><td>Grid carbon intensity</td><td><code>carbon_kg_per_facility_kwh</code></td><td>0.42</td><td>kgCO₂/kWh</td><td>doc-09 line 14, denominator = facility kWh</td></tr>
-                    <tr><td>Cold-aisle average temperature</td><td><code>avg_temp_c</code></td><td>22.4</td><td>°C</td><td>doc-01 §Right-Side Stats Panel; ASHRAE TC9.9 recommended band</td></tr>
-                    <tr><td>Average relative humidity</td><td><code>avg_rh_pct</code></td><td>48</td><td>%</td><td>doc-01/09 environment row; project operating basis. Dew point 10.9 °C: inside ASHRAE A1 recommended (dew point −9 to 15 °C, ≤ 60 % RH)</td></tr>
+                    <tr><td>Cold-aisle (rack inlet) temperature</td><td><code>avg_temp_c</code></td><td>25.4</td><td>°C</td><td>derived (engine 2.15.0): CRAH supply + supply-path mixing = the rack-inlet target. ASHRAE classes hall air at this plane</td></tr>
+                    <tr><td>Average relative humidity</td><td><code>avg_rh_pct</code></td><td>48</td><td>%</td><td>doc-01/09 environment row; project operating basis. Dew point 13.6 °C at the 25.4 °C cold aisle: inside ASHRAE A1 recommended (dew point −9 to 15 °C, ≤ 60 % RH)</td></tr>
                     <tr><td>Rack-inlet target</td><td><code>rack_inlet_target_c</code></td><td>25.4</td><td>°C</td><td>Adopted project target</td></tr>
                     <tr><td>CHW coil approach</td><td><code>chw_coil_approach_k</code></td><td>6.0</td><td>K</td><td>Assumed pending coil selection</td></tr>
                     <tr><td>CHW supply / return</td><td><code>chws_c / chwr_c</code></td><td>19.4 / 27.0</td><td>°C</td><td>Derived thermal chain; 7.6 K adopted rise</td></tr>
@@ -364,7 +364,7 @@
                     <tr><td>UPS efficiency</td><td><code>ups_efficiency</code></td><td>0.96</td><td>—</td><td>Retained sourced efficiency; current computed loss is 1,250 kW</td></tr>
                     <tr><td>UPS module topology (2N)</td><td><code>ups_module_count</code></td><td>64 total; 32/system × 1 250 kW</td><td>module / kW</td><td>Derived from 40 MW design and 2N; module rating assumed</td></tr>
                     <tr><td>EPMS metering tolerance</td><td><code>metering_tolerance_pct</code></td><td>2</td><td>%</td><td>doc-12 line 9 "within 2%"</td></tr>
-                    <tr><td>Fuel tank capacity</td><td><code>tank_capacity_l</code></td><td>972 737</td><td>L</td><td>Assumed tank sizing to retain the 48 h target at current campus burn</td></tr>
+                    <tr><td>Fuel tank capacity</td><td><code>tank_capacity_l</code></td><td>972 737</td><td>L</td><td>Assumed; back-solved so the simulated 85 % level gives 48 h at the campus burn. The 48 h is a worked example in review doc 09, not a requirement</td></tr>
                     <tr><td>Tank usable fraction</td><td><code>usable_fraction</code></td><td>0.90</td><td>—</td><td>doc-09 line 141</td></tr>
                     <tr><td>Fuel level</td><td><code>level_pct</code></td><td>85</td><td>%</td><td>doc-09 lines 16, 126</td></tr>
                     <tr><td>Specific fuel consumption</td><td><code>specific_consumption_l_per_kwh</code></td><td>0.356384</td><td>L/kWh</td><td>Sourced rate retained across the campus rebaseline; the retired fixed burn nameplate is not reused</td></tr>
@@ -619,7 +619,7 @@
                     <tr><td>Grid-factor basis</td><td><code>data-basis-param="environment.carbon_kg_per_facility_kwh"</code></td><td>Separate 0.42 kgCO₂/kWh facility from CUE_IT and 18,270 kgCO₂/h current rate.</td><td>Factor needs geography/date/version before reporting.</td></tr>
                     <tr><td>IT-load basis</td><td><code>data-basis-param="site.it_load_kw"</code></td><td>Show 30,000/40,000 kW campus, 75% utilization and selected-hall scope.</td><td>Simulated/adopted BOD, not a meter stream.</td></tr>
                     <tr><td>Uptime basis</td><td><code>data-basis="uptime"</code></td><td>Explain &mdash; / UNAVAILABLE and the required downtime event log.</td><td>No numeric or healthy-state placeholder is allowed until an authenticated outage ledger is bound.</td></tr>
-                    <tr><td>Temperature basis</td><td><code>data-basis="temp"</code></td><td>Explain 22.4°C against the referenced thermal band.</td><td>Simulated aggregate, not a sensor roll-up.</td></tr>
+                    <tr><td>Temperature basis</td><td><code>data-basis="temp"</code></td><td>Explain the 25.4°C cold aisle (rack inlet) against the ASHRAE A1 band.</td><td>Derived from the thermal chain, not a sensor roll-up.</td></tr>
                     <tr><td>Chiller basis</td><td><code>data-basis-param="cooling.chillers_running"</code></td><td>Explain 7/10 operation, 5,000 kW<sub>th</sub>/unit assumption and central N+1 sizing.</td><td>Three non-running units include capacity headroom and are not automatically maintenance/bypass events.</td></tr>
                     <tr><td>KPI keyboard path</td><td><code>.kpi-card[data-basis-param]</code></td><td>Enter/Space opens; Escape, scrim and Close dismiss; focus returns.</td><td>All meaning remains textual, not color-only.</td></tr>
                     <tr><td>Facility image callouts</td><td><code>cPue</code>, <code>cIt</code>, <code>cChw</code>, <code>cTemp</code>, <code>cFuel</code>, <code>cRh</code></td><td>Show the six operational values on their physical context image.</td><td>Image is contextual; right panel and basis drawers are authoritative for scope.</td></tr>
@@ -737,10 +737,10 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="../js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
-    <script src="../js/rz-explain-db.js?v=20261115-9c8be43f" defer></script>
+    <script src="../js/rz-explain-db.js?v=20261222-49741071" defer></script>
     <script src="../js/rz-explain.js?v=20261103-f581e6ac" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>
     <script src="../auth.js?v=20261219-2cfc8669" defer></script>

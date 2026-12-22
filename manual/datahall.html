@@ -556,7 +556,7 @@
                     <tr><td>Power density</td><td><code>dh-pd</code></td><td>kW/rack</td><td>Same denominator as average rack load for the selected hall.</td><td><code>CONV_CALC.getHallSnapshot(selectedHall).it_load_kw / .racks</code>.</td></tr>
                     <tr><td>PUE</td><td><code>dh-pue</code></td><td>ratio</td><td>1.45 adopted simulated design-point ratio; neither live telemetry nor a target.</td><td><code>CONV_CALC.snapshot.site.pue</code>.</td></tr>
                     <tr><td>Cooling margin</td><td><code>dh-cooling-margin</code>, <code>bb-cool</code></td><td>%, kW</td><td>Available CRAH capacity minus selected Hall IT sensible demand.</td><td>58 required × 130 kW = 7,540 kW; 40 kW headroom.</td></tr>
-                    <tr><td>Cooling N+1</td><td><code>bb-np1</code></td><td>PASS / FAIL</td><td>The installed standby unit replaces one failed running unit and preserves 7,540 kW available.</td><td>59 installed; 58 required/running at the current hall load.</td></tr>
+                    <tr><td>Cooling N+1</td><td><code>bb-np1</code></td><td>PASS / FAIL</td><td>With the largest unit out, the installed fleet still carries the hall: (78 − 1) × 130 = 10,010 kW available.</td><td>78 installed (N+1 on the 10,000 kW design hall, engine 2.15.0); 58 required/running at the current hall load; 20 standby.</td></tr>
                     <tr><td>CHW plant</td><td><code>chws</code>, <code>chwr</code>, <code>chdt</code>, <code>chflow</code></td><td>state, °C, L/s</td><td>Central plant 7/10; 943.0 L/s is the governed IT sensible-load reference, not a measured header-flow value.</td><td><code>CONV_CALC.snapshot.cooling</code>.</td></tr>
                     <tr><td>Alarm roll-up</td><td><code>as-crit</code>, <code>as-warn</code>, <code>as-maint</code></td><td>count</td><td>Rack-inlet and rack-density threshold breaches; maintenance is explicit equipment state.</td><td><code>alarms[]</code> and current CRAH model.</td></tr>
                     <tr><td>Data health</td><td><code>as-comms</code>, <code>as-update</code>, <code>as-dq</code>, <code>as-scn</code></td><td>OK / timestamp / GOOD / Simulated</td><td>Declares freshness and provenance; does not imply a field connection.</td><td>Page clock plus static simulated-mode declaration.</td></tr>
@@ -577,7 +577,7 @@
                 <span class="mn-eq">currentActiveAverage ≈ 7,500 / 463 = 16.2 kW/active rack</span>
                 <span class="mn-eq">coolingAvailable = 58 × 130 = 7,540 kW</span>
                 <span class="mn-eq">coolingHeadroom = 7,540 − 7,500 = 40 kW</span>
-                <span class="mn-eq">N+1 replacement = 59 installed − 1 failed = 58 available → 7,540 kW ≥ 7,500 kW → PASS</span>
+                <span class="mn-eq">N+1 = 78 installed − 1 failed = 77 available → 10,010 kW ≥ 7,500 kW (and ≥ the 10,000 kW design) → PASS</span>
                 <span class="mn-where">The fixed integer hash chooses roughly 8% spare cells and bounded occupied weights, then a normalization and residual correction force the exact EPMS reconciliation total. <span class="mn-src">datahall.html rack model · CONV_CALC.snapshot</span></span>
             </div>
             <div class="mn-tablewrap">
@@ -586,7 +586,7 @@
                 <tbody>
                     <tr><td>Rack utilization</td><td>&lt;70%</td><td>70–85%; 85–95% elevated tiers</td><td>&gt;95% rating</td><td>Green → amber/orange → fault red; spare is muted.</td></tr>
                     <tr><td>Rack-inlet temperature</td><td>18–27 °C recommended envelope; project target 25.4 °C</td><td>Outside the recommended envelope</td><td>&gt;30 °C project critical threshold</td><td>18–27 °C remains green; below 18 °C is amber, 27–30 °C is elevated, and above 30 °C is red.</td></tr>
-                    <tr><td>CRAH availability</td><td>58 required/running + 1 available standby</td><td>Loss of standby redundancy</td><td>Available capacity below 7,500 kW</td><td>N+1 chip reports the capacity comparison, not a decorative state.</td></tr>
+                    <tr><td>CRAH availability</td><td>58 required/running + 20 available standby (78 installed for the design load)</td><td>Loss of standby redundancy</td><td>Available capacity below 7,500 kW</td><td>N+1 chip reports the capacity comparison, not a decorative state.</td></tr>
                     <tr><td>Communications / quality</td><td>OK / GOOD</td><td>Stale or degraded when implemented</td><td>Unavailable when implemented</td><td>Current page is simulated and does not poll a live transport.</td></tr>
                 </tbody>
             </table>
@@ -671,7 +671,7 @@
     })();
     </script>
     <script src="../js/rz-manual-toc.js?v=20261110-9866a7c8" defer></script>
-    <script src="../js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="../js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="../js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="../js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script src="../js/rz-command-palette.js?v=20261111-5028a9f4" defer></script>

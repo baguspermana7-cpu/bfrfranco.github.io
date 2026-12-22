@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/build-conv-parameter-registry.mjs",
-  "engineVersion": "2.14.0",
+  "engineVersion": "2.15.0",
   "note": "GENERATED — do not hand-edit. Curated metadata lives in data/conv-parameters.curated.json; limits in data/conv-limits.curated.json.",
   "parameters": [
     {
@@ -98,9 +98,11 @@
         }
       ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-design-basis.mjs",
         "test-conv-epms-lv.mjs",
         "test-conv-epms-model.mjs",
+        "test-conv-fuel-basis.mjs",
         "test-conv-fuel-truth.mjs",
         "test-conv-internals-p4.mjs",
         "test-conv-plant-internals.mjs",
@@ -210,7 +212,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 2
+          "reads": 3
         }
       ],
       "tests": [
@@ -278,7 +280,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 24
+          "reads": 32
         },
         {
           "page": "datahall.html",
@@ -289,12 +291,17 @@
           "reads": 4
         },
         {
+          "page": "ict.html",
+          "reads": 3
+        },
+        {
           "page": "EPMS_Telemetry.html",
           "reads": 2
         }
       ],
       "tests": [
         "test-conv-document-parity.mjs",
+        "test-conv-ict-access.mjs",
         "test-conv-snapshot-binding.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
@@ -2343,7 +2350,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 2
+          "reads": 4
         },
         {
           "page": "chiller-plant.html",
@@ -5604,20 +5611,21 @@
       "label": "CRAH units installed, per hall",
       "unit": "None",
       "kind": "derived",
-      "value": 59,
-      "formula": "crah_required + 1",
-      "formulaExpr": "cooling.crah_required + 1",
+      "value": 78,
+      "formula": "ceil(hall design IT / crah_unit_sensible_kw) + 1 (N+1 on the DESIGN hall load)",
+      "formulaExpr": "ceil(hall.it_design_kw / cooling.crah_unit_sensible_kw) + 1",
       "deps": [
-        "cooling.crah_required"
+        "cooling.crah_unit_sensible_kw",
+        "hall.it_design_kw"
       ],
       "scope": "hall",
       "evidenceClass": "DERIVED",
       "explainKey": "crah",
       "dependsOnInputs": [
-        "campus.halls.0.it_load_kw",
-        "campus.halls.1.it_load_kw",
-        "campus.halls.2.it_load_kw",
-        "campus.halls.3.it_load_kw",
+        "campus.halls.0.it_design_kw",
+        "campus.halls.1.it_design_kw",
+        "campus.halls.2.it_design_kw",
+        "campus.halls.3.it_design_kw",
         "cooling.crah_unit_sensible_kw"
       ],
       "consumers": [
@@ -5627,6 +5635,7 @@
         }
       ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-floor-plan.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
@@ -5634,8 +5643,8 @@
       "docs": [],
       "source": {
         "ref": "js/conv-engine.js",
-        "asOf": "2026-09-05",
-        "method": "N+1 per the study resilience contract: one standby that auto-starts on a trip."
+        "asOf": "2026-12-22",
+        "method": "N+1 per the study resilience contract, on the DESIGN hall load like the chillers: 10,000 / 130 -> 77 + 1 = 78. Engine 2.15.0 (PRD-CONV-CRAH-INSTALLED, audit E-H2); before it was crah_required + 1, so the installed fleet grew with the operating load (40 / 59 / 78 at 5,000 / 7,500 / 10,000 kW per hall)."
       }
     },
     {
@@ -5643,7 +5652,7 @@
       "label": "CRAH capacity surviving one unit outage, per hall",
       "unit": "kW",
       "kind": "derived",
-      "value": 7540,
+      "value": 10010,
       "formula": "(crah_installed - 1) x crah_unit_sensible_kw",
       "formulaExpr": "(cooling.crah_installed - 1) * cooling.crah_unit_sensible_kw",
       "deps": [
@@ -5654,10 +5663,10 @@
       "evidenceClass": "DERIVED",
       "explainKey": "n-plus-1",
       "dependsOnInputs": [
-        "campus.halls.0.it_load_kw",
-        "campus.halls.1.it_load_kw",
-        "campus.halls.2.it_load_kw",
-        "campus.halls.3.it_load_kw",
+        "campus.halls.0.it_design_kw",
+        "campus.halls.1.it_design_kw",
+        "campus.halls.2.it_design_kw",
+        "campus.halls.3.it_design_kw",
         "cooling.crah_unit_sensible_kw"
       ],
       "consumers": [
@@ -5671,13 +5680,14 @@
         }
       ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-09-05",
-        "method": "Measured against the INSTALLED fleet because the standby starts. An earlier page form used (running - 1) and silently ignored the standby; at 17/20 it still passed, so the modelling error never surfaced. It coincides with crah_available_kw under the current standby rule and would diverge the moment that rule changed, which is why both are published."
+        "method": "Measured against the INSTALLED fleet because the standby starts. Since engine 2.15.0 the installed fleet is set by the design load, so this is (78 - 1) x 130 = 10,010 kW per hall and no longer coincides with crah_available_kw (running x unit, 7,540 kW at the adopted load). Before 2.15.0 the engine computed it from the running count, i.e. the load, contrary to this formula (audit E-H2)."
       }
     },
     {
@@ -5709,6 +5719,7 @@
         }
       ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
@@ -5787,6 +5798,7 @@
         }
       ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -5829,6 +5841,7 @@
       "tests": [
         "test-conv-calc.mjs",
         "test-conv-datahall-air.mjs",
+        "test-conv-inlet-plane.mjs",
         "test-conv-point-status-core.mjs",
         "test-datahall-operator-engineering.mjs",
         "test-conv-formula.mjs (formula evaluated)",
@@ -6036,6 +6049,7 @@
         }
       ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-plant-valves.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)"
       ],
@@ -6404,8 +6418,14 @@
         "electrical.ups_efficiency",
         "site.pue"
       ],
-      "consumers": [],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 3
+        }
+      ],
       "tests": [
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -6473,12 +6493,17 @@
       ],
       "consumers": [
         {
+          "page": "dc-conventional.html",
+          "reads": 8
+        },
+        {
           "page": "chiller-plant.html",
           "reads": 3
         }
       ],
       "tests": [
         "test-conv-chiller-flow-cop.mjs",
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-plant-internals.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -6846,7 +6871,12 @@
         "cooling.water_density_kg_m3",
         "electrical.ups_efficiency"
       ],
-      "consumers": [],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 2
+        }
+      ],
       "tests": [
         "test-conv-pump-affinity.mjs",
         "test-conv-formula.mjs (formula evaluated)"
@@ -7072,6 +7102,8 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-env-envelope.mjs",
+        "test-conv-inlet-plane.mjs",
         "test-datahall-operator-engineering.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
         "test-conv-basis-drawer.mjs (drawer value vs datahall.html)"
@@ -7140,6 +7172,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-inlet-plane.mjs",
         "test-datahall-operator-engineering.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
         "test-conv-basis-drawer.mjs (drawer value vs datahall.html)"
@@ -7452,7 +7485,12 @@
         "cooling.tower_fan_motor_kw",
         "electrical.ups_efficiency"
       ],
-      "consumers": [],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 2
+        }
+      ],
       "tests": [
         "test-conv-formula.mjs (formula evaluated)"
       ],
@@ -8762,11 +8800,16 @@
       ],
       "consumers": [
         {
+          "page": "dc-conventional.html",
+          "reads": 2
+        },
+        {
           "page": "EPMS_Telemetry.html",
           "reads": 4
         }
       ],
       "tests": [
+        "test-conv-day-tank.mjs",
         "test-conv-electrical-hvmv.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)"
       ],
@@ -11611,12 +11654,13 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 3
+          "reads": 7
         }
       ],
       "tests": [
         "test-conv-calc.mjs",
         "test-conv-internals-p4.mjs",
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [
@@ -12023,7 +12067,7 @@
       "label": "Average dew point",
       "unit": "degC",
       "kind": "derived",
-      "value": 10.9,
+      "value": 13.6,
       "formula": "Magnus(avg_temp_c, avg_rh_pct)",
       "formulaNotExpressible": "Magnus dew point needs ln(); the registry expression language has no logarithm. The engine check is tools/test-conv-env-envelope.mjs EV1.",
       "deps": [
@@ -12034,8 +12078,8 @@
       "evidenceClass": "DERIVED",
       "explainKey": null,
       "dependsOnInputs": [
-        "environment.avg_rh_pct",
-        "environment.avg_temp_c"
+        "cooling.rack_inlet_target_c",
+        "environment.avg_rh_pct"
       ],
       "consumers": [
         {
@@ -12082,6 +12126,7 @@
       ],
       "tests": [
         "test-conv-env-envelope.mjs",
+        "test-conv-inlet-plane.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
       ],
@@ -12098,17 +12143,20 @@
     },
     {
       "id": "environment.avg_temp_c",
-      "label": "Average cold-aisle temperature",
+      "label": "Cold-aisle (rack inlet) temperature",
       "unit": "degC",
-      "kind": "authored",
-      "value": 22.4,
-      "formula": null,
-      "deps": [],
+      "kind": "derived",
+      "value": 25.4,
+      "formula": "rack_inlet_target_c",
+      "formulaExpr": "cooling.rack_inlet_target_c",
+      "deps": [
+        "cooling.rack_inlet_target_c"
+      ],
       "scope": "hall",
-      "evidenceClass": "SIMULATED",
+      "evidenceClass": "DERIVED",
       "explainKey": null,
       "dependsOnInputs": [
-        "environment.avg_temp_c"
+        "cooling.rack_inlet_target_c"
       ],
       "consumers": [
         {
@@ -12122,18 +12170,21 @@
       ],
       "tests": [
         "test-conv-env-envelope.mjs",
+        "test-conv-inlet-plane.mjs",
         "test-conv-point-status-core.mjs",
         "test-conv-trend-ranges.mjs",
-        "test-conv-parameter-registry.mjs (provenance + evidence class)",
+        "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
       ],
       "docs": [
-        "manual/dc-conventional.html"
+        "manual/dc-conventional.html",
+        "standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md"
       ],
       "source": {
-        "ref": "conv/review/09-engineering-basis-and-calculations.md",
-        "asOf": "2026-08-28",
-        "method": "Conventional cold-aisle setpoint band; not measured."
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "section": "THERMAL CHAIN",
+        "method": "PRD-CONV-INLET-PLANE (audit E-H4), engine 2.15.0: the white-space cold aisle is the CRAH supply plus the supply-path mixing, which is the adopted rack inlet target (containment, 0 K). It was an authored 22.4 C beside the chain's 25.4 C. The ASHRAE A1 envelope is defined at this plane, the IT inlet."
       }
     },
     {
@@ -12229,9 +12280,8 @@
       "evidenceClass": "DERIVED",
       "explainKey": null,
       "dependsOnInputs": [
-        "environment.avg_rh_pct",
-        "environment.avg_temp_c",
-        "environment.envelope_a1.recommended.t_min_c"
+        "cooling.rack_inlet_target_c",
+        "environment.avg_rh_pct"
       ],
       "consumers": [
         {
@@ -13401,6 +13451,51 @@
       }
     },
     {
+      "id": "fuel.autonomy_design_hr",
+      "label": "Generator autonomy at design load",
+      "unit": "h",
+      "kind": "derived",
+      "value": 36,
+      "formula": "usable_l / generator_consumption_design_lph",
+      "formulaExpr": "fuel.usable_l / fuel.generator_consumption_design_lph",
+      "deps": [
+        "fuel.usable_l",
+        "fuel.generator_consumption_design_lph"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": "fuel-autonomy",
+      "dependsOnInputs": [
+        "campus.halls.0.it_design_kw",
+        "campus.halls.1.it_design_kw",
+        "campus.halls.2.it_design_kw",
+        "campus.halls.3.it_design_kw",
+        "fuel.level_pct",
+        "fuel.specific_consumption_l_per_kwh",
+        "fuel.tank_capacity_l",
+        "fuel.usable_fraction",
+        "site.pue"
+      ],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 7
+        }
+      ],
+      "tests": [
+        "test-conv-fuel-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [
+        "standarization/CONVENTIONAL_DC_OPERATIONS_STANDARD.md"
+      ],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "PRD-CONV-FUEL-BASIS (E-M4): the design load is IT design x the design-point PUE; the current autonomy holds at the operating load only."
+      }
+    },
+    {
       "id": "fuel.autonomy_hr",
       "label": "Generator autonomy",
       "unit": "h",
@@ -13438,6 +13533,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-fuel-basis.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
       ],
@@ -13447,7 +13543,127 @@
       "source": {
         "ref": "conv/review/09-engineering-basis-and-calculations.md",
         "asOf": "2026-08-28",
-        "section": "lines 133-147"
+        "section": "lines 133-147",
+        "method": "Formula from review doc 09. At the simulated level the value reproduces the tank sizing (the tank was back-solved to it), so it is not an independent check against a requirement; the 24 h SLA comparison is."
+      }
+    },
+    {
+      "id": "fuel.day_tank_hr",
+      "label": "Day tank per set (hours of rated burn)",
+      "unit": "h",
+      "kind": "authored",
+      "value": 4,
+      "formula": null,
+      "deps": [],
+      "scope": "plant",
+      "evidenceClass": "ASSUMED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "fuel.day_tank_hr"
+      ],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 4
+        },
+        {
+          "page": "fuel-system.html",
+          "reads": 3
+        }
+      ],
+      "tests": [
+        "test-conv-day-tank.mjs",
+        "test-conv-parameter-registry.mjs (provenance + evidence class)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "Design selection: each generator set has its own day tank holding this many hours of that set's rated burn. No tank schedule has been supplied."
+      }
+    },
+    {
+      "id": "fuel.day_tank_l_per_set",
+      "label": "Day tank per set",
+      "unit": "L",
+      "kind": "derived",
+      "value": 4276.6,
+      "formula": "day_tank_hr x genset_unit_kw x specific_consumption_l_per_kwh",
+      "formulaExpr": "fuel.day_tank_hr * electrical.genset_unit_kw * fuel.specific_consumption_l_per_kwh",
+      "deps": [
+        "fuel.day_tank_hr",
+        "electrical.genset_unit_kw",
+        "fuel.specific_consumption_l_per_kwh"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "electrical.genset_unit_kw",
+        "fuel.day_tank_hr",
+        "fuel.specific_consumption_l_per_kwh"
+      ],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 3
+        },
+        {
+          "page": "fuel-system.html",
+          "reads": 2
+        }
+      ],
+      "tests": [
+        "test-conv-day-tank.mjs",
+        "test-conv-formula.mjs (formula evaluated)",
+        "test-conv-basis-drawer.mjs (drawer value vs fuel-system.html)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "Hours of rated burn held by one set's day tank, in litres"
+      }
+    },
+    {
+      "id": "fuel.generator_consumption_design_lph",
+      "label": "Fleet fuel burn at design load",
+      "unit": "L/h",
+      "kind": "derived",
+      "value": 20670,
+      "formula": "it_design_kw x pue x specific consumption",
+      "formulaExpr": "site.it_design_kw * site.pue * fuel.specific_consumption_l_per_kwh",
+      "deps": [
+        "site.it_design_kw",
+        "site.pue",
+        "fuel.specific_consumption_l_per_kwh"
+      ],
+      "scope": "plant",
+      "evidenceClass": "DERIVED",
+      "explainKey": null,
+      "dependsOnInputs": [
+        "campus.halls.0.it_design_kw",
+        "campus.halls.1.it_design_kw",
+        "campus.halls.2.it_design_kw",
+        "campus.halls.3.it_design_kw",
+        "fuel.specific_consumption_l_per_kwh",
+        "site.pue"
+      ],
+      "consumers": [
+        {
+          "page": "fuel-system.html",
+          "reads": 1
+        }
+      ],
+      "tests": [
+        "test-conv-fuel-basis.mjs",
+        "test-conv-formula.mjs (formula evaluated)"
+      ],
+      "docs": [],
+      "source": {
+        "ref": "js/conv-engine.js",
+        "asOf": "2026-12-22",
+        "method": "PRD-CONV-FUEL-BASIS (E-M4): the design load is IT design x the design-point PUE; the current autonomy holds at the operating load only."
       }
     },
     {
@@ -13485,6 +13701,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-fuel-basis.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs fuel-system.html)"
       ],
@@ -13667,11 +13884,17 @@
       ],
       "consumers": [
         {
+          "page": "dc-conventional.html",
+          "reads": 2
+        },
+        {
           "page": "fuel-system.html",
           "reads": 12
         }
       ],
       "tests": [
+        "test-conv-day-tank.mjs",
+        "test-conv-fuel-basis.mjs",
         "test-conv-fuel-truth.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)",
         "test-conv-basis-drawer.mjs (drawer value vs fuel-system.html)"
@@ -13703,7 +13926,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 5
+          "reads": 3
         },
         {
           "page": "fuel-system.html",
@@ -13711,6 +13934,7 @@
         }
       ],
       "tests": [
+        "test-conv-fuel-basis.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)"
       ],
       "docs": [
@@ -13720,7 +13944,7 @@
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-28",
-        "method": "Sized to hold the autonomy target at the campus load. Not a surveyed tank."
+        "method": "Back-solved: 48 h x the campus burn / (0.90 usable x the simulated 0.85 level). The 48 h is the arithmetic of a worked example in review doc 09 (60,000 L at 956 L/h), not a stated requirement. Not a surveyed tank; a full tank gives 56.5 h."
       }
     },
     {
@@ -13748,6 +13972,7 @@
         }
       ],
       "tests": [
+        "test-conv-fuel-basis.mjs",
         "test-conv-parameter-registry.mjs (provenance + evidence class)"
       ],
       "docs": [
@@ -13793,6 +14018,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-fuel-basis.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs fuel-system.html)"
       ],
@@ -14078,7 +14304,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 22
+          "reads": 24
         },
         {
           "page": "datahall.html",
@@ -14094,7 +14320,7 @@
         },
         {
           "page": "ict.html",
-          "reads": 4
+          "reads": 5
         },
         {
           "page": "EPMS_Telemetry.html",
@@ -14107,6 +14333,7 @@
         "test-conv-document-parity.mjs",
         "test-conv-epms-lv.mjs",
         "test-conv-floor-plan.mjs",
+        "test-conv-ict-access.mjs",
         "test-conv-pdu-keys.mjs",
         "test-conv-snapshot-binding.mjs",
         "test-datahall-ai-electrical-live.mjs",
@@ -14478,7 +14705,7 @@
       "label": "Engine version",
       "unit": null,
       "kind": "authored",
-      "value": "2.14.0",
+      "value": "2.15.0",
       "formula": null,
       "formulaNotExpressible": "The engine's own version string.",
       "deps": [],
@@ -14572,7 +14799,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 3
+          "reads": 1
         }
       ],
       "tests": [
@@ -14608,7 +14835,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 3
+          "reads": 1
         }
       ],
       "tests": [
@@ -14644,20 +14871,18 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 3
+          "reads": 1
         },
         {
           "page": "ict.html",
-          "reads": 4
+          "reads": 2
         }
       ],
       "tests": [
         "test-conv-calc.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
-      "docs": [
-        "manual/ict.html"
-      ],
+      "docs": [],
       "source": {
         "ref": "js/conv-engine.js",
         "asOf": "2026-08-28"
@@ -14688,7 +14913,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 5
+          "reads": 6
         },
         {
           "page": "fuel-system.html",
@@ -14705,6 +14930,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-fuel-basis.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
       ],
@@ -14714,7 +14940,8 @@
       "source": {
         "ref": "conv/review/09-engineering-basis-and-calculations.md",
         "asOf": "2026-08-28",
-        "section": "line 167"
+        "section": "line 167",
+        "method": "IT load x the design-point dPUE. Part-load PUE is not modelled (no approved curve, audit E-H3), so at 75 % load this is the design-point ratio applied off-design, not a part-load estimate."
       }
     },
     {
@@ -14779,9 +15006,17 @@
         "campus.halls.2.it_design_kw",
         "campus.halls.3.it_design_kw"
       ],
-      "consumers": [],
+      "consumers": [
+        {
+          "page": "dc-conventional.html",
+          "reads": 2
+        }
+      ],
       "tests": [
+        "test-conv-crah-installed.mjs",
         "test-conv-electrical-hvmv.mjs",
+        "test-conv-fuel-basis.mjs",
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [
@@ -14816,7 +15051,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 12
+          "reads": 13
         },
         {
           "page": "datahall.html",
@@ -14845,6 +15080,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-water-balance.mjs",
         "test-conv-formula.mjs (formula evaluated)",
         "test-conv-basis-drawer.mjs (drawer value vs dc-conventional.html)"
@@ -14898,6 +15134,7 @@
       ],
       "tests": [
         "test-conv-calc.mjs",
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-formula.mjs (formula evaluated)"
       ],
       "docs": [],
@@ -14963,7 +15200,7 @@
       "consumers": [
         {
           "page": "dc-conventional.html",
-          "reads": 24
+          "reads": 26
         },
         {
           "page": "datahall.html",
@@ -14971,7 +15208,7 @@
         },
         {
           "page": "ict.html",
-          "reads": 1
+          "reads": 3
         },
         {
           "page": "EPMS_Telemetry.html",
@@ -14983,6 +15220,9 @@
         "test-conv-datahall-space.mjs",
         "test-conv-design-basis.mjs",
         "test-conv-electrical-hvmv.mjs",
+        "test-conv-fuel-basis.mjs",
+        "test-conv-ict-access.mjs",
+        "test-conv-nonit-breakdown.mjs",
         "test-conv-parameter-registry.mjs",
         "test-conv-pump-affinity.mjs",
         "test-conv-snapshot-binding.mjs",
@@ -15002,7 +15242,7 @@
         "ref": "js/conv-design-basis.js STUDY_INPUT (conv-four-hall-air-study-2026-08-27)",
         "asOf": "2026-08-28",
         "section": "pue.designPoint",
-        "method": "dPUE per ISO/IEC 30134-2. Off-design values are UNAVAILABLE without an approved curve."
+        "method": "dPUE per ISO/IEC 30134-2 at the design point. The engine applies this design-point value at the operating load (75 % of design in the adopted scenario): part-load PUE is not modelled, because no approved part-load curve exists (audit E-H3). Facility load, non-IT load and carbon inherit this."
       }
     },
     {
@@ -16040,7 +16280,7 @@
     },
     {
       "id": "environment.avg_temp_c",
-      "label": "White-space average air temperature",
+      "label": "White-space cold-aisle (rack inlet) temperature",
       "unit": "°C",
       "lo_alarm": 15,
       "lo_warn": 18,
@@ -16048,7 +16288,7 @@
       "hi_alarm": 32,
       "deadband": 0.2,
       "nominal": {
-        "value": 22.4,
+        "value": 25.4,
         "ref": "data/conv-parameters.json environment.avg_temp_c"
       },
       "basis": "ASHRAE 2015 Thermal Guidelines: recommended 18–27 °C (all classes) = normal band; Class A1 allowable 15–32 °C = alarm bounds. Same values the page typed.",

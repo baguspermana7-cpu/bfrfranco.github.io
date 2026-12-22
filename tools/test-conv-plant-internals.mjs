@@ -257,7 +257,7 @@ test('L9 fleet tables: tags, split, hall scope, bad input, determinism', () => {
     assert.equal(calc.getFleet('cdw_pump')[0].tag, 'CDWP-01');
     assert.equal(calc.getFleet('tower_cell')[9].tag, 'CT-10');
     const crah = calc.getFleet('crah', 'A');
-    assert.equal(crah.length, c.crah_installed); assert.equal(crah[0].tag, 'CRAH-A01'); assert.equal(crah[58].tag, 'CRAH-A59');
+    assert.equal(crah.length, c.crah_installed); assert.equal(crah[0].tag, 'CRAH-A01'); assert.equal(crah[crah.length - 1].tag, 'CRAH-A' + String(c.crah_installed).padStart(2, '0'));
     assert.equal(crah.filter((u) => u.state === 'running').length, c.crah_running);
     near(crah[0].fanSpeedPct, c.crah_fan_speed_pct, 0.05, 'CRAH fleet fan speed = c.crah_fan_speed_pct');
     near(crah[0].fanSpeedPct, crah[0].loadPct, 0, 'CRAH fan speed = unit load (constant air delta-T rule)');

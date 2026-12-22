@@ -657,19 +657,19 @@
         body { background: #fff !important; color: #000; }
     }
 </style>
-    <script src="js/rz-engine-versions.js?v=20261221-752eba4a"></script>
-    <script src="js/conv-engine.js?v=2.14.0"></script>
+    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
+    <script src="js/conv-engine.js?v=2.15.0"></script>
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261221-8141472e"></script>
+    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
          Loaded BEFORE the basis drawer, which wires the keys from the registry. -->
-    <script src="js/rz-explain-db.js?v=20261115-9c8be43f" defer></script>
+    <script src="js/rz-explain-db.js?v=20261222-49741071" defer></script>
     <script src="js/rz-explain.js?v=20261103-f581e6ac" defer></script>
-    <script src="js/rz-basis-drawer.js?v=20261120-1b2aa7f7"></script>
+    <script src="js/rz-basis-drawer.js?v=20261222-66645b76"></script>
 <script src="js/rz-ask.js?v=20261113-42137266" data-rz-ask-index="data/explain/ict.json" defer></script>
     <script src="js/conv-design-basis.js?v=20260920-debe07b1"></script>
     <!-- PRD-CONV-POINT-STATUS-TREND T2/T3: every number shows its state (registry limits) and opens its trend, or is a constant -->
@@ -697,11 +697,11 @@
     <script src="js/conv/net-modal.js?v=20261118-34973a6a" defer></script>
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261219-a64a4a20" defer></script>
-    <script src="js/rz-version.js?v=20261221-380a15ba" defer></script>
+    <script src="js/rz-version.js?v=20261222-8a39c719" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
-    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261105-c3fa9df6">
+    <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261222-4ef27be1">
     <link rel="stylesheet" href="css/rz-conv-alarm-workspace.css?v=20261031-adcaa40e">
     <script src="js/datahall-ai/alarm-query.js?v=20260920-4d06f77a" defer></script>
     <script src="js/conv-alarm-events.js?v=20260920-05aca3f2" defer></script>
@@ -945,7 +945,7 @@
            Null propagates to an em-dash instead. */
         var IT_KW   = SNAP ? SNAP.site.it_load_kw : null;
         var FAC_KW  = SNAP ? SNAP.site.facility_load_kw : null;
-        var RACK_EQ_8KW = SNAP ? SNAP.racks.at_8kw : null;     // planning equivalence, not physical inventory
+        var RACK_POSITIONS = SNAP ? SNAP.campus.racks_total : null;   // installed positions (E-L1: the 8 kW equivalent count gave 3,750 for 2,000 positions)
         var SCN     = SNAP ? SNAP.meta.scenario : 'UNAVAILABLE';
         var DQ      = SNAP ? SNAP.meta.data_quality : 'UNAVAILABLE';
         var DESIGN_STUDY = window.RZConvDesignBasis && window.RZConvDesignBasis.STUDY
@@ -961,7 +961,11 @@
         var NETWORK_CAPACITY_BASIS = {
             core: { installedGbps: 80, usableGbps: 40, survivableGbps: 40, scope: '2 x 40G edge paths; one duty, one hot standby' },
             fabric: { installedGbps: 400, usableGbps: 300, survivableGbps: 300, scope: '4 x 100G trunks; one path reserved for N+1' },
-            access: { installedSwitches: 20, usableSwitches: 20, survivableSwitches: 19, scope: 'single ToR loss is a local rack failure domain' }
+            /* The access layer has no physical switch count: the governed study fixes logical groups of up to 12 racks,
+               and port count, dual-ToR policy and optics wait for an approved network brief. It was an authored
+               20 switches for a 2,000-rack campus (audit E-H7, PRD-CONV-ICT-ACCESS). */
+            access: { groups: STUDY_ACCESS_GROUPS === null ? null : 4 * STUDY_ACCESS_GROUPS, groupsPerHall: STUDY_ACCESS_GROUPS,
+                      scope: 'logical groups of up to 12 racks; physical switch count pending an approved network brief' }
         };
         var TRAFFIC_SCENARIO = {
             aggregateOfferedGbps: 14.2,
@@ -972,10 +976,13 @@
         var CORE_OFFERED  = TRAFFIC_SCENARIO.aggregateOfferedGbps;
         var CORE_CAPACITY = NETWORK_CAPACITY_BASIS.core.usableGbps;
         var CORE_UTIL     = round1((CORE_OFFERED / CORE_CAPACITY) * 100); // ~35.5%
-        var TOR_COUNT     = NETWORK_CAPACITY_BASIS.access.usableSwitches;
+        var ACCESS_GROUPS = NETWORK_CAPACITY_BASIS.access.groups;
         var BMS_GATEWAYS  = 6;
 
         function round1(n) { return Math.round(n * 10) / 10; }
+        /* access node labels from the study's logical groups (they were typed switch ranges with a "5 / 5 UP" state) */
+        function accessLabel(h) { return 'Access · Hall ' + 'ABCD'.charAt(h); }
+        function accessGroups() { return STUDY_ACCESS_GROUPS === null ? 'UNAVAILABLE' : STUDY_ACCESS_GROUPS + ' groups'; }
         /* PRD-CONV-POINT-STATUS-TREND T2/T3 — every number on this page is a point (state from the limits registry, click /
            Enter opens its trend) or a constant (data-const: a rating, a count, a design value; neutral). pt() / ptc() wrap one in
            markup; PS.bindAll() registers the trend and applies the state after each render. A limit is never typed here. */
@@ -1025,7 +1032,7 @@
                 desc: 'Customer and compute fabric. Inventory capacity and traffic telemetry use separate authored bases.',
                 services: [
                     { n: 'Core Switching (SW-CORE-A/B)', s: 'ok',   v: 'Active/Active' },
-                    { n: 'Spine-Leaf Fabric',            s: 'ok',   v: TOR_COUNT + ' ToR UP' },
+                    { n: 'Spine-Leaf Fabric',            s: 'ok',   v: (ACCESS_GROUPS === null ? 'UNAVAILABLE' : ACCESS_GROUPS + ' access groups') },
                     { n: 'Customer L3 Edge',             s: 'ok',   v: 'BGP Estab' },
                     { n: 'DDoS Scrubbing',               s: 'ok',   v: 'Armed' }
                 ],
@@ -1035,7 +1042,6 @@
                     { v: NETWORK_CAPACITY_BASIS.core.survivableGbps, u: 'Gbps', l: 'N+1 Survivable', note: 'after loss of one edge path', cls: 'ok' },
                     { v: CORE_OFFERED, u: 'Gbps', l: 'Observed Traffic', note: 'authored traffic scenario · independent of IT kW', cls: 'ok', pt: 'ict.core.offered_gbps' },
                     { v: CORE_UTIL, u: '%', l: 'Usable Utilization', note: 'observed / usable · ' + bandNote('ict.util_pct', '%'), cls: utilClass(CORE_UTIL), pt: 'ict.util_pct' },
-                    { v: TOR_COUNT, u: '', l: 'Access Switches', note: 'installed inventory · local failure domains', cls: 'ok' },
                     { v: STUDY_ACCESS_GROUPS === null ? 'UNAVAILABLE' : STUDY_ACCESS_GROUPS,
                       u: STUDY_ACCESS_GROUPS === null ? '' : 'groups/hall', l: '4-Hall Study Access',
                       note: STUDY_ACCESS_GROUPS === null
@@ -1373,7 +1379,7 @@
                     ['DDOS', 0, 'DDoS scrubbing', 'armed', 'up'], ['DCI', 0, 'DCI BKS01-MKS', 'tertiary path', 'warn', 'DEGRADED'],
                     ['RTR-BKS01', 1, 'RTR-BKS01', 'edge router', 'up'], ['SW-CORE-A', 1, 'SW-CORE-A', 'core · DUTY', 'up', 'DUTY'], ['SW-CORE-B', 1, 'SW-CORE-B', 'core · hot standby', 'stby', 'STANDBY'],
                     ['SPINE', 2, 'SPINE 1-4', 'ECMP 4-way', 'up', '4 / 4 UP'],
-                    ['TOR-A', 2, 'ToR 01-05 · Hall A', 'access', 'up', '5 / 5 UP'], ['TOR-B', 2, 'ToR 06-10 · Hall B', 'access', 'up', '5 / 5 UP'], ['TOR-C', 2, 'ToR 11-15 · Hall C', 'access', 'up', '5 / 5 UP'], ['TOR-D', 2, 'ToR 16-20 · Hall D', 'access', 'up', '5 / 5 UP'],
+                    ['TOR-A', 2, accessLabel(0), 'access', 'up', accessGroups()], ['TOR-B', 2, accessLabel(1), 'access', 'up', accessGroups()], ['TOR-C', 2, accessLabel(2), 'access', 'up', accessGroups()], ['TOR-D', 2, accessLabel(3), 'access', 'up', accessGroups()],
                     ['HALL-A', 3, 'Hall A racks', 'study 500 racks · 42 grp', 'up'], ['HALL-B', 3, 'Hall B racks', 'study 500 racks · 42 grp', 'up'], ['HALL-C', 3, 'Hall C racks', 'study 500 racks · 42 grp', 'up'], ['HALL-D', 3, 'Hall D racks', 'study 500 racks · 42 grp', 'up'],
                     ['CUST', 3, 'Customer L3 edge', 'BGP dual-homed', 'up', 'BGP UP']
                 ],
@@ -1748,7 +1754,7 @@
                 var dev = String(a.dev || ''); return dev === id || dev.indexOf(id) === 0 || id.indexOf(dev) === 0 || dev.split('-')[0] === id;
             });
             var facts = [];
-            if (/^TOR-/.test(id)) facts = [['Access switches, campus', TOR_COUNT + ' installed · ' + NETWORK_CAPACITY_BASIS.access.survivableSwitches + ' after one loss'], ['Failure domain', NETWORK_CAPACITY_BASIS.access.scope]];
+            if (/^TOR-/.test(id)) facts = [['Access groups, campus', ACCESS_GROUPS === null ? 'UNAVAILABLE' : ACCESS_GROUPS + ' logical (' + STUDY_ACCESS_GROUPS + ' per hall)'], ['Physical switches', 'not defined: pending an approved network brief'], ['Basis', NETWORK_CAPACITY_BASIS.access.scope]];
             if (/^SW-CORE/.test(id)) facts = [['Core capacity', NETWORK_CAPACITY_BASIS.core.installedGbps + ' Gbps installed · ' + NETWORK_CAPACITY_BASIS.core.usableGbps + ' usable · ' + NETWORK_CAPACITY_BASIS.core.survivableGbps + ' after one loss'], ['Basis', NETWORK_CAPACITY_BASIS.core.scope]];
             if (id === 'SPINE') facts = [['Fabric capacity', NETWORK_CAPACITY_BASIS.fabric.installedGbps + ' Gbps installed · ' + NETWORK_CAPACITY_BASIS.fabric.usableGbps + ' usable'], ['Basis', NETWORK_CAPACITY_BASIS.fabric.scope]];
             return { segKey: key, segTitle: seg.title, layerName: ARCH_LAYERS[nd.layer], node: nd, scenario: m.scenario, up: up, down: dn, peer: peer, affected: affected, alarms: alarms, facts: facts };
@@ -2190,8 +2196,8 @@
             /* every number in the note is a constant (a basis) or a point (the traffic scenario and its utilisation) */
             note.innerHTML =
                 '<b data-explain="conv-ict-bases">Bases</b> &middot; IT ' + ptc('<b>' + IT_KW + ' kW</b>', 'site.it_load_kw') + ' &middot; facility '
-              + ptc('<b>' + FAC_KW.toFixed(1) + ' kW</b>', 'site.facility_load_kw') + ' &middot; PUE ' + ptc('<b>1.45</b>', 'site.pue') + ' &middot; '
-              + ptc('<b>' + RACK_EQ_8KW + ' rack-equivalents @ 8 kW (not physical inventory)</b>', null, 'Rack-equivalents at 8 kW each: a count derived from the IT load, not physical inventory') + ' &middot; net '
+              + ptc('<b>' + FAC_KW.toFixed(1) + ' kW</b>', 'site.facility_load_kw') + ' &middot; PUE ' + ptc('<b>' + SNAP.site.pue.toFixed(2) + '</b>', 'site.pue') + ' &middot; '
+              + ptc('<b>' + RACK_POSITIONS + ' rack positions · ' + (IT_KW / RACK_POSITIONS).toFixed(1) + ' kW each</b>', 'campus.racks_total', 'Installed rack positions and the current IT per position') + ' &middot; net '
               + ptc('<b>' + NETWORK_CAPACITY_BASIS.core.installedGbps + ' / ' + NETWORK_CAPACITY_BASIS.core.usableGbps + ' / '
               + NETWORK_CAPACITY_BASIS.core.survivableGbps + ' Gbps</b>', null, 'Core capacity: installed / usable / N+1 survivable (NETWORK_CAPACITY_BASIS, authored)') + ' &middot; <b>'
               + pt('ict.core.offered_gbps', CORE_OFFERED.toFixed(1) + ' Gbps', 'Aggregate core traffic', 'Gbps', 1) + ' traffic scenario independent of IT power</b> (<b>'

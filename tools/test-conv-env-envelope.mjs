@@ -9,7 +9,7 @@
  *       recommended on a conv page
  *   EV4 static: no conv page labels environment.avg_rh_pct "outdoor"; neither the engine nor a conv manual calls
  *       40-60 % RH the ASHRAE recommended band
- *   EV5 (--browser) the engine served with RH 70 -> alarm summary warnings = nominal + 1; RH 85 -> critical = nominal
+ *   EV5 (--browser) the engine served with RH 57 (allowable at 25.4 C) -> alarm summary warnings = nominal + 1; RH 85 -> critical = nominal
  *       + 1; the right panel prints the engine dew point; the RH callout reads "RH (hall)"; 0 page errors
  *
  * Source: ASHRAE TC 9.9, Thermal Guidelines for Data Processing Environments, 5th ed. (2021), Class A1.
@@ -37,9 +37,10 @@ ok(['environment.avg_temp_c', 'environment.avg_rh_pct'].every((d) => (dp.deps ||
 ok(reg.some((p) => p.id === 'environment.envelope_class'), 'EV1 registry has no environment.envelope_class');
 
 /* EV2 */
-ok(E.envelope_class === 'recommended', `EV2 nominal envelope_class ${E.envelope_class} (22.4 C, 48 %, dew point ${td.toFixed(1)} C is recommended)`);
+ok(E.envelope_class === 'recommended', `EV2 nominal envelope_class ${E.envelope_class} (${E.avg_temp_c} C, ${E.avg_rh_pct} %, dew point ${td.toFixed(1)} C is recommended)`);
 for (const [t, rh, want] of [[22.4, 70, 'allowable'], [22.4, 85, 'outside'], [30, 40, 'allowable'], [30, 48, 'outside'], [14, 48, 'outside'], [27, 60, 'outside'], [22.4, 7, 'outside']]) {
-  const m = JSON.parse(JSON.stringify(C.model)); m.environment.avg_temp_c = t; m.environment.avg_rh_pct = rh;
+  /* engine 2.15.0: the hall air temperature is the cold aisle = the rack inlet target (PRD-CONV-INLET-PLANE) */
+  const m = JSON.parse(JSON.stringify(C.model)); m.cooling.rack_inlet_target_c = t; m.environment.avg_rh_pct = rh;
   const got = C.recompute(m).environment.envelope_class;
   ok(got === want, `EV2 ${t} C / ${rh} % (dew point ${magnus(t, rh).toFixed(1)} C) classed ${got}, want ${want}`);
 }
@@ -102,16 +103,16 @@ if (process.argv.includes('--browser')) {
     return { ...r, errs };
   };
   try {
-    const n0 = await read(null), n70 = await read(70), n85 = await read(85);
-    ok(n70.rh === 70 && n85.rh === 85, `EV5 plant did not take (RH ${n70.rh} / ${n85.rh})`);
-    ok(n70.warn === n0.warn + 1 && n70.crit === n0.crit, `EV5 RH 70 (allowable): warn ${n0.warn} -> ${n70.warn}, crit ${n0.crit} -> ${n70.crit}; want warn +1`);
+    const n0 = await read(null), n70 = await read(57), n85 = await read(85);
+    ok(n70.rh === 57 && n85.rh === 85, `EV5 plant did not take (RH ${n70.rh} / ${n85.rh})`);
+    ok(n70.warn === n0.warn + 1 && n70.crit === n0.crit, `EV5 RH 57 (allowable at the 25.4 C cold aisle, dew point 16.3 C): warn ${n0.warn} -> ${n70.warn}, crit ${n0.crit} -> ${n70.crit}; want warn +1`);
     ok(n85.crit === n0.crit + 1, `EV5 RH 85 (outside A1): crit ${n0.crit} -> ${n85.crit}; want +1`);
     ok(Math.abs(n0.dew - E.avg_dew_point_c) <= 0.051, `EV5 dew point row reads ${n0.dew}, engine ${E.avg_dew_point_c}`);
     // the printed one-decimal value is the correctly rounded Magnus value (10.8525 -> "10.9"), not a double rounding
     const want = (Math.round(td * 10) / 10).toFixed(1) + '°C';
     ok(n0.dewText === want, `EV5 dew point row prints "${n0.dewText}", want "${want}" (Magnus ${td.toFixed(4)} C)`);
     ok(n0.label === 'RH (hall)', `EV5 RH callout label "${n0.label}", want "RH (hall)"`);
-    for (const [k, v] of [['nominal', n0], ['RH 70', n70], ['RH 85', n85]]) ok(v.errs.length === 0, `EV5 ${k} page errors: ${v.errs.join(' | ')}`);
+    for (const [k, v] of [['nominal', n0], ['RH 57', n70], ['RH 85', n85]]) ok(v.errs.length === 0, `EV5 ${k} page errors: ${v.errs.join(' | ')}`);
   } finally { await browser.close(); server.close(); }
 }
 
