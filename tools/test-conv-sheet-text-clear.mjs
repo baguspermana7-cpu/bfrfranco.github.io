@@ -18,6 +18,8 @@
  *   C8  at 1440 / 1280 / 1024 px no box around the drawing frame cuts it or scrolls sideways (the drawing pans in its own viewport)
  *   C9  at 390 px a drawing that pans shows one pan rail: thumb share = view / drawing, thumb at the rail ends at the pan ends;
  *       no rail at 1440 / 1280 / 1024 px (the desktop scrollbar is the cue there)
+ *   C10 every tag / value / name halo is stroked in the frame's own ground colour (U5); RZ_TEXT_CLEAR_HALO=1 plants
+ *       a white halo and must fail
  *   C4  the page itself never scrolls sideways at 1280 or 1440 px: the sheet's own floor width scrolls inside its panel
  *       (v3.62: the water P&ID panel, a grid item without min-width 0, widened the page by 368 px at 1280)
  *
@@ -144,6 +146,21 @@ for (const [page, hostSel] of PAGES) {
   }
   if (over.length) fail++;
   console.log(`${over.length ? 'FAIL' : 'PASS'} C4 ${page}: page horizontal overflow ${over.length ? over.join(', ') : 'none at 1440 / 1280'}`);
+  /* C10 (U5, v3.144.1): the text halo is the sheet's own ground. A halo stroke in another colour than the frame
+     background (U5: a dark halo on the light "Shade" sheet) smears every tag. RZ_TEXT_CLEAR_HALO=1 plants a white
+     halo to prove the check fails. */
+  const c10 = await pg.evaluate((h, plant) => {
+    const svg = document.querySelector(h + ' svg'); const fr = svg && svg.closest('.hmi-frame'); if (!fr) return ['no .hmi-frame'];
+    if (plant) svg.style.setProperty('--hmi-bg', '#ffffff');
+    const ground = getComputedStyle(fr).backgroundColor; const bad = {};
+    for (const t of svg.querySelectorAll('[data-role="tag"], [data-role="value"], [data-role="name"]')) {
+      const st = getComputedStyle(t); if (st.display === 'none' || st.visibility === 'hidden' || st.stroke === 'none') continue;
+      if (st.stroke !== ground) bad[st.stroke] = (bad[st.stroke] || 0) + 1;
+    }
+    return Object.entries(bad).map(([c, n]) => `${n} text(s) haloed ${c} on ground ${ground}`);
+  }, hostSel, process.env.RZ_TEXT_CLEAR_HALO === '1');
+  if (c10.length) fail++;
+  console.log(`${c10.length ? 'FAIL' : 'PASS'} C10 ${page}: text halo ${c10.length ? c10.join('; ') : 'matches the sheet ground'}`);
   /* C6 (v3.117.13): on a phone the sheet's own toolbar is reachable at rest. The sheet keeps a floor width and scrolls
      sideways; a toolbar as wide as that floor put Find / Fit / Whole about 1,000 px off screen (fire, water, chiller). */
   await pg.setViewport({ width: 390, height: 844 }); await pg.reload({ waitUntil: 'networkidle0', timeout: 90000 });

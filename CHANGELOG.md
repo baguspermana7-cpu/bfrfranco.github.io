@@ -12,6 +12,35 @@ release sections rather than semver.
 ---
 
 
+## v3.144.1 — 2026-12-22 — one engine token parser; UPS efficiency stated flat; the sheet halo is its own ground
+
+PRD-CONV-ENGINE-PIN-PARSER. Rows C-A15, U5 and G1. E-L3 partly.
+
+### Changed
+- **One engine token parser (C-A15).** Nine cockpits each parsed their engine `?v=` cache token with their own
+  copy of the same regular expression. The copies had drifted: three different selectors, two different "no token"
+  values, and only one guarded a malformed token. The generated `js/rz-engine-versions.js` now carries
+  `RZ_ENGINE_PIN.requested(script)`. Every cockpit calls it. A missing or malformed token reads as `null`, so the page
+  fails closed as before.
+- **UPS efficiency (E-L3, partial).** The Tech Spec printed "UPS efficiency (assumed) 96 %". The value is the
+  review basis, and the model applies it as one value at every load. Each system runs at 38 %. The row now reads
+  "96 % flat", and its basis says the efficiency is one value at every load, gives the engine per-system load, and
+  says there is no part-load curve. A part-load curve needs vendor data.
+
+### Re-proven
+- **U5.** The chiller sheet halo was reported as dark on a light "Shade" sheet. That sheet no longer exists. In light
+  and dark theme, with deep and flat shading, every one of 93 tag halos uses the frame ground #16181b.
+- **G1.** The geometry gate no longer hangs on datahallAI (fixed in 88988ca47). It passed in two full gate sets.
+
+### Proof
+- `tools/test-conv-engine-version-pins.mjs` V5 (new law in an existing ship-gate line). It failed on v3.142.1 at the
+  first page. When `requested` was forced to return null, datahall-authority and the probe went red.
+- `tools/test-conv-ups-eff-basis.mjs` UE1–UE3 (new ship-gate line). It found 4 failures on v3.142.1. It passes now.
+  The Tech Spec table screenshot was read.
+- `tools/test-conv-sheet-text-clear.mjs` C10. A planted white halo makes it fail on all 5 sheets. It passes on the
+  real sheets.
+
+
 ## v3.144.0 — 2026-12-22 — Learning paths: read, define, calculate, then see it fail (PRD-Q17)
 
 ### Added

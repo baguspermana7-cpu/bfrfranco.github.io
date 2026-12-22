@@ -3,4 +3,13 @@
 (function (root) {
   'use strict';
   root.RZ_ENGINE_VERSIONS = Object.freeze({ conv: '2.15.0', dcai: '1.10.0' });
+  /* C-A15: the one parser of an engine script's ?v= token. A page passes its own engine <script>; no script or no
+     token gives null, which never equals a pin, so the page fails CLOSED as before. */
+  root.RZ_ENGINE_PIN = Object.freeze({
+    requested: function (script) {
+      var src = script && script.getAttribute ? script.getAttribute('src') || '' : String(script || '');
+      var m = src.match(/[?&]v=([^&#]+)/);
+      try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
+    }
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

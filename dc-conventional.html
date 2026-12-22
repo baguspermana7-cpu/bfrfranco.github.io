@@ -930,18 +930,18 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261222-22d1dd84" defer></script>
+    <script src="js/rz-version.js?v=20261222-841f2691" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for
          all derived KPIs (IT/facility/non-IT load, PUE, CHW, fuel, WUE, carbon).
          Loaded NON-deferred so window.CONV_CALC exists before the inline
          dashboard script runs. Basis: conv/review/09-engineering-basis-and-calculations.md -->
-    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
+    <script src="js/rz-engine-versions.js?v=20261222-67901aae"></script>
     <script src="js/conv-engine.js?v=2.15.0" data-conv-engine-authority></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
+    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -1441,8 +1441,7 @@ function convAuthorityValueAt(source, path) {
 function convRequestedEngineVersion() {
     var script = document.querySelector('script[data-conv-engine-authority]');
     var source = script ? script.getAttribute('src') || '' : '';
-    var match = source.match(/[?&]v=([^&]+)/);
-    return match ? decodeURIComponent(match[1]) : '';
+    return (window.RZ_ENGINE_PIN && window.RZ_ENGINE_PIN.requested(source)) || '';
 }
 
 function convAuthorityPathsValid(snapshot) {
@@ -2142,7 +2141,7 @@ function buildTechSpecHtml(issue){
       ['CHW return temperature',chwr.toFixed(1)+' &deg;C','snapshot.cooling.chwr_c'],
       ['CHW &Delta;T',deltaT.toFixed(1)+' K','derived'],
       ['Chillers running / total',chillerRun+' / '+chillerTot,'cooling.chillers_*'],
-      ['UPS efficiency (assumed)',Math.round(s.electrical.ups_efficiency*100)+' %','MODEL.electrical.ups_efficiency'],
+      ['UPS efficiency',Math.round(s.electrical.ups_efficiency*100)+' % flat','review basis &middot; one value at every load; each system runs at '+(s.electrical.ups_load_pct_normal!=null?Math.round(s.electrical.ups_load_pct_normal)+' %':'&mdash;')+' (snapshot.electrical.ups_load_pct_normal); no part-load curve'],
       ['UPS losses',round1(upsLossKw)+' kW','derived'],
       ['Evaporator duty',grp(Math.round(evapDuty))+' kW','IT + UPS losses'],
       ['Condenser / tower rejection',grp(Math.round(towerRejection))+' kW','evaporator duty + chiller electrical input'],

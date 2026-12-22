@@ -404,6 +404,23 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-22 — one parser for the engine token (C-A15, v3.144.1, gate V5)
+
+- A cockpit reads its engine `?v=` token through `RZ_ENGINE_PIN.requested(script)`, which `build-engine-versions.mjs`
+  generates. A page never parses the token itself. A missing token or a malformed one reads as `null`, and the page
+  fails closed.
+
+### 2026-12-22 — a flat value says it is flat (E-L3, v3.144.1, gate UE1-UE3)
+
+- An efficiency with no part-load curve is printed as flat, beside the load it is applied at. It is never presented
+  as the efficiency at that load. A part-load curve enters the engine only from vendor data.
+
+### 2026-12-22 — the text halo is the sheet ground (U5, v3.144.1, gate C10)
+
+- A sheet text halo (`paint-order: stroke`) is stroked in `--hmi-bg`, which must equal the frame background. A halo
+  in any other colour smears the tag it is meant to clear. `test-conv-sheet-text-clear.mjs` C10 compares the two on
+  all five sheets.
+
 ### 2026-12-22 — a register sheet that says dark-only is dark-only (PRD-COCKPIT-LIGHT-GATE, v3.142.1, gate LG1-LG3)
 
 - Every selector in a dark-only register sheet carries `:not([data-theme="light"])`. One unscoped rule beats the

@@ -98,6 +98,23 @@ for (const f of ['dcai-model', 'dcai-engine', 'dcai-parameters']) {
     assert.ok(t && t[1] === dcaiPublished, `datahallAI.html: js/${f}.js?v=${t && t[1]} but dcai publishes ${dcaiPublished}`);
 }
 
+/* V5 (C-A15): the ?v= token is parsed in one place, js/rz-engine-versions.js (RZ_ENGINE_PIN.requested). A copy of
+   the parser on a cockpit drifts: nine copies had three selectors and two failure values. */
+for (const page of [...loadsEngine, 'datahallAI.html']) {
+    const src = await readFile(join(ROOT, page), 'utf8');
+    assert.ok(!/\[\?&\]v=\(\[\^&\]\+\)/.test(src), `${page}: parses the engine ?v= token itself; call RZ_ENGINE_PIN.requested(script)`);
+    assert.ok(/RZ_ENGINE_PIN\.requested\(/.test(src), `${page}: does not read its engine token through RZ_ENGINE_PIN.requested`);
+}
+{
+    const g = {}; new Function('globalThis', 'window', await readFile(join(ROOT, 'js/rz-engine-versions.js'), 'utf8'))(g, g);
+    const P = g.RZ_ENGINE_PIN;
+    assert.ok(P && typeof P.requested === 'function', 'js/rz-engine-versions.js: RZ_ENGINE_PIN.requested is missing');
+    assert.equal(P.requested('js/conv-engine.js?v=2.15.0'), '2.15.0');
+    assert.equal(P.requested('js/conv-engine.js'), null);
+    assert.equal(P.requested(null), null);
+    assert.equal(P.requested('a.js?v=%E0%A4%A'), null, 'a malformed token must read as no token (fail closed), not throw');
+}
+
 console.log(`PASS engine version pins — module conv ${mod.conv} / dcai ${mod.dcai} equal the engines; `
     + `${checked} Conventional pages + datahallAI read the module (0 typed literals), load it first, and carry matching tokens`);
 console.log(`     ${loadsEngine.join(', ')}`);

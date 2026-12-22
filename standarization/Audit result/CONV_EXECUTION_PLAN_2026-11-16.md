@@ -305,7 +305,7 @@ Do NOT edit datahallAI.html or js/datahall-ai/*. Do NOT commit to main or push.
 
 | WP | audit rows | executor | status |
 |---|---|---|---|
-| G1 | G1 | Opus | OPEN |
+| G1 | G1 | Opus | **CLOSED** (re-proven 2026-12-22: commit 88988ca47 (2026-11-17) removed the 20 s wait per untouched drawing; `test-conv-geometry.mjs` [13] PASS in the full gate sets g73 and g74, datahallAI included) |
 | GD | D7 | Opus | OPEN (`test-conv-depth.mjs` MONITOR committed) |
 | D-1 | D1, D10 | Opus | OPEN |
 | D-2 | D2, D9, chiller part of D6/D8 | Opus | OPEN |
@@ -314,7 +314,7 @@ Do NOT edit datahallAI.html or js/datahall-ai/*. Do NOT commit to main or push.
 | F-2 | C-A1…A6, A12 | Ark | OPEN |
 | F-3 | E-H4, E-H6, C-A13 | Ark | OPEN |
 | F-4 | U1, U2, U3 | Ark | **DONE v3.142.1** (PRD-COCKPIT-LIGHT-GATE: U1 fixed, the register sheet's auth rules were unscoped and painted the light gate black; U2 and U3 re-proven closed since v3.117.29; LG1-LG3) |
-| F-5 | U5 | Ark | OPEN |
+| F-5 | U5 | Ark | **DONE v3.144.1** (re-proven: the light "Shade" sheet no longer exists; every sheet halo = its frame ground #16181b in light/dark × deep/flat; gate C10 added to `test-conv-sheet-text-clear.mjs`, red with a planted white halo on all 5 sheets) |
 | E-1 | E-C1, C2, M4, M5, L3, L4, L5 | Opus | OPEN |
 | E-2 | E-H1, M2, M3, M9, M10, L2 | Opus | OPEN |
 | E-3 | E-H2, H3, M1 | Opus | OPEN |
@@ -352,6 +352,9 @@ This table had not moved since 2026-11-16. The rows below were re-checked agains
 | E-M4 | **PARTIAL v3.142.1** | PRD-CONV-FUEL-BASIS §7: engine `fuel.autonomy_design_hr` (36.0 h at IT design × dPUE = 58,000 kW) beside the 48 h at the operating 43,500 kW on dc-conventional, the fuel KPI line and Tech Spec §7 (which called 43,500 kW "full load"). FB5-FB7. Open: specific consumption 0.356 L/kWh needs a named genset curve (owner data). |
 | C-A8 | **DONE v3.142.1** | PRD-CONV-BASIS-ENTRY: `RZBasisDrawer.openEntry` (module 2.2.0) renders the page-local records (uptime, hall state, cooling margin) in the shared shell; both inline drawers, the per-open keydown listener (10 → 12 and 11 → 13 after five cycles), the green output fill and the note stripe are gone. BE1-BE3. |
 | C-A10 | **DONE v3.142.1** | PRD-CONV-SHEET-DESTROY: the window listeners were already removed (v3.63.3); `destroy()` now also disconnects the pan-rail and crop ResizeObservers, the key MutationObserver and the media-query listener. 12 hall switches on fuel-system left 12 detached drawings, now 0. HS1-HS2. |
+| U5 | **DONE v3.144.1** | chiller-plant 1440, light and dark theme × deep and flat shade: 93 tags, halo stroke rgb(22,24,27) = frame ground in all four; the dark-halo-on-light-sheet state is gone. Gate C10 (`test-conv-sheet-text-clear.mjs`) keeps it: every halo equals the frame ground on all 5 sheets; RZ_TEXT_CLEAR_HALO=1 turns all 5 red |
+| E-L3 | **PARTIAL v3.144.1** | the 96 % is review doc 09 line 39, one value at every load; the registry already says no vendor curve was supplied. The Tech Spec row now reads "96 % flat" with the basis "one value at every load; each system runs at 38 % (snapshot.electrical.ups_load_pct_normal); no part-load curve" (was "UPS efficiency (assumed)"). Gate `test-conv-ups-eff-basis.mjs` UE1-UE3 (red 4 on v3.142.1). OPEN: a part-load curve needs a vendor efficiency curve (owner data, like E-H3) |
+| C-A15 | **DONE v3.144.1** | PRD-CONV-ENGINE-PIN-PARSER: 9 cockpit copies of the `?v=` parser (3 selectors, 2 failure values, 1 of 9 guarded against a malformed token) replaced by the generated `RZ_ENGINE_PIN.requested`; gate `test-conv-engine-version-pins.mjs` V5 (red on v3.142.1); mutation to `null` turns datahall-authority and the probe red (fail closed) |
 | E-C1 / E-C2 | re-proven 2026-12-21 | the EPMS "2.5 MW" and "3150 kVA" literals are gone. The "180 L/min pump vs 258 L/min burn" compared one hall's P-101 with the SITE burn: per hall, 7 running × 3,000 kW × 0.356 L/kWh = 124.7 L/min at rating, so 180 L/min gives 1.44× margin. No defect left in this row's evidence |
 | F-AB1 | **DONE v3.138.8** | the stage machine is a double interlock: Stage 4 "release ready", a fused head drops the supervisory pressure, Stage 5 trips the valve; no abort, no countdown, ABT-01 off FS-M-101; header and pumps hold until Stage 5 (gate AB1-AB3) |
 | F-MR1 | **DONE v3.138.9** | MCP-01 on FS-M-101 opens the new page class `fire:manualStation` "Manual call point" (raises Stage 3, releases nothing: the pre-action valve trips only on the double interlock); the generic `manualStation` stays a release station for other systems; law MR1 in `test-conv-sheet-source.mjs` (red 3 on v3.138.8) |

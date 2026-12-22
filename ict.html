@@ -657,12 +657,12 @@
         body { background: #fff !important; color: #000; }
     }
 </style>
-    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
+    <script src="js/rz-engine-versions.js?v=20261222-67901aae"></script>
     <script src="js/conv-engine.js?v=2.15.0"></script>
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
+    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -697,7 +697,7 @@
     <script src="js/conv/net-modal.js?v=20261118-34973a6a" defer></script>
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261219-a64a4a20" defer></script>
-    <script src="js/rz-version.js?v=20261222-22d1dd84" defer></script>
+    <script src="js/rz-version.js?v=20261222-841f2691" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.43.20 — instrument register (RZ Dark System v1). Chrome-only, dark-only, scoped. -->
@@ -915,8 +915,7 @@
         function ictRuntimeAuthorityAvailable() {
             var currentEngineVersion = (window.RZ_ENGINE_VERSIONS || {}).conv || null;
             var engineScript = document.querySelector('script[src^="js/conv-engine.js"]');
-            var versionMatch = engineScript && engineScript.getAttribute('src').match(/[?&]v=([^&]+)/);
-            var requestedVersion = versionMatch ? decodeURIComponent(versionMatch[1]) : null;
+            var requestedVersion = window.RZ_ENGINE_PIN ? window.RZ_ENGINE_PIN.requested(engineScript) : null;
             var snapshot = window.CONV_CALC && window.CONV_CALC.snapshot;
             var site = snapshot && snapshot.site;
             var racks = snapshot && snapshot.racks;

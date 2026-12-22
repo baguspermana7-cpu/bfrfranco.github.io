@@ -585,7 +585,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261222-22d1dd84" defer></script>
+    <script src="js/rz-version.js?v=20261222-841f2691" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for the
@@ -595,10 +595,10 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
          window.CONV_CALC exists before the inline SCADA script runs.
          Basis: conv/review/09-engineering-basis-and-calculations.md ;
          CHW-relabel decision: conv/review/04-chiller-plant-review.md -->
-    <script src="js/rz-engine-versions.js?v=20261221-f57cb205"></script>
+    <script src="js/rz-engine-versions.js?v=20261222-67901aae"></script>
     <script src="js/conv-engine.js?v=2.15.0"></script>
     <!-- v1.134.2 — generated parameter registry + the shared basis drawer. -->
-    <script src="js/conv-parameters.js?v=20261222-29347d77"></script>
+    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -1000,8 +1000,7 @@ function selectHallView(hall){
 const CONV_CURRENT_ENGINE_VERSION = (window.RZ_ENGINE_VERSIONS || {}).conv || null;
 const EXPECTED_CONV_ENGINE_VERSION = (function(){
   const engineScript = document.querySelector('script[src*="conv-engine.js"]');
-  const match = engineScript ? engineScript.getAttribute('src').match(/[?&]v=([^&]+)/) : null;
-  const requested = match ? decodeURIComponent(match[1]) : null;
+  const requested = window.RZ_ENGINE_PIN ? window.RZ_ENGINE_PIN.requested(engineScript) : null;
   return requested === CONV_CURRENT_ENGINE_VERSION ? CONV_CURRENT_ENGINE_VERSION : null;
 }());
 function engineSnap(){
