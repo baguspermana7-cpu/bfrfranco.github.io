@@ -534,6 +534,10 @@ def splice_head_css(src, link, page):
     k = src.find("</head>")
     if k < 0:
         raise RelationsError(f"{page}: no </head>")
+    # sweep-site-chrome rule 6: the chrome CSS/JS stay last in <head>, so a new pair goes before them.
+    c = src.rfind('<link rel="stylesheet" href="css/rz-chrome.css', 0, k)
+    if c >= 0:
+        k = src.rfind("\n", 0, c) + 1
     return src[:k] + f"{CSS_START}{inner}{CSS_END}\n" + src[k:]
 
 

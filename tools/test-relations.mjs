@@ -183,7 +183,10 @@ const LAWS = {
     const targets = Object.values(inv.pages).filter((p) => exists(root, p) && blocks(rd(root, p)).length);
     const fixtures = fx || renderFixtures(root);
     const tools = new Set(inv.rel.nodes.tools.map((t) => t.url));
-    const render = [...new Set([...targets.filter((p) => !tools.has(p)).slice(0, 3), ...targets.filter((p) => tools.has(p)).slice(0, 3), ...fixtures])];
+    // phase 2: two pages carrying an Incident row and two dossiers with #related join the render sample
+    const withInc = targets.filter((p) => /data-kind="incident"/.test(rd(root, p))).slice(0, 2);
+    const dossiers = fs.readdirSync(root).filter((f) => /^incident-.+\.html$/.test(f) && blocks(rd(root, f)).length).slice(0, 2);
+    const render = [...new Set([...targets.filter((p) => !tools.has(p)).slice(0, 3), ...targets.filter((p) => tools.has(p)).slice(0, 3), ...withInc, ...dossiers, ...fixtures])];
     if (!STATIC) out.push(...await renderChecks(root, render));
     return { errs: out, ok: `coverage: ${withBlock} block(s), ${inv.rel.pendingReview.length} pending-review, ${inv.rel.exemptions.length} exempt; ${STATIC ? 'render skipped (--static)' : `render clean on ${render.length} page(s) (${render.map((p) => path.basename(p)).join(', ')}) at 390/1440 x dark/light`}` };
   },
@@ -318,7 +321,11 @@ const FIXTURES = {
     put(d, 'article-7.html', fill(s, ART, '<section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="tool"><a href="tier-advisor.html" data-edge="rel-0002">Tier</a></li></ul></section>')); }],
   'l6-old-matcher': ['L6', 'matcher incident-ovhcloud-sbg2-fire-2021.html', (d) => {
     const s = own(d, 'article-7.html');
-    put(d, 'article-7.html', fill(s, ART, '<section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="incident"><a class="rz-rel-a" href="incident-ovhcloud-sbg2-fire-2021.html" data-edge="rel-0004">OVH</a></li></ul></section>')); }],
+    put(d, 'article-7.html', fill(s, ART, '<section class="rz-rel" data-rz-rel="1"><ul><li class="rz-rel-row" data-kind="incident"><a class="rz-rel-a" href="incident-ovhcloud-sbg2-fire-2021.html" data-edge="rel-0004">OVH</a></li></ul></section>'));
+    // plant the pre-v3.143.0 matcher: drop the file-name-prefix rule, so '/incident-' matches folders only
+    const a = own(d, 'auth.js'); const prefix = /\n[^\n]*p\.charAt\(p\.length - 1\) === '-'[^\n]*/;
+    if (!prefix.test(a)) throw new Error('fixture: prefix rule not found in auth.js');
+    put(d, 'auth.js', a.replace(prefix, '')); }],
   'l7-hand-edit': ['L7', 'stale article-7.html', (d) => {
     const r = clearPending(relOf(d), ['article:article-7', 'tool:tier-advisor']); r.edges = [mk('rel-0001', 'article:article-7', 'tool:tier-advisor', 'accepted', { why: 'Classify a design against Tier III and IV topology' })]; saveRel(d, r); apply(d);
     const s = own(d, 'article-7.html'); put(d, 'article-7.html', s.replace('Classify a design against Tier III and IV topology', 'Hand-edited why line')); }],

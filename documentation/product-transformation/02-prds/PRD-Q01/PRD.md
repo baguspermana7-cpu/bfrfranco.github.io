@@ -1147,3 +1147,21 @@ ai-engineering-maintenance, capex-calculator, carbon-footprint, cdu-checklist, c
 - Measured defect fixed: the article block inherited `.article-body ul/li/section` (27 px indent, 108 px padding); two-class
   selectors fix it. L8 now renders tool pages as well as articles.
 
+## Delivery note — phase 2 (v3.143.0, 2026-12-22, main session, R198 delegation)
+
+- D-Q01-3 decided A under the delegation (it only widens what is locked). `auth.js` (+ `auth.min.js`): an entry
+  ending in `-` is a file-name prefix, so `/incident-` now locks every dossier link; `/dc-incident-patterns.html` and
+  `/dc-incident-subsystems.html` joined `ROOT_ONLY_PATHS` (PRD-Q18 L6b is blocking from this release).
+- Red → green: `--law L6` read `L6 FAIL matcher incident-ovhcloud-sbg2-fire-2021.html` on v3.142.1, then PASS 28 rows.
+  AC7 in a browser over HTTP: signed-out click on a dossier row on fire-checklist and geopolitics-3 at 390/1440 in both
+  themes, lock class on, title "Root account required", sign-in modal open, URL unchanged; the same probe against the
+  v3.142.1 `auth.js` read locked false and the URL changed.
+- T-10 incident part under the delegation: 28 accepted (1 article→incident, 27 tool→incident), 24 rejected. Id lists in
+  the v3.143.0 CHANGELOG entry. Rows: Incident rows on geopolitics-3 and 7 tool pages; `#related` on 18 dossiers.
+- The ship gate runs every law (`--strict`, no phase). L8 now also renders two pages with an Incident row and two
+  dossiers.
+- Measured defect fixed (found by the peer session): a new head CSS pair was spliced after the site chrome block, which
+  made `sweep-site-chrome.py --check` stale on 68 pages since v3.141.0. The peer moved the 68 links in v3.142.1; the
+  splice now lands before `css/rz-chrome.css` (unit U19, red on the old splice). `sweep-site-chrome --check` joins
+  this session's static gate list.
+

@@ -370,6 +370,13 @@ restricted-access overlay shows. This pattern replaced the legacy
 `ROOT_ONLY_PATHS` hard block for DC AI, DC Conventional, DCMOC, and all
 LTC labs.
 
+**What `ROOT_ONLY_PATHS` still does (link locks).** `auth.js` keeps a short list for links only: every `<a href>`
+that `isRootOnlyHref()` matches gets the lock icon, the title "Root account required" and a capture-phase click
+guard that opens the sign-in modal instead of navigating. An entry matches the exact path, the path plus `/`, or a
+folder below it. An entry that ends in `-` (`/incident-`) is a file-name prefix and matches every
+`/incident-*.html` file at that level (PRD-Q01 FR-13, D-Q01-3, v3.143.0). After any change: rebuild `auth.min.js`
+(`node tools/audit-min-twins.mjs --fix`) and run `node tools/test-relations.mjs --law L6`.
+
 ```js
 // rz-feature-flags.js excerpt — DC pages converted to matrix gates (pro: false — root + educator only,
 // educators admitted by EDUCATOR_ACCESS_PAGES in has(); corrected v3.133.2):

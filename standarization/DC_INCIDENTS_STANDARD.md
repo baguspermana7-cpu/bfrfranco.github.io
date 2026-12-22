@@ -32,7 +32,7 @@ The hub ranks strictly by `_score` and shows the weighting in the disclaimer. Su
 
 - `js/rz-feature-flags.js`: `'dc-incidents'` `page-access` `{free:false,demo:false,pro:false,root:true}`.
 - Each page: inline `enforceTierFeatureAccess('dc-incidents')` + `<body class="locked">` + `.root-gate` overlay + `#rootLoginBtn` (the audit-page-gates idiom; gate `tools/audit-page-gates.mjs`). `.locked` **blurs** `.wrap` (keeps layout size — Leaflet still initialises). The `.root-gate` over it is a flat graphite scrim `rgba(10,11,13,.86)` with no `backdrop-filter` (2026-12-19, UIUX ledger N-2026-11-20; `tools/test-nav-float.mjs` F3 counts it).
-- `auth.js`: `ROOT_ONLY_PATHS += '/dc-incidents.html','/incident-'`.
+- `auth.js`: `ROOT_ONLY_PATHS += '/dc-incidents.html','/incident-'`. `'/dc-incident-patterns.html'` and `'/dc-incident-subsystems.html'` joined in v3.143.0 (`tools/test-incident-patterns.mjs` L6b, now blocking). An entry ending in `-` is a file-name prefix, so `isRootOnlyHref()` locks every `/incident-*.html` link (PRD-Q01 FR-13, D-Q01-3; before v3.143.0 the prefix matched only `/incident-/…` folders and no dossier link was locked). A relation row that links a dossier always carries the words "Root access" (`tools/test-relations.mjs` L6; AC7: a signed-out click opens the root prompt and the URL stays).
 - **Excluded from public sitemap / llms.txt / search index**; `<meta robots="noindex,nofollow">`; **no IndexNow ping** on gated ships. The library must not leak into SEO.
 
 ## Visualizations (inline SVG + one real map, theme-aware, no runtime charting lib)

@@ -396,13 +396,18 @@
         '/dc-market-tracker.html',
         '/dcmoc',
         '/dc-incidents.html',
+        '/dc-incident-patterns.html',
+        '/dc-incident-subsystems.html',
         '/incident-'
     ];
+    /* An entry ending in '-' is a file-name prefix (PRD-Q01 FR-13, D-Q01-3): '/incident-' locks every
+       /incident-*.html dossier. Other entries match the exact path or a folder below it. */
     function isRootOnlyHref(href) {
         var path = normalizePathFromHref(href);
         if (!path) return false;
         for (var i = 0; i < ROOT_ONLY_PATHS.length; i++) {
             var p = ROOT_ONLY_PATHS[i];
+            if (p.charAt(p.length - 1) === '-' && path.indexOf(p) === 0 && path.indexOf('/', p.length) < 0) return true;
             if (path === p || path === p + '/' || path.indexOf(p + '/') === 0) return true;
         }
         return false;

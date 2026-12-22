@@ -39,6 +39,47 @@ release sections rather than semver.
 - `PRD-DCAI-HALL-DEPTH/AMENDMENT-14-LABELS-APART.md`. `standarization/DATAHALL_AI_STANDARD.md`: a drawing on a tab
   is in the register. `UIUX_AUDIT_LEDGER.md`: DCAI-L28.
 
+## v3.143.0 — 2026-12-22 — incident dossiers link to the tools and articles that model them; dossier links are locked to root
+
+PRD-Q01 phase 2 (FR-13, D-Q01-3 decided A under the owner's delegation R198; listed here so the owner can retire any edge by id).
+
+### Changed
+- `auth.js` (+ `auth.min.js`): an entry in `ROOT_ONLY_PATHS` that ends in `-` is a file-name prefix, so `/incident-` now
+  locks every `/incident-*.html` link (lock icon, "Root account required", the click opens sign-in and does not
+  navigate). Before this release the prefix matched only `/incident-/…` folders and no dossier link was locked.
+  `/dc-incident-patterns.html` and `/dc-incident-subsystems.html` joined the list; PRD-Q18 L6b is now a blocking law.
+- Incident rows (each with "Root access") on geopolitics-3 and 7 tool pages: Diesel vs gas generators, N+1 vs 2N,
+  online vs offline UPS, wet vs pre-action sprinklers, clean-agent and Li-ion fire, fire-safety checklist, tier advisor.
+  18 dossiers get a `#related` section listing those tools and articles.
+- Ship gate: `node tools/test-relations.mjs --strict` runs every law, L6 included. L8 also renders two pages with an
+  Incident row and two dossiers at 390/1440 in both themes.
+
+### Fixed
+- A new head `<link>` to `css/rz-related.css` was spliced after the site chrome block (`sweep-site-chrome.py --check`
+  stale on 68 pages since v3.141.0; the 68 were moved by v3.142.1). The splice now lands before `css/rz-chrome.css`
+  (unit U19, red on the old code).
+- Dossier register on the design scale: the new `#related` section raised the editorial ratchet by 4 on each of the
+  18 dossiers (TOC link 11.84 px and 10.4 px padding, section 6.4 px top padding, h2 11.2 px margin). The builder now uses
+  11 px, 12 px, 8 px and 12 px. All 53 incident pages fell below their ratchet, which was tightened (never raised).
+
+### Delegated decisions (R198, `decidedBy: delegate`)
+- Accepted (28): rel-0360 (geopolitics-3 → Red Sea cable cuts 2024); rel-0367, 0370, 0371, 0372 (diesel vs gas);
+  rel-0373, 0375 (N+1 vs 2N); rel-0376, 0378, 0379, 0380, 0381 (UPS online vs offline); rel-0382, 0383 (wet vs
+  pre-action); rel-0384 to rel-0389 (fire calculator); rel-0390 to rel-0395 (fire checklist); rel-0403, 0404 (tier
+  advisor).
+- Rejected (24): rel-0001, 0070, 0071, 0072, 0153, 0165, 0197, 0198, 0199, 0210, 0211, 0212, 0361 (operator name or
+  region in passing, the article does not discuss that incident); rel-0368, 0369, 0374, 0377 (the evidence names a
+  different subsystem); rel-0396 to rel-0401 (the network hub has no BGP, DNS-failure or DDoS lab); rel-0402 (the PLN
+  Sumatra grid page does not model the Virginia transmission constraint).
+
+### Proof
+- `--law L6` on v3.142.1: `L6 FAIL matcher incident-ovhcloud-sbg2-fire-2021.html`; now `L6 PASS 28 dossier row(s)`.
+- AC7 over HTTP, 8 runs: signed-out click on a dossier row keeps the URL and opens sign-in; with the v3.142.1 `auth.js`
+  the link was not locked and the browser navigated.
+- `test-relations --strict`: 9 laws PASS (287 accepted edges, 354 page ends). `test-relations-lib`: 19/19.
+- `--self-test` 11/11 red. The `l6-old-matcher` fixture now plants the old matcher in its scratch `auth.js`; before, it relied on the real file being old and stopped going red once the fix landed.
+- `test-cockpit-light-gate` (sign-in modal on 10 cockpits, the peer's request for an `auth.js` change): 40 states, 0 contrast failures. `test-incident-patterns --strict`: 9 laws, L6b blocking.
+
 ## v3.142.1 — 2026-12-22 — the white-space temperature is the rack inlet; air handlers are installed for the design load
 
 PRD-CONV-INLET-PLANE, PRD-CONV-CRAH-INSTALLED (engine 2.15.0), PRD-CONV-ICT-ACCESS, PRD-CONV-DAY-TANK, PRD-CONV-NONIT-BREAKDOWN, PRD-CONV-FUEL-BASIS, PRD-CONV-BASIS-ENTRY, PRD-CONV-SHEET-DESTROY and PRD-COCKPIT-LIGHT-GATE. Closes conventional audit rows E-H4, E-H2, E-M1,

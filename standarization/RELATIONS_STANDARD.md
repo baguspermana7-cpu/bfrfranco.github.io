@@ -59,7 +59,7 @@ proposed again.
 | article | `<!-- rz:related -->…<!-- /rz:related -->`, immediately before `<div class="related-articles">` | `section.rz-rel[data-rz-rel="1"]`, `h3` heading (kept out of the TOC and of `search-sections.json`) |
 | tool page | `<!-- rz-related:start -->…<!-- rz-related:end -->`, after the `</section>` of the first `section.tool-ref` | `section.rz-related.rz-rel.rz-rel--tool`; never class `tool-ref`; eyebrow `NN+1 / Related` |
 | dossier | none (built whole by `build-incidents.py`) | `section.inc-sec.rz-rel.rz-rel--inc#related` |
-| head (articles and tool pages) | `<!-- rz:related-css -->…<!-- /rz:related-css -->` before `</head>` | `<link>` to `css/rz-related.css` only when a block renders |
+| head (articles and tool pages) | `<!-- rz:related-css -->…<!-- /rz:related-css -->` before the site chrome `<link>` to `css/rz-chrome.css` (chrome stays last in `<head>`, `sweep-site-chrome.py --check`), else before `</head>` | `<link>` to `css/rz-related.css` only when a block renders |
 
 - Rows are `li.rz-rel-row[data-kind]` holding `a[data-edge="rel-NNNN"]`.
 - The same edge id appears on both page ends.
@@ -83,8 +83,8 @@ proposed again.
 
 | Command | What it proves |
 |---|---|
-| `python3 tools/test-relations-lib.py` | U1–U18: rules V1–V15, the four proposal rules, decisions refused with the file left byte-identical, escaping, splicing and stripping. Red proof: three mutations (escaping off, caps off, append instead of replace) fail U8, U13 and U18 |
-| `node tools/test-relations.mjs --strict --phase 0` | L2 L3 L5 L7 L8 L9 on the real tree. L8 renders `tools/fixtures/relations/render-fixture*.html` (generated every run, gitignored) at 390/1440 in both themes with axe |
+| `python3 tools/test-relations-lib.py` | U1–U19: rules V1–V15, the four proposal rules, decisions refused with the file left byte-identical, escaping, splicing and stripping; U19 places a new head CSS pair before the chrome block. Red proof: three mutations (escaping off, caps off, append instead of replace) fail U8, U13 and U18 |
+| `node tools/test-relations.mjs --strict` (ship gate since v3.143.0) | every law. L6: each dossier row reads "Root access" and `isRootOnlyHref()` from `auth.js` locks it. `--phase 0` runs L2 L3 L5 L7 L8 L9 on the real tree. L8 renders `tools/fixtures/relations/render-fixture*.html` (generated every run, gitignored) at 390/1440 in both themes with axe |
 | `node tools/test-relations.mjs --self-test` | 11 planted fixtures, built in a scratch tree of symlinks under `~/.cache` and never in the repo; each must go red with its named line |
 | `node tools/test-relations.mjs --law L4 --live` | after a push: the live HTML carries every accepted row |
 | `python3 tools/build-relations.py --check` | freshness (in `tools/test-generator-freshness.py`) |
@@ -95,7 +95,7 @@ The gate phase follows the shipped phase:
 |---|---|
 | 0 | tooling and empty markers |
 | 1 | adds L1 (every article has a Tool row or an exemption) and L4 |
-| 2 | `auth.js` matcher (D-Q01-3); all laws, L6 included |
+| 2 (shipped v3.143.0) | `auth.js` matcher (D-Q01-3); all laws, L6 included. L8 also renders two pages with an Incident row and two dossiers |
 
 ## 6. Rules
 

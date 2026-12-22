@@ -395,7 +395,7 @@ const drill = (page, errs) => {
   law('L6', !errs.length, errs.length ? errs.join('; ') : `both views noindex, locked, root gate, dc-incidents access; absent from ${disc.length} discovery files`);
   const auth = read('auth.js');
   const listed = auth.includes('dc-incident-patterns') && auth.includes('dc-incident-subsystems');
-  report('L6b', listed, `link lock: isRootOnlyHref covers both pattern views: ${listed} (blocking after PRD-Q01 FR-13)`);
+  law('L6b', listed, `link lock: ROOT_ONLY_PATHS in auth.js lists both pattern views: ${listed} (blocking since PRD-Q01 FR-13, v3.143.0)`);
 })();
 
 // L7 output count

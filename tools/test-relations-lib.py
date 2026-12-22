@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test-relations-lib.py — PRD-Q01 unit tests U1-U18 for tools/relations_lib.py and tools/build-relations.py.
+"""test-relations-lib.py — PRD-Q01 unit tests U1-U19 for tools/relations_lib.py and tools/build-relations.py.
 
 Plain asserts against the real repo inventory (journal, dossiers, explain DB, tool pages) with in-memory relation
 files; CLI refusals run against a scratch tree of symlinks so the real data/relations.json is never touched.
@@ -336,6 +336,17 @@ def _():
     spliced = RL.splice_article(art, ab, RL.css_link("t"), "article-7.html")
     stripped = RL.strip_generated(spliced)
     assert RL.ART_START not in stripped and "rz-related.css" not in stripped and 'data-rz-rel' not in stripped
+
+
+@case("U19 head CSS: a new marker pair lands before the site chrome block (sweep-site-chrome rule 6), else before </head>")
+def _u19():
+    chrome = '    <link rel="stylesheet" href="css/rz-chrome.css?v=1">\n    <script src="js/rz-chrome.js?v=1" defer></script>\n'
+    src = "<html><head><title>x</title>\n" + chrome + "</head><body></body></html>"
+    out = RL.splice_head_css(src, RL.css_link("t"), "x.html")
+    assert out.index(RL.CSS_START) < out.index("css/rz-chrome.css"), "related CSS placed after the chrome block"
+    assert out.count(RL.CSS_START) == 1 and RL.splice_head_css(out, RL.css_link("t"), "x.html") == out
+    bare = RL.splice_head_css("<head><title>x</title></head>", RL.css_link("t"), "y.html")
+    assert bare.index(RL.CSS_START) < bare.index("</head>")
 
 
 def main():
