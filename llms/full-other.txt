@@ -2971,6 +2971,278 @@ Reference limits only. STANDARD rows quote a published code, TYPICAL rows are co
 
 
 ======================================================================
+# Learning Paths — Article, Terms, Calculator, Incident | ResistanceZero — https://resistancezero.com/learning-paths.html
+
+> Three learning paths for data-center engineers: read an article section, learn its terms, check a stated answer on the tier advisor, then see the incident.
+
+Journal · **Learning paths**
+
+
+# Learning paths read, define, calculate, then see it fail
+
+
+Journal → Learning paths
+
+
+
+
+
+Each path takes one idea through four steps: an article section, the terms it uses, a calculator exercise with a stated answer, and an incident where the idea failed in the field.
+
+
+Progress needs JavaScript.
+
+
+
+
+## Lithium-ion batteries, thermal runaway and suppression
+ 0 of 3 steps done · the incident needs root access
+
+Battery chemistry decides how a UPS room fails. This path reads the battery comparison, checks how the tier advisor scores fire suppression, then shows a fire the suppression system could not stop. 4 steps · about 40 minutes
+
+
+
+
+-
+ Read
+
+
+Data Center Power Distribution Design: Hyperscaler Architecture Deep Dive
+
+
+Section 4 · UPS & Battery Technologies · Open the article section
+
+ I have read this section
+ Not done
+
+
+-
+ Terms
+
+
+ Lithium-Ion Battery (Li-ion) A rechargeable battery chemistry increasingly used in data center UPS systems. Li-ion batteries offer 2-3x longer lifespan (8-15 years vs. 3-5 for VRLA), 70% smaller footprint, faster recharge, and wider temperature tolerance. Higher upfront cost is offset by reduced replacement cycles. Glossary entry
+ Thermal runaway A self-accelerating failure in a battery (typically lithium-ion) where rising temperature drives exothermic reactions that raise temperature further, leading to venting, fire or explosion. A leading cause of data-center UPS-room fires.
+ VRLA (Valve-Regulated Lead-Acid) The most common battery type in traditional UPS systems. VRLA batteries are sealed, maintenance-free, and available in AGM (Absorbed Glass Mat) or gel variants. Typical lifespan is 3-5 years (design life 5-10 years). Temperature sensitivity requires battery rooms maintained at 20-25 C. Glossary entry
+ Battery Monitoring System A system that continuously measures individual battery cell voltage, internal resistance, temperature, and current to predict failures before they occur. Proactive battery monitoring reduces the risk of UPS backup failure, which is the leading cause of data center outages. Glossary entry
+ VESDA (Very Early Smoke Detection Apparatus) An aspirating smoke detection system that actively draws air samples through a pipe network to a central laser-based detector. VESDA detects smoke at the earliest stage (before visible smoke), providing 10-60 minutes of early warning before traditional spot detectors activate. Standard for data center fire protection. Glossary entry
+ Novec 1230 (FK-5-1-12) A clean agent fire suppressant manufactured by 3M with a global warming potential of 1 (versus 3,220 for FM-200). Novec 1230 absorbs heat to extinguish fires, is safe for occupied spaces, and leaves no residue. It is the most common FM-200 replacement in new data center builds. Note: a separate 3M product, Novec 7000 , is used for two-phase immersion cooling and was discontinued by 3M at end of 2025; both are PFAS compounds but serve different DC applications. Glossary entry
+
+ I have read these terms
+ Not done
+
+
+-
+ Exercise
+
+
+With every other input at its default, set Fire Suppression to None. What Physical score does the tier advisor show in its subsystem breakdown?
+
+
+Open the tier advisor
+ Open it with Fire Suppression = None
+
+
+ Physical score you see
+
+ Check Show the answer
+
+
+
+
+Without suppression the physical score falls from 56 to 34 and the composite from 58 to 56. The advisor scores VESDA with a clean agent highest (physical 69). In the Pangyo fire the clean-agent system discharged and still could not stop a lithium-ion runaway (FM-03): a high score describes the equipment, not the outcome.
+
+
+ Not done
+
+
+-
+ Incident
+
+
+SK C&C Pangyo Data Center Fire and the National Kakao/Naver Outage, 2022 Root access
+
+
+FM-03 · Battery-room clean-agent gas suppression
+
+ I have read this case
+ Not done
+
+
+
+
+ Reset this path Clear progress for this path? Clear Keep
+
+
+
+
+## Cooling redundancy that does not take over
+ 0 of 3 steps done · the incident needs root access
+
+A spare cooling unit only helps if it starts. This path reads the cooling fault scenarios, checks what removing the spare does to the tier score, then shows a site where the failover was left in manual mode. 4 steps · about 40 minutes
+
+
+
+
+-
+ Read
+
+
+The HVAC Shock: No Chillers Doesn't Mean No Cooling
+
+
+Section 5 · Fault Scenario Analysis · Open the article section
+
+ I have read this section
+ Not done
+
+
+-
+ Terms
+
+
+ CRAH (Computer Room Air Handler) A precision air handler that uses chilled water from a central plant instead of a built-in compressor. CRAHs are more energy-efficient than CRACs for larger deployments and allow variable-speed fan control for demand-based cooling. Glossary entry
+ Chiller The mechanical refrigeration plant that rejects data-center heat by cooling a water/glycol loop. Loss of chilled water forces temperatures up and can trigger protective server shutdowns within minutes (Azure Texas 2018).
+ N+1 Redundancy A redundancy configuration where one additional component is installed beyond the minimum required (N) to support the load. If 4 cooling units are needed (N=4), a fifth is added (N+1=5). This allows one unit to fail or undergo maintenance without affecting operations. Glossary entry
+ Free cooling Cooling that uses ambient air or water (economiser) instead of mechanical refrigeration, cutting energy. Some free-cooling airflow designs (open plenums, combustible materials) can accelerate fire spread, as investigators noted at OVHcloud SBG2.
+ Containment (Hot Aisle / Cold Aisle Containment) Physical barriers (doors, curtains, panels) that separate hot exhaust air from cold supply air in a data center. Containment prevents air mixing, improves cooling efficiency by 20-40%, and allows higher supply air temperatures for economizer operation. Glossary entry
+ ASHRAE (American Society of Heating, Refrigerating and Air-Conditioning Engineers) The organization that publishes thermal guidelines for data center environments through Technical Committee 9.9. ASHRAE defines recommended and allowable temperature/humidity envelopes (classes A1 through A4) for IT equipment. Glossary entry
+
+ I have read these terms
+ Not done
+
+
+-
+ Exercise
+
+
+With every other input at its default, change Cooling Redundancy from N+1 to N. What composite score does the tier advisor show?
+
+
+Open the tier advisor
+ Open it with Cooling Redundancy = N (No Redundancy)
+
+
+ Composite score you see
+
+ Check Show the answer
+
+
+
+
+With no spare the cooling score falls from 59 to 42 and the composite from 58 to 54. With 2N the composite is 62. On paper N+1 keeps one cooling unit in reserve. In South Central US the automatic failover was in manual mode, so the reserve never took over (FM-02).
+
+
+ Not done
+
+
+-
+ Incident
+
+
+Azure South Central US: Lightning-Induced Cooling Loss and Automated Integrity Shutdown, 2018 Root access
+
+
+FM-02 · Redundant cooling failover (MEP management control system)
+
+ I have read this case
+ Not done
+
+
+
+
+ Reset this path Clear progress for this path? Clear Keep
+
+
+
+
+## UPS redundancy and the shared single point of failure
+ 0 of 3 steps done · the incident needs root access
+
+Tier ratings describe a design. This path checks what one UPS decision does to a tier score, then shows a site where two "diverse" feeds shared one UPS switch. 4 steps · about 40 minutes
+
+
+
+
+-
+ Read
+
+
+From Reliability to Resilience: Why Tier Ratings Stop at Design
+
+
+Section 04 · Limitations of Tier Classification · Open the article section
+
+ I have read this section
+ Not done
+
+
+-
+ Terms
+
+
+ UPS (Uninterruptible Power Supply) A device providing emergency power when the mains input fails, using stored energy (batteries, flywheels, or supercapacitors) to bridge the gap until generators start. UPS topologies include standby, line-interactive, and double-conversion (online). Modern modular UPS systems offer 97%+ efficiency and N+1 scalability. Glossary entry
+ N+1 Redundancy A redundancy configuration where one additional component is installed beyond the minimum required (N) to support the load. If 4 cooling units are needed (N=4), a fifth is added (N+1=5). This allows one unit to fail or undergo maintenance without affecting operations. Glossary entry
+ 2N Redundancy A fully redundant configuration where the entire infrastructure is duplicated. Two independent power paths, each capable of supporting 100% of the load. If one entire path fails, the other sustains operations. Required for Tier IV certification. More expensive but eliminates single points of failure. Glossary entry
+ Concurrent Maintainability The ability to perform planned maintenance on any infrastructure component without interrupting IT operations. A defining requirement of Tier III certification. Requires multiple distribution paths and N+1 component redundancy so one path can be taken offline while the other serves the load. Glossary entry
+ SPOF (Single Point of Failure) Any component whose failure alone would cause the entire system to stop functioning. Eliminating SPOFs is the fundamental goal of data center redundancy design. Common SPOFs include single utility feeds, non-redundant cooling, single-path PDUs, and shared control systems. Glossary entry
+ Tier Classification (Uptime Institute) A four-level rating system for data center infrastructure resilience. Tier I: basic (99.671%), single path, no redundancy. Tier II: redundant components (99.749%), N+1. Tier III: concurrently maintainable (99.982%), multiple paths. Tier IV: fault tolerant (99.995%), 2N distribution. Glossary entry
+
+ I have read these terms
+ Not done
+
+
+-
+ Exercise
+
+
+With every other input at its default, change UPS Configuration from N+1 to N. What composite score does the tier advisor show?
+
+
+Open the tier advisor
+ Open it with UPS Configuration = N
+
+
+ Composite score you see
+
+ Check Show the answer
+
+
+
+
+Dropping to N moves the power score from 57 to 51 and the composite from 58 to 56; the advisor's rating changes from Tier II to Tier II. With 2N the composite is 60. The advisor rounds every score to a whole number.
+
+
+ Not done
+
+
+-
+ Incident
+
+
+Equinix LD8 Docklands UPS Failure: ~17.5-Hour Power Outage Disrupts LINX and ~150 Members, 2020 Root access
+
+
+FM-02 · Customer A/B 'diverse' power feeds
+
+ I have read this case
+ Not done
+
+
+
+
+ Reset this path Clear progress for this path? Clear Keep
+
+
+
+
+
+## How the answers are checked
+
+
+Each answer is computed by the calculator's own code with its default inputs and one change. A test re-runs every exercise in a browser before each release.
+
+
+======================================================================
 # Compare Protocols · Network Hub · ResistanceZero — https://resistancezero.com/network-compare.html
 
 > Compare up to 4 industrial / IT communication protocols side-by-side. Live animations, normalised metrics, instrument-grade comparison.

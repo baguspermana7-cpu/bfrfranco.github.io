@@ -1,0 +1,32 @@
+{
+  "schema": "rz-learning-path/1",
+  "id": "battery-room-fire",
+  "version": 1,
+  "status": "accepted",
+  "decidedBy": "delegate",
+  "decidedOn": "2026-12-22",
+  "request": "R198",
+  "title": "Lithium-ion batteries, thermal runaway and suppression",
+  "summary": "Battery chemistry decides how a UPS room fails. This path reads the battery comparison, checks how the tier advisor scores fire suppression, then shows a fire the suppression system could not stop.",
+  "minutes": 40,
+  "steps": [
+    { "id": "read", "kind": "article", "article": "article-13", "anchor": "section-4", "label": "Section 4 · UPS & Battery Technologies" },
+    { "id": "terms", "kind": "terms", "terms": ["lithium-ion", "thermal-runaway", "vrla", "battery-monitoring", "vesda", "novec"] },
+    { "id": "exercise", "kind": "exercise", "tool": "tier-advisor", "calc": "tier",
+      "question": "With every other input at its default, set Fire Suppression to None. What Physical score does the tier advisor show in its subsystem breakdown?",
+      "change": [{ "input": "fireSuppression", "t": "select", "from": "preaction", "to": "none", "label": "Fire Suppression", "toLabel": "None" }],
+      "expect": [
+        { "selector": "#physicalVal", "kind": "number", "decimals": 0 },
+        { "selector": "#scoreValue", "kind": "number", "decimals": 0 }
+      ],
+      "answer": { "label": "Physical score you see", "selector": "#physicalVal", "decimals": 0 },
+      "followUp": { "change": [{ "input": "fireSuppression", "t": "select", "from": "preaction", "to": "vesda_clean", "label": "Fire Suppression", "toLabel": "VESDA + Clean Agent" }],
+        "read": [{ "selector": "#physicalVal", "kind": "number", "decimals": 0 }] },
+      "explain": "Without suppression the physical score falls from {before:#physicalVal} to {after:#physicalVal} and the composite from {before:#scoreValue} to {after:#scoreValue}. The advisor scores VESDA with a clean agent highest (physical {followUp:#physicalVal}). In the Pangyo fire the clean-agent system discharged and still could not stop a lithium-ion runaway (FM-03): a high score describes the equipment, not the outcome." },
+    { "id": "incident", "kind": "incident", "slug": "kakao-sk-cc-pangyo-fire-2022", "mode": "FM-03" }
+  ],
+  "requiresEdges": [
+    { "from": "article:article-13", "to": "tool:tier-advisor", "kind": "tool" },
+    { "from": "tool:tier-advisor", "to": "incident:kakao-sk-cc-pangyo-fire-2022", "kind": "incident" }
+  ]
+}

@@ -984,3 +984,26 @@ Defaults (`pue-calculator.html`): IT 1,000 kW (`:315`), 8 kW/rack (`:321`), CRAH
 - B8 `sed -n 655,693p supabase/schema.sql`; `grep -rln '<script[^>]*rz-ft-sync' --include=*.html .` → no output.
 - B9 `node -e "global.window=global; require('./js/rz-explain-db.js'); const E=window.RZ_EXPLAIN_DB.entries; console.log(Object.keys(E).filter(k=>/\(\(/.test(E[k].t)).length)"` → 229 of 1,020 (228 end in "((…))"; the other is `tfa`); `search-terms.json` titles containing "((" → 229 of 430; `sed -n 37,47p tools/build-explain-db.py`.
 - B10 `python3 -c "import json; d=json.load(open('data/incidents/<slug>.json')); …"` for the three dossiers (titles, categories, `sourcing.officialPostmortem`, modes).
+
+## Delivery note — v3.144.0 (2026-12-22)
+
+Shipped: `learning-paths.html` (three paths), `js/rz-paths.js`, `data/paths/` (schema, three paths, `computed.json`),
+`tools/build-learning-paths.py`, `tools/test-learning-paths.mjs`, entry rows on `articles.html` (beside Case library)
+and in the `glossary.html` intro. Decisions D-Q17-1 A, D-Q17-2 B, D-Q17-3 A, D-Q17-4 A were taken by the delegate
+under R198 and are recorded in DECISIONS.md.
+
+Deviations from §18–§20, with reasons:
+
+1. **The builder does not open a browser.** `node tools/test-learning-paths.mjs --compute --write` is the only writer of
+   `data/paths/computed.json`; `build-learning-paths.py` renders from that file, so `--check` stays pure Python and
+   runs in the freshness gate. L3 re-runs the calculator at every gate run and fails when the file or the page differs.
+2. **Q04 FR-9 (raw values) is not shipped.** The exercises compare against the numbers the tier advisor SHOWS, which
+   it rounds to whole numbers; path 1's explanation says so. When FR-9 ships, `expect[].decimals` can rise.
+3. **D-Q12-1 is still PROPOSED**, so progress is device-only (`rz_paths_v1`) and the page says
+   "Progress is saved on this device only."; no Supabase is loaded on the page.
+4. Three more Q1 edges were proposed and accepted for path coverage: rel-0405, rel-0409, rel-0410 (three rejected:
+   rel-0406…0408).
+
+Proof: `node tools/test-learning-paths.mjs --strict` 8/8 laws (red first: 6 laws failed on the tree without the page);
+`--self-test` 10/10 planted fixtures red; screenshots in `05-test-evidence/Q17/` (closed list, path 1 wrong answer,
+path 2 right answer; 390/1440 × dark/light).

@@ -11,6 +11,36 @@ release sections rather than semver.
 
 ---
 
+
+## v3.144.0 — 2026-12-22 — Learning paths: read, define, calculate, then see it fail (PRD-Q17)
+
+### Added
+- `learning-paths.html`: three paths, each one article section → its terms from the explain DB → one tier-advisor
+  exercise with a stated answer → the incident FMEA mode where the idea failed (root only, "Root access").
+  Paths: UPS redundancy and the shared single point of failure (article-7 #limitations, Equinix LD8 FM-02);
+  lithium-ion batteries, thermal runaway and suppression (article-13 #section-4, Kakao/SK C&C Pangyo FM-03);
+  cooling redundancy that does not take over (article-9 #section-5, Azure South Central US FM-02).
+- `js/rz-paths.js` (`window.RZPaths`): step states as words, the answer check (comma and trailing % accepted,
+  compared at the stated decimals), Reset with a confirm, progress in `localStorage rz_paths_v1` only
+  ("Progress is saved on this device only."), no events sent. Root counts 4 steps, everyone else 3.
+- `data/paths/` (schema `rz-learning-path/1`, three paths, `computed.json`), `tools/build-learning-paths.py`
+  (validate V1–V12, `--apply`/`--check`, in the freshness gate), `tools/test-learning-paths.mjs` (laws L1–L8,
+  `--compute --write` is the only writer of the answers, `--self-test`). Ship-gate line added.
+- Entry rows: "Learning paths" on the journal hub beside Case library, and a link in the glossary intro.
+- Relations: rel-0405 (tier-advisor → Azure South Central US), rel-0409 (article-9 → tier-advisor) and rel-0410
+  (tier-advisor → Equinix LD8) accepted; rel-0406…0408 rejected (delegate R198). Rows rebuilt on both ends.
+- `standarization/LEARNING_PATHS_STANDARD.md`; CONTENT_LINKAGE_PLAYBOOK §2.9; decisions D-Q17-1 A, D-Q17-2 B,
+  D-Q17-3 A, D-Q17-4 A (delegate R198).
+
+### Proof
+- `node tools/test-learning-paths.mjs --strict`: 8/8 laws. Red first on the tree without the page: L2, L3, L4,
+  L5, L7, L8 failed (L3 "battery-room-fire after #physicalVal block undefined live 34").
+- `--self-test`: 10/10 planted fixtures red (bad anchor, typed number, wrong default, unaccepted edge, hand edit,
+  stale block, badge word, missing "Root access", old matcher, unlisted page).
+- Stated answers from a browser run: UPS N → composite 56 (2N 60); fire suppression None → physical 34
+  (VESDA + clean agent 69); cooling N → composite 54 (2N 62). The advisor rounds to whole numbers (Q04 FR-9 open).
+- Screenshots 390/1440 × dark/light in `documentation/product-transformation/05-test-evidence/Q17/`.
+
 ## v3.120.2 — 2026-12-06 — DC AI: labels stay apart; every drawing on a tab is measured
 
 **On the cooling overview two pairs of labels read as one word, and the collision gate never measured that sheet**

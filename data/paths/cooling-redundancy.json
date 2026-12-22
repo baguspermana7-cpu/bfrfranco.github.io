@@ -1,0 +1,32 @@
+{
+  "schema": "rz-learning-path/1",
+  "id": "cooling-redundancy",
+  "version": 1,
+  "status": "accepted",
+  "decidedBy": "delegate",
+  "decidedOn": "2026-12-22",
+  "request": "R198",
+  "title": "Cooling redundancy that does not take over",
+  "summary": "A spare cooling unit only helps if it starts. This path reads the cooling fault scenarios, checks what removing the spare does to the tier score, then shows a site where the failover was left in manual mode.",
+  "minutes": 40,
+  "steps": [
+    { "id": "read", "kind": "article", "article": "article-9", "anchor": "section-5", "label": "Section 5 · Fault Scenario Analysis" },
+    { "id": "terms", "kind": "terms", "terms": ["crah", "chiller", "n-plus-1", "free-cooling", "containment", "ashrae"] },
+    { "id": "exercise", "kind": "exercise", "tool": "tier-advisor", "calc": "tier",
+      "question": "With every other input at its default, change Cooling Redundancy from N+1 to N. What composite score does the tier advisor show?",
+      "change": [{ "input": "coolRedundancy", "t": "select", "from": "n1", "to": "n", "label": "Cooling Redundancy", "toLabel": "N (No Redundancy)" }],
+      "expect": [
+        { "selector": "#scoreValue", "kind": "number", "decimals": 0 },
+        { "selector": "#coolingVal", "kind": "number", "decimals": 0 }
+      ],
+      "answer": { "label": "Composite score you see", "selector": "#scoreValue", "decimals": 0 },
+      "followUp": { "change": [{ "input": "coolRedundancy", "t": "select", "from": "n1", "to": "2n", "label": "Cooling Redundancy", "toLabel": "2N" }],
+        "read": [{ "selector": "#scoreValue", "kind": "number", "decimals": 0 }] },
+      "explain": "With no spare the cooling score falls from {before:#coolingVal} to {after:#coolingVal} and the composite from {before:#scoreValue} to {after:#scoreValue}. With 2N the composite is {followUp:#scoreValue}. On paper N+1 keeps one cooling unit in reserve. In South Central US the automatic failover was in manual mode, so the reserve never took over (FM-02)." },
+    { "id": "incident", "kind": "incident", "slug": "azure-south-central-us-texas-cooling-2018", "mode": "FM-02" }
+  ],
+  "requiresEdges": [
+    { "from": "article:article-9", "to": "tool:tier-advisor", "kind": "tool" },
+    { "from": "tool:tier-advisor", "to": "incident:azure-south-central-us-texas-cooling-2018", "kind": "incident" }
+  ]
+}

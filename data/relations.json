@@ -485,7 +485,11 @@
      "Tier II",
      "tier classification",
      "Uptime Institute",
-     "topology"
+     "topology",
+     "N+1",
+     "2N",
+     "single UPS",
+     "same UPS"
     ],
     "incidentCategories": [
      "power",
@@ -7804,6 +7808,120 @@
    "decidedBy": "delegate",
    "decidedOn": "2026-12-22",
    "request": "R198"
+  },
+  {
+   "id": "rel-0405",
+   "from": "tool:tier-advisor",
+   "to": "incident:azure-south-central-us-texas-cooling-2018",
+   "kind": "incident",
+   "status": "accepted",
+   "proposedBy": "build-relations.py@1 rule=T2I score=2",
+   "proposedOn": "2026-12-22",
+   "evidence": [
+    {
+     "dossier": "azure-south-central-us-texas-cooling-2018",
+     "field": "fmea.modes[1].failureMode",
+     "quote": "Does not take over: automatic failover was in manual mode and the cooling alerts were not actioned in time"
+    }
+   ],
+   "decidedBy": "delegate",
+   "decidedOn": "2026-12-22",
+   "request": "R198"
+  },
+  {
+   "id": "rel-0406",
+   "from": "tool:tier-advisor",
+   "to": "incident:aws-eu-west-1-dublin-plc-2011",
+   "kind": "incident",
+   "status": "rejected",
+   "proposedBy": "build-relations.py@1 rule=T2I score=1",
+   "proposedOn": "2026-12-22",
+   "evidence": [
+    {
+     "dossier": "aws-eu-west-1-dublin-plc-2011",
+     "field": "fmea.modes[4].failureMode",
+     "quote": "A DNS issue blocks the health check, and a software bug stretches failover for some pairs"
+    }
+   ],
+   "decidedBy": "delegate",
+   "decidedOn": "2026-12-22",
+   "request": "R198"
+  },
+  {
+   "id": "rel-0407",
+   "from": "tool:tier-advisor",
+   "to": "incident:aws-tokyo-cooling-control-2019",
+   "kind": "incident",
+   "status": "rejected",
+   "proposedBy": "build-relations.py@1 rule=T2I score=1",
+   "proposedOn": "2026-12-22",
+   "evidence": [
+    {
+     "dossier": "aws-tokyo-cooling-control-2019",
+     "field": "fmea.modes[0].failureMode",
+     "quote": "The failover triggers a third-party bug and the control system becomes unresponsive"
+    }
+   ],
+   "decidedBy": "delegate",
+   "decidedOn": "2026-12-22",
+   "request": "R198"
+  },
+  {
+   "id": "rel-0408",
+   "from": "tool:tier-advisor",
+   "to": "incident:azure-australia-east-chiller-restart-2023",
+   "kind": "incident",
+   "status": "rejected",
+   "proposedBy": "build-relations.py@1 rule=T2I score=1",
+   "proposedOn": "2026-12-22",
+   "evidence": [
+    {
+     "dossier": "azure-australia-east-chiller-restart-2023",
+     "field": "fmea.modes[4].failureMode",
+     "quote": "ARM storage, the AKS queue database and a SQL gateway are not zone-redundant"
+    }
+   ],
+   "decidedBy": "delegate",
+   "decidedOn": "2026-12-22",
+   "request": "R198"
+  },
+  {
+   "id": "rel-0409",
+   "from": "article:article-9",
+   "to": "tool:tier-advisor",
+   "kind": "tool",
+   "status": "accepted",
+   "proposedBy": "build-relations.py@1 rule=A2T score=10 keyword=\"Uptime Institute\"",
+   "proposedOn": "2026-12-22",
+   "evidence": [
+    {
+     "page": "article-9.html",
+     "quote": "verdict Based on operational data from 8 climate regions | PUE modeling from ASHRAE & Uptime Institute benchmarks Key Takeaways Nvidia's Rubin claim: Warm-water, single-phase direct liquid cooling"
+    }
+   ],
+   "decidedBy": "delegate",
+   "decidedOn": "2026-12-22",
+   "request": "R198",
+   "why": "Score the cooling redundancy this article's fault scenarios depend on"
+  },
+  {
+   "id": "rel-0410",
+   "from": "tool:tier-advisor",
+   "to": "incident:equinix-ld8-london-ups-2020",
+   "kind": "incident",
+   "status": "accepted",
+   "proposedBy": "build-relations.py@1 rule=T2I score=1",
+   "proposedOn": "2026-12-22",
+   "evidence": [
+    {
+     "dossier": "equinix-ld8-london-ups-2020",
+     "field": "fmea.modes[1].failureMode",
+     "quote": "Both the A and B feeds derive from the same UPS and output switch, so one fault drops both cords together"
+    }
+   ],
+   "decidedBy": "delegate",
+   "decidedOn": "2026-12-22",
+   "request": "R198"
   }
  ],
  "exemptions": [
@@ -7997,12 +8115,6 @@
   },
   {
    "node": "incident:azure-front-door-config-change-2025",
-   "status": "pending-review",
-   "recordedOn": "2026-12-22",
-   "reason": "awaiting decision batch 1 (PRD-Q01 phase 1)"
-  },
-  {
-   "node": "incident:azure-south-central-us-texas-cooling-2018",
    "status": "pending-review",
    "recordedOn": "2026-12-22",
    "reason": "awaiting decision batch 1 (PRD-Q01 phase 1)"

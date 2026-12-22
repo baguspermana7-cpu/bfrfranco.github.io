@@ -1,0 +1,33 @@
+{
+  "schema": "rz-learning-path/1",
+  "id": "power-ups-redundancy",
+  "version": 1,
+  "status": "accepted",
+  "decidedBy": "delegate",
+  "decidedOn": "2026-12-22",
+  "request": "R198",
+  "title": "UPS redundancy and the shared single point of failure",
+  "summary": "Tier ratings describe a design. This path checks what one UPS decision does to a tier score, then shows a site where two \"diverse\" feeds shared one UPS switch.",
+  "minutes": 40,
+  "steps": [
+    { "id": "read", "kind": "article", "article": "article-7", "anchor": "limitations", "label": "Section 04 · Limitations of Tier Classification" },
+    { "id": "terms", "kind": "terms", "terms": ["ups", "n-plus-1", "2n", "concurrent-maintainability", "spof", "tier"] },
+    { "id": "exercise", "kind": "exercise", "tool": "tier-advisor", "calc": "tier",
+      "question": "With every other input at its default, change UPS Configuration from N+1 to N. What composite score does the tier advisor show?",
+      "change": [{ "input": "upsConfig", "t": "select", "from": "n1", "to": "n", "label": "UPS Configuration", "toLabel": "N" }],
+      "expect": [
+        { "selector": "#scoreValue", "kind": "number", "decimals": 0 },
+        { "selector": "#powerVal", "kind": "number", "decimals": 0 },
+        { "selector": "#tierDisplay", "kind": "text" }
+      ],
+      "answer": { "label": "Composite score you see", "selector": "#scoreValue", "decimals": 0 },
+      "followUp": { "change": [{ "input": "upsConfig", "t": "select", "from": "n1", "to": "2n", "label": "UPS Configuration", "toLabel": "2N" }],
+        "read": [{ "selector": "#scoreValue", "kind": "number", "decimals": 0 }] },
+      "explain": "Dropping to N moves the power score from {before:#powerVal} to {after:#powerVal} and the composite from {before:#scoreValue} to {after:#scoreValue}; the advisor's rating changes from {before:#tierDisplay} to {after:#tierDisplay}. With 2N the composite is {followUp:#scoreValue}. The advisor rounds every score to a whole number." },
+    { "id": "incident", "kind": "incident", "slug": "equinix-ld8-london-ups-2020", "mode": "FM-02" }
+  ],
+  "requiresEdges": [
+    { "from": "article:article-7", "to": "tool:tier-advisor", "kind": "tool" },
+    { "from": "tool:tier-advisor", "to": "incident:equinix-ld8-london-ups-2020", "kind": "incident" }
+  ]
+}

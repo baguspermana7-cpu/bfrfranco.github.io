@@ -430,6 +430,7 @@ gate "RZEngine ESM build — dist/rz-engine.mjs fresh, same surface + data, ever
 gate "TIA-942 manual — every count and the worked score follow the checklist items" node tools/test-tia942-manual.mjs
 gate "standards claims — no page prints a claim already proven wrong (IEEE 519 row, NFPA 2001 time, ASHRAE RH, Uptime Tier figures, GWP basis)" node tools/test-standard-claims.mjs
 gate "hub tools render — TIA checklist draws, every PLN plant on the map, fire checklist keeps ticks, tracker + PUE read the engine" node tools/test-hub-tools.mjs
+gate "learning paths — every path validates, page = fresh build, stated answers = a fresh tier-advisor run (share link = select, signed out = premium), end to end, no gamification, incident rows locked, 390/1440 both themes (PRD-Q17)" node tools/test-learning-paths.mjs --strict
 gate "Cx plan core — level math, gates, tags, totals are pure functions of the plan" node tools/test-cx-plan-core.mjs
 gate "Cx calendar — work-day shifts, baseline fields, witness slot float, clamped overrides" node tools/test-cx-calendar.mjs
 gate "Cx io — CSV round-trip, cell hygiene, duplicate ids, release rows" node tools/test-cx-io.mjs
