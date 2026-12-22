@@ -20,7 +20,7 @@
   var OPS = { '>': '>', '>=': '≥', '<': '<', '<=': '≤' };
   var BAND = { lo_alarm: 'LL', lo_warn: 'L', hi_warn: 'H', hi_alarm: 'HH' };
   var CSS =
-    '.rz-cvm-seq{--bg1:var(--cvm-panel);--bg3:var(--cvm-bg);--t1:var(--cvm-text);--t2:var(--cvm-mute);--t3:var(--cvm-mute);--bd:var(--cvm-line);--bd2:var(--cvm-line)}' +
+    '.rz-cvm-seq{--bg1:var(--cvm-panel);--bg3:var(--cvm-bg);--t1:var(--cvm-text);--t2:var(--cvm-mute);--t3:var(--cvm-mute);--bd:var(--cvm-line);--bd2:var(--cvm-line);--o:var(--cvm-acc);--g:var(--rz-pt-ok,var(--cvm-text));--r:var(--rz-pt-alarm,var(--cvm-text));--c:var(--cvm-text)}' +
     '.rz-cvm-seq-note{color:var(--cvm-mute);font-size:12px;margin:0 0 10px;line-height:1.5}' +
     '.rz-cvm-seq-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}' +
     '.rz-cvm-seq-ctl select,.rz-cvm-seq-ctl button{min-height:44px;font:inherit;font-size:13px;color:var(--cvm-text);background:var(--cvm-bg);border:1px solid var(--cvm-line);border-radius:4px;padding:0 12px}' +

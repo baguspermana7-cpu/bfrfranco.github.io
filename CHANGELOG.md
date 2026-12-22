@@ -12,6 +12,34 @@ release sections rather than semver.
 ---
 
 
+## v3.146.0 — 2026-12-23 — the sequence diagram finds its colours on every cockpit; the DC AI setpoint block leaves navy; the sustainability page matches its generator
+
+PRD-CONV-SEQUENCE-PALETTE. Three ship-gate lines that were red on the live tree are green again.
+
+### Fixed
+- **Sequence-of-operations colours.** `js/rz-diagram.js` paints with `--o`, `--g`, `--r` and `--c`.
+  `js/conv/sequence-view.js` mapped only seven of its tokens on `.rz-cvm-seq`. On fuel-system and EPMS_Telemetry
+  nothing defined the accent and state channels, so the lit step lost its amber, and the state colours fell back to
+  the browser default. The block now maps all four, to the modal accent and the point-state colours.
+- **DC AI setpoint block.** `js/datahall-ai/sp-inspector.js` used navy surfaces (`#0f172a`, `#16213a`). They are now
+  the graphite register (`#121316`, `#191b1f`), which clears the anti-vibecode aurora-navy check.
+- **pillar-sustainability.** v3.138.4 added the author `@id` to every page by sweep. The page's generator did not
+  write it, so `test-pillar-sustainability` P1 ("page is current with its generator") has been red since then. The
+  generator now writes the `@id` too.
+
+### Proof
+- `tools/test-conv-sequence-palette.mjs` SP1-SP3 (new ship-gate line) opens every sequence inside the modal scope
+  on chiller-plant, fuel-system and EPMS_Telemetry in dark and light. Every colour the figure asks for resolves, and
+  the lit step is stroked in the modal accent. With `--t1` removed it went red on all 6 runs.
+- `tools/test-rz-diagram-engine.mjs` T3 now also reads a page's linked local scripts. It was red with 2 findings
+  on the old palette (EPMS, fuel) and is 135/135 now.
+- `audit-vibecode` 0 gating findings; `test-dcai-setpoints` PASS (4 classes × 390/1440 × dark/light).
+- `test-pillar-sustainability` PASS; `test-person-id` PASS.
+
+### Not fixed
+- `test-dcmoc-cx-plan` and `test-capex-reference` fail only in a worktree without `dcmoc/node_modules`; both
+  pass with it.
+
 ## v3.145.1 — 2026-12-22 — the Tech Spec is built section by section; every tagged symbol answers under its tag; the inspector docks; chiller temperatures carry their units
 
 PRD-CONV-TECHSPEC-SPLIT and PRD-CONV-EVERY-SYMBOL. Row C-A14 (and H-1 closed); D1, D2 and D3 re-proven, D10 and D9 fixed. PRD-CONV-CHILLER-UNITS.

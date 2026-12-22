@@ -409,6 +409,13 @@ pillar-sustainability, article-30. Gate: `node tools/test-figure-interact.mjs` (
 a page-height ratchet). Article pages add dense layout through an optional `build/page.css`
 (`tools/assemble-article.py` injects it as `<style data-rz-page-css>`).
 
+### A palette injected at run time (2026-12-22, PRD-CONV-SEQUENCE-PALETTE)
+
+A page may get the engine's palette from a script that injects it, as `js/conv/sequence-view.js` does on
+`.rz-cvm-seq`. T3 therefore reads the page HTML, its linked CSS and its linked local scripts. The palette maps every
+token the engine asks for, the four state channels (`--o --g --r --c`) included, even when the figure uses none of
+them today. `tools/test-conv-sequence-palette.mjs` checks what renders: every colour of the figure resolves.
+
 ## Related
 
 - `standarization/DATAHALL_AI_STANDARD.md` — spec tables live in cards, not in the SVG

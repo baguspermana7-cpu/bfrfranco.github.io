@@ -77,6 +77,7 @@ gate "article diagrams — no block diagram drawn by hand in any article" node t
 gate "site-root paths — 404 and the search palette resolve from the site root at any depth" node tools/test-site-root-paths.mjs
 gate "diagram survey coverage — every cockpit measured, declared, or excused" node tools/test-diagram-survey-coverage.mjs
 gate "diagram engine — metrics, placement, routing, facade" node tools/test-rz-diagram-engine.mjs
+gate "Conventional sequence palette — SP1-SP3: every colour of the sequence figure resolves on chiller, fuel and EPMS in both themes, the lit step in the modal accent" node tools/test-conv-sequence-palette.mjs
 gate "LTC workbench — standards arithmetic + page frame" node tools/test-ltc-workbench.mjs
 gate "LTC plant model — energy balance, 100 MW hand checks, faults, practitioner claims recomputed" node tools/test-ltc-plant.mjs
 gate "LTC diagram connectors — leave and enter blocks perpendicular, never along a border" node tools/test-rzd-ports.mjs

@@ -889,7 +889,12 @@ const D = sandbox.RZDiagram;
     const sheets = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"?#]+)/g)].map((m) => m[1])
       .filter((h) => !/^(https?:)?\/\//.test(h)).map((h) => join(root, h)).filter((f) => existsSync(f))
       .map((f) => readFileSync(f, 'utf8'));
-    const corpus = [html, ...sheets].join('\n');
+    // … or in a local script it loads that injects the palette at run time (js/conv/sequence-view.js maps it on
+    // .rz-cvm-seq; T3 read "never defines" on chiller, fuel and EPMS while the figure rendered every colour)
+    const scripts = [...html.matchAll(/<script[^>]+src="([^"?#]+)/g)].map((m) => m[1])
+      .filter((h) => !/^(https?:)?\/\//.test(h)).map((h) => join(root, h)).filter((f) => existsSync(f))
+      .map((f) => readFileSync(f, 'utf8'));
+    const corpus = [html, ...sheets, ...scripts].join('\n');
     const missing = uniq.filter((v) => !new RegExp(`${v}\\s*:`).test(corpus));
     ok(`T3:${page}`, missing.length === 0,
       `${page} loads the diagram engine but never defines ${missing.join(', ')} — ` +

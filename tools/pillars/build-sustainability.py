@@ -57,7 +57,7 @@ def build():
     ld = [
         {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': TITLE, 'description': DESC,
          'url': 'https://resistancezero.com/' + SLUG + '.html', 'dateModified': DATE, 'wordCount': words,
-         'author': {'@type': 'Person', 'name': 'Bagus Dwi Permana', 'jobTitle': 'Engineering Operations Manager', 'url': 'https://resistancezero.com/'}},
+         'author': {'@id': 'https://resistancezero.com/#person', '@type': 'Person', 'name': 'Bagus Dwi Permana', 'jobTitle': 'Engineering Operations Manager', 'url': 'https://resistancezero.com/'}},
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://resistancezero.com/'},
             {'@type': 'ListItem', 'position': 2, 'name': 'Sustainability metrics'}]},

@@ -22,7 +22,7 @@
   /* the inspector is always the dark slate panel (js/rz-inspector.js); the DC AI page has no equipment-modal tokens, so
      the ones the sequence view (and RZDiagram through it) draws with are set here to that panel's palette (else paper
      and ink resolve black) */
-  var CSS = '.rz-inspector-sp{margin:10px 0 0;--cvm-bg:#0f172a;--cvm-panel:#16213a;--cvm-text:#e2e8f0;--cvm-mute:#94a3b8;' +
+  var CSS = '.rz-inspector-sp{margin:10px 0 0;--cvm-bg:#121316;--cvm-panel:#191b1f;--cvm-text:#e8edf5;--cvm-mute:#9aa4b2;' +
       '--cvm-line:rgba(255,255,255,.12);--cvm-acc:#e8b563;--o:#e8b563;--c:#67e8f9;--g:#4ade80;--r:#fca5a5}' +
     '.rz-inspector-sp .rz-cvm-sp-wrap{overflow-x:auto;max-width:100%}' +
     '.rz-inspector-sp table{width:100%;border-collapse:collapse;table-layout:auto;font:12px/1.35 IBM Plex Sans,sans-serif;color:inherit}' +
