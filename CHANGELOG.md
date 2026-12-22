@@ -12,6 +12,42 @@ release sections rather than semver.
 ---
 
 
+## v3.145.1 — 2026-12-22 — the Tech Spec is built section by section; every tagged symbol answers under its tag; the inspector docks; chiller temperatures carry their units
+
+PRD-CONV-TECHSPEC-SPLIT and PRD-CONV-EVERY-SYMBOL. Row C-A14 (and H-1 closed); D1, D2 and D3 re-proven, D10 and D9 fixed. PRD-CONV-CHILLER-UNITS.
+
+### Changed
+- **Tech Spec builder split (C-A14).** `buildTechSpecHtml` in `dc-conventional.html` was one 788-line function.
+  It is now 7 lines over `convTsContext` (every value computed once from the snapshot) and 20 section builders
+  `convTs*`, the largest 174 lines. The section text was copied by script; no wording or number changed.
+- **The inspector docks (D10).** At 1440 the inspector lay over the page. On fire it hid Login, the sheet toolbar
+  (zoom, Fit, Whole, Shade) and the right-hand symbols. The five sheet pages now dock it: the page narrows by
+  360 px while it is open, and nothing is underneath.
+- **Chiller units and sources (D9).** chiller-plant printed temperatures without a degree sign ("19.4C", "27 C"), in
+  5 places on the page and 7 in the loop dialog. Temperature differences (dT, superheat, subcool) printed as "C".
+  With IP units the oil temperature stayed "74 C". Temperatures now read °C / °F, and differences read K (SI) or
+  °F (IP). In the loop dialog, every simulated value shows a SIM mark, like the inspector. Primary CHWS / CHWR and
+  the compressor load name their registry parameter.
+- **Double-click with the docked inspector.** The first click of a double-click opens the inspector, and docking it
+  narrows the page. A small symbol (TT-CHWS on chiller-plant, PLN LINE 1 on EPMS) then moved out from under the
+  cursor, and the second press missed it. `js/conv/sheet-truth.js` now treats the browser's second press of a
+  double-click (`mousedown` `detail` 2) as belonging to the first symbol. It opens that symbol's equipment view, and
+  the click on whatever moved under the cursor is swallowed.
+- **Water inspector titles.** CH-PLANT and DOMESTIC · PROCESS opened an inspector whose title did not carry the tag
+  printed on the drawing. Both now read "TAG · description", like every other item.
+
+### Proof
+- `tools/test-conv-techspec-split.mjs` TS1-TS2 (new ship-gate line). TS1 failed on v3.144.1 (788 lines, 0 builders).
+- TS3 `--ref b7f0a04ac`: the Technical Specification, Basis of Design and Operator Handover documents are
+  byte-identical to v3.144.1. Changing one character ("Fire references") turned TS3 red on all three.
+- `tools/test-conv-every-symbol.mjs` E1-E2 (new ship-gate line) clicks every tagged symbol on the five wired sheets.
+  It found the two water titles on v3.144.1. All 357 tagged symbols on seven sheets now open: CH-M-101 91,
+  CH-M-102 35, FS-M-101 33, FU-M-101 43, WT-M-101 20, E-S-101 84, E-S-102 51 (this also closes D3). E3 found 17 controls under the inspector on fire. It finds 0 now, and 17 again with the dock removed.
+- `test-conv-point-truth.mjs` TR1b measures the pump again after Escape. Escape undocks the inspector and moves the
+  sheet; the old point missed pa2 and pa4.
+- `tools/test-conv-chiller-units.mjs` CU1-CU6 (new ship-gate line): red at v3.144.1 on every unit text, the IP oil
+  temperature and all 17 untraced dialog rows; green now. The dialog was read in dark at 1440 and light at 390.
+
 ## v3.145.0 — 2026-12-22 — every incident dossier says how well it is sourced; a stated order for what to build next
 
 PRD-Q09 Phase A (R198, owner delegation). T-1, T-2, T-3, T-6, T-15 and T-16. The reference corrections (T-4) and the

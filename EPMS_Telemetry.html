@@ -96,6 +96,8 @@
     /* UI Overlay */
     .ui { position: absolute; top: var(--epms-context-height); right: 0; bottom: 0; left: 0;
         pointer-events: none; display: flex; flex-direction: column; z-index: 100; }
+    /* D10: the docked inspector (js/rz-inspector.js, >= 1440) takes 360 px; this absolute layer does not see the body padding */
+    @media (min-width: 1440px) { body.rz-inspector-docked .ui { right: 360px; } }
     .pointer { pointer-events: auto; }
 
     .topbar {
@@ -460,7 +462,7 @@
     font-variant-numeric: tabular-nums slashed-zero;
 }
 </style>
-    <script src="js/rz-version.js?v=20261222-b6e867d7" defer></script>
+    <script src="js/rz-version.js?v=20261222-ad69bbfb" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- v1.24.0: bring EPMS onto the engine + BMS Shell. conv-engine.js loads
@@ -470,7 +472,7 @@
     <script src="js/conv-engine.js?v=2.15.0"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
+    <script src="js/conv-parameters.js?v=20261222-2cfb597d"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -528,7 +530,7 @@
 <script src="js/conv/point-status.js?v=20261123-0de9d3e8"></script>
 <script src="js/conv/motion.js?v=20261121-f2d16763" defer></script>
 <script src="js/conv/quiet.js?v=20261122-cde28b5e" defer></script>
-<script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
+<script src="js/conv/sheet-truth.js?v=20261222-d63820aa"></script>
 <script src="js/conv/payloads.js?v=20261219-d10a0c12"></script>
 <script src="js/conv/equipment-modal.js?v=20261126-fb07133b"></script>
 <script src="js/conv/internals.js?v=20261125-8f073c38"></script>
@@ -607,7 +609,7 @@ body:not([data-epms-view="sld"]) .epms-sld-only { display: none !important; }
 </style>
 <link rel="stylesheet" href="css/conv-shell.css?v=20261205-a0b2c00e">
 </head>
-<body data-rz-basis-authority="unavailable" data-rz-data-mode="simulated">
+<body data-rz-basis-authority="unavailable" data-rz-data-mode="simulated" data-rz-inspector-dock="1">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <a id="main-content" tabindex="-1" aria-hidden="true"></a>
 

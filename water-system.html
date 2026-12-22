@@ -81,7 +81,7 @@
     <!-- the control registry before the sheet: WT-M-101 draws PIC-301 from it (v3.115.2) -->
     <script src="js/rz-control-points.js?v=20261220-cc333b8d"></script>
     <script src="js/conv/water-sheet.js?v=20261219-50da25ad"></script>
-    <script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
+    <script src="js/conv/sheet-truth.js?v=20261222-d63820aa"></script>
     <script src="js/conv/payloads.js?v=20261219-d10a0c12"></script>
     <script src="js/conv/equipment-modal.js?v=20261126-fb07133b"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
@@ -92,7 +92,7 @@
     <script src="js/conv-engine.js?v=2.15.0"></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
+    <script src="js/conv-parameters.js?v=20261222-2cfb597d"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -480,7 +480,7 @@
 /* PRD-COCKPIT-QUIET R5: the P&ID subtitle is the title's tooltip (kept for screen readers) */
 .ws-sub-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
-    <script src="js/rz-version.js?v=20261222-b6e867d7" defer></script>
+    <script src="js/rz-version.js?v=20261222-ad69bbfb" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -502,7 +502,7 @@
 </style>
 <link rel="stylesheet" href="css/conv-shell.css?v=20261205-a0b2c00e">
 </head>
-<body data-rz-data-mode="simulated">
+<body data-rz-data-mode="simulated" data-rz-inspector-dock="1">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="wrap" data-rz-cockpit-root="water-system">
 
@@ -885,9 +885,9 @@
                 dosing:  { title: 'DOS-302 · Chlorine dosing', kind: 'equipment', up: ['pump-duty'], down: ['uv'] },
                 uv:      { title: 'UV-401 · UV steriliser', kind: 'equipment', up: ['dosing'], down: ['domtank', 'makeup'] },
                 domtank: { title: 'TK-402 · Domestic / treated tank', kind: 'vessel', up: ['uv'], down: ['service'] },
-                service: { title: 'Domestic / process service header', kind: 'header', up: ['domtank'], down: [] },
+                service: { title: 'DOMESTIC · PROCESS · Service header', kind: 'header', up: ['domtank'], down: [] },
                 makeup:  { title: 'CT-501 · Cooling tower cell + basin', kind: 'equipment', up: ['uv'], down: ['chplant'] },
-                chplant: { title: 'Chiller plant condensers (CDW loop)', kind: 'equipment', up: ['makeup'], down: ['makeup'] }
+                chplant: { title: 'CH-PLANT · Chiller plant condensers (CDW loop)', kind: 'equipment', up: ['makeup'], down: ['makeup'] }
             };
             function waterPayload(eq) {
                 var d = WATER_EQUIPMENT[eq]; if (!d || !siteBalanceAvailable) return null;

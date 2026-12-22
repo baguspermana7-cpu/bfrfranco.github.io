@@ -404,6 +404,29 @@ Before release:
 
 ## 10. Change and lesson ledger
 
+### 2026-12-22 — a temperature has a degree sign, a difference is K (D9, v3.145.1, gate CU1-CU6)
+
+A temperature prints as "19.4 °C" / "66.9 °F", never "19.4C". A temperature difference (delta-T, superheat,
+subcool, approach) prints in K in SI and °F in IP. On chiller-plant, `conv.tu()` gives the temperature unit and
+`conv.du()` the difference unit. A diagnostic value that the engine does not publish carries `data-rz-sim` and shows
+the inspector's SIM mark. An engine value carries its registry id.
+
+### 2026-12-22 — every tagged symbol answers, under its drawing tag (D1/D2, v3.145.1, gate E1-E2)
+
+A symbol with a printed tag must open the inspector or the equipment modal on click, and the inspector title starts
+with that tag ("CH-PLANT · Chiller plant condensers"). A gate that clicks one item per class cannot prove this;
+`tools/test-conv-every-symbol.mjs` clicks every tagged symbol on the five wired sheets.
+At 1440 px and wider the inspector docks: a sheet page sets `<body data-rz-inspector-dock="1">`, the page narrows by
+360 px, and no control is under the inspector (E3). A page with an absolute or fixed layout layer must move that
+layer too, as EPMS does with `.ui`.
+
+### 2026-12-22 — the Tech Spec is built section by section (C-A14, v3.145.1, gate TS1-TS2)
+
+`buildTechSpecHtml` in `dc-conventional.html` only joins builders: `convTsContext(issue)` computes every value once from
+the snapshot, and each document section has its own `convTs<Section>(t)` (at most 200 lines). A new section is a new
+builder added to that list, never more code inside `buildTechSpecHtml`. A refactor of the builders proves itself with
+`node tools/test-conv-techspec-split.mjs --ref <previous commit>`: the three document types must be byte-identical.
+
 ### 2026-12-22 — one parser for the engine token (C-A15, v3.144.1, gate V5)
 
 - A cockpit reads its engine `?v=` token through `RZ_ENGINE_PIN.requested(script)`, which `build-engine-versions.mjs`

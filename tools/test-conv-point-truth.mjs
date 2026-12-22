@@ -50,7 +50,11 @@ try {
     ok(r.tip.ampText === 'not modelled' && /Motor current\s*not modelled/i.test(r.insp), `TR1a ${id}: current tooltip "${r.tip.ampText}", inspector not "not modelled"`);
     ok(ins.head !== null && Math.abs(r.tip.head * 9.80665 - ins.head) <= 1, `TR1c ${id}: head tooltip ${r.tip.head} m (${(r.tip.head * 9.80665).toFixed(0)} kPa) vs inspector ${ins.head} kPa`);
     await pg.keyboard.press('Escape'); await sleep(250);
-    await pg.mouse.click(pt.x, pt.y, { clickCount: 2 }); await sleep(700);
+    /* D10: Escape closes the inspector, which undocks it and widens the page again, so the symbol is measured afresh where
+       it now is (the point taken with the previous unit's inspector docked is stale) */
+    const pt2 = await pg.evaluate((id) => { const g = document.querySelector('#chw-sheet-host .hmi-node[data-node="' + id + '"]');
+      const r = (g.querySelector('.b') || g).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id);
+    await pg.mouse.click(pt2.x, pt2.y, { clickCount: 2 }); await sleep(700);
     const m = await pg.evaluate(() => { const x = document.querySelector('.rz-cvm:not([hidden])'); return x ? x.innerText.replace(/\s+/g, ' ') : ''; });
     const mo = { spd: num(SPD, m), amp: num(AMP, m) };
     ok(mo.spd !== null && mo.spd === ins.spd && /Motor current\s*not modelled/i.test(m), `TR1b ${id}: modal ${mo.spd} % / current "${mo.amp}" vs inspector ${ins.spd} %`);

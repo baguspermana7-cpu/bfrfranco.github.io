@@ -930,7 +930,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261222-b6e867d7" defer></script>
+    <script src="js/rz-version.js?v=20261222-ad69bbfb" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for
@@ -941,7 +941,7 @@ div > a[href$="terms.html"], div > a[href$="privacy.html"]{text-decoration:under
     <script src="js/conv-engine.js?v=2.15.0" data-conv-engine-authority></script>
     <!-- v1.134.3 — generated parameter registry + the ONE shared basis drawer.
          Replaces provenance restated by hand; see js/rz-basis-drawer.js. -->
-    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
+    <script src="js/conv-parameters.js?v=20261222-2cfb597d"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -1902,7 +1902,9 @@ function convDocumentProfile(documentType){
   return profiles[documentType]||profiles['technical-specification'];
 }
 
-function buildTechSpecHtml(issue){
+/* PRD-CONV-TECHSPEC-SPLIT (C-A14): the values every Tech Spec section reads, computed once from the snapshot.
+   The section builders below take this object; their text is unchanged from the single 788-line builder. */
+function convTsContext(issue){
   var s=snap(); if(!s) return null;
   var profile=convDocumentProfile(issue&&issue.documentType);
   var rzv=(window.RZ_VERSION||'1.30.0');
@@ -1937,8 +1939,65 @@ function buildTechSpecHtml(issue){
      The campus rack count IS published: 4 halls x 500 = 2,000. */
   var racks = (s.campus && s.campus.racks_total != null) ? s.campus.racks_total : null;
   var rackKW = (itKw/racks);
+  /* ===== v1.31.3 full discipline expansion ===== */
+  var deltaT = s.cooling.chw_delta_t;
+  /* Compatibility note: heat_rejection_kw is the historical API key for the
+     evaporator duty (IT + UPS loss). Tower rejection is a separate field. */
+  var evapDuty = s.cooling.heat_rejection_kw;
+  var towerRejection = s.cooling.tower_rejection_kw_th;
+  var flowLps = s.cooling.flow_lps;
+  var plantDutyFlowLps = evapDuty / (4.186 * deltaT);
+  var upsLossKw = s.electrical.ups_loss_kw;
+  var upsModuleKw = s.electrical.ups_module_kw;
+  var fuelAutonomy = s.fuel.autonomy_hr;
+  var fuelUsableL = s.fuel.usable_l;
+  var fuelLph = s.fuel.generator_consumption_lph;
+  var fuelLevelPct = s.fuel.level_pct;
+  var fuelTankL = s.fuel.tank_capacity_l;
+  var waterFlowLpm = s.water.flow_lpm_for_wue;
+  var carbonKgHr = s.environment.carbon_kg_per_hr;
+  var chillerRun = s.cooling.chillers_running;
+  var chillerTot = s.cooling.chillers_total;
+  var facMW = facKw/1000;
+  var itMW = itKw/1000;
+  var capexLowUsdPerMwIT = 7e6, capexMidUsdPerMwIT = 9e6, capexHighUsdPerMwIT = 11e6;
+  var tariffLow = 0.06, tariffMid = 0.09, tariffHigh = 0.12;
+  var maintLow = 0.04, maintMid = 0.05, maintHigh = 0.06;
+  var hoursYr = 8760;
+  var annualKwhFac = facKw * hoursYr;
+  var capexMid = capexMidUsdPerMwIT * itMW;
+  var capexLow = capexLowUsdPerMwIT * itMW;
+  var capexHigh = capexHighUsdPerMwIT * itMW;
+  var powerOpexMid = annualKwhFac * tariffMid;
+  var powerOpexLow = annualKwhFac * tariffLow;
+  var powerOpexHigh = annualKwhFac * tariffHigh;
+  var maintOpexMid = capexMid * maintMid;
+  var totalOpexMid = powerOpexMid + maintOpexMid;
+  var tco10yrMid = capexMid + (totalOpexMid * 10);
+  function fmtUsd(n){
+    if(n>=1e9) return '$'+(n/1e9).toFixed(2)+' B';
+    if(n>=1e6) return '$'+(n/1e6).toFixed(1)+' M';
+    if(n>=1e3) return '$'+(n/1e3).toFixed(0)+' K';
+    return '$'+n.toFixed(0);
+  }
+  return {
+    s:s, profile:profile, rzv:rzv, rzd:rzd, now:now, dateStr:dateStr, round1:round1, R:R, TC:TC, WK:WK,
+    tblN:function(){ return tblN; },
+    pue:pue, itKw:itKw, facKw:facKw, wue:wue, cue:cue, chws:chws, chwr:chwr, racks:racks, rackKW:rackKW,
+    deltaT:deltaT, evapDuty:evapDuty, towerRejection:towerRejection, flowLps:flowLps, plantDutyFlowLps:plantDutyFlowLps,
+    upsLossKw:upsLossKw, upsModuleKw:upsModuleKw, fuelAutonomy:fuelAutonomy, fuelUsableL:fuelUsableL, fuelLph:fuelLph,
+    fuelLevelPct:fuelLevelPct, fuelTankL:fuelTankL, waterFlowLpm:waterFlowLpm, carbonKgHr:carbonKgHr,
+    chillerRun:chillerRun, chillerTot:chillerTot, facMW:facMW, itMW:itMW,
+    capexLowUsdPerMwIT:capexLowUsdPerMwIT, capexMidUsdPerMwIT:capexMidUsdPerMwIT, capexHighUsdPerMwIT:capexHighUsdPerMwIT,
+    tariffLow:tariffLow, tariffMid:tariffMid, tariffHigh:tariffHigh, maintLow:maintLow, maintMid:maintMid, maintHigh:maintHigh,
+    hoursYr:hoursYr, annualKwhFac:annualKwhFac, capexMid:capexMid, capexLow:capexLow, capexHigh:capexHigh,
+    powerOpexMid:powerOpexMid, powerOpexLow:powerOpexLow, powerOpexHigh:powerOpexHigh, maintOpexMid:maintOpexMid,
+    totalOpexMid:totalOpexMid, tco10yrMid:tco10yrMid, fmtUsd:fmtUsd
+  };
+}
 
-  function documentTypeToc(){
+function convTsTypeToc(t){
+  var profile=t.profile;
     var typeSpecific={
       'technical-specification':[
         'Technical Specification Requirements and Acceptance',
@@ -1962,9 +2021,10 @@ function buildTechSpecHtml(issue){
       'References, formula derivations, sensitivity and table index'
     ];
     return typeSpecific.concat(common).map(function(item){ return '<li>'+item+'</li>'; }).join('');
-  }
+}
 
-  function documentTypePages(){
+function convTsTypePages(t){
+  var profile=t.profile, R=t.R, TC=t.TC, pue=t.pue, itKw=t.itKw, facKw=t.facKw, chws=t.chws, chwr=t.chwr, racks=t.racks, rackKW=t.rackKW;
     if(profile.key==='basis-of-design'){
       return '<section class="page"><h3>Basis of Design Criteria and Boundaries</h3>'+
         '<p>This section records why the system is arranged as shown and what is inside or outside the governed decision boundary. It is not an equipment procurement schedule. The operating snapshot and any selected capacity-study appendix remain separate authorities.</p>'+
@@ -2016,11 +2076,12 @@ function buildTechSpecHtml(issue){
       '<li>Verify normal, degraded, maintenance and loss-of-authority states at every duplicated operator consumer.</li>'+
       '<li>Record deviations, dispositions and approving authority; silence is not acceptance.</li>'+
       '</ul></section>';
-  }
+}
 
-  var H='';
-  /* Title page */
-  H+='<section class="page title"><div class="tp">'+
+/* Title page */
+function convTsTitle(t){
+  var profile=t.profile, rzv=t.rzv, rzd=t.rzd, dateStr=t.dateStr, pue=t.pue, itKw=t.itKw, racks=t.racks;
+  return '<section class="page title"><div class="tp">'+
     '<div class="tp-k">ENGINEERING DOCUMENT &mdash; '+E(profile.label)+'</div>'+
     '<h1>Conventional Data Centre &mdash; '+E(profile.label)+'</h1>'+
     '<h2>Air-Cooled Enterprise DC &middot; '+grp(racks)+' racks &middot; '+grp(Math.round(itKw))+' kW IT &middot; PUE '+pue.toFixed(2)+'</h2>'+
@@ -2036,16 +2097,19 @@ function buildTechSpecHtml(issue){
     '</table>'+
     '<p class="tp-dis">For estimation and educational use. Every number is derived from the LOCKED <code>CONV_CALC.snapshot</code> on-page calculation engine. This is not a substitute for a project-specific design issued under an engineer of record.</p>'+
     '</div></section>';
+}
 
-  /* TOC */
-  H+='<section class="page"><h3>Table of Contents</h3><ol class="fl">'+
-    documentTypeToc()+
+/* TOC */
+function convTsToc(t){
+  return '<section class="page"><h3>Table of Contents</h3><ol class="fl">'+
+    convTsTypeToc(t)+
     '</ol><p class="tp-dis">The generated package is assembled from the current engine snapshot. Current-operation values and the governed four-hall design appendix remain explicitly separated throughout.</p></section>';
+}
 
-  H+=documentTypePages();
-
-  /* 1. Exec summary */
-  H+='<section class="page"><h3>1. Executive Summary &amp; Design Philosophy</h3>'+
+/* 1. Exec summary */
+function convTsExec(t){
+  var R=t.R, TC=t.TC, pue=t.pue, itKw=t.itKw, facKw=t.facKw, wue=t.wue, cue=t.cue, chws=t.chws, chwr=t.chwr, racks=t.racks, rackKW=t.rackKW;
+  return '<section class="page"><h3>1. Executive Summary &amp; Design Philosophy</h3>'+
     '<p>This facility is an enterprise-grade air-cooled data centre with chilled-water plant, 2N electrical distribution, dual-fuel generators and a deterministic operations engine. Reported PUE ('+pue.toFixed(2)+') is the adopted design-point ratio; facility power is derived as IT load multiplied by that ratio. No off-design PUE or bottom-up loss allocation is claimed without an approved part-load curve. WUE ('+wue.toFixed(2)+' L/kWh) and grid carbon factor ('+cue.toFixed(2)+' kg/kWh facility) are tracked alongside PUE so resource accounting remains explicit.</p>'+
     '<p>The design priorities, in order: (1) electrical resilience (2N, generator-backed, dual fuel feed); (2) thermal stability through redundant CHW and CRAH; (3) auditable energy/water/carbon accounting; (4) life-safety compliance (clean-agent suppression, VESDA). Where a value cannot be inferred honestly the document states so rather than presenting a false number.</p>'+
     TC('Headline parameters')+
@@ -2061,9 +2125,12 @@ function buildTechSpecHtml(issue){
       ['Per-rack power',rackKW.toFixed(2)+' kW','it_load_kw &divide; racks_total']
     ])+
     '</section>';
+}
 
-  /* 2. Site & Facility */
-  H+='<section class="page"><h3>2. Site &amp; Facility Parameters</h3>'+
+/* 2. Site & Facility */
+function convTsSite(t){
+  var s=t.s, round1=t.round1, R=t.R, TC=t.TC, pue=t.pue, itKw=t.itKw, facKw=t.facKw, chws=t.chws, chwr=t.chwr, racks=t.racks, rackKW=t.rackKW;
+  return '<section class="page"><h3>2. Site &amp; Facility Parameters</h3>'+
     '<p>Conventional air-cooled topology with a chilled-water plant (CHW supply '+chws.toFixed(1)+' &deg;C / return '+chwr.toFixed(1)+' &deg;C, &Delta;T '+(chwr-chws).toFixed(1)+' &deg;C), 2N UPS, dual-fuel generators, and structured cable plant supporting '+grp(racks)+' racks at '+rackKW.toFixed(2)+' kW per rack average density. The basis is the LOCKED engine snapshot; per-section values are bound to that snapshot and update only when the engine is re-loaded.</p>'+
     TC('Facility envelope')+
     R([
@@ -2080,9 +2147,12 @@ function buildTechSpecHtml(issue){
       ['Compliance posture','Uptime Tier-III intent','design']
     ])+
     '</section>';
+}
 
-  /* 3. Power & Electrical */
-  H+='<section class="page"><h3>3. Power &amp; Electrical Discipline</h3>'+
+/* 3. Power & Electrical */
+function convTsPower(t){
+  var WK=t.WK, pue=t.pue, itKw=t.itKw, facKw=t.facKw, racks=t.racks, rackKW=t.rackKW;
+  return '<section class="page"><h3>3. Power &amp; Electrical Discipline</h3>'+
     '<p>The electrical distribution carries IT load + cooling load + ancillaries. Sized 2N for resilience, with utility &rarr; switchgear &rarr; UPS &rarr; PDU &rarr; rack-mount busway. Generators back the whole-building load with dual-fuel (diesel primary, gas option) sequenced via EPMS.</p>'+
     '<h4>3.1 Governing formulae</h4><ul class="fl">'+
     '<li><code>P_facility = P_IT &times; PUE</code></li>'+
@@ -2112,29 +2182,12 @@ function buildTechSpecHtml(issue){
        grp(Math.round(itKw*1000/(1.732*400*0.92)))+' A',
        'IEC 60364, IEEE 1100')+
     '</section>';
+}
 
-  /* ===== v1.31.3 full discipline expansion ===== */
-  var deltaT = s.cooling.chw_delta_t;
-  /* Compatibility note: heat_rejection_kw is the historical API key for the
-     evaporator duty (IT + UPS loss). Tower rejection is a separate field. */
-  var evapDuty = s.cooling.heat_rejection_kw;
-  var towerRejection = s.cooling.tower_rejection_kw_th;
-  var flowLps = s.cooling.flow_lps;
-  var plantDutyFlowLps = evapDuty / (4.186 * deltaT);
-  var upsLossKw = s.electrical.ups_loss_kw;
-  var upsModuleKw = s.electrical.ups_module_kw;
-  var fuelAutonomy = s.fuel.autonomy_hr;
-  var fuelUsableL = s.fuel.usable_l;
-  var fuelLph = s.fuel.generator_consumption_lph;
-  var fuelLevelPct = s.fuel.level_pct;
-  var fuelTankL = s.fuel.tank_capacity_l;
-  var waterFlowLpm = s.water.flow_lpm_for_wue;
-  var carbonKgHr = s.environment.carbon_kg_per_hr;
-  var chillerRun = s.cooling.chillers_running;
-  var chillerTot = s.cooling.chillers_total;
-
-  /* 4. Cooling Discipline */
-  H+='<section class="page"><h3>4. Cooling Discipline &mdash; CHW Plant, CRAH/CRAC, PUE Basis</h3>'+
+/* 4. Cooling Discipline */
+function convTsCooling(t){
+  var s=t.s, round1=t.round1, R=t.R, TC=t.TC, WK=t.WK, pue=t.pue, itKw=t.itKw, chws=t.chws, chwr=t.chwr, deltaT=t.deltaT, evapDuty=t.evapDuty, towerRejection=t.towerRejection, flowLps=t.flowLps, plantDutyFlowLps=t.plantDutyFlowLps, upsLossKw=t.upsLossKw, chillerRun=t.chillerRun, chillerTot=t.chillerTot;
+  return '<section class="page"><h3>4. Cooling Discipline &mdash; CHW Plant, CRAH/CRAC, PUE Basis</h3>'+
     '<p>Cooling is delivered by a primary chilled-water plant ('+chillerRun+'/'+chillerTot+' chillers running, one as N+1 spare) supplying CRAH units distributed around the data hall. Chilled-water supply ('+chws.toFixed(1)+' &deg;C) and return ('+chwr.toFixed(1)+' &deg;C) give a design &Delta;T of '+deltaT.toFixed(1)+' K. Current evaporator duty is IT load plus UPS losses ('+grp(Math.round(evapDuty))+' kW). The condenser-water and cooling-tower loop rejects '+grp(Math.round(towerRejection))+' kW after chiller electrical input is added.</p>'+
     '<h4>4.1 Assumptions &amp; inputs</h4>'+TC('Cooling assumptions')+R([
       ['CHW supply temperature',chws.toFixed(1)+' &deg;C','snapshot.cooling.chws_c'],
@@ -2205,9 +2258,12 @@ function buildTechSpecHtml(issue){
       ['CRAH redundancy','N+1 minimum','Uptime Tier-III intent']
     ])+
     '</section>';
+}
 
-  /* 5. Water Discipline */
-  H+='<section class="page"><h3>5. Water Discipline &mdash; WUE, Make-up, Drainage</h3>'+
+/* 5. Water Discipline */
+function convTsWater(t){
+  var s=t.s, round1=t.round1, R=t.R, TC=t.TC, WK=t.WK, itKw=t.itKw, wue=t.wue, towerRejection=t.towerRejection, waterFlowLpm=t.waterFlowLpm;
+  return '<section class="page"><h3>5. Water Discipline &mdash; WUE, Make-up, Drainage</h3>'+
     '<p>Water use is dominated by cooling-tower make-up (evaporation + drift + blowdown) on the condenser-water loop. Water Use Effectiveness (WUE) is tracked in litres per IT kWh; the make-up the towers need to reject '+grp(Math.round(towerRejection))+' kW is '+round1(waterFlowLpm)+' L/min, which gives a derived WUE of '+wue.toFixed(2)+' L/kWh at the current IT load of '+grp(itKw)+' kW (design target '+s.water.wue_target_l_per_kwh.toFixed(2)+').</p>'+
     '<h4>5.1 Assumptions &amp; inputs</h4>'+TC('Water assumptions')+R([
       ['Tower heat rejection',grp(Math.round(towerRejection))+' kW','snapshot.cooling.tower_rejection_kw_th'],
@@ -2378,9 +2434,12 @@ function buildTechSpecHtml(issue){
     '<li><strong>SNI 6989.59:2008</strong> &mdash; Indonesian wastewater sampling standard</li>'+
     '</ul>'+
     '</section>';
+}
 
-  /* 6. Fire & Life Safety */
-  H+='<section class="page"><h3>6. Fire &amp; Life Safety</h3>'+
+/* 6. Fire & Life Safety */
+function convTsFire(t){
+  var R=t.R, TC=t.TC;
+  return '<section class="page"><h3>6. Fire &amp; Life Safety</h3>'+
     '<p>The fire-protection strategy combines very-early smoke detection (VESDA aspirating) with a clean-agent suppression system, backed by a dry-pipe pre-action sprinkler for life-safety scenarios. Egress provisions follow BS EN 50600 and IBC: two independent egress paths per occupied room, distance to nearest exit &lt; 30 m, suppression discharge non-fatal to bystanders.</p>'+
     '<h4>6.1 Detection / control sequence</h4><ol class="fl">'+
     '<li>VESDA aspirating sampling tubes deliver pre-alarm at &lt; 0.005 %/m obscuration.</li>'+
@@ -2399,9 +2458,12 @@ function buildTechSpecHtml(issue){
       ['Compartmentation','2-hr fire-rated separations between major rooms','IBC / IFC']
     ])+
     '</section>';
+}
 
-  /* 7. Fuel System */
-  H+='<section class="page"><h3>7. Fuel System &mdash; Day Tank, Bulk Tank, Autonomy</h3>'+
+/* 7. Fuel System */
+function convTsFuel(t){
+  var s=t.s, R=t.R, TC=t.TC, WK=t.WK, facKw=t.facKw, fuelAutonomy=t.fuelAutonomy, fuelUsableL=t.fuelUsableL, fuelLph=t.fuelLph, fuelLevelPct=t.fuelLevelPct, fuelTankL=t.fuelTankL;
+  return '<section class="page"><h3>7. Fuel System &mdash; Day Tank, Bulk Tank, Autonomy</h3>'+
     '<p>Generator fuel is stored in a bulk tank of '+grp(fuelTankL)+' L with a usable fraction of '+Math.round(s.fuel.usable_fraction*100)+' % (pump-suction reserve), tracked by level transmitter as '+Math.round(fuelLevelPct)+' % full. At the operating facility load ('+grp(Math.round(facKw))+' kW), generator consumption is '+grp(fuelLph)+' L/hr giving an autonomy of '+fuelAutonomy.toFixed(1)+' hours from the current fuel level. At the design load ('+grp(Math.round(s.site.it_design_kw*s.site.pue))+' kW) the same fuel lasts '+s.fuel.autonomy_design_hr.toFixed(1)+' hours.</p>'+
     '<h4>7.1 Assumptions &amp; inputs</h4>'+TC('Fuel assumptions')+R([
       ['Bulk tank capacity',grp(fuelTankL)+' L','ASSUMED &middot; back-solved from the autonomy figure, not a surveyed tank'],
@@ -2439,9 +2501,12 @@ function buildTechSpecHtml(issue){
     '<li>Annual full load-bank test of every generator (4 hr at 100 % rating).</li>'+
     '</ul>'+
     '</section>';
+}
 
-  /* 8. ICT, EPMS & BMS */
-  H+='<section class="page"><h3>8. ICT, EPMS &amp; BMS</h3>'+
+/* 8. ICT, EPMS & BMS */
+function convTsIct(t){
+  var s=t.s, R=t.R, TC=t.TC, upsModuleKw=t.upsModuleKw;
+  return '<section class="page"><h3>8. ICT, EPMS &amp; BMS</h3>'+
     '<p>The Electrical Power Monitoring System (EPMS) tracks every metered point on the LV distribution; the Building Management System (BMS) tracks the mechanical, fire, environment, and security layers. Both feed a unified operations console. EPMS reports facility total '+grp(s.electrical.epms_total_kw)+' kW within '+s.electrical.metering_tolerance_pct+' % metering tolerance; BMS provides 5 s SCADA cadence on process variables, 1 min on energy meters.</p>'+
     '<h4>8.1 EPMS scope</h4>'+TC('EPMS / power monitoring')+R([
       ['Facility total (EPMS)',grp(s.electrical.epms_total_kw)+' kW','snapshot.electrical.epms_total_kw'],
@@ -2472,9 +2537,12 @@ function buildTechSpecHtml(issue){
     '<h4>8.4 Alarm philosophy</h4>'+
     '<p>Two-stage alarm regime (warning, alarm) with one-up-one-down hysteresis. Alarms acknowledge per operator action; events log permanently. First-out logic on the chiller plant: the first alarm in a chain (master) suppresses derivative alarms during the first 60 s so the operator sees the root cause first.</p>'+
     '</section>';
+}
 
-  /* 9. Carbon & Sustainability (additional discipline for the conv side) */
-  H+='<section class="page"><h3>9. Carbon &amp; Sustainability</h3>'+
+/* 9. Carbon & Sustainability (additional discipline for the conv side) */
+function convTsCarbon(t){
+  var WK=t.WK, pue=t.pue, facKw=t.facKw, cue=t.cue, carbonKgHr=t.carbonKgHr;
+  return '<section class="page"><h3>9. Carbon &amp; Sustainability</h3>'+
     '<p>The engine carries a GRID emission factor with a facility-kWh denominator ('+cue.toFixed(2)+' kgCO&#8322;/kWh facility). Per ISO/IEC 30134-8, the standard CUE uses an IT-kWh denominator: <code>CUE_IT = grid_factor &times; PUE = '+cue.toFixed(2)+' &times; '+pue.toFixed(2)+' = '+(cue*pue).toFixed(2)+' kgCO&#8322;/kWh IT</code>. Both values describe the same emissions; only the denominator differs. Instant emission rate at facility load: '+grp(Math.round(carbonKgHr))+' kgCO&#8322;e/hr.</p>'+
     '<h4>9.1 Worked calculation</h4>'+
     WK('Instant carbon emissions',
@@ -2489,36 +2557,15 @@ function buildTechSpecHtml(issue){
        'derived')+
     '<p>Net-zero strategy options include PPAs (power-purchase agreements with renewable generation), on-site solar/storage, and demand-response. Each is evaluated against grid emission factor and capital cost; CUE on its own does not specify which approach to take.</p>'+
     '</section>';
+}
 
-  /* ----- 10. Cost Annex (CAPEX / OPEX / TCO indicative) -----
-     v1.31.4 owner direct ask: use parametric per-MW ranges from cited
-     public sources, applied to the engine's facility kW. Conventional
-     enterprise DCs run lower than AI factories. */
-  var facMW = facKw/1000;
-  var itMW = itKw/1000;
-  var capexLowUsdPerMwIT = 7e6, capexMidUsdPerMwIT = 9e6, capexHighUsdPerMwIT = 11e6;
-  var tariffLow = 0.06, tariffMid = 0.09, tariffHigh = 0.12;
-  var maintLow = 0.04, maintMid = 0.05, maintHigh = 0.06;
-  var hoursYr = 8760;
-  var annualKwhFac = facKw * hoursYr;
-  var capexMid = capexMidUsdPerMwIT * itMW;
-  var capexLow = capexLowUsdPerMwIT * itMW;
-  var capexHigh = capexHighUsdPerMwIT * itMW;
-  var powerOpexMid = annualKwhFac * tariffMid;
-  var powerOpexLow = annualKwhFac * tariffLow;
-  var powerOpexHigh = annualKwhFac * tariffHigh;
-  var maintOpexMid = capexMid * maintMid;
-  var totalOpexMid = powerOpexMid + maintOpexMid;
-  var tco10yrMid = capexMid + (totalOpexMid * 10);
-
-  function fmtUsd(n){
-    if(n>=1e9) return '$'+(n/1e9).toFixed(2)+' B';
-    if(n>=1e6) return '$'+(n/1e6).toFixed(1)+' M';
-    if(n>=1e3) return '$'+(n/1e3).toFixed(0)+' K';
-    return '$'+n.toFixed(0);
-  }
-
-  H+='<section class="page"><h3>10. Cost Annex &mdash; CAPEX / OPEX / TCO (indicative)</h3>'+
+/* ----- 10. Cost Annex (CAPEX / OPEX / TCO indicative) -----
+   v1.31.4 owner direct ask: use parametric per-MW ranges from cited
+   public sources, applied to the engine's facility kW. Conventional
+   enterprise DCs run lower than AI factories. */
+function convTsCost(t){
+  var R=t.R, TC=t.TC, WK=t.WK, itKw=t.itKw, facKw=t.facKw, facMW=t.facMW, itMW=t.itMW, annualKwhFac=t.annualKwhFac, capexMid=t.capexMid, powerOpexMid=t.powerOpexMid, powerOpexLow=t.powerOpexLow, powerOpexHigh=t.powerOpexHigh, maintOpexMid=t.maintOpexMid, totalOpexMid=t.totalOpexMid, tco10yrMid=t.tco10yrMid, fmtUsd=t.fmtUsd;
+  return '<section class="page"><h3>10. Cost Annex &mdash; CAPEX / OPEX / TCO (indicative)</h3>'+
     '<p>The cost annex is INDICATIVE only. It applies public parametric ranges from cited construction-cost databases to the current adopted simulated engine point. Use these to scope discussion; do not use them for procurement or board-level capital approval.</p>'+
     '<h4>10.1 Assumptions &amp; rate cards</h4>'+TC('Parametric cost rates &mdash; conventional enterprise DC')+R([
       ['CAPEX range (enterprise DC)','$7&ndash;$11 M / MW IT','JLL Data Center Construction 2024-2025'],
@@ -2571,9 +2618,11 @@ function buildTechSpecHtml(issue){
     '<p>An equivalent-MW AI factory commands a CAPEX premium (typically $10&ndash;$14 M / MW IT vs $7&ndash;$11 M for a conventional enterprise DC) because of liquid cooling infrastructure, higher rack density, and the network fabric required for distributed training. The conventional CAPEX baseline here reflects an air-cooled Tier-III intent enterprise DC; for AI-grade compare against the DC AI Tech Spec.</p>'+
     '<p class="tp-dis">All cost figures above are INDICATIVE. Site-specific factors (land, utility connection, sales tax, labour rate, climate, FX) move CAPEX by &plusmn; 30 % between geographies.</p>'+
     '</section>';
+}
 
-  /* References */
-  H+='<section class="page"><h3>9. References</h3><ul class="fl">'+
+/* References */
+function convTsReferences(t){
+  return '<section class="page"><h3>9. References</h3><ul class="fl">'+
     '<li>ASHRAE TC 9.9 &mdash; <em>Thermal Guidelines for Data Processing Environments</em>, 5th ed.</li>'+
     '<li>NFPA 75 &mdash; <em>Fire Protection of Information Technology Equipment</em>.</li>'+
     '<li>NFPA 76 &mdash; <em>Fire Protection of Telecommunications Facilities</em>.</li>'+
@@ -2584,9 +2633,12 @@ function buildTechSpecHtml(issue){
     '<li>IEC 60909 &mdash; short-circuit currents in three-phase a.c. systems.</li>'+
     '<li>IEEE 1100 &mdash; <em>Powering and Grounding Electronic Equipment</em>.</li>'+
     '</ul></section>';
+}
 
-  /* Appendix A */
-  H+='<section class="page"><h3>Appendix A &mdash; Formula Derivations</h3>'+
+/* Appendix A */
+function convTsAppendixA(t){
+  var s=t.s, round1=t.round1, pue=t.pue, cue=t.cue, evapDuty=t.evapDuty, towerRejection=t.towerRejection, flowLps=t.flowLps, plantDutyFlowLps=t.plantDutyFlowLps;
+  return '<section class="page"><h3>Appendix A &mdash; Formula Derivations</h3>'+
     '<p>The engine&rsquo;s 26 deterministic Definition-of-Done identities (run by <code>tools/test-conv-calc.mjs</code> on every release) underpin the worked examples above. Selected derivations are reproduced here in long form; the remainder are exercised via the acceptance suite on every site ship.</p>'+
     '<p><strong>A.1 PUE basis.</strong> <code>PUE = P_facility &divide; P_IT</code>. The current model adopts PUE '+pue.toFixed(2)+' at its declared operating point and derives facility power as <code>P_IT &times; PUE</code>. It does not claim a metered bottom-up loss allocation or infer off-design performance; both require approved equipment curves or field data.</p>'+
     '<p><strong>A.2 WUE.</strong> <code>WUE = L_water &divide; kWh_IT</code>. Water consumption includes cooling-tower make-up, evaporation loss, and humidity control. Reported in litres per IT kWh.</p>'+
@@ -2599,9 +2651,12 @@ function buildTechSpecHtml(issue){
     '<p><strong>A.9 Carbon emissions &mdash; instant + annualised.</strong> Reported kg/hr from <code>facility_kW &times; grid_factor</code>; annualised: &times; 8,760 hr/yr. The grid factor used here ('+cue.toFixed(2)+' kgCO&#8322;/kWh facility) comes from the regional grid operator and shifts year over year as the grid decarbonises. For ISO/IEC 30134-8 CUE, see A.3.</p>'+
     '<p><strong>A.10 EPMS metering tolerance.</strong> Real-world meter accuracy is &plusmn; 1&ndash;2 % per IEC 62053. The engine carries a &plusmn; '+s.electrical.metering_tolerance_pct+' % tolerance so the dashboard does not flag every legitimate measurement drift as an EPMS-vs-engine mismatch.</p>'+
     '</section>';
+}
 
-  /* Appendix B Sensitivity */
-  H+='<section class="page"><h3>Appendix B &mdash; Sensitivity Analysis</h3>'+
+/* Appendix B Sensitivity */
+function convTsAppendixB(t){
+  var s=t.s, R=t.R, TC=t.TC, itKw=t.itKw, facKw=t.facKw, fuelAutonomy=t.fuelAutonomy, fuelLph=t.fuelLph, fuelLevelPct=t.fuelLevelPct, fuelTankL=t.fuelTankL;
+  return '<section class="page"><h3>Appendix B &mdash; Sensitivity Analysis</h3>'+
     '<p>The locked snapshot is one fixed point. Selected sensitivities are reproduced so the reader can judge how much each lever matters.</p>'+
     '<h4>B.1 PUE sensitivity</h4>'+
     '<p>For a fixed IT load of '+grp(itKw)+' kW, the facility-power-per-IT-power ratio scales linearly with PUE. A 0.05 swing (PUE 1.40 vs 1.45 vs 1.50) moves facility power by &plusmn; '+grp(Math.round(itKw*0.05))+' kW.</p>'+
@@ -2627,9 +2682,12 @@ function buildTechSpecHtml(issue){
       ['Design average per position',s.campus.rack_design_avg_kw+' kW','campus.rack_design_avg_kw']
     ])+
     '</section>';
+}
 
-  /* Appendix C Index */
-  H+='<section class="page"><h3>Appendix C &mdash; Index</h3>'+
+/* Appendix C Index */
+function convTsAppendixC(t){
+  var tblN=t.tblN();
+  return '<section class="page"><h3>Appendix C &mdash; Index</h3>'+
     '<p>Auto-numbered across sections. Tables run T1..T'+tblN+'.</p>'+
     '<h4>Section anchor list</h4><ol class="fl">'+
     '<li>Executive Summary &amp; Design Philosophy</li>'+
@@ -2649,7 +2707,10 @@ function buildTechSpecHtml(issue){
     '</ul>'+
     '<p class="tp-dis">Every number above is reproducible from <code>window.CONV_CALC.snapshot</code>. Reproduction in a separate engineering tool should match to within rounding. If your reproduction does not match, log an issue at the project repository so the discrepancy can be resolved on the basis (engine) rather than on the document.</p>'+
     '</section>';
+}
 
+function convTsDocument(t,H){
+  var profile=t.profile, rzv=t.rzv, dateStr=t.dateStr;
   var CSS='*{box-sizing:border-box}'+
     /* a paper document: light in every OS theme (a dark preference painted the canvas #121212 under #222 text) */
     'html{color-scheme:light;background:#fff}'+
@@ -2689,6 +2750,14 @@ function buildTechSpecHtml(issue){
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'+
     '<title>Conventional DC &mdash; '+E(profile.label)+' ('+E(dateStr)+')</title><style>'+
     CSS+head+'<body>'+H+'</body></html>';
+}
+
+function buildTechSpecHtml(issue){
+  var t=convTsContext(issue); if(!t) return null;
+  var H=convTsTitle(t)+convTsToc(t)+convTsTypePages(t)+convTsExec(t)+convTsSite(t)+convTsPower(t)+
+    convTsCooling(t)+convTsWater(t)+convTsFire(t)+convTsFuel(t)+convTsIct(t)+convTsCarbon(t)+convTsCost(t)+
+    convTsReferences(t)+convTsAppendixA(t)+convTsAppendixB(t)+convTsAppendixC(t);
+  return convTsDocument(t,H);
 }
 
 function convIssueEsc(value){ return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }

@@ -416,6 +416,8 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
 .mkvs:last-child{border-bottom:0}
 .mkvs .k{color:#a6b9d0}
 .mkvs .v{color:#ecf1f8;font-weight:700}
+/* D9: a simulated diagnostic value shows the same SIM mark as the inspector (js/rz-inspector.js) */
+.mkvs .v[data-rz-sim]::before{content:"SIM";display:inline-block;margin-right:5px;padding:0 3px;border:1px solid rgba(176,103,143,.7);border-radius:2px;font:600 8.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.04em;color:#e3a6c6;vertical-align:1px}
 .mlist{padding-left:16px;font-family:"JetBrains Mono",monospace;font-size:10px;color:#d7e1ed;line-height:1.45}
 
 @media (max-width:1280px){.stage{grid-template-columns:1fr 300px}}
@@ -585,7 +587,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
         ]
     }
     </script>
-    <script src="js/rz-version.js?v=20261222-b6e867d7" defer></script>
+    <script src="js/rz-version.js?v=20261222-ad69bbfb" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <!-- Conventional BMS single scenario engine — single source of truth for the
@@ -598,7 +600,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
     <script src="js/rz-engine-versions.js?v=20261222-67901aae"></script>
     <script src="js/conv-engine.js?v=2.15.0"></script>
     <!-- v1.134.2 — generated parameter registry + the shared basis drawer. -->
-    <script src="js/conv-parameters.js?v=20261222-1332b5f8"></script>
+    <script src="js/conv-parameters.js?v=20261222-2cfb597d"></script>
     <!-- v1.134.25 — RZExplain, the site glossary engine. The cockpits were the only
          substantial pages carrying none of it, so terms an operator has to read
          (approach temperature, cycles of concentration, N+1, WUE) had nowhere to go.
@@ -620,7 +622,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
     <script src="js/rz-eng-symbols.js?v=20261118-528d60ce"></script>
     <script src="js/rz-hmi-sheet.js?v=20261222-2726735a"></script>
     <script src="js/conv/chiller-sheet.js?v=20261219-bbc031b3"></script>
-    <script src="js/conv/sheet-truth.js?v=20261126-d1e56422"></script>
+    <script src="js/conv/sheet-truth.js?v=20261222-d63820aa"></script>
     <script src="js/conv/payloads.js?v=20261219-d10a0c12"></script>
     <script src="js/conv/internals.js?v=20261125-8f073c38"></script>
     <script src="js/conv/internals/chiller.js?v=20261220-016fd642"></script>
@@ -694,7 +696,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--txt);font-family:"IBM
 </style>
 <link rel="stylesheet" href="css/conv-shell.css?v=20261205-a0b2c00e">
 </head>
-<body data-rz-data-mode="simulated" data-active-hall="A">
+<body data-rz-data-mode="simulated" data-active-hall="A" data-rz-inspector-dock="1">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <a id="main-content" tabindex="-1" aria-hidden="true"></a>
 <div class="shell" data-rz-cockpit-root="chiller-plant">
@@ -961,7 +963,9 @@ const conv = {
   t:(c,u)=>u==="ip"?r1(c*9/5+32):r1(c),
   f:(l,u)=>u==="ip"?r1(l*15.8503):r1(l),
   p:(k,u)=>u==="ip"?r1(k*0.145038):Math.round(k),
-  tu:(u)=>u==="ip"?"F":"C",
+  /* D9: a temperature carries its degree sign; a temperature DIFFERENCE is K in SI (°F in IP) */
+  tu:(u)=>u==="ip"?"°F":"°C",
+  du:(u)=>u==="ip"?"°F":"K",
   fu:(u)=>u==="ip"?"gpm":"L/s",
   pu:(u)=>u==="ip"?"psi":"kPa"
 };
@@ -1501,7 +1505,7 @@ function chwHall(code){
 function chwRead(n){
   const out = { values: {}, rows: [] };
   const ok = CHW_AUTHORITY_AVAILABLE;
-  const T = (v) => (v == null || !isFinite(v)) ? '—' : `${conv.t(v,ui.unit)} °${conv.tu(ui.unit)}`;
+  const T = (v) => (v == null || !isFinite(v)) ? '—' : `${conv.t(v,ui.unit)} ${conv.tu(ui.unit)}`;
   const lp = chwLoopOf(n.id);
   if(lp){
     const e = evalLoop(lp), m = loopMetrics(lp), dis = e.disconnected;
@@ -1895,7 +1899,7 @@ function chwVfx(){
   var frame = host.querySelector('.hmi-frame'), svg = host.querySelector('svg.hmi-svg'); if(!frame || !svg) return;
   var sheet = chwCurrentSheet(), cdw = /^cdw/.test(chwSheetMode || '');
   var lo = cdw ? PLANT.cdws : CHW.chws, hi = cdw ? PLANT.cdwr : CHW.chwr;
-  V.mount(frame, { tempRange: (lo != null && hi != null) ? [conv.t(lo, ui.unit), conv.t(hi, ui.unit)] : null, tempUnit: '°' + conv.tu(ui.unit) });
+  V.mount(frame, { tempRange: (lo != null && hi != null) ? [conv.t(lo, ui.unit), conv.t(hi, ui.unit)] : null, tempUnit: conv.tu(ui.unit) });
   if(cdw){
     var unitOf = function(k){ var m = /^(ct|cp)(\d+)$/.exec(k || ''); return m ? chwFleetUnit(m[1] === 'ct' ? 'tower_cell' : 'cdw_pump', Number(m[2])) : null; };
     V.apply(svg, { edges: sheet.edges, flow: chwFlow, tempRange: [lo, hi],
@@ -2352,7 +2356,7 @@ function renderKpi(){
   ptText($("lgChws"), `${conv.t(st.header.chws,ui.unit)}${conv.tu(ui.unit)}`);
   ptText($("lgChwr"), `${conv.t(st.header.chwr,ui.unit)}${conv.tu(ui.unit)}`);
   $("kChwr").textContent = `${conv.t(st.header.chwr,ui.unit)} ${conv.tu(ui.unit)}`;
-  $("kDt").textContent = `${ui.unit==="ip"?r1(st.header.dt*9/5):r1(st.header.dt)} ${conv.tu(ui.unit)}`;
+  $("kDt").textContent = `${ui.unit==="ip"?r1(st.header.dt*9/5):r1(st.header.dt)} ${conv.du(ui.unit)}`;
   $("kFlow").textContent = `${conv.f(st.header.flow,ui.unit)} ${conv.fu(ui.unit)}`;
   /* CHW Flow Reconciliation — both flows and their gap derive from the same engine
      basis as the header above, so the card can never state a different plant.
@@ -2487,11 +2491,11 @@ function renderModal(loopId){
   const dpA = (lp.dp1+lp.dp2)/2;
   const dtRaw = lp.t2 - lp.t1;
   const dt = ui.unit === "ip" ? r1(dtRaw*9/5) : r1(dtRaw);
-  const dtU = ui.unit === "ip" ? "F" : "C";
+  const dtU = conv.du(ui.unit);
   const comp = lp.comps.reduce((a,b)=>a+b,0);
   const sh = ui.unit === "ip" ? r1(mtx.superheat*9/5) : mtx.superheat;
   const sc = ui.unit === "ip" ? r1(mtx.subcool*9/5) : mtx.subcool;
-  const tU = ui.unit === "ip" ? "F" : "C";
+  const tU = conv.du(ui.unit);   /* superheat and subcool are differences */
   const hA = ui.unit === "ip" ? `${r1(mtx.headA*3.28084)} ft` : `${mtx.headA} m`;
   const hB = ui.unit === "ip" ? `${r1(mtx.headB*3.28084)} ft` : `${mtx.headB} m`;
 
@@ -2502,26 +2506,37 @@ function renderModal(loopId){
     <div class="mstat"><div class="k">Comp Run</div><div class="v">${comp} <small>/3</small></div></div>
   `;
 
+  /* D9: every value says where it comes from. P = a registry parameter (the engine), SIM = the simulated loop,
+     refrigeration cycle and pump mechanicals (AUTHORED_MECHANICAL_BASIS), A = a state set on this page */
+  const SIM = "sim", P = (id) => ({ p: id }), A = (t) => ({ a: t });
   const kv = [
-    ["Secondary Supply (T1)", `${conv.t(lp.t1,ui.unit)}${conv.tu(ui.unit)}`],
-    ["Secondary Return (T2)", `${conv.t(lp.t2,ui.unit)}${conv.tu(ui.unit)}`],
-    ["Primary CHWS / CHWR", `${conv.t(st.header.chws,ui.unit)} / ${conv.t(st.header.chwr,ui.unit)} ${conv.tu(ui.unit)} (engine)`],
-    ["Branch flow ref (calculated)", `${conv.f(lp.flow,ui.unit)} ${conv.fu(ui.unit)}`],
-    ["DPS1", `${conv.p(lp.dp1,ui.unit)} ${conv.pu(ui.unit)}`],
-    ["DPS2", `${conv.p(lp.dp2,ui.unit)} ${conv.pu(ui.unit)}`],
-    ["Pump Active", lp.pumpA?"A (RUN)":"B (RUN)"],
-    ["Pump A Speed", `${r1(lp.spdA)} % · ${(lp.spdA * CHW_FBASE / 100).toFixed(1)} Hz`],
-    ["Pump B Speed", `${r1(lp.spdB)} % · ${(lp.spdB * CHW_FBASE / 100).toFixed(1)} Hz`],
-    ["Pump A Head", hA],
-    ["Pump B Head", hB],
-    ["Suction / Discharge", `${conv.p(mtx.suction,ui.unit)} / ${conv.p(mtx.discharge,ui.unit)} ${conv.pu(ui.unit)}`],
-    ["Superheat / Subcool", `${sh} / ${sc} ${tU}`],
-    ["Cond Sat / Evap Sat", `${conv.t(mtx.condSat,ui.unit)} / ${conv.t(mtx.evapSat,ui.unit)} ${conv.tu(ui.unit)}`],
-    ["Comp Load / Oil Temp", `${mtx.compKw != null ? mtx.compKw + " kW" : "\u2014 (technology unresolved)"} / ${mtx.oil} C`],
-    ["Compressor State", lp.comps.map((c,i)=>`C${i+1}:${c?"ON":"OFF"}`).join(" | ")],
-    ["Forced Fault", ui.forced.has(lp.id)?"YES":"NO"]
+    ["Secondary Supply (T1)", `${conv.t(lp.t1,ui.unit)} ${conv.tu(ui.unit)}`, SIM],
+    ["Secondary Return (T2)", `${conv.t(lp.t2,ui.unit)} ${conv.tu(ui.unit)}`, SIM],
+    ["Primary CHWS / CHWR", `${conv.t(st.header.chws,ui.unit)} / ${conv.t(st.header.chwr,ui.unit)} ${conv.tu(ui.unit)} (engine)`, P("cooling.chws_c")],
+    ["Branch flow ref", `${conv.f(lp.flow,ui.unit)} ${conv.fu(ui.unit)}`, SIM],
+    ["DPS1", `${conv.p(lp.dp1,ui.unit)} ${conv.pu(ui.unit)}`, SIM],
+    ["DPS2", `${conv.p(lp.dp2,ui.unit)} ${conv.pu(ui.unit)}`, SIM],
+    ["Pump Active", lp.pumpA?"A (RUN)":"B (RUN)", SIM],
+    ["Pump A Speed", `${r1(lp.spdA)} % · ${(lp.spdA * CHW_FBASE / 100).toFixed(1)} Hz`, SIM],
+    ["Pump B Speed", `${r1(lp.spdB)} % · ${(lp.spdB * CHW_FBASE / 100).toFixed(1)} Hz`, SIM],
+    ["Pump A Head", hA, SIM],
+    ["Pump B Head", hB, SIM],
+    ["Suction / Discharge", `${conv.p(mtx.suction,ui.unit)} / ${conv.p(mtx.discharge,ui.unit)} ${conv.pu(ui.unit)}`, SIM],
+    ["Superheat / Subcool", `${sh} / ${sc} ${tU}`, SIM],
+    ["Cond Sat / Evap Sat", `${conv.t(mtx.condSat,ui.unit)} / ${conv.t(mtx.evapSat,ui.unit)} ${conv.tu(ui.unit)}`, SIM],
+    ["Comp Load", mtx.compKw != null ? mtx.compKw + " kW" : "\u2014 (technology unresolved)", mtx.compKw != null ? P("cooling.chiller_input_per_machine_kw_e") : A("no adopted chiller technology: no per-machine input")],
+    ["Oil Temp", `${conv.t(mtx.oil,ui.unit)} ${conv.tu(ui.unit)}`, SIM],
+    ["Compressor State", lp.comps.map((c,i)=>`C${i+1}:${c?"ON":"OFF"}`).join(" | "), SIM],
+    ["Forced Fault", ui.forced.has(lp.id)?"YES":"NO", A("operator test state on this page (Force disconnect)")]
   ];
   $("mKv").innerHTML = kv.map(row=>`<div class="mkvs"><div class="k">${row[0]}</div><div class="v">${row[1]}</div></div>`).join("");
+  /* the trace is set as attributes (the registry ids stay out of the markup template, like the other dynamic hooks) */
+  $("mKv").querySelectorAll(".mkvs .v").forEach((v, i) => {
+    const t = kv[i][2];
+    if (t === SIM) v.setAttribute('data-rz-sim', '');
+    else if (t.p) v.setAttribute('data-basis-param', t.p);
+    else v.setAttribute('data-rz-authored-basis', t.a);
+  });
 
   const g = [];
   if(ui.forced.has(lp.id)) g.push("Loop is currently under forced disconnect test.");

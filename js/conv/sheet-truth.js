@@ -180,6 +180,34 @@
         if (!g || !last.n || last.n.id !== g.getAttribute('data-node')) return;
         e.preventDefault(); deep(build, last.n, g, g, more);
       }, true);
+      /* D10: a docked inspector (js/rz-inspector.js, >= 1440) narrows the page as the FIRST click of a double-click opens
+         it, so a small symbol (an instrument bubble, a feeder) moves out from under the cursor and the second press lands
+         on something else: no dblclick reaches the symbol. A second press within the double-click time at the same screen
+         point belongs to the first symbol: it opens that symbol's equipment view, and the click it would have made
+         elsewhere is swallowed. */
+      var pd = null, armed = false, swallow = false;
+      root.document.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) { pd = null; return; }
+        var g = e.target && e.target.closest ? e.target.closest(hostSel + ' .hmi-node[data-node]') : null;
+        var id = g ? g.getAttribute('data-node') : null;
+        /* e.detail is the browser's own click count (its double-click time and distance): 2 = the second press of a double-click */
+        if (e.detail >= 2 && pd && id !== pd.id && last.n && last.n.id === pd.id && pd.g.isConnected) {
+          var first = pd; pd = null; armed = true;
+          e.preventDefault(); e.stopPropagation();
+          deep(build, last.n, first.g, first.g, more);
+          return;
+        }
+        pd = g && e.detail === 1 ? { id: id, g: g } : null;
+      }, true);
+      /* the click to swallow is the one this same press makes: it follows this press's mouseup in the same task, so the
+         mark lives from that mouseup to the next task. A flag that waited for a click (or a time window) ate the next
+         real click when the view opened under the cursor and no click came (the modal's Next, the fuel ▸). */
+      root.document.addEventListener('mouseup', function () {
+        if (!armed) return; armed = false; swallow = true; root.setTimeout(function () { swallow = false; }, 0);
+      }, true);
+      root.document.addEventListener('click', function (e) {
+        if (!swallow || !e.isTrusted) return; swallow = false; e.preventDefault(); e.stopPropagation();
+      }, true);
     }
     return function (n, api, el) {
       last.n = n;
