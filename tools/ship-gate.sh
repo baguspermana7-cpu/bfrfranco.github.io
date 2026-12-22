@@ -85,12 +85,14 @@ gate "motion — toast and sheet move the way the standard says" node tools/test
 gate "motion kit — ten transitions by real input, springs stop at rest, reduced motion, touch (v3.135.0)" node tools/test-rz-motion-kit.mjs
 gate "flatten ratchet — washes and card stripes may fall, never rise" node tools/test-flatten-ratchet.mjs --strict
 gate "incident pages — generated pages match the builder" python3 tools/build-incidents.py --check
+gate "incident corpus — provenance and structure on every dossier" node tools/test-incidents-corpus.mjs
 gate "incident FMEA — grounded, scored with reasons, rendered" python3 tools/test-incidents-fmea.py --strict --require-all
 gate "incident FMEA simulator — live, consistent with the builder, hub agrees" node tools/test-fmea-sim.mjs --strict
 gate "incident response by role — quoted from the record, playbook cites a basis, rendered" python3 tools/test-incidents-response.py --strict --require-all
 gate "incident reproduce — owner-accepted links decode to baseline + set, validated, rendered (Q03)" python3 tools/test-incidents-reproduce.py
 gate "incident reproduce — each link restores the calculator and shows the gap, section clean at 390/1440 (Q03)" node tools/test-incidents-reproduce.mjs
 gate "incident figures — drawn by the diagram engine, zero warnings, file current" node tools/build-incident-diagrams.mjs --check
+gate "incident verification — state visible, official means official, primary sources, queue decided, build order current (PRD-Q09)" node tools/test-incident-verification.mjs --strict --phase A
 gate "incident patterns — every count equals a recount, links to its modes, sample stated, seeds flagged (PRD-Q18)" node tools/test-incident-patterns.mjs --strict
 gate "relations — accepted links render on both ends, resolve, and are static; every article has a Tool row or an exemption; dossier rows say Root access and auth.js locks them (PRD-Q01, phase 2)" node tools/test-relations.mjs --strict
 gate "relations — data rules, proposal rules, decisions and splicing (PRD-Q01 unit U1-U19)" python3 tools/test-relations-lib.py

@@ -51,7 +51,8 @@ def planted(rule, mutate):
 
 
 def _seed(i):
-    i["sourcing"]["lastVerified"] = "seed — not verified"
+    i["sourcing"]["lastVerified"] = "2026-08-02 (seed — pending deep research)"
+    i["sourcing"]["state"] = "seed"  # PRD-Q09: the stored state follows the record (V15)
 
 
 def _kakao(i):   # a violated item resting on a contributing factor alone (F15)

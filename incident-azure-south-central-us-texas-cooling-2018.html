@@ -7,7 +7,7 @@
     <title>Azure South Central US: Lightning-Induced Cooling Loss and Automated Integrity Shutdown (September 2018) | ResistanceZero</title>
     <meta name="description" content="On 4 September 2018, a high-energy thunderstorm with lightning struck southern Texas near Microsoft&#x27;s South Central US datacenters. Per The Register&#x27;s account of Azure&#x27;s RCA, a lig">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="ai-content-declaration" content="human-curated, sourced from public post-incident reports">
+    <meta name="ai-content-declaration" content="human-curated from cited public reports; seed dossiers are marked until checked against primary sources">
     <meta name="author" content="Bagus Dwi Permana">
     <link rel="canonical" href="https://resistancezero.com/incident-azure-south-central-us-texas-cooling-2018.html">
     <meta name="theme-color" content="#0e0f12">
@@ -62,7 +62,7 @@
     .chip.amber { color:var(--amber); }
     .chip.green { color:var(--green); }
     .chip.red { color:var(--red); }
-    .metabar { font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.04em; color:var(--muted); margin:0.7rem 0; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
+    .metabar { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; color:var(--muted); margin:12px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
     .metabar b { color:var(--text-body); font-weight:600; }
     .metabar .sep { color:var(--line); }
     .chip.muted { color:var(--muted); }
@@ -99,6 +99,7 @@
     .st-chip { font-family:'JetBrains Mono',monospace; font-size:0.64rem; padding:0.12rem 0.45rem; border-radius:2px; border:1px solid var(--line); white-space:nowrap; }
     .st-off { color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, var(--line)); }
     .st-press { color:var(--amber); border-color:color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .st-seed { display:block; margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); white-space:normal; }
     .c-region { min-width:170px; }
     .c-region .iflag { font-size:1.05rem; margin-right:0.45rem; vertical-align:middle; }
     .c-region .ireg { display:inline-flex; flex-direction:column; vertical-align:middle; }
@@ -565,6 +566,13 @@
         .rs-tabs button[aria-selected=true] { border-bottom-color:var(--amber); }
     }
 
+    .inc-verif { margin:12px 0 8px; }
+    .inc-seed-note { border:1px solid var(--line); border-radius:4px; padding:8px 12px; margin:0 0 12px; color:var(--text-body); font-size:14px; line-height:1.5; background:transparent; }
+    .ref-mk { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); text-decoration:none; margin-left:4px; transition-property:color; }
+    .ref-mk:hover, .ref-mk:focus-visible { text-decoration:underline; text-decoration-color:var(--muted); }
+    .ref-n { font-family:'JetBrains Mono',monospace; color:var(--muted); margin-right:8px; }
+    .refs li:target { outline:1px solid var(--amber); outline-offset:2px; }
+
     .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .inc-nav { position:sticky; top:var(--rz-nav-h,53px); z-index:40; background:var(--bg); border-bottom:1px solid var(--line); margin:1rem -1.1rem 0; }
     .inc-nav-in { max-width:820px; margin:0 auto; display:flex; gap:1.4rem; overflow-x:auto; scrollbar-width:none; padding:0 1.1rem; }
@@ -640,6 +648,7 @@
             <span class="chip amber" title="Customer impact 09:29 UTC 4 Sep → majority of Azure recovered 11:00 UTC 5 Sep (25h31m)">25h 31m to substantial restoration</span>
             <span class="chip cyan">Cooling</span><span class="chip amber">Power</span>
         </div>
+        <div class="metabar inc-verif" id="verification" data-state="legacy" data-sources="4" data-primary="2"><b>Last verified</b> 2026-08-01<span class="sep">·</span>4 sources, 2 primary</div>
         </div>
         <nav class="inc-nav" aria-label="Dossier sections"><div class="inc-nav-in"><a href="#summary">Summary</a><a href="#timeline">Timeline</a><a href="#response">Response</a><a href="#fmea">FMEA</a><a href="#causes">Causes</a><a href="#actions">Actions</a><a href="#sources">Sources</a><a href="#related">Related</a></div></nav>
         <div class="reading-col">
@@ -982,7 +991,7 @@ Recovery engineering. Microsoft chose recovery over failover deliberately: a fai
 
         <section class="inc-sec" id="sources" aria-labelledby="h-sources">
         <h2 id="h-sources">References and provenance</h2>
-        <ul class="refs"><li><span class="chip cyan">vendor-status</span> <span class="rtitle">Microsoft Azure — Summary of the Azure South Central US outage (official RCA)</span><span class="rquote">“these power swells shutdown the datacenter&#x27;s mechanical cooling systems despite having surge suppressors in place.”</span><a href="https://azure.microsoft.com/en-us/blog/summary-of-azure-south-central-us-outage/" target="_blank" rel="noopener nofollow">https://azure.microsoft.com/en-us/blog/summary-of-azure-south-central-us-outage/</a></li><li><span class="chip green">official-postmortem</span> <span class="rtitle">Postmortem: VSTS 4 September 2018 — Microsoft DevBlogs (official postmortem)</span><span class="rquote">“The incident started with a high energy storm, including lightning strikes, that hit southern Texas near the South Central US datacenters. This resulted in voltage sags and swells across the utility fields that impacted cooling systems.”</span><a href="https://devblogs.microsoft.com/devopsservice/?p=17485" target="_blank" rel="noopener nofollow">https://devblogs.microsoft.com/devopsservice/?p=17485</a></li><li><span class="chip amber">news</span> <span class="rtitle">Microsoft reveals train of mistakes that killed Azure in the South Central US incident (The Register)</span><span class="rquote">“A lightning strike at 0842 UTC caused one data center to switch to generator power and also overloaded suppressors on the mechanical cooling system, shutting it down.”</span><a href="https://www.theregister.com/2018/09/17/azure_outage_report/" target="_blank" rel="noopener nofollow">https://www.theregister.com/2018/09/17/azure_outage_report/</a></li><li><span class="chip amber">news</span> <span class="rtitle">Microsoft Azure suffers outage after cooling issue (Data Center Dynamics)</span><span class="rquote">“Microsoft Azure suffers outage after cooling issue. (Source cited for ~9-hour utility-power restoration; returned HTTP 403 on re-fetch and was not independently re-verified.)”</span><a href="https://www.datacenterdynamics.com/en/news/microsoft-azure-suffers-outage-after-cooling-issue/" target="_blank" rel="noopener nofollow">https://www.datacenterdynamics.com/en/news/microsoft-azure-suffers-outage-after-cooling-issue/</a></li></ul>
+        <ul class="refs"><li id="ref-1"><span class="ref-n">[1]</span><span class="chip cyan">vendor-status</span> <span class="rtitle">Microsoft Azure — Summary of the Azure South Central US outage (official RCA)</span><span class="rquote">“these power swells shutdown the datacenter&#x27;s mechanical cooling systems despite having surge suppressors in place.”</span><a href="https://azure.microsoft.com/en-us/blog/summary-of-azure-south-central-us-outage/" target="_blank" rel="noopener nofollow">https://azure.microsoft.com/en-us/blog/summary-of-azure-south-central-us-outage/</a></li><li id="ref-2"><span class="ref-n">[2]</span><span class="chip green">official-postmortem</span> <span class="rtitle">Postmortem: VSTS 4 September 2018 — Microsoft DevBlogs (official postmortem)</span><span class="rquote">“The incident started with a high energy storm, including lightning strikes, that hit southern Texas near the South Central US datacenters. This resulted in voltage sags and swells across the utility fields that impacted cooling systems.”</span><a href="https://devblogs.microsoft.com/devopsservice/?p=17485" target="_blank" rel="noopener nofollow">https://devblogs.microsoft.com/devopsservice/?p=17485</a></li><li id="ref-3"><span class="ref-n">[3]</span><span class="chip amber">news</span> <span class="rtitle">Microsoft reveals train of mistakes that killed Azure in the South Central US incident (The Register)</span><span class="rquote">“A lightning strike at 0842 UTC caused one data center to switch to generator power and also overloaded suppressors on the mechanical cooling system, shutting it down.”</span><a href="https://www.theregister.com/2018/09/17/azure_outage_report/" target="_blank" rel="noopener nofollow">https://www.theregister.com/2018/09/17/azure_outage_report/</a></li><li id="ref-4"><span class="ref-n">[4]</span><span class="chip amber">news</span> <span class="rtitle">Microsoft Azure suffers outage after cooling issue (Data Center Dynamics)</span><span class="rquote">“Microsoft Azure suffers outage after cooling issue. (Source cited for ~9-hour utility-power restoration; returned HTTP 403 on re-fetch and was not independently re-verified.)”</span><a href="https://www.datacenterdynamics.com/en/news/microsoft-azure-suffers-outage-after-cooling-issue/" target="_blank" rel="noopener nofollow">https://www.datacenterdynamics.com/en/news/microsoft-azure-suffers-outage-after-cooling-issue/</a></li></ul>
         <p class="disclaimer">Quotes are short, attributed, and for provenance only; the analysis is original. Last verified 2026-08-01.</p>
         </section>
         <section class="inc-sec rz-rel rz-rel--inc" id="related" aria-labelledby="h-related" data-rz-rel="1"><h2 id="h-related">Related articles and tools</h2>
@@ -1027,7 +1036,7 @@ Object.keys(links).forEach(function(id){var el=document.getElementById(id);if(el
         </div>
     </div>
 
-    <script src="js/rz-version.js?v=20261222-841f2691"></script>
+    <script src="js/rz-version.js?v=20261222-b6e867d7"></script>
     <script src="js/rz-feature-flags.js?v=20261215-44c3fc50" defer></script>
     <script src="auth.js?v=20261222-4fffc375" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>

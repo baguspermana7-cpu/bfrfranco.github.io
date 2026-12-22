@@ -121,7 +121,7 @@ def main():
 
         done.append(f"{slug}: rootC {len(d['rootCause'])}c · SOE {len(d['sequenceOfEvents'])} · metrics {len(d['metrics'])} · impr {len(d.get('improvements',[]))} · refs {len(refs)}({n_off} off) · PM={src.get('officialPostmortem', False)}")
         if apply:
-            json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            open(path, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")  # F15: trailing newline
 
     print(("APPLIED" if apply else "DRY-RUN") + f" — {len(done)} dossiers")
     for x in done:

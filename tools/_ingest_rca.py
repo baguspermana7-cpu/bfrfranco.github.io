@@ -115,7 +115,7 @@ def main():
         d["sourcing"] = src
         done.append(f"{slug}: rootCause {len(d['rootCause'])}c · tech {len(d.get('technicalDeepDive',''))}c · +{len(add)} refs ({n_off} official) · PM={src.get('officialPostmortem', False)}")
         if apply:
-            json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            open(path, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")  # F15: trailing newline
 
     print(("APPLIED" if apply else "DRY-RUN") + f" — {len(done)} merged, {len(skipped)} skipped")
     for x in done:

@@ -1630,3 +1630,27 @@ flag changes after T-4: [('equinix-ld8-london-ups-2020', True, False), ('northc-
 | cloudflare-bot-management-feature-file-2025 | 3 | secondary-aggregator | aggregator | controld.com |
 
 Indices are 0-based positions in each dossier's `references` at `fcaa892df`. The table holds 36 reference changes on 21 dossiers, the same set A4 applies in memory. Equinix's two LINX references depend on D-Q09-11 and NorthC's on D-Q09-12; T-4 applies those three only after the decisions, and ovhcloud reference 2 only after the reviewer has read the PDF.
+
+## Delivery note — Phase A, v3.145.0 (2026-12-22, R198 delegation)
+
+Shipped: T-1 (gate, laws L1–L8, `--phase`, `--self-test`), T-2 (registry v1 exactly as §10.3, `sourcing.state` on 50
+dossiers: 15 seed, 35 legacy; rules module; both ingest writers append the newline), T-3 (state line, seed note, hub
+seed word + count, copy of §9.6, reference ids and numbers, markers for `refs`), T-6 (master-list marks, generator,
+next-batch reads the file), T-15 (10 coordinates; the builder raises), T-16 (wiring, standard, CLAUDE.md).
+Not yet: T-4 (Appendix C), T-5 (`incidents_verify.py`, record kind), T-7 (decision packet), T-8… (seed batches).
+
+Deviations, each with its reason:
+1. **Plants in memory, not fixture trees.** `--plant <name>` mutates the loaded tree in memory (12 plants, every law
+   that blocks in phase A plus L2–L4); `--self-test` runs them all. Same red proof as §20.5, without a second copy of
+   the builder inputs. `--fixture` is not implemented.
+2. **`state()` falls back to the derived state when the field is absent** (it still raises on a mismatch). Other
+   gates' planted fixtures build dossiers without the field; V15 (`checks`, L1) reports a missing field on every real
+   dossier, so no shipped dossier relies on the fallback.
+3. **L8 scope.** Axe runs on the state line, the seed note and the hub seed marks; fonts and radius are checked on the
+   feature's elements. The dossier body has pre-existing axe findings outside this feature (FMEA matrix
+   nested-interactive, role matrix aria-required-children, figure scroll region, `.chip.green` 4.39:1 in light theme);
+   they are recorded here, not hidden, and are not part of Q09. Layout shift is counted after `document.fonts.ready`:
+   the web-font swap at load moves the whole column once.
+4. **Seed note opts out of glossary wiring** (`data-explain=""`), so "report" in the note is plain text.
+5. **Counts at ship time:** 130 list entries (29 built, 8 covered-duplicate, 1 duplicate-of, 92 candidates; 16 dossiers
+   outside the list); L2 reports 19 references on 14 dossiers (17 on 12 at `fcaa892df`; the 7 newer dossiers add 2).

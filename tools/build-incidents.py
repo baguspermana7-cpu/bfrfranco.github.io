@@ -25,6 +25,8 @@ import incidents_response  # noqa: E402  — who did what / who should, by role
 import relations_lib  # noqa: E402  — PRD-Q01 dossier #related rows from data/relations.json
 import incidents_reproduce  # noqa: E402  — PRD-Q03: reproduce the record's stated conditions in a calculator
 import incidents_patterns  # noqa: E402  — PRD-Q18: pattern analytics page + _patterns.json
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import incident_rules  # noqa: E402  — PRD-Q09: sourcing.state, publisher registry, primary count
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data", "incidents")
@@ -143,7 +145,7 @@ CSS = r"""
     .chip.amber { color:var(--amber); }
     .chip.green { color:var(--green); }
     .chip.red { color:var(--red); }
-    .metabar { font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.04em; color:var(--muted); margin:0.7rem 0; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
+    .metabar { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; color:var(--muted); margin:12px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
     .metabar b { color:var(--text-body); font-weight:600; }
     .metabar .sep { color:var(--line); }
     .chip.muted { color:var(--muted); }
@@ -180,6 +182,7 @@ CSS = r"""
     .st-chip { font-family:'JetBrains Mono',monospace; font-size:0.64rem; padding:0.12rem 0.45rem; border-radius:2px; border:1px solid var(--line); white-space:nowrap; }
     .st-off { color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, var(--line)); }
     .st-press { color:var(--amber); border-color:color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .st-seed { display:block; margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); white-space:normal; }
     .c-region { min-width:170px; }
     .c-region .iflag { font-size:1.05rem; margin-right:0.45rem; vertical-align:middle; }
     .c-region .ireg { display:inline-flex; flex-direction:column; vertical-align:middle; }
@@ -491,7 +494,7 @@ def page_shell(title, desc, canonical_path, body_html, base="", head_extra=""):
     <title>{esc(title)} | ResistanceZero</title>
     <meta name="description" content="{esc(desc)}">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="ai-content-declaration" content="human-curated, sourced from public post-incident reports">
+    <meta name="ai-content-declaration" content="human-curated from cited public reports; seed dossiers are marked until checked against primary sources">
     <meta name="author" content="Bagus Dwi Permana">
     <link rel="canonical" href="https://resistancezero.com/{esc(canonical_path)}">
     <meta name="theme-color" content="#0e0f12">
@@ -586,6 +589,8 @@ FILTER_JS = r"""<script>
 def render_hub(incidents):
     _CLUSTER_SVG = hub_cluster_svg()
     _pm_count = sum(1 for x in incidents if (x.get('sourcing',{}) or {}).get('officialPostmortem') or x.get('officialPostmortem'))
+    _seeds = sum(1 for x in incidents if incident_rules.is_seed(x))
+    _seed_seg = (f'<span class="sep">·</span><b>{_seeds}</b> seed, sources pending' if _seeds else '')
     rows = []
     for i, inc in enumerate(incidents, 1):
         loc = inc.get("location", {})
@@ -600,13 +605,15 @@ def render_hub(incidents):
         brief = inc.get("brief", "") or ""
         href = f"incident-{esc(inc['slug'])}.html"
         search = (inc.get("title", "") + " " + inc.get("operator", "") + " " + inc.get("dcName", "") + " " + (loc.get("country", "") or "")).lower().replace('"', "")
+        seed = incident_rules.is_seed(inc)
         rows.append(
-            f'<tr class="itr" data-cats="{esc(" ".join(cats))}" data-score="{mag:.2f}" data-pm="{1 if pm else 0}" data-search="{esc(search)}" onclick="location.href=\'{href}\'">'
+            f'<tr class="itr" data-state="{incident_rules.state(inc)}" data-cats="{esc(" ".join(cats))}" data-score="{mag:.2f}" data-pm="{1 if pm else 0}" data-search="{esc(search)}" onclick="location.href=\'{href}\'">'
             f'<td class="c-id"><span class="itid">{esc(iid)}</span></td>'
             f'<td class="c-title"><a href="{href}" class="itt" onclick="event.stopPropagation()" title="{esc(inc["title"])}">{esc(inc["title"])}</a>'
             f'<div class="its" title="{esc(brief[:88])}{"…" if len(brief) > 88 else ""}">{esc(brief[:88])}{"…" if len(brief) > 88 else ""}</div></td>'
             f'<td><span class="sev-chip sev-b-{band}">{_SEV_LABEL[band]}</span></td>'
-            f'<td><span class="st-chip {st_cls}">{st_txt}</span></td>'
+            f'<td><span class="st-chip {st_cls}">{st_txt}</span>'
+            + ('<span class="st-seed">Seed — sources pending</span>' if seed else '') + '</td>'
             f'<td class="c-region"><span class="iflag">{_flag(loc.get("country",""))}</span>'
             f'<span class="ireg"><b>{esc(inc.get("dcName","")[:30])}</b><i>{esc(loc_s)}</i></span></td>'
             f'<td class="c-mono">{esc(inc.get("date",""))}</td>'
@@ -619,11 +626,11 @@ def render_hub(incidents):
     body = f"""        <a class="backlink" href="index.html">← Home</a>
         <div class="eyebrow">Root-only · Post-incident dossier</div>
         <h1>Data-Center Incidents — Case Library</h1>
-        <p class="lede">Major data-center and cloud incidents, ranked by magnitude. Each dossier: sequence of events, root cause, correction of errors, lessons, improvements and a scored FMEA you can replay and re-score. Every fact traces to a public post-incident report.</p>
-        <div class="metabar"><b>{len(incidents)}</b> catalogued<span class="sep">·</span><b>{_pm_count}</b> with official RCA<span class="sep">·</span>provenance-mandatory<span class="sep">·</span>root access</div>
+        <p class="lede">Major data-center and cloud incidents, ranked by magnitude. Each dossier: sequence of events, root cause, correction of errors, lessons, improvements and a scored FMEA you can replay and re-score. Every fact cites a public source; a dossier marked “Seed — sources pending” has not yet been checked against primary sources.</p>
+        <div class="metabar"><b>{len(incidents)}</b> catalogued<span class="sep">·</span><b>{_pm_count}</b> with official RCA{_seed_seg}<span class="sep">·</span>provenance-mandatory<span class="sep">·</span>root access</div>
         <details class="faq" id="faq-methodology"><summary>About this library · how to read it</summary><div class="faq-body">
             <h4>What this is</h4>
-            <p>A root-gated, source-cited engineering reference on major data-center and cloud-infrastructure incidents worldwide — each a structured post-incident dossier (sequence of events, root-cause analysis, correction-of-errors, lessons learnt, engineering improvements). It exists for internal engineering education; every material fact is traced to a public post-incident report, and where an authoritative cause was never published the dossier says so rather than invent one.</p>
+            <p>A root-gated, source-cited engineering reference on major data-center and cloud-infrastructure incidents worldwide — each a structured post-incident dossier (sequence of events, root-cause analysis, correction-of-errors, lessons learnt, engineering improvements). It exists for internal engineering education; every material fact cites a public source, primary wherever one exists, and where an authoritative cause was never published the dossier says so rather than invent one. Dossiers marked “Seed — sources pending” keep that mark until their facts are checked against primary sources.</p>
             <h4>How incidents are ranked</h4>
             <p>By a transparent <b>magnitude composite</b> — a weighted sum of four sourced sub-scores (each 0–10): <b>blast radius 0.35 · users 0.25 · financial 0.20 · duration 0.20</b>. Hover any magnitude bar or a dossier's radar for the exact breakdown. Ranking never uses a hidden score.</p>
             <h4>What “official RCA” means</h4>
@@ -747,6 +754,13 @@ def _imp_render(imps):
 
 
 DOSSIER_CSS = r"""
+    .inc-verif { margin:12px 0 8px; }
+    .inc-seed-note { border:1px solid var(--line); border-radius:4px; padding:8px 12px; margin:0 0 12px; color:var(--text-body); font-size:14px; line-height:1.5; background:transparent; }
+    .ref-mk { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); text-decoration:none; margin-left:4px; transition-property:color; }
+    .ref-mk:hover, .ref-mk:focus-visible { text-decoration:underline; text-decoration-color:var(--muted); }
+    .ref-n { font-family:'JetBrains Mono',monospace; color:var(--muted); margin-right:8px; }
+    .refs li:target { outline:1px solid var(--amber); outline-offset:2px; }
+
     .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .inc-nav { position:sticky; top:var(--rz-nav-h,53px); z-index:40; background:var(--bg); border-bottom:1px solid var(--line); margin:1rem -1.1rem 0; }
     .inc-nav-in { max-width:820px; margin:0 auto; display:flex; gap:1.4rem; overflow-x:auto; scrollbar-width:none; padding:0 1.1rem; }
@@ -1071,6 +1085,19 @@ INCIDENT_COORDS = {
     "att-nationwide-outage-2024": [32.78, -96.8],
     "optus-australia-nationwide-2023": [-33.87, 151.21],
     "psn-outage-2025": [37.56, -122.32],
+    # PRD-Q09 FR-14 (T-15): city-centre coordinates (GeoNames) of each dossier's own `location`. The two Google
+    # Cloud dossiers name no site, so their marker is the region Google publishes (europe-west4 Eemshaven,
+    # europe-west2 London): it marks the region, not a building.
+    "alibaba-cloud-global-2023": [30.27, 120.15],          # Hangzhou (GeoNames 1808926)
+    "aws-ebs-ec2-rds-us-east-1-2011": [39.04, -77.49],     # us-east-1 anchor, as the other AWS dossiers
+    "azure-wan-router-global-2023": [40.42, -3.70],        # Madrid (GeoNames 3117735)
+    "aws-eu-west-1-dublin-plc-2011": [53.35, -6.26],       # Dublin (GeoNames 2964574)
+    "aws-tokyo-cooling-control-2019": [35.69, 139.69],     # Tokyo (GeoNames 1850147)
+    "aws-sydney-drups-voltage-sag-2016": [-33.87, 151.21],  # Sydney (GeoNames 2147714)
+    "azure-australia-east-chiller-restart-2023": [-33.87, 151.21],  # Sydney (GeoNames 2147714)
+    "azure-southeast-asia-chiller-lockout-2023": [1.29, 103.85],    # Singapore (GeoNames 1880252)
+    "gcp-europe-west4-a-drups-cooling-2026": [53.44, 6.83],  # europe-west4 region, Eemshaven
+    "gcp-europe-west2-b-plc-power-2026": [51.51, -0.13],     # europe-west2 region, London (GeoNames 2643743)
 }
 
 LEAFLET_HEAD = (
@@ -1086,7 +1113,7 @@ def hub_geo_map(incidents):
     for inc in incidents:
         c = INCIDENT_COORDS.get(inc.get("slug"))
         if not c:
-            continue
+            raise SystemExit(f"no INCIDENT_COORDS for {inc.get('slug')}")  # PRD-Q09 FR-14: never skip silently
         loc = inc.get("location", {})
         raw.append({
             "s": inc.get("slug", ""), "o": inc.get("operator", ""), "d": inc.get("date", ""),
@@ -1380,7 +1407,7 @@ def hero_dashboard(incidents):
     legend = ('<div class="iid-maplegend"><span><i style="background:' + _FAC_COL + '"></i>Facility</span>'
               '<span><i style="background:' + _LOG_COL + '"></i>Network / logical</span>'
               '<span class="iid-mln">bubble size = magnitude · tap for the dossier</span></div>')
-    footer = (f'<div class="iid-foot"><span><b>Source</b> public post-incident reports</span>'
+    footer = (f'<div class="iid-foot"><span><b>Source</b> cited public reports, primary where one exists</span>'
               f'<span><b>Coverage</b> {esc(stats["span"])}</span>'
               f'<span><b>Catalogued</b> {stats["total"]} incidents</span>'
               f'<span><b>Official RCA</b> {stats["official"]} of {stats["total"]}</span>'
@@ -1524,6 +1551,57 @@ Object.keys(links).forEach(function(id){var el=document.getElementById(id);if(el
 })();</script>"""
 
 
+_REGISTRY = None
+
+
+def _registry():
+    global _REGISTRY
+    if _REGISTRY is None:
+        _REGISTRY = incident_rules.load_registry(os.path.join(DATA_DIR, "_publishers.json"))
+    return _REGISTRY
+
+
+def _plural(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def _verification_html(inc):
+    """PRD-Q09 FR-2: the state line under the title (copy §9.6) and, for seeds, the explanatory note."""
+    st = incident_rules.state(inc)
+    n = len(inc.get("references", []))
+    p = incident_rules.primary_count(inc, _registry())
+    date = incident_rules.last_verified_date(inc)
+    counts = f'{_plural(n, "source")}, {p} primary'
+    sep = '<span class="sep">·</span>'
+    if st == "seed":
+        line = f'<b>Seed — sources pending</b>{sep}drafted {esc(date)}{sep}{counts}'
+    elif st == "verified":
+        line = f'<b>Verified</b> {esc(date)}{sep}{counts}{sep}every event and figure cites its source'
+    else:
+        line = f'<b>Last verified</b> {esc(date)}{sep}{counts}'
+    html_ = (f'<div class="metabar inc-verif" id="verification" data-state="{st}" data-sources="{n}" '
+             f'data-primary="{p}">{line}</div>')
+    if st == "seed":
+        # data-explain="" keeps rz-explain.js from turning words of this note into glossary terms (empty key = no wire)
+        html_ += (f'<p class="inc-seed-note" data-explain="">This dossier is a seed. It was assembled on {esc(date)} from '
+                  f'{_plural(n, "public source")}, {p} of them primary, and its dates, figures and causes have not yet '
+                  'been checked one by one against a primary source: the operator’s own report, a regulator, or an '
+                  'investigating authority. It will read “Verified” with a date once they have.</p>')
+    return html_
+
+
+def _ref_marks(inc, entry, field, idx):
+    """FR-6: [k] markers for an event's or metric's `refs`; an index outside the list stops the build."""
+    refs = inc.get("references", [])
+    out = []
+    for k in entry.get("refs") or []:
+        if not isinstance(k, int) or not 0 <= k < len(refs):
+            raise SystemExit(f"{inc['slug']} {field}[{idx}].refs index {k!r} outside 0…{len(refs) - 1}")
+        out.append(f'<a class="ref-mk" href="#ref-{k + 1}" aria-label="Source {k + 1}: '
+                   f'{esc(refs[k].get("title", ""))}">[{k + 1}]</a>')
+    return "".join(out)
+
+
 def render_incident(inc, rank):
     loc = inc.get("location", {})
     loc_s = ", ".join(x for x in [loc.get("city"), loc.get("country"), loc.get("az")] if x)
@@ -1535,13 +1613,13 @@ def render_incident(inc, rank):
         ph = f'<span class="phase-chip">{esc(e["phase"])}</span> ' if e.get("phase") else ""
         rt = "".join(f'<span class="rs-tag">{esc(t)}</span>' for t in tags.get(i, []))
         return (f'<li id="soe-{i + 1}"><time>{esc(e.get("t",""))}</time>'
-                f'<span class="ev">{ph}{esc(e.get("event",""))}{rt}</span></li>')
+                f'<span class="ev">{ph}{esc(e.get("event",""))}{_ref_marks(inc, e, "sequenceOfEvents", i)}{rt}</span></li>')
     soe = "".join(soe_li(i, e) for i, e in enumerate(soe_list))
 
     metrics = inc.get("metrics", [])
     metrics_rows = "".join(
-        f'<tr><td class="mlabel">{esc(m.get("label",""))}</td><td class="mval">{esc(m.get("value",""))}</td></tr>'
-        for m in metrics
+        f'<tr><td class="mlabel">{esc(m.get("label",""))}</td><td class="mval">{esc(m.get("value",""))}{_ref_marks(inc, m, "metrics", j)}</td></tr>'
+        for j, m in enumerate(metrics)
     )
     metrics_html = (
         f'<details class="inc-more"><summary>All {len(metrics)} impact metrics</summary>'
@@ -1574,12 +1652,13 @@ def render_incident(inc, rank):
     imps = _imp_render(inc.get("improvements", []))
     down = ", ".join(esc(x) for x in sev.get("servicesDown", []))
     refs = "".join(
-        f'<li><span class="chip {REF_TONE.get(r.get("type"),"muted")}">{esc(r.get("type",""))}</span> '
+        f'<li id="ref-{k + 1}"><span class="ref-n">[{k + 1}]</span><span class="chip {REF_TONE.get(r.get("type"),"muted")}">{esc(r.get("type",""))}</span> '
         f'<span class="rtitle">{esc(r.get("title",""))}</span>'
         + (f'<span class="rquote">“{esc(r.get("quote",""))}”</span>' if r.get("quote") else "")
         + f'<a href="{esc(r.get("url",""))}" target="_blank" rel="noopener nofollow">{esc(r.get("url",""))}</a></li>'
-        for r in inc.get("references", [])
+        for k, r in enumerate(inc.get("references", []))
     )
+    verif_html = _verification_html(inc)
     dur_txt = (_dur(inc.get('durationMin')) + ' — ' if inc.get('durationMin') else '') + (inc.get('durationBasis') or 'Basis not recorded')
     rp_html = incidents_reproduce.reproduce_section(inc, _RP_BASELINES) if inc.get("reproduce") else ""
     rel_html = (relations_lib.render_incident_block(_REL["rel"], inc["slug"], site=_REL["site"])
@@ -1597,6 +1676,7 @@ def render_incident(inc, rank):
             <span class="chip amber" title="{esc(inc.get('durationBasis',''))}">{esc(_dur_chip(inc))}</span>
             {cat_chips(inc.get('category',[]))}
         </div>
+        {verif_html}
         </div>
         <nav class="inc-nav" aria-label="Dossier sections"><div class="inc-nav-in">{nav}</div></nav>
         <div class="reading-col">

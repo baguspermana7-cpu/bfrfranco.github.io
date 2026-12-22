@@ -7,7 +7,7 @@
     <title>Equinix LD8 Docklands UPS Failure: ~17.5-Hour Power Outage Disrupts LINX and ~150 Members | ResistanceZero</title>
     <meta name="description" content="On 18 August 2020 a faulty UPS system at Equinix&#x27;s LD8 Docklands data centre — home to the London Internet Exchange (LINX) — cut power across levels 1-4 for roughly 17.5 hours to f">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="ai-content-declaration" content="human-curated, sourced from public post-incident reports">
+    <meta name="ai-content-declaration" content="human-curated from cited public reports; seed dossiers are marked until checked against primary sources">
     <meta name="author" content="Bagus Dwi Permana">
     <link rel="canonical" href="https://resistancezero.com/incident-equinix-ld8-london-ups-2020.html">
     <meta name="theme-color" content="#0e0f12">
@@ -62,7 +62,7 @@
     .chip.amber { color:var(--amber); }
     .chip.green { color:var(--green); }
     .chip.red { color:var(--red); }
-    .metabar { font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.04em; color:var(--muted); margin:0.7rem 0; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
+    .metabar { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; color:var(--muted); margin:12px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
     .metabar b { color:var(--text-body); font-weight:600; }
     .metabar .sep { color:var(--line); }
     .chip.muted { color:var(--muted); }
@@ -99,6 +99,7 @@
     .st-chip { font-family:'JetBrains Mono',monospace; font-size:0.64rem; padding:0.12rem 0.45rem; border-radius:2px; border:1px solid var(--line); white-space:nowrap; }
     .st-off { color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, var(--line)); }
     .st-press { color:var(--amber); border-color:color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .st-seed { display:block; margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); white-space:normal; }
     .c-region { min-width:170px; }
     .c-region .iflag { font-size:1.05rem; margin-right:0.45rem; vertical-align:middle; }
     .c-region .ireg { display:inline-flex; flex-direction:column; vertical-align:middle; }
@@ -565,6 +566,13 @@
         .rs-tabs button[aria-selected=true] { border-bottom-color:var(--amber); }
     }
 
+    .inc-verif { margin:12px 0 8px; }
+    .inc-seed-note { border:1px solid var(--line); border-radius:4px; padding:8px 12px; margin:0 0 12px; color:var(--text-body); font-size:14px; line-height:1.5; background:transparent; }
+    .ref-mk { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); text-decoration:none; margin-left:4px; transition-property:color; }
+    .ref-mk:hover, .ref-mk:focus-visible { text-decoration:underline; text-decoration-color:var(--muted); }
+    .ref-n { font-family:'JetBrains Mono',monospace; color:var(--muted); margin-right:8px; }
+    .refs li:target { outline:1px solid var(--amber); outline-offset:2px; }
+
     .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .inc-nav { position:sticky; top:var(--rz-nav-h,53px); z-index:40; background:var(--bg); border-bottom:1px solid var(--line); margin:1rem -1.1rem 0; }
     .inc-nav-in { max-width:820px; margin:0 auto; display:flex; gap:1.4rem; overflow-x:auto; scrollbar-width:none; padding:0 1.1rem; }
@@ -658,6 +666,7 @@
             <span class="chip amber" title="Power lost ~04:24 BST 18 Aug → all LINX devices restored 13:42 BST (BT back 08:03).">9h 18m to substantial restoration</span>
             <span class="chip amber">Power</span>
         </div>
+        <div class="metabar inc-verif" id="verification" data-state="legacy" data-sources="7" data-primary="0"><b>Last verified</b> 2026-08-01<span class="sep">·</span>7 sources, 0 primary</div>
         </div>
         <nav class="inc-nav" aria-label="Dossier sections"><div class="inc-nav-in"><a href="#summary">Summary</a><a href="#timeline">Timeline</a><a href="#response">Response</a><a href="#fmea">FMEA</a><a href="#reproduce">Reproduce</a><a href="#causes">Causes</a><a href="#actions">Actions</a><a href="#sources">Sources</a><a href="#related">Related</a></div></nav>
         <div class="reading-col">
@@ -994,7 +1003,7 @@ Official confirmation. This pass newly established a genuine primary official so
 
         <section class="inc-sec" id="sources" aria-labelledby="h-sources">
         <h2 id="h-sources">References and provenance</h2>
-        <ul class="refs"><li><span class="chip green">official-postmortem</span> <span class="rtitle">Outage: Equinix LD8 Reachability — LINX Technical Blog</span><span class="rquote">“At approximately 04:30BST Equinix lost power to their LD8 datacentre”</span><a href="https://www.linx.net/outage-equinix-ld8-reachability/" target="_blank" rel="noopener nofollow">https://www.linx.net/outage-equinix-ld8-reachability/</a></li><li><span class="chip cyan">vendor-status</span> <span class="rtitle">LINX Incidents Log - LD8 power outage 18 August 2020</span><span class="rquote">“Simultaneously we lost power to our own A and B power feeds and subsequently our equipment within LD8.”</span><a href="https://www.linx.net/incidents-log/" target="_blank" rel="noopener nofollow">https://www.linx.net/incidents-log/</a></li><li><span class="chip muted">press</span> <span class="rtitle">Tech Monitor (CBR): Equinix Outage: Major Power Failure Leaves Data Centre Customers Fuming</span><span class="rquote">“Various customers identified the issue as a failing output static switch in the Galaxy UPS system (sold by Schneider).”</span><a href="https://www.techmonitor.ai/hardware/data-centres/equinix-outage" target="_blank" rel="noopener nofollow">https://www.techmonitor.ai/hardware/data-centres/equinix-outage</a></li><li><span class="chip amber">news</span> <span class="rtitle">Equinix LD8 data center experiences major outage</span><span class="rquote">“Equinix engineers have diagnosed the root cause of the issue as a faulty UPS (uninterrupted power supply) system.”</span><a href="https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/" target="_blank" rel="noopener nofollow">https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/</a></li><li><span class="chip amber">news</span> <span class="rtitle">Equinix LD8 data center experiences major outage (Giganet incident report)</span><span class="rquote">“We lost both A+B feeds to 1 of our 2 Equinix LD8 racks at approximately 4.23am ... This follows a UPS failure, which then triggered the fire alarm in the data center according to reports from Equinix.”</span><a href="https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/" target="_blank" rel="noopener nofollow">https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/</a></li><li><span class="chip amber">news</span> <span class="rtitle">Equinix confirms review under way into UPS failure at Docklands datacentre</span><span class="rquote">“Equinix is conducting a review into the resiliency of its power supplies after an outage at one of its London-based datacentres blighted the operations of hundreds of clients on 18 August 2020.”</span><a href="https://www.computerweekly.com/news/252487861/Equinix-confirms-review-under-way-into-UPS-failure-at-Docklands-datacentre" target="_blank" rel="noopener nofollow">https://www.computerweekly.com/news/252487861/Equinix-confirms-review-under-way-into-UPS-failure-at-Docklands-datacentre</a></li><li><span class="chip amber">news</span> <span class="rtitle">Outage: Faulty UPS at data centre housing London Internet Exchange causes grief for ISPs and telcos alike</span><span class="rquote">“the fire alarm was triggered by the failure of output static switch from Galaxy UPS system supporting levels 1, 2, 3, 4 ... 150 of their members are affected by this outage.”</span><a href="https://www.theregister.com/2020/08/18/outage_london_internet_exchange/" target="_blank" rel="noopener nofollow">https://www.theregister.com/2020/08/18/outage_london_internet_exchange/</a></li></ul>
+        <ul class="refs"><li id="ref-1"><span class="ref-n">[1]</span><span class="chip green">official-postmortem</span> <span class="rtitle">Outage: Equinix LD8 Reachability — LINX Technical Blog</span><span class="rquote">“At approximately 04:30BST Equinix lost power to their LD8 datacentre”</span><a href="https://www.linx.net/outage-equinix-ld8-reachability/" target="_blank" rel="noopener nofollow">https://www.linx.net/outage-equinix-ld8-reachability/</a></li><li id="ref-2"><span class="ref-n">[2]</span><span class="chip cyan">vendor-status</span> <span class="rtitle">LINX Incidents Log - LD8 power outage 18 August 2020</span><span class="rquote">“Simultaneously we lost power to our own A and B power feeds and subsequently our equipment within LD8.”</span><a href="https://www.linx.net/incidents-log/" target="_blank" rel="noopener nofollow">https://www.linx.net/incidents-log/</a></li><li id="ref-3"><span class="ref-n">[3]</span><span class="chip muted">press</span> <span class="rtitle">Tech Monitor (CBR): Equinix Outage: Major Power Failure Leaves Data Centre Customers Fuming</span><span class="rquote">“Various customers identified the issue as a failing output static switch in the Galaxy UPS system (sold by Schneider).”</span><a href="https://www.techmonitor.ai/hardware/data-centres/equinix-outage" target="_blank" rel="noopener nofollow">https://www.techmonitor.ai/hardware/data-centres/equinix-outage</a></li><li id="ref-4"><span class="ref-n">[4]</span><span class="chip amber">news</span> <span class="rtitle">Equinix LD8 data center experiences major outage</span><span class="rquote">“Equinix engineers have diagnosed the root cause of the issue as a faulty UPS (uninterrupted power supply) system.”</span><a href="https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/" target="_blank" rel="noopener nofollow">https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/</a></li><li id="ref-5"><span class="ref-n">[5]</span><span class="chip amber">news</span> <span class="rtitle">Equinix LD8 data center experiences major outage (Giganet incident report)</span><span class="rquote">“We lost both A+B feeds to 1 of our 2 Equinix LD8 racks at approximately 4.23am ... This follows a UPS failure, which then triggered the fire alarm in the data center according to reports from Equinix.”</span><a href="https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/" target="_blank" rel="noopener nofollow">https://www.datacenterdynamics.com/en/news/equinix-ld8-data-center-experiences-major-outage/</a></li><li id="ref-6"><span class="ref-n">[6]</span><span class="chip amber">news</span> <span class="rtitle">Equinix confirms review under way into UPS failure at Docklands datacentre</span><span class="rquote">“Equinix is conducting a review into the resiliency of its power supplies after an outage at one of its London-based datacentres blighted the operations of hundreds of clients on 18 August 2020.”</span><a href="https://www.computerweekly.com/news/252487861/Equinix-confirms-review-under-way-into-UPS-failure-at-Docklands-datacentre" target="_blank" rel="noopener nofollow">https://www.computerweekly.com/news/252487861/Equinix-confirms-review-under-way-into-UPS-failure-at-Docklands-datacentre</a></li><li id="ref-7"><span class="ref-n">[7]</span><span class="chip amber">news</span> <span class="rtitle">Outage: Faulty UPS at data centre housing London Internet Exchange causes grief for ISPs and telcos alike</span><span class="rquote">“the fire alarm was triggered by the failure of output static switch from Galaxy UPS system supporting levels 1, 2, 3, 4 ... 150 of their members are affected by this outage.”</span><a href="https://www.theregister.com/2020/08/18/outage_london_internet_exchange/" target="_blank" rel="noopener nofollow">https://www.theregister.com/2020/08/18/outage_london_internet_exchange/</a></li></ul>
         <p class="disclaimer">Quotes are short, attributed, and for provenance only; the analysis is original. Last verified 2026-08-01.</p>
         </section>
         <section class="inc-sec rz-rel rz-rel--inc" id="related" aria-labelledby="h-related" data-rz-rel="1"><h2 id="h-related">Related articles and tools</h2>
@@ -1045,7 +1054,7 @@ Object.keys(links).forEach(function(id){var el=document.getElementById(id);if(el
         </div>
     </div>
 
-    <script src="js/rz-version.js?v=20261222-841f2691"></script>
+    <script src="js/rz-version.js?v=20261222-b6e867d7"></script>
     <script src="js/rz-feature-flags.js?v=20261215-44c3fc50" defer></script>
     <script src="auth.js?v=20261222-4fffc375" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>

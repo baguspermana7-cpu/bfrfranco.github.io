@@ -1,0 +1,1690 @@
+{
+ "schema": "rz-incident-build-order/1",
+ "inputs": {
+  "masterGenerated": "2026-11-11",
+  "publishersSchema": "rz-incident-publishers/1"
+ },
+ "rule": {
+  "order": [
+   "R1 primary document with confirmed publisher",
+   "R2 facility category",
+   "R3 date, newest first"
+  ],
+  "tieBreak": [
+   "magnitudeScore desc",
+   "slug asc"
+  ],
+  "facility": [
+   "power",
+   "cooling",
+   "fire",
+   "flood"
+  ],
+  "officialTypes": [
+   "official-postmortem",
+   "regulatory",
+   "vendor-status"
+  ]
+ },
+ "coverage": {
+  "entries": 130,
+  "built": 29,
+  "coveredDuplicate": 8,
+  "duplicateOf": 1,
+  "excluded": 0,
+  "candidates": 92,
+  "builtOutsideList": [
+   "att-nationwide-outage-2024",
+   "aws-eu-west-1-dublin-plc-2011",
+   "aws-sydney-drups-voltage-sag-2016",
+   "aws-tokyo-cooling-control-2019",
+   "azure-australia-east-chiller-restart-2023",
+   "azure-china-north3-regional-2024",
+   "azure-southeast-asia-chiller-lockout-2023",
+   "azure-west-us2-thermal-2026",
+   "cyrusone-cme-chicago-cooling-2025",
+   "digital-realty-la-el-segundo-fire-2023",
+   "digital-realty-singapore-liion-fire-2024",
+   "gcp-europe-west2-b-plc-power-2026",
+   "gcp-europe-west4-a-drups-cooling-2026",
+   "psn-outage-2025",
+   "virginia-dc-alley-heatdome-2022",
+   "x-twitter-oregon-fire-2025"
+  ]
+ },
+ "candidates": [
+  {
+   "rank": 1,
+   "slug": "azure-west-us-transformer-control-2026",
+   "date": "2026-02-07",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=_SVS-5_G"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 5.8,
+   "listFlag": true
+  },
+  {
+   "rank": 2,
+   "slug": "azure-west-europe-voltage-sag-cooling-2025",
+   "date": "2025-11-05",
+   "category": [
+    "cooling",
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=2LGD-9VG"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 5.2,
+   "listFlag": true
+  },
+  {
+   "rank": 3,
+   "slug": "azure-south-central-us-ups-battery-2024",
+   "date": "2024-12-26",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=CNF4-N_0"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 5.8,
+   "listFlag": true
+  },
+  {
+   "rank": 4,
+   "slug": "dbs-equinix-cooling-outage-2023",
+   "date": "2023-10-14",
+   "category": [
+    "cooling",
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "regulatory",
+     "publisher": "sg-mas",
+     "url": "https://www.mas.gov.sg/news/media-releases/2023/mas-imposes-further-additional-capital-requirement-on-dbs-bank-for-disruption-of-banking-services"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 4.55,
+   "listFlag": false
+  },
+  {
+   "rank": 5,
+   "slug": "azure-east-us-sts-transfer-2023",
+   "date": "2023-09-16",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=2LZ0-3DG"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 4.8,
+   "listFlag": true
+  },
+  {
+   "rank": 6,
+   "slug": "gcp-paris-europe-west9-fire-flood-2023",
+   "date": "2023-04-25",
+   "category": [
+    "fire",
+    "flood",
+    "cooling"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "google",
+     "url": "https://status.cloud.google.com/incidents/TbcwMSkKy8MTmeeEiqaq"
+    },
+    {
+     "type": "official-postmortem",
+     "publisher": "google",
+     "url": "https://status.cloud.google.com/incidents/j6LfsjxCXhVDjmGGPhS7"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 6.05,
+   "listFlag": true
+  },
+  {
+   "rank": 7,
+   "slug": "alibaba-cloud-hong-kong-cooling-2022",
+   "date": "2022-12-18",
+   "category": [
+    "cooling",
+    "fire"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "vendor-status",
+     "publisher": "alibaba-cloud",
+     "url": "https://www.alibabacloud.com/notice/066572"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 6.05,
+   "listFlag": true
+  },
+  {
+   "rank": 8,
+   "slug": "azure-west-us2-utility-rups-2022",
+   "date": "2022-08-27",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=MMXN-RZ0"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 5.8,
+   "listFlag": true
+  },
+  {
+   "rank": 9,
+   "slug": "azure-east-us2-ups-oscillation-2022",
+   "date": "2022-06-07",
+   "category": [
+    "power",
+    "cooling"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=NMB2-ND0"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 4.8,
+   "listFlag": true
+  },
+  {
+   "rank": 10,
+   "slug": "aws-us-east-1-generator-2019",
+   "date": "2019-08-31",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/67457/"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 4.8,
+   "listFlag": true
+  },
+  {
+   "rank": 11,
+   "slug": "google-belgium-lightning-2015",
+   "date": "2015-08-13",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "google",
+     "url": "https://status.cloud.google.com/"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 3.6,
+   "listFlag": true
+  },
+  {
+   "rank": 12,
+   "slug": "aws-sa-east-1-generator-cascade-2013",
+   "date": "2013-12-17",
+   "category": [
+    "power"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/656481/"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 3.5,
+   "listFlag": true
+  },
+  {
+   "rank": 13,
+   "slug": "aws-derecho-storm-us-east-1-2012",
+   "date": "2012-06-29",
+   "category": [
+    "power",
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/67457/"
+    }
+   ],
+   "r2": 1,
+   "magnitudeScore": 5.05,
+   "listFlag": true
+  },
+  {
+   "rank": 14,
+   "slug": "azure-gateway-control-plane-2026",
+   "date": "2026-09-30",
+   "category": [
+    "config-error",
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=7Q30-010"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.2,
+   "listFlag": true
+  },
+  {
+   "rank": 15,
+   "slug": "cloudflare-1111-resolver-2025",
+   "date": "2025-07-14",
+   "category": [
+    "network",
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/cloudflare-1-1-1-1-incident-on-july-14-2025/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.25,
+   "listFlag": true
+  },
+  {
+   "rank": 16,
+   "slug": "cloudflare-workers-kv-gcp-dependency-2025",
+   "date": "2025-06-12",
+   "category": [
+    "software",
+    "supply"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.4,
+   "listFlag": true
+  },
+  {
+   "rank": 17,
+   "slug": "azure-east-us-fiber-cut-2025",
+   "date": "2025-03-18",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=Z_SZ-NV8"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 4.2,
+   "listFlag": true
+  },
+  {
+   "rank": 18,
+   "slug": "azure-front-door-ddos-2024",
+   "date": "2024-07-30",
+   "category": [
+    "network",
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "vendor-status",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/status/history/?trackingId=KTY1-HW8"
+    },
+    {
+     "type": "vendor-status",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/status/history/?trackingId=1K80-N_8"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.6,
+   "listFlag": true
+  },
+  {
+   "rank": 19,
+   "slug": "aws-us-east-1-kinesis-cell-2024",
+   "date": "2024-07-30",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/073024/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.0,
+   "listFlag": true
+  },
+  {
+   "rank": 20,
+   "slug": "azure-south-africa-subsea-cables-2024",
+   "date": "2024-03-14",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=VT60-RPZ"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.0,
+   "listFlag": true
+  },
+  {
+   "rank": 21,
+   "slug": "azure-west-europe-storm-fiber-2023",
+   "date": "2023-07-05",
+   "category": [
+    "network",
+    "weather"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=FVHB-188"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 4.2,
+   "listFlag": true
+  },
+  {
+   "rank": 22,
+   "slug": "aws-us-east-1-lambda-capacity-2023",
+   "date": "2023-06-13",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/061323/"
+    },
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/061323"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.2,
+   "listFlag": true
+  },
+  {
+   "rank": 23,
+   "slug": "reddit-pi-day-kubernetes-outage-2023",
+   "date": "2023-03-14",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "reddit",
+     "url": "https://www.reddit.com/r/RedditEng/comments/11xx5o0/you_broke_reddit_the_piday_outage/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 3.85,
+   "listFlag": true
+  },
+  {
+   "rank": 24,
+   "slug": "datadog-multiregion-systemd-outage-2023",
+   "date": "2023-03-08",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "datadog",
+     "url": "https://www.datadoghq.com/blog/2023-03-08-multiregion-infrastructure-connectivity-issue/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.05,
+   "listFlag": true
+  },
+  {
+   "rank": 25,
+   "slug": "atlassian-deletion-script-outage-2022",
+   "date": "2022-04-05",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "atlassian",
+     "url": "https://www.atlassian.com/blog/atlassian-engineering/post-incident-review-april-2022-outage"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.85,
+   "listFlag": true
+  },
+  {
+   "rank": 26,
+   "slug": "slack-database-config-outage-2022",
+   "date": "2022-02-22",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "vendor-status",
+     "publisher": "slack",
+     "url": "https://slack-status.com/2022-02-22"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 3.4,
+   "listFlag": true
+  },
+  {
+   "rank": 27,
+   "slug": "roblox-consul-boltdb-73h-outage-2021",
+   "date": "2021-10-28",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "roblox",
+     "url": "https://blog.roblox.com/2022/01/roblox-return-to-service-10-28-10-31-2021/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.05,
+   "listFlag": true
+  },
+  {
+   "rank": 28,
+   "slug": "aws-tokyo-direct-connect-2021",
+   "date": "2021-09-02",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/17908/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 4.2,
+   "listFlag": true
+  },
+  {
+   "rank": 29,
+   "slug": "akamai-edge-dns-2021",
+   "date": "2021-07-22",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "akamai",
+     "url": "https://www.akamai.com/blog/news/akamai-summary-of-july-22-edge-dns-service-disruption"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.8,
+   "listFlag": true
+  },
+  {
+   "rank": 30,
+   "slug": "slack-aws-transit-gateway-outage-2021",
+   "date": "2021-01-04",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "slack",
+     "url": "https://slack.engineering/slacks-outage-on-january-4th-2021/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 4.55,
+   "listFlag": true
+  },
+  {
+   "rank": 31,
+   "slug": "asx-trade-nasdaq-upgrade-outage-2020",
+   "date": "2020-11-16",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "regulatory",
+     "publisher": "au-asic",
+     "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2020-releases/20-284mr-asic-statement-on-asx-equity-market-outage/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 3.9,
+   "listFlag": false
+  },
+  {
+   "rank": 32,
+   "slug": "tokyo-stock-exchange-arrowhead-outage-2020",
+   "date": "2020-10-01",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "jpx",
+     "url": "https://www.jpx.co.jp/english/corporate/news/news-releases/0060/20201005-01.html"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.1,
+   "listFlag": true
+  },
+  {
+   "rank": 33,
+   "slug": "cloudflare-backbone-2020",
+   "date": "2020-07-17",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/cloudflare-outage-on-july-17-2020/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.6,
+   "listFlag": true
+  },
+  {
+   "rank": 34,
+   "slug": "aws-cldap-ddos-2020",
+   "date": "2020-02-01",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/blogs/security/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 2,
+   "listFlag": true
+  },
+  {
+   "rank": 35,
+   "slug": "cloudflare-regex-cpu-2019",
+   "date": "2019-07-02",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.4,
+   "listFlag": true
+  },
+  {
+   "rank": 36,
+   "slug": "cloudflare-verizon-bgp-leak-2019",
+   "date": "2019-06-24",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/how-verizon-and-a-bgp-optimizer-knocked-large-parts-of-the-internet-offline-today/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.2,
+   "listFlag": true
+  },
+  {
+   "rank": 37,
+   "slug": "gcp-networking-us-east1-2019",
+   "date": "2019-06-02",
+   "category": [
+    "software",
+    "network",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "google",
+     "url": "https://status.cloud.google.com/incident/cloud-networking/19009"
+    },
+    {
+     "type": "official-postmortem",
+     "publisher": "google",
+     "url": "https://cloud.google.com/blog/topics/inside-google-cloud/an-update-on-sundays-service-disruption"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 6.2,
+   "listFlag": true
+  },
+  {
+   "rank": 38,
+   "slug": "aws-seoul-ec2-dns-2018",
+   "date": "2018-11-22",
+   "category": [
+    "network",
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/74876-2/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 4.0,
+   "listFlag": true
+  },
+  {
+   "rank": 39,
+   "slug": "github-mysql-split-brain-2018",
+   "date": "2018-10-21",
+   "category": [
+    "network",
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "github",
+     "url": "https://github.blog/2018-10-30-oct21-post-incident-analysis/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.85,
+   "listFlag": true
+  },
+  {
+   "rank": 40,
+   "slug": "github-memcached-ddos-2018",
+   "date": "2018-02-28",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "github",
+     "url": "https://github.blog/2018-03-01-ddos-incident-report/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 2.85,
+   "listFlag": true
+  },
+  {
+   "rank": 41,
+   "slug": "aws-dynamodb-us-east-1-2015",
+   "date": "2015-09-20",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/5467D2"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.6,
+   "listFlag": true
+  },
+  {
+   "rank": 42,
+   "slug": "aws-simpledb-us-east-2014",
+   "date": "2014-06-13",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/65649/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 3.2,
+   "listFlag": true
+  },
+  {
+   "rank": 43,
+   "slug": "spamhaus-cyberbunker-ddos-2013",
+   "date": "2013-03-18",
+   "category": [
+    "network"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/the-ddos-that-almost-broke-the-internet/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 4.35,
+   "listFlag": true
+  },
+  {
+   "rank": 44,
+   "slug": "cloudflare-router-rule-2013",
+   "date": "2013-03-03",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "cloudflare",
+     "url": "https://blog.cloudflare.com/todays-outage-post-mortem-8211-why-the-internet-broke-today/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.35,
+   "listFlag": true
+  },
+  {
+   "rank": 45,
+   "slug": "aws-elb-state-deletion-2012",
+   "date": "2012-12-24",
+   "category": [
+    "config-error"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/680587/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.5,
+   "listFlag": true
+  },
+  {
+   "rank": 46,
+   "slug": "aws-ebs-agent-memory-leak-2012",
+   "date": "2012-10-22",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "aws",
+     "url": "https://aws.amazon.com/message/680342/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.2,
+   "listFlag": true
+  },
+  {
+   "rank": 47,
+   "slug": "azure-leap-year-2012",
+   "date": "2012-02-29",
+   "category": [
+    "software"
+   ],
+   "r1": 1,
+   "r1Basis": [
+    {
+     "type": "official-postmortem",
+     "publisher": "microsoft",
+     "url": "https://azure.microsoft.com/en-us/blog/summary-of-windows-azure-service-disruption-on-feb-29th-2012/"
+    }
+   ],
+   "r2": 0,
+   "magnitudeScore": 5.45,
+   "listFlag": true
+  },
+  {
+   "rank": 48,
+   "slug": "vantage-san-antonio-transformer-2026",
+   "date": "2026-02-27",
+   "category": [
+    "power",
+    "fire"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 2.4,
+   "listFlag": false
+  },
+  {
+   "rank": 49,
+   "slug": "azure-west-europe-power-2023",
+   "date": "2023-10-22",
+   "category": [
+    "power",
+    "cooling"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.25,
+   "listFlag": false
+  },
+  {
+   "rank": 50,
+   "slug": "cyxtera-boston-battery-fire-2023",
+   "date": "2023-02-14",
+   "category": [
+    "fire",
+    "power"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.8,
+   "listFlag": false
+  },
+  {
+   "rank": 51,
+   "slug": "kt-ahyeon-exchange-fire-2018",
+   "date": "2018-11-24",
+   "category": [
+    "fire",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 6.05,
+   "listFlag": false
+  },
+  {
+   "rank": 52,
+   "slug": "ovh-roubaix-strasbourg-power-2017",
+   "date": "2017-11-09",
+   "category": [
+    "power",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.2,
+   "listFlag": false
+  },
+  {
+   "rank": 53,
+   "slug": "telstra-chatswood-exchange-fire-2017",
+   "date": "2017-02-02",
+   "category": [
+    "fire",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.85,
+   "listFlag": false
+  },
+  {
+   "rank": 54,
+   "slug": "global-switch-sydney-fire-trip-2016",
+   "date": "2016-09-14",
+   "category": [
+    "power",
+    "fire"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.6,
+   "listFlag": false
+  },
+  {
+   "rank": 55,
+   "slug": "salesforce-na14-power-2016",
+   "date": "2016-05-10",
+   "category": [
+    "power",
+    "software"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.1,
+   "listFlag": false
+  },
+  {
+   "rank": 56,
+   "slug": "telecity-meridian-gate-london-2015",
+   "date": "2015-11-17",
+   "category": [
+    "power"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.4,
+   "listFlag": false
+  },
+  {
+   "rank": 57,
+   "slug": "samsung-sds-gwacheon-fire-2014",
+   "date": "2014-04-20",
+   "category": [
+    "fire",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.85,
+   "listFlag": false
+  },
+  {
+   "rank": 58,
+   "slug": "hurricane-sandy-nyc-datacenters-2012",
+   "date": "2012-10-29",
+   "category": [
+    "flood",
+    "power"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.8,
+   "listFlag": false
+  },
+  {
+   "rank": 59,
+   "slug": "thailand-floods-hdd-supply-2011",
+   "date": "2011-10-15",
+   "category": [
+    "flood",
+    "supply"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.85,
+   "listFlag": false
+  },
+  {
+   "rank": 60,
+   "slug": "fisher-plaza-seattle-fire-2009",
+   "date": "2009-07-02",
+   "category": [
+    "fire",
+    "power"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.8,
+   "listFlag": false
+  },
+  {
+   "rank": 61,
+   "slug": "theplanet-houston-explosion-2008",
+   "date": "2008-05-31",
+   "category": [
+    "fire",
+    "power"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.8,
+   "listFlag": false
+  },
+  {
+   "rank": 62,
+   "slug": "rackspace-dallas-truck-chiller-2007",
+   "date": "2007-11-12",
+   "category": [
+    "power",
+    "cooling"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 4.6,
+   "listFlag": false
+  },
+  {
+   "rank": 63,
+   "slug": "365-main-sf-generator-2007",
+   "date": "2007-07-24",
+   "category": [
+    "power"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 1,
+   "magnitudeScore": 5.2,
+   "listFlag": false
+  },
+  {
+   "rank": 64,
+   "slug": "oci-europe-identity-outage-2025",
+   "date": "2025-05-19",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 3.65,
+   "listFlag": false
+  },
+  {
+   "rank": 65,
+   "slug": "microsoft-365-change-outage-2024",
+   "date": "2024-11-25",
+   "category": [
+    "software"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.05,
+   "listFlag": false
+  },
+  {
+   "rank": 66,
+   "slug": "baltic-sea-cables-2024",
+   "date": "2024-11-17",
+   "category": [
+    "network",
+    "supply"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 3.4,
+   "listFlag": false
+  },
+  {
+   "rank": 67,
+   "slug": "tencent-cloud-api-2024",
+   "date": "2024-04-08",
+   "category": [
+    "software"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.4,
+   "listFlag": true
+  },
+  {
+   "rank": 68,
+   "slug": "microsoft-teams-networking-outage-2024",
+   "date": "2024-01-26",
+   "category": [
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.5,
+   "listFlag": false
+  },
+  {
+   "rank": 69,
+   "slug": "azure-ddos-storm1359-2023",
+   "date": "2023-06-09",
+   "category": [
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.4,
+   "listFlag": true
+  },
+  {
+   "rank": 70,
+   "slug": "tencent-cloud-config-outage-2023",
+   "date": "2023-04-08",
+   "category": [
+    "software"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.05,
+   "listFlag": true
+  },
+  {
+   "rank": 71,
+   "slug": "taiwan-matsu-cables-2023",
+   "date": "2023-02-08",
+   "category": [
+    "network",
+    "supply"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 2.85,
+   "listFlag": false
+  },
+  {
+   "rank": 72,
+   "slug": "nyse-opening-auction-dr-glitch-2023",
+   "date": "2023-01-24",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 3.9,
+   "listFlag": false
+  },
+  {
+   "rank": 73,
+   "slug": "southwest-skysolver-meltdown-2022",
+   "date": "2022-12-21",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 6.1,
+   "listFlag": false
+  },
+  {
+   "rank": 74,
+   "slug": "tonga-subsea-cable-2022",
+   "date": "2022-01-15",
+   "category": [
+    "network",
+    "supply"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.05,
+   "listFlag": false
+  },
+  {
+   "rank": 75,
+   "slug": "kt-korea-nationwide-2021",
+   "date": "2021-10-25",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.65,
+   "listFlag": false
+  },
+  {
+   "rank": 76,
+   "slug": "akamai-prolexic-2021",
+   "date": "2021-06-17",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.4,
+   "listFlag": false
+  },
+  {
+   "rank": 77,
+   "slug": "salesforce-dns-outage-2021",
+   "date": "2021-05-11",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.3,
+   "listFlag": true
+  },
+  {
+   "rank": 78,
+   "slug": "nse-india-telecom-clearing-outage-2021",
+   "date": "2021-02-24",
+   "category": [
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 3.95,
+   "listFlag": false
+  },
+  {
+   "rank": 79,
+   "slug": "centurylink-level3-bgp-2020",
+   "date": "2020-08-30",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 6.4,
+   "listFlag": false
+  },
+  {
+   "rank": 80,
+   "slug": "zoom-back-to-school-outage-2020",
+   "date": "2020-08-24",
+   "category": [
+    "software"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 3.45,
+   "listFlag": false
+  },
+  {
+   "rank": 81,
+   "slug": "ibm-cloud-bgp-2020",
+   "date": "2020-06-09",
+   "category": [
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.4,
+   "listFlag": false
+  },
+  {
+   "rank": 82,
+   "slug": "discord-gcp-redis-outage-2020",
+   "date": "2020-03-13",
+   "category": [
+    "software",
+    "network"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 2.4,
+   "listFlag": false
+  },
+  {
+   "rank": 83,
+   "slug": "mainone-google-route-leak-2018",
+   "date": "2018-11-12",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.2,
+   "listFlag": false
+  },
+  {
+   "rank": 84,
+   "slug": "amazon-route53-bgp-hijack-2018",
+   "date": "2018-04-24",
+   "category": [
+    "network",
+    "software"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 3.2,
+   "listFlag": false
+  },
+  {
+   "rank": 85,
+   "slug": "tsb-core-banking-migration-2018",
+   "date": "2018-04-22",
+   "category": [
+    "software",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.85,
+   "listFlag": false
+  },
+  {
+   "rank": 86,
+   "slug": "level3-centurylink-route-leak-2017",
+   "date": "2017-11-06",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.2,
+   "listFlag": false
+  },
+  {
+   "rank": 87,
+   "slug": "telia-backbone-misconfig-2016",
+   "date": "2016-06-20",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4,
+   "listFlag": false
+  },
+  {
+   "rank": 88,
+   "slug": "china-telecom-route-leak-2010",
+   "date": "2010-04-08",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.35,
+   "listFlag": false
+  },
+  {
+   "rank": 89,
+   "slug": "pakistan-telecom-youtube-hijack-2008",
+   "date": "2008-02-24",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 4.45,
+   "listFlag": false
+  },
+  {
+   "rank": 90,
+   "slug": "mediterranean-cables-2008",
+   "date": "2008-01-30",
+   "category": [
+    "network",
+    "supply"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.45,
+   "listFlag": false
+  },
+  {
+   "rank": 91,
+   "slug": "taiwan-hengchun-earthquake-cables-2006",
+   "date": "2006-12-26",
+   "category": [
+    "network",
+    "supply"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 6.65,
+   "listFlag": false
+  },
+  {
+   "rank": 92,
+   "slug": "as7007-route-leak-1997",
+   "date": "1997-04-25",
+   "category": [
+    "network",
+    "human"
+   ],
+   "r1": 0,
+   "r1Basis": [],
+   "r2": 0,
+   "magnitudeScore": 5.9,
+   "listFlag": false
+  }
+ ],
+ "unconfirmedOfficialClaims": [
+  {
+   "slug": "asx-trade-nasdaq-upgrade-outage-2020",
+   "type": "vendor-status",
+   "host": "download.asic.gov.au",
+   "reason": "au-asic is not the operator"
+  },
+  {
+   "slug": "aws-cldap-ddos-2020",
+   "type": "official-postmortem",
+   "host": "status.cloud.google.com",
+   "reason": "google is not the operator"
+  },
+  {
+   "slug": "aws-us-east-1-lambda-capacity-2023",
+   "type": "vendor-status",
+   "host": "thousandeyes.com",
+   "reason": "host not registered"
+  },
+  {
+   "slug": "centurylink-level3-bgp-2020",
+   "type": "vendor-status",
+   "host": "blog.cloudflare.com",
+   "reason": "cloudflare is not the operator"
+  },
+  {
+   "slug": "kt-korea-nationwide-2021",
+   "type": "regulatory",
+   "host": "m.koreaherald.com",
+   "reason": "host not registered"
+  },
+  {
+   "slug": "kt-korea-nationwide-2021",
+   "type": "official-postmortem",
+   "host": "status.cloud.google.com",
+   "reason": "google is not the operator"
+  },
+  {
+   "slug": "mainone-google-route-leak-2018",
+   "type": "vendor-status",
+   "host": "status.cloud.google.com",
+   "reason": "google is not the operator"
+  },
+  {
+   "slug": "nse-india-telecom-clearing-outage-2021",
+   "type": "regulatory",
+   "host": "moneylife.in",
+   "reason": "host not registered"
+  },
+  {
+   "slug": "nyse-opening-auction-dr-glitch-2023",
+   "type": "regulatory",
+   "host": "marketsmedia.com",
+   "reason": "host not registered"
+  },
+  {
+   "slug": "nyse-opening-auction-dr-glitch-2023",
+   "type": "vendor-status",
+   "host": "marketsmedia.com",
+   "reason": "host not registered"
+  },
+  {
+   "slug": "southwest-skysolver-meltdown-2022",
+   "type": "regulatory",
+   "host": "npr.org",
+   "reason": "host not registered"
+  },
+  {
+   "slug": "tsb-core-banking-migration-2018",
+   "type": "regulatory",
+   "host": "computerweekly.com",
+   "reason": "host not registered"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 > Single source: `data/incidents/<slug>.json` (one dossier per incident, provenance-mandatory) → `tools/build-incidents.py --apply` renders `dc-incidents.html` (ranked hub) + `incident-<slug>.html` (one per incident, **root-level, not a subfolder** — avoids `../` path + gate-skip issues). NEVER hand-edit the generated HTML; edit the JSON or the generator and rebuild.
 
-## Core principle: every fact is traced to a public post-incident report
+## Core principle: every fact cites a public source, primary wherever one exists
 
 The library is engineering education, not journalism. Each dossier reconstructs a major data-center / cloud incident with a full **SOE** (sequence of events) → **root cause** → **contributing factors** → **COE** (correction of errors) → **lessons learnt** → **improvements** → **technical deep-dive**, and **every material claim carries provenance**. Summaries are original and substantially shorter than their sources; short attributed excerpts are provenance only, never a reproduction of the source. No fabricated cause or number — where an authoritative body published no root cause, the dossier says so plainly rather than invent one.
 
@@ -27,6 +27,16 @@ The hub ranks strictly by `_score` and shows the weighting in the disclaimer. Su
 - Official-ref types (the only ones that satisfy an official claim): **`{official-postmortem, regulatory, vendor-status}`**. `official`/`court` from research must be normalised into these on ingest (`_TYPE_MAP` in `_ingest_rca.py`).
 - `sourcing.officialPostmortem === true` requires **≥1 official-type ref** actually present — the flag can never outrun the evidence.
 - Non-empty SOE / COE / lessons / improvements; magnitude sub-scores in 0–10. `_`-prefixed files (master list, cluster, chunks) are skipped.
+
+## Verification state and source integrity (PRD-Q09 Phase A, v3.145.0) — `tools/lib/incident_rules.py`
+
+- **State.** Every dossier stores `sourcing.state` ∈ `seed | legacy | verified`, owned by PRD-Q09 (decision D12) and kept equal to the record (V15): `seed` ⇔ `lastVerified` is `YYYY-MM-DD (seed — pending deep research)`; `verified` ⇔ `sourcing.verification.date` = `lastVerified`; else `legacy`. Only the `incident-verification` record (T-5, not yet shipped) moves a dossier out of `seed`.
+- **Shown, not buried.** Under the title and chips, before the section nav: `Seed — sources pending · drafted {date} · {n} sources, {p} primary` (+ the seed note), `Last verified {date} · …`, or `Verified {date} · … · every event and figure cites its source`. `n` = references; `p` = references of a primary type (`official-postmortem`, `regulatory`, `vendor-status`, `party-statement`) whose publisher passes the rule below. The hub marks each seed row and counts seeds in its metabar. No page claims its facts come from post-incident reports.
+- **Publisher rule (FR-5).** `data/incidents/_publishers.json` (`rz-incident-publishers/1`) says who runs each domain. `official-postmortem` / `vendor-status` must resolve to an organisation named in `operatorShort`; `regulatory` to an authority; `party-statement` to any registered entity. `officialPostmortem` must equal "an official-typed reference passes". Additions are reviewed changes whose commit names the document that shows who runs the domain. Phase A reports violations (L2, L3); the corrections (Appendix C, T-4) ship next.
+- **Markers.** `sequenceOfEvents[i].refs` / `metrics[j].refs` (0-based) render `[k]` links to `#ref-k`; an out-of-range index stops the build. Reference items carry `id="ref-k"` and a `[k]` number.
+- **Build order.** `tools/incidents_build_order.py --apply` writes `data/incidents/_build-order.json` from the master list: R1 confirmed primary publisher, R2 facility category, R3 newest; duplicates are marked in the list (`covered-duplicate` + `builtAs`, `duplicate-of`, `excluded` + `reason`). `tools/_incidents_next_batch.py N` reads that file; there is no hand-kept skip set.
+- **Map.** Every dossier needs an `INCIDENT_COORDS` entry; the builder raises on a missing one. New dossiers also need `python3 tools/build-incidents-vectors.py` (chunks + `_cluster.json`).
+- **Writers.** Dossier JSON is `json.dumps(d, indent=1, ensure_ascii=False) + "\n"` (both ingest writers append the newline).
 
 ## Gating — root-only module
 
@@ -108,6 +118,6 @@ Short attributed provenance quotes only (copyright — the assembled narrative i
 
 ## Gates (all must pass before ship)
 
-`tools/test-incidents-corpus.mjs` (provenance + structure) · `tools/test-incident-patterns.mjs --strict` (patterns page: recount, drill-down, sample, seeds, gating, labels, render; `--self-test` plants one violation per law) · `tools/test-incidents-response.py` (role layer) · `tools/build-incident-diagrams.mjs --check` (engine figures) · `tools/audit-page-gates.mjs` (root-gate UI) · `tools/audit-script-tags.py` (no unescaped `</script>`) · `tools/audit-version-stamp.py` · dark-coverage / responsive (no horizontal overflow at 360px). Ship: version bump `js/rz-version.js` + CHANGELOG entry + `tools/build-changelog-html.py --apply`, run from repo root; gated ships skip IndexNow.
+`tools/test-incidents-corpus.mjs` (provenance + structure) · `tools/test-incident-verification.mjs --strict --phase A` (PRD-Q09 state, build order, map completeness, render; L2–L4 report until phase C; `--self-test`) · `tools/test-incident-patterns.mjs --strict` (patterns page: recount, drill-down, sample, seeds, gating, labels, render; `--self-test` plants one violation per law) · `tools/test-incidents-response.py` (role layer) · `tools/build-incident-diagrams.mjs --check` (engine figures) · `tools/audit-page-gates.mjs` (root-gate UI) · `tools/audit-script-tags.py` (no unescaped `</script>`) · `tools/audit-version-stamp.py` · dark-coverage / responsive (no horizontal overflow at 360px). Ship: version bump `js/rz-version.js` + CHANGELOG entry + `tools/build-changelog-html.py --apply`, run from repo root; gated ships skip IndexNow.
 
 See [ARTICLE_DATAVIZ_STANDARD.md](ARTICLE_DATAVIZ_STANDARD.md), [EXPLAIN_ENGINE_STANDARD.md](EXPLAIN_ENGINE_STANDARD.md), [AUTH_STANDARD.md](AUTH_STANDARD.md), [DARK_MODE_STANDARD.md](DARK_MODE_STANDARD.md), [CONTENT_TAXONOMY_STANDARD.md](CONTENT_TAXONOMY_STANDARD.md).

@@ -12,6 +12,85 @@ release sections rather than semver.
 ---
 
 
+## v3.145.0 — 2026-12-22 — every incident dossier says how well it is sourced; a stated order for what to build next
+
+PRD-Q09 Phase A (R198, owner delegation). T-1, T-2, T-3, T-6, T-15 and T-16. The reference corrections (T-4) and the
+verification CLI (T-5) ship next.
+
+### Added
+- **State line on every dossier.** Under the title and chips, before the section nav, each of the 50 dossiers now
+  says what it is. A seed reads "Seed — sources pending · drafted {date} · {n} sources, {p} primary", followed by a
+  note that its dates, figures and causes have not been checked one by one against a primary source. The other 35
+  read "Last verified {date} · {n} sources, {p} primary". `p` counts only references whose publisher passes the rule
+  below.
+- **`sourcing.state` in every dossier** (15 `seed`, 35 `legacy`). It must agree with `lastVerified` and the
+  verification record (V15). `tools/lib/incident_rules.py` owns the rule. The builder, this gate, and PRD-Q03/Q18
+  import it.
+- **Publisher registry `data/incidents/_publishers.json`.** It has 33 entries saying who runs each domain:
+  - 22 operators;
+  - 11 authorities, such as regulators and investigators.
+
+  For a reference to count as official, two checks must pass:
+  - Its URL belongs to the operator named in the dossier.
+  - For a regulatory reference, the URL belongs to an authority.
+- **Build order `data/incidents/_build-order.json`** from `tools/incidents_build_order.py`. The master list has 130
+  entries:
+  - 29 are already built;
+  - 8 are covered duplicates;
+  - 1 duplicates another entry;
+  - 92 are candidates.
+
+  Candidates are ranked by three rules, in order:
+  - R1: a primary document whose publisher is confirmed;
+  - R2: a facility category;
+  - R3: newest first.
+
+  Rank 1 is `azure-west-us-transformer-control-2026`. `tools/_incidents_next_batch.py` now reads this file, and its
+  hand-kept skip set is gone. That set had named 2 slugs missing from the list, and it re-proposed 8 duplicates.
+- **Reference numbers.** Each reference carries `id="ref-k"` and a `[k]` number. Events and metrics that carry
+  `refs` render `[k]` links to their source. An index outside the list stops the build.
+
+### Changed
+- **Hub.** Each seed row shows "Seed — sources pending". The metabar counts seeds.
+- **Wording.** The hub lede, the FAQ, the hero footer and the page meta of all 54 generated pages no longer claim
+  that every fact traces to a public post-incident report. That was false for the 15 seeds.
+- **Master list.** It marks the 6 duplicates of built dossiers that had no mark, `covered-duplicate` with `builtAs`.
+  `cloudflare-workers-kv-2025` is marked `duplicate-of` its fuller twin.
+- **Map.** 10 dossiers had no map marker and were skipped silently. They now have their city centre, or the Google
+  region for the two Google dossiers that name no site. The builder now stops when a coordinate is missing.
+- **Vectors.** The 7 newest dossiers now have chunks and a semantic-map point (448 chunks embedded).
+- **Ingest writers.** Both ingest writers end the JSON file with a newline (F15).
+- **Design scale.** The shared `.metabar` (hub and dossiers) moved onto the design scale: 11 px, 12 px margin, 8 px gap. The editorial ratchet fell on 51 incident pages, 1,732 fewer off-scale values; for example `dc-incidents.html` went from 5,972 to 5,940.
+
+### Found, reported, not yet changed (phase A report mode)
+- L2: 19 references on 14 dossiers fail the publisher rule. `officialPostmortem` disagrees with its own references
+  on 8 dossiers. One example is x-twitter-oregon-fire-2025: its only "official" source is a news site.
+- L3: 8 dossiers that are not seeds have no confirmed primary source.
+- L4: 10 review-queue items have no decision line, and 35 dossiers still store `referenceCount`.
+- These change in T-4 and T-13, with the D-Q09 decisions.
+
+### Proof
+- New gate `tools/test-incident-verification.mjs --strict --phase A`, wired in the ship gate.
+  - Blocking laws are L1, L5, L6, L7 and L8. L5 recomputes the build order in Node, independently of the Python
+    generator.
+  - On v3.144.1 all 5 blocking laws fail. L1 finds 107 problems.
+  - `--self-test`: 12 of 12 planted violations turn their law red.
+  - L8: hub, one seed and one legacy dossier at 390/1440 in dark and light. Axe finds 0 serious issues after the
+    plant is caught. No transition `all`. Radius at most 4 px. No layout shift. The `#ref-1` target is outlined.
+- `tools/test-incidents-corpus.mjs` already passed (50 dossiers) but was never wired. It now is.
+- Full ship gate: 369 gates, run in three segments because two runs hit the lane time limit. Nine gates are red,
+  and every one fails the same way on v3.144.1 as checked out:
+  - diagram engine T3 (chiller, fuel and EPMS sequence palette);
+  - anti-vibecode navy in `js/datahall-ai/sp-inspector.js`.
+  - The peer owns these two and fixes them in the release after v3.145.1.
+  - agent-harness standard date;
+  - tool register (192 checks);
+  - share-link copy click (1 of 71);
+  - article-30 F6 page height (62,274 px);
+  - pillar-sustainability generator drift;
+  - two DCMOC gates, which need `dcmoc/node_modules`; this worktree does not have it.
+  - Gate 333 (mobile nav) failed only because the lane timeout killed its browser. Alone it passes.
+
 ## v3.144.1 — 2026-12-22 — one engine token parser; UPS efficiency stated flat; the sheet halo is its own ground
 
 PRD-CONV-ENGINE-PIN-PARSER. Rows C-A15, U5 and G1. E-L3 partly.

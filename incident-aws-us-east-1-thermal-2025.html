@@ -7,7 +7,7 @@
     <title>AWS US-EAST-1 Cooling/Thermal Event and use1-az4 Power Loss | ResistanceZero</title>
     <meta name="description" content="On 7 May 2026 cooling systems failed in AWS&#x27;s use1-az4 availability zone in US-EAST-1 (Northern Virginia). As data-hall temperatures crossed operating thresholds, servers automatic">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="ai-content-declaration" content="human-curated, sourced from public post-incident reports">
+    <meta name="ai-content-declaration" content="human-curated from cited public reports; seed dossiers are marked until checked against primary sources">
     <meta name="author" content="Bagus Dwi Permana">
     <link rel="canonical" href="https://resistancezero.com/incident-aws-us-east-1-thermal-2025.html">
     <meta name="theme-color" content="#0e0f12">
@@ -62,7 +62,7 @@
     .chip.amber { color:var(--amber); }
     .chip.green { color:var(--green); }
     .chip.red { color:var(--red); }
-    .metabar { font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.04em; color:var(--muted); margin:0.7rem 0; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
+    .metabar { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; color:var(--muted); margin:12px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-variant-numeric:tabular-nums slashed-zero; }
     .metabar b { color:var(--text-body); font-weight:600; }
     .metabar .sep { color:var(--line); }
     .chip.muted { color:var(--muted); }
@@ -99,6 +99,7 @@
     .st-chip { font-family:'JetBrains Mono',monospace; font-size:0.64rem; padding:0.12rem 0.45rem; border-radius:2px; border:1px solid var(--line); white-space:nowrap; }
     .st-off { color:var(--green); border-color:color-mix(in srgb, var(--green) 45%, var(--line)); }
     .st-press { color:var(--amber); border-color:color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .st-seed { display:block; margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); white-space:normal; }
     .c-region { min-width:170px; }
     .c-region .iflag { font-size:1.05rem; margin-right:0.45rem; vertical-align:middle; }
     .c-region .ireg { display:inline-flex; flex-direction:column; vertical-align:middle; }
@@ -565,6 +566,13 @@
         .rs-tabs button[aria-selected=true] { border-bottom-color:var(--amber); }
     }
 
+    .inc-verif { margin:12px 0 8px; }
+    .inc-seed-note { border:1px solid var(--line); border-radius:4px; padding:8px 12px; margin:0 0 12px; color:var(--text-body); font-size:14px; line-height:1.5; background:transparent; }
+    .ref-mk { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); text-decoration:none; margin-left:4px; transition-property:color; }
+    .ref-mk:hover, .ref-mk:focus-visible { text-decoration:underline; text-decoration-color:var(--muted); }
+    .ref-n { font-family:'JetBrains Mono',monospace; color:var(--muted); margin-right:8px; }
+    .refs li:target { outline:1px solid var(--amber); outline-offset:2px; }
+
     .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .inc-nav { position:sticky; top:var(--rz-nav-h,53px); z-index:40; background:var(--bg); border-bottom:1px solid var(--line); margin:1rem -1.1rem 0; }
     .inc-nav-in { max-width:820px; margin:0 auto; display:flex; gap:1.4rem; overflow-x:auto; scrollbar-width:none; padding:0 1.1rem; }
@@ -640,6 +648,7 @@
             <span class="chip amber" title="Cooling loss/shutdown ~16:20 PDT 7 May → incident marked resolved ~20:04 PDT 8 May (some damaged hardware remained impaired)">27h 44m to substantial restoration</span>
             <span class="chip cyan">Cooling</span><span class="chip amber">Power</span>
         </div>
+        <div class="metabar inc-verif" id="verification" data-state="legacy" data-sources="6" data-primary="1"><b>Last verified</b> 2026-08-01<span class="sep">·</span>6 sources, 1 primary</div>
         </div>
         <nav class="inc-nav" aria-label="Dossier sections"><div class="inc-nav-in"><a href="#summary">Summary</a><a href="#timeline">Timeline</a><a href="#response">Response</a><a href="#fmea">FMEA</a><a href="#causes">Causes</a><a href="#actions">Actions</a><a href="#sources">Sources</a><a href="#related">Related</a></div></nav>
         <div class="reading-col">
@@ -959,7 +968,7 @@
 
         <section class="inc-sec" id="sources" aria-labelledby="h-sources">
         <h2 id="h-sources">References and provenance</h2>
-        <ul class="refs"><li><span class="chip green">official-postmortem</span> <span class="rtitle">AWS Post-Event Summaries (official archive)</span><span class="rquote">“Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region - October 19, 2025 (most recent entry; no May 2026 thermal-event summary listed).”</span><a href="https://aws.amazon.com/premiumsupport/technology/pes/" target="_blank" rel="noopener nofollow">https://aws.amazon.com/premiumsupport/technology/pes/</a></li><li><span class="chip muted">press</span> <span class="rtitle">The 10 Biggest Cloud Outages Of 2026 (So Far) (CRN)</span><span class="rquote">“AWS confirmed the outage was due to overheating caused by a cooling failure at its North Virginia data center, US-East-1, which is a heavily used region.”</span><a href="https://www.crn.com/news/cloud/2026/the-10-biggest-cloud-outages-of-2026-so-far" target="_blank" rel="noopener nofollow">https://www.crn.com/news/cloud/2026/the-10-biggest-cloud-outages-of-2026-so-far</a></li><li><span class="chip amber">news</span> <span class="rtitle">AWS hit by US-East-1 outage after data center thermal event</span><span class="rquote">“After cooling systems failed in the affected availability zone, servers automatically shut down when the temperatures exceeded the operating thresholds in order to protect the hardware.”</span><a href="https://www.networkworld.com/article/4168878/aws-hit-by-us-east-1-outage-after-data-center-thermal-event.html" target="_blank" rel="noopener nofollow">https://www.networkworld.com/article/4168878/aws-hit-by-us-east-1-outage-after-data-center-thermal-event.html</a></li><li><span class="chip amber">news</span> <span class="rtitle">AWS warns of EC2 impairment as power loss hits notorious US-East-1 region</span><span class="rquote">“EC2 instances and EBS volumes hosted on impacted hardware are affected by the loss of power during the thermal event.”</span><a href="https://www.theregister.com/off-prem/2026/05/08/aws-warns-of-ec2-impairment-as-power-loss-hits-notorious-us-east-1-region/5235509" target="_blank" rel="noopener nofollow">https://www.theregister.com/off-prem/2026/05/08/aws-warns-of-ec2-impairment-as-power-loss-hits-notorious-us-east-1-region/5235509</a></li><li><span class="chip muted">postmortem-summary</span> <span class="rtitle">Coinbase publishes postmortem on AWS-triggered outage</span><span class="rquote">“Internal Coinbase systems affected: Raft-based matching engine; Kafka event-streaming infrastructure; Order routing services.”</span><a href="https://www.infoq.com/news/2026/06/coinbase-aws-failure-postmortem/" target="_blank" rel="noopener nofollow">https://www.infoq.com/news/2026/06/coinbase-aws-failure-postmortem/</a></li><li><span class="chip amber">news</span> <span class="rtitle">AWS outage traced to cooling failure at key Virginia data center</span><span class="rquote">“AWS outage traced to cooling failure at key Virginia data center.”</span><a href="https://www.msn.com/en-us/news/insight/aws-outage-traced-to-cooling-failure-at-key-virginia-data-center/gm-GM72630868" target="_blank" rel="noopener nofollow">https://www.msn.com/en-us/news/insight/aws-outage-traced-to-cooling-failure-at-key-virginia-data-center/gm-GM72630868</a></li></ul>
+        <ul class="refs"><li id="ref-1"><span class="ref-n">[1]</span><span class="chip green">official-postmortem</span> <span class="rtitle">AWS Post-Event Summaries (official archive)</span><span class="rquote">“Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region - October 19, 2025 (most recent entry; no May 2026 thermal-event summary listed).”</span><a href="https://aws.amazon.com/premiumsupport/technology/pes/" target="_blank" rel="noopener nofollow">https://aws.amazon.com/premiumsupport/technology/pes/</a></li><li id="ref-2"><span class="ref-n">[2]</span><span class="chip muted">press</span> <span class="rtitle">The 10 Biggest Cloud Outages Of 2026 (So Far) (CRN)</span><span class="rquote">“AWS confirmed the outage was due to overheating caused by a cooling failure at its North Virginia data center, US-East-1, which is a heavily used region.”</span><a href="https://www.crn.com/news/cloud/2026/the-10-biggest-cloud-outages-of-2026-so-far" target="_blank" rel="noopener nofollow">https://www.crn.com/news/cloud/2026/the-10-biggest-cloud-outages-of-2026-so-far</a></li><li id="ref-3"><span class="ref-n">[3]</span><span class="chip amber">news</span> <span class="rtitle">AWS hit by US-East-1 outage after data center thermal event</span><span class="rquote">“After cooling systems failed in the affected availability zone, servers automatically shut down when the temperatures exceeded the operating thresholds in order to protect the hardware.”</span><a href="https://www.networkworld.com/article/4168878/aws-hit-by-us-east-1-outage-after-data-center-thermal-event.html" target="_blank" rel="noopener nofollow">https://www.networkworld.com/article/4168878/aws-hit-by-us-east-1-outage-after-data-center-thermal-event.html</a></li><li id="ref-4"><span class="ref-n">[4]</span><span class="chip amber">news</span> <span class="rtitle">AWS warns of EC2 impairment as power loss hits notorious US-East-1 region</span><span class="rquote">“EC2 instances and EBS volumes hosted on impacted hardware are affected by the loss of power during the thermal event.”</span><a href="https://www.theregister.com/off-prem/2026/05/08/aws-warns-of-ec2-impairment-as-power-loss-hits-notorious-us-east-1-region/5235509" target="_blank" rel="noopener nofollow">https://www.theregister.com/off-prem/2026/05/08/aws-warns-of-ec2-impairment-as-power-loss-hits-notorious-us-east-1-region/5235509</a></li><li id="ref-5"><span class="ref-n">[5]</span><span class="chip muted">postmortem-summary</span> <span class="rtitle">Coinbase publishes postmortem on AWS-triggered outage</span><span class="rquote">“Internal Coinbase systems affected: Raft-based matching engine; Kafka event-streaming infrastructure; Order routing services.”</span><a href="https://www.infoq.com/news/2026/06/coinbase-aws-failure-postmortem/" target="_blank" rel="noopener nofollow">https://www.infoq.com/news/2026/06/coinbase-aws-failure-postmortem/</a></li><li id="ref-6"><span class="ref-n">[6]</span><span class="chip amber">news</span> <span class="rtitle">AWS outage traced to cooling failure at key Virginia data center</span><span class="rquote">“AWS outage traced to cooling failure at key Virginia data center.”</span><a href="https://www.msn.com/en-us/news/insight/aws-outage-traced-to-cooling-failure-at-key-virginia-data-center/gm-GM72630868" target="_blank" rel="noopener nofollow">https://www.msn.com/en-us/news/insight/aws-outage-traced-to-cooling-failure-at-key-virginia-data-center/gm-GM72630868</a></li></ul>
         <p class="disclaimer">Quotes are short, attributed, and for provenance only; the analysis is original. Last verified 2026-08-01.</p>
         </section>
         <section class="inc-sec rz-rel rz-rel--inc" id="related" aria-labelledby="h-related" data-rz-rel="1"><h2 id="h-related">Related articles and tools</h2>
@@ -1004,7 +1013,7 @@ Object.keys(links).forEach(function(id){var el=document.getElementById(id);if(el
         </div>
     </div>
 
-    <script src="js/rz-version.js?v=20261222-841f2691"></script>
+    <script src="js/rz-version.js?v=20261222-b6e867d7"></script>
     <script src="js/rz-feature-flags.js?v=20261215-44c3fc50" defer></script>
     <script src="auth.js?v=20261222-4fffc375" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
