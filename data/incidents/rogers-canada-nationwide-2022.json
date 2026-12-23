@@ -290,7 +290,27 @@
  "sourcing": {
   "officialPostmortem": true,
   "lastVerified": "2026-08-02 (seed — pending deep research)",
-  "state": "seed"
+  "state": "seed",
+  "primarySearch": {
+   "date": "2026-12-23",
+   "routes": [
+    {
+     "route": "regulator (CRTC, Xona independent assessment)",
+     "query": "https://crtc.gc.ca/eng/publications/reports/xona2024.htm",
+     "result": "HTTP 403 with a 'Just a moment' human-verification page to both the reader and a direct request; the check is not bypassed, so the report was not read"
+    },
+    {
+     "route": "same report through the reader service",
+     "query": "r.jina.ai/https://crtc.gc.ca/eng/publications/reports/xona2024.htm",
+     "result": "the same verification page (title 'Just a moment...'); not read"
+    },
+    {
+     "route": "decision",
+     "query": "references[0] stays the primary record; verification needs a person to open the CRTC page in a browser",
+     "result": "kept as a seed until the report text can be read"
+    }
+   ]
+  }
  },
  "lastUpdated": "2026-08-02",
  "fmea": {

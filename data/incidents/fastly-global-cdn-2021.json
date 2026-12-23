@@ -15,15 +15,15 @@
   "network"
  ],
  "severity": {
-  "usersAffected": "Global users of major sites (Amazon, Reddit, gov.uk, NYT, Twitch, Spotify, Shopify)",
+  "usersAffected": "Users of major sites named in the record (Amazon, Reddit, gov.uk, The New York Times, The Guardian, the BBC); 85% of Fastly's network returned errors",
   "impactUsd": "Not published",
   "servicesDown": [
    "~85% of Fastly CDN globally",
-   "Major customer sites (Amazon, Reddit, gov.uk, NYT, Twitch)"
+   "Major customer sites (Amazon, Reddit, gov.uk, The New York Times, The Guardian, the BBC)"
   ],
   "tier": "Sev-1 global CDN (software)"
  },
- "brief": "An undiscovered software bug introduced in a mid-May Fastly software deployment lay dormant until a single customer configuration change triggered it on 8 June 2021, disabling roughly 85% of Fastly's global CDN and taking major sites (Amazon, Reddit, gov.uk, The New York Times, Twitch) offline worldwide for about an hour.",
+ "brief": "An undiscovered software bug introduced in a mid-May Fastly software deployment lay dormant until a single customer configuration change triggered it on 8 June 2021, disabling roughly 85% of Fastly's global CDN and taking major sites (Amazon, Reddit, gov.uk, The New York Times, The Guardian, the BBC) offline worldwide for about an hour.",
  "magnitude": {
   "blastRadiusScore": 8,
   "usersScore": 7,
@@ -31,155 +31,233 @@
   "durationScore": 4,
   "note": "A single customer config change triggered a latent bug that disabled ~85% of Fastly's CDN, taking major sites offline globally for ~1h — sub-scores ESTIMATED from public impact reporting, pending deep research."
  },
- "rootCause": "This was a global software control-plane failure of Fastly's edge CDN, with no physical ignition source, equipment, or chemistry; mapped to the incident schema, the \"ignition source\" analogue is a single defective code change. Per Fastly's official post-mortem (Nick Rockwell, fastly.com/blog/summary-of-june-8-outage): \"On May 12, we began a software deployment that introduced a bug that could be triggered by a specific customer configuration under specific circumstances.\" That deployment is the proximate defect origin. The bug lay dormant — latent across essentially the entire global edge fleet — for roughly 27 days before any input exercised it.\n\nThe failure-mechanism analogue is a latent, globally-distributed logic defect gated on an input condition: it required a particular customer configuration state to activate, so until that state existed the defective code path was never reached and the fault was invisible in normal operation. Fastly never publicly disclosed the specific module, function, service, or code path; the post-mortem names only \"a bug\" triggered by \"a specific customer configuration under specific circumstances.\" Fastly's edge is Varnish/VCL-derived, but the official record does not name the language or component, so the precise mechanism is marked disclosed-unknown.\n\nThe trigger — the match-strike analogue — was a legitimate customer action, not an error: \"a customer pushed a valid configuration change that included the specific circumstances that triggered the bug, which caused 85% of our network to return errors.\" Fastly stressed the change was \"valid,\" locating fault in its own software rather than the customer. Neither the customer nor the specific config was ever identified.\n\nThe latent root cause — the design/inspection-lapse analogue — is a gap in Fastly's software quality-assurance and deploy-validation regime: the defect passed pre-deployment QA on May 12 and survived nearly a month undetected in production. Fastly conceded it would \"figure out why we didn't detect the bug during our software quality assurance and testing processes.\" A second latent root is the absence of a rollout/blast-radius guardrail: a single valid config edit propagated the error condition to ~85% of the global network almost simultaneously, with no canary, staged rollout, or automated circuit-breaker catching it before worldwide impact — Fastly separately committed to \"evaluate ways to improve our remediation time.\" No physical maintenance, inspection, detection, or suppression hardware is implicated because none was involved.",
- "technicalDeepDive": "This was a software/CDN control-plane failure with no fire, facility, detection hardware, suppression system, evacuation, or emergency-services response; the incident-forensic schema is mapped to its software analogues, each grounded in Fastly's official post-mortem (fastly.com/blog/summary-of-june-8-outage) and Wikipedia.\n\nLatent defect and trigger: A May 12, 2021 software deployment \"introduced a bug that could be triggered by a specific customer configuration under specific circumstances.\" The defect was globally distributed but dormant, gated on a particular configuration state. On June 8, \"a customer pushed a valid configuration change that included the specific circumstances that triggered the bug, which caused 85% of our network to return errors.\" Because the defective code was already resident on nearly the entire edge fleet, the triggering config propagated the error condition network-wide almost immediately — the software analogue of near-instantaneous global spread rather than a localized, propagating burn. Blast radius: ~85% of Fastly's global network returned errors instead of serving content. (Contemporaneous press widely reported HTTP 503 responses in the request path; the specific status code is press-attributed and is NOT stated in Fastly's post-mortem, so it is not asserted here as official fact.)\n\nDetection (= fire-detection system analogue): automated monitoring/observability, not smoke or heat sensors. \"We detected the disruption within one minute\" — onset 09:47 UTC, monitoring flagged the global disruption 09:48 UTC. A public status post followed at 09:58 UTC. Detection was fast and effective; the gaps were upstream (pre-production QA never caught the latent defect) and downstream (no automated containment before global impact).\n\nSuppression / mitigation (= suppression system analogue): no automatic suppression halted the fault. Mitigation was manual engineering intervention — Fastly Engineering \"identified the customer configuration\" at 10:27 UTC (~40 min after onset), then isolated and disabled it. Recovery followed fast: per Fastly's own summary, \"Within 49 minutes, 95% of our network was operating as normal\" (by ~10:36 UTC, where impacted services \"began to recover\"); the majority of services had recovered by ~11:00 UTC. The incident was declared mitigated at 12:35 UTC and the status post resolved at 12:44 UTC. The permanent \"suppression\" — the actual bug fix — was a separate, later action: \"We created a permanent fix for the bug and began deploying it at 17:25.\"\n\nIsolation / de-energisation (= electrical-isolation analogue): not applicable as physical de-energisation. Functionally, ~85% of Fastly's edge PoPs stayed powered and running but failed the request path; recovery came by disabling the offending configuration and forcing healthy state, not by cutting power.\n\nEvacuation and emergency services: not applicable — no personnel or physical site were endangered; \"impact\" was to traffic and customers, not people, and there was no fire brigade or 911/999 dispatch. The analogue is Fastly's internal incident-response engineering, which self-detected (no external call), engaged within one minute, and drove isolation → recovery → mitigation → permanent fix across the 09:47–17:25 UTC window.\n\nDownstream impact: per Wikipedia, the outage caused \"Reddit, gov.uk, and Amazon, along with major news sources such as The New York Times, The Guardian, and the BBC, to become unavailable.\" Press cited many more sites (Twitch, PayPal, Spotify, GitHub, Stripe, HBO Max, CNN, FT, Pinterest, Kickstarter, Vimeo, Shopify, Hulu), but only the Wikipedia-confirmed subset is grounded verbatim. Economic/market-impact figures and Fastly's share-price move that day were reported by press but not quantified in the official post-mortem, and are excluded as unsourced-official. Fastly closed: \"This outage was broad and severe, and we're truly sorry for the impact to our customers,\" and committed to investigating the QA/testing gap and improving remediation time.",
+ "rootCause": "This was a global software control-plane failure of Fastly's edge CDN, with no physical ignition source, equipment, or chemistry; mapped to the incident schema, the \"ignition source\" analogue is a single defective code change. Per Fastly's official post-mortem (Nick Rockwell, fastly.com/blog/summary-of-june-8-outage): \"On May 12, we began a software deployment that introduced a bug that could be triggered by a specific customer configuration under specific circumstances.\" That deployment is the proximate defect origin. The bug lay dormant — latent across essentially the entire global edge fleet — for roughly 27 days before any input exercised it.\n\nThe failure-mechanism analogue is a latent, globally-distributed logic defect gated on an input condition: it required a particular customer configuration state to activate, so until that state existed the defective code path was never reached and the fault was invisible in normal operation. Fastly never publicly disclosed the specific module, function, service, or code path; the post-mortem names only \"a bug\" triggered by \"a specific customer configuration under specific circumstances.\" The precise mechanism is disclosed-unknown.\n\nThe trigger — the match-strike analogue — was a legitimate customer action, not an error: \"a customer pushed a valid configuration change that included the specific circumstances that triggered the bug, which caused 85% of our network to return errors.\" Fastly stressed the change was \"valid,\" locating fault in its own software rather than the customer. Fastly Engineering identified the customer configuration at 10:27 UTC, but neither the customer nor the configuration has been named publicly.\n\nThe latent root cause — the design/inspection-lapse analogue — is a gap in Fastly's software quality-assurance and deploy-validation regime: the defect passed pre-deployment QA on May 12 and survived nearly a month undetected in production. Fastly conceded it would \"figure out why we didn't detect the bug during our software quality assurance and testing processes.\" ANALYSIS (not stated by Fastly): a second latent root appears to be the absence of a rollout/blast-radius guardrail: a single valid config edit propagated the error condition to ~85% of the global network almost simultaneously, with no canary, staged rollout, or automated circuit-breaker catching it before worldwide impact — Fastly separately committed to \"evaluate ways to improve our remediation time.\" No physical maintenance, inspection, detection, or suppression hardware is implicated because none was involved.",
+ "technicalDeepDive": "This was a software/CDN control-plane failure with no fire, facility, detection hardware, suppression system, evacuation, or emergency-services response; the incident-forensic schema is mapped to its software analogues, each grounded in Fastly's official post-mortem (fastly.com/blog/summary-of-june-8-outage) and Wikipedia.\n\nLatent defect and trigger: A May 12, 2021 software deployment \"introduced a bug that could be triggered by a specific customer configuration under specific circumstances.\" The defect was globally distributed but dormant, gated on a particular configuration state. On June 8, \"a customer pushed a valid configuration change that included the specific circumstances that triggered the bug, which caused 85% of our network to return errors.\" Because the defective code was already resident on nearly the entire edge fleet, the triggering config propagated the error condition network-wide almost immediately — the software analogue of near-instantaneous global spread rather than a localized, propagating burn. Blast radius: ~85% of Fastly's global network returned errors instead of serving content. (Contemporaneous press widely reported HTTP 503 responses in the request path; the specific status code is press-attributed and is NOT stated in Fastly's post-mortem, so it is not asserted here as official fact.)\n\nDetection (= fire-detection system analogue): automated monitoring/observability, not smoke or heat sensors. \"We detected the disruption within one minute\" — onset 09:47 UTC, monitoring flagged the global disruption 09:48 UTC. A public status post followed at 09:58 UTC. Detection was fast and effective; the gaps were upstream (pre-production QA never caught the latent defect) and downstream (no automated containment before global impact).\n\nSuppression / mitigation (= suppression system analogue): no automatic suppression halted the fault. Mitigation was manual engineering intervention — Fastly Engineering \"identified the customer configuration\" at 10:27 UTC (~40 min after onset), then isolated and disabled it. Recovery followed fast: per Fastly's own summary, \"Within 49 minutes, 95% of our network was operating as normal\" (by ~10:36 UTC, where impacted services \"began to recover\"); the majority of services had recovered by ~11:00 UTC. The incident was declared mitigated at 12:35 UTC and the status post resolved at 12:44 UTC. The permanent \"suppression\" — the actual bug fix — was a separate, later action: \"We created a permanent fix for the bug and began deploying it at 17:25.\"\n\nIsolation / de-energisation (= electrical-isolation analogue): not applicable as physical de-energisation. Fastly describes no power action; recovery came by isolating the cause and disabling the offending configuration.\n\nEvacuation and emergency services: not applicable — no personnel or physical site were endangered; \"impact\" was to traffic and customers, not people, and there was no fire brigade or 911/999 dispatch. The analogue is Fastly's internal incident-response engineering, which self-detected (no external call), engaged within one minute, and drove isolation → recovery → mitigation → permanent fix across the 09:47–17:25 UTC window.\n\nDownstream impact: per Wikipedia, the outage caused \"Reddit, gov.uk, and Amazon, along with major news sources such as The New York Times, The Guardian, and the BBC, to become unavailable.\" Economic/market-impact figures and Fastly's share-price move that day were reported by press but not quantified in the official post-mortem, and are excluded as unsourced-official. Fastly closed: \"This outage was broad and severe, and we're truly sorry for the impact to our customers,\" and committed to investigating the QA/testing gap and improving remediation time.",
  "sequenceOfEvents": [
   {
    "t": "2021-05-12",
    "phase": "TRIGGER",
    "event": "Fastly begins a software deployment that introduces the latent bug 'that could be triggered by a specific customer configuration under specific circumstances'; the defect lies dormant across the global edge fleet for ~27 days, having passed pre-deployment QA and testing.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 09:47 UTC",
    "phase": "TRIGGER",
    "event": "Onset — a customer pushes a valid configuration change meeting the 'specific circumstances,' activating the dormant bug (the ignition analogue: a legitimate action strikes the latent defect).",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 09:47 UTC",
    "phase": "CASCADE",
    "event": "~85% of Fastly's global edge network begins returning errors instead of serving content; because the defective code was already resident fleet-wide, the fault propagates network-wide almost immediately — the software analogue of near-instant global spread.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 09:48 UTC",
    "phase": "DETECTION",
    "event": "Fastly monitoring identifies the global disruption 'within one minute' (the fire-detection-system analogue) — no smoke/heat sensors; observability tooling flags the network-wide error surge.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 09:48 UTC",
    "phase": "IMPACT",
-   "event": "Major downstream sites go dark globally — Reddit, gov.uk, Amazon, The New York Times, The Guardian and the BBC 'become unavailable' (press also cited Twitch, Spotify, GitHub and others).",
-   "source": "en.wikipedia.org/wiki/Fastly"
+   "event": "Major downstream sites go dark globally — Reddit, gov.uk, Amazon, The New York Times, The Guardian and the BBC 'become unavailable'.",
+   "source": "Wikipedia, Fastly (June 2021 outage)",
+   "refs": [
+    1
+   ]
   },
   {
    "t": "2021-06-08 09:58 UTC",
    "phase": "DETECTION",
    "event": "Fastly publishes a public status post acknowledging the incident (~11 min after onset) — the external-alarm analogue; self-reported, no emergency-services call.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 09:48–10:27 UTC",
    "phase": "MITIGATION",
    "event": "Fastly internal incident-response engineering (the 'emergency services' analogue) works the network-wide error condition between detection and root-cause identification; no external brigade dispatched — self-detected and self-driven.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 10:27 UTC",
    "phase": "MITIGATION",
    "event": "Fastly Engineering identifies the customer configuration as the cause (~40 min after onset) — the root-cause-identification step preceding suppression — then moves to isolate and disable it.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 10:36 UTC",
    "phase": "MITIGATION",
-   "event": "Impacted services begin to recover as the triggering configuration is disabled and healthy state is forced across the fleet (the manual 'suppression' analogue — no automatic suppression existed to halt the fault).",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "event": "Impacted services begin to recover after Fastly Engineering isolates the cause and disables the customer configuration.",
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 10:36 UTC",
    "phase": "RECOVERY",
-   "event": "Per Fastly's own summary, 'Within 49 minutes, 95% of our network was operating as normal' — restoration by config-disable, not de-energisation: edge PoPs stayed powered and were returned to the healthy request path (the electrical-isolation analogue was logical, not physical).",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "event": "Per Fastly's own summary, 'Within 49 minutes, 95% of our network was operating as normal' (09:47 + 49 min = 10:36).",
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 11:00 UTC",
    "phase": "RECOVERY",
-   "event": "Majority of services recovered — global end-user disruption lasted roughly 49 minutes for most affected sites and up to ~73 minutes for the tail.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "event": "Majority of services recovered, 73 minutes after onset.",
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 12:35 UTC",
    "phase": "RECOVERY",
-   "event": "Incident declared mitigated (~2h48m after onset) — containment complete, error rates normalized across the network.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "event": "Incident mitigated (~2h48m after onset).",
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 12:44 UTC",
    "phase": "RECOVERY",
    "event": "Fastly's public status post is marked resolved — end of the customer-facing incident window.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 17:25 UTC",
    "phase": "RESTORED",
    "event": "Deployment of the permanent bug fix begins across the network — 'We created a permanent fix for the bug and began deploying it at 17:25' — the true permanent 'suppression,' separate from the earlier config-disable mitigation.",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2021-06-08 (post-incident)",
    "phase": "RESTORED",
    "event": "Fastly apologizes — 'This outage was broad and severe, and we're truly sorry for the impact to our customers' — and commits to investigating why QA/testing missed the bug and to 'evaluate ways to improve our remediation time.'",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   }
  ],
  "metrics": [
   {
    "label": "Share of global network returning errors",
    "value": "~85%",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Network operating normally within 49 minutes",
    "value": "95%",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Latent-defect dwell time (deploy to trigger)",
    "value": "~27 days (May 12 to June 8)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Detection latency (onset to monitoring alert)",
    "value": "~1 minute (09:47 to 09:48 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Onset to public status post",
    "value": "~11 minutes (09:47 to 09:58 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Onset to root cause identified",
    "value": "~40 minutes (09:47 to 10:27 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Onset to services begin recovering / 95% normal",
    "value": "~49 minutes (09:47 to 10:36 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Onset to majority of services recovered",
    "value": "~73 minutes (09:47 to 11:00 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Onset to incident fully mitigated",
    "value": "~2h48m (09:47 to 12:35 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Onset to permanent bug-fix deployment start",
    "value": "~7h38m (09:47 to 17:25 UTC)",
-   "source": "fastly.com/blog/summary-of-june-8-outage"
+   "source": "Fastly, 'Summary of June 8 outage' (Nick Rockwell, 8 Jun 2021)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Confirmed major sites taken offline (verbatim subset)",
    "value": "6 (Amazon, Reddit, gov.uk, NYT, Guardian, BBC)",
-   "source": "en.wikipedia.org/wiki/Fastly"
+   "source": "Wikipedia, Fastly (June 2021 outage)",
+   "refs": [
+    1
+   ]
   }
  ],
  "contributingFactors": [
@@ -240,7 +318,7 @@
   },
   {
    "heading": "Downstream blast radius and concentration risk",
-   "body": "Wikipedia confirms Reddit, gov.uk, Amazon, The New York Times, The Guardian and the BBC 'become unavailable'; press cited many more (Twitch, Spotify, GitHub, Stripe, PayPal and others), grounded only where verbatim. One provider-level control-plane fault simultaneously darkened otherwise unrelated global services — a concrete demonstration of single-CDN concentration risk. Market-impact and share-price figures reported by press are excluded as unsourced against the official record."
+   "body": "Wikipedia confirms Reddit, gov.uk, Amazon, The New York Times, The Guardian and the BBC 'become unavailable'. One provider-level control-plane fault simultaneously darkened otherwise unrelated global services — a concrete demonstration of single-CDN concentration risk. Market-impact and share-price figures reported by press are excluded as unsourced against the official record."
   },
   {
    "heading": "What Fastly committed to fix",
@@ -253,7 +331,7 @@
    "url": "https://www.fastly.com/blog/summary-of-june-8-outage",
    "type": "official-postmortem",
    "quote": "On May 12, we began a software deployment that introduced a bug that could be triggered by a specific customer configuration under specific circumstances.",
-   "accessed": "2026-08-02"
+   "accessed": "2026-12-23"
   },
   {
    "title": "Fastly — Wikipedia (June 8 2021 outage)",
@@ -265,8 +343,22 @@
  ],
  "sourcing": {
   "officialPostmortem": true,
-  "lastVerified": "2026-08-02 (seed — pending deep research)",
-  "state": "seed"
+  "lastVerified": "2026-12-23",
+  "state": "verified",
+  "verification": {
+   "date": "2026-12-23",
+   "method": "primary-source check, one claim at a time (PRD-Q09 §12.2)",
+   "reviewer": "claude-opus-5.5",
+   "request": "R198",
+   "claims": {
+    "checked": 35,
+    "corrected": 9,
+    "struck": 3
+   },
+   "primaryRefs": [
+    0
+   ]
+  }
  },
  "lastUpdated": "2026-08-02",
  "fmea": {
@@ -793,7 +885,7 @@
    {
     "role": "ops-lead",
     "soe": 8,
-    "quote": "the triggering configuration is disabled and healthy state is forced across the fleet",
+    "quote": "Fastly Engineering isolates the cause and disables the customer configuration",
     "did": "Disables the triggering configuration; services begin to recover at 10:36 UTC"
    },
    {
