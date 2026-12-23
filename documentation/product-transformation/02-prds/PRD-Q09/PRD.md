@@ -1699,3 +1699,36 @@ D-Q09-1…10 and D-Q09-13…16 were decided A under the R198 delegation and reco
 - **Open:** D-Q09-1…8. They need the primary sources read and are applied in their seed batches or in T-13.
 - `incidents_verify.py check` reports these items as V14 until each status reads done.
 - No packet was sent to the owner (T-7 as written): the owner delegated these decisions ("Kmu yg putuskan").
+
+## Delivery note — T-8…T-12, seed batches B1–B5, v3.146.3 and v3.146.4 (2026-12-23, R198 delegation)
+
+All 15 seeds of §12.3 were checked against their primary sources, one claim at a time (§12.2).
+
+- **Verified (5).** Each was stamped with `incident-verification` and given a reproduce review (C):
+
+  | Dossier | Primary source(s) | Checked | Corrected | Struck |
+  |---|---|---|---|---|
+  | azure-west-us2-thermal-2026 | Azure PIR GHRP-84G | 22 | 13 | 3 |
+  | london-heatwave-cooling-2022 | Google incident XVq5om2XEDSqLtJZUvcH and Google's full incident report fmEL9i2fArADKawkZAa2 (new reference, official-postmortem) | 39 | 22 | 4 |
+  | att-nationwide-outage-2024 | FCC DOC-404150A1 | 41 | 11 | 3 |
+  | cloudflare-june-2022-config-19dc | Cloudflare post-mortem | 35 | 6 | 0 |
+  | fastly-global-cdn-2021 | Fastly summary | 35 | 9 | 3 |
+
+- **Kept as seeds (10), each with a `sourcing.primarySearch` of 3 or more routes:**
+  - azure-china-north3-regional-2024
+  - google-council-bluffs-arcflash-2022 (OSHA human-verification page)
+  - optus-australia-nationwide-2023
+  - rogers-canada-nationwide-2022 (CRTC human-verification page)
+  - cyrusone-cme-chicago-cooling-2025
+  - x-twitter-oregon-fire-2025
+  - digital-realty-singapore-liion-fire-2024
+  - digital-realty-la-el-segundo-fire-2023
+  - virginia-dc-alley-heatdome-2022 (NERC review is a PDF; not opened without the owner's permission to download)
+  - psn-outage-2025
+
+  None carries a `decision`, so they stay seeds. D-Q09-16 allows that.
+
+Deviations:
+1. **Web search is not a route that can confirm anything.** Five searches returned answers with no source URL. Each contradicted the dossier or the other answer, for example on the Optus cause, the CME "planned 90-second test" and the China North 3 date. They are recorded as routes tried and discarded, never cited.
+2. **Human-verification pages are not bypassed** (OSHA, CRTC). Those records need a person in a browser, and they are listed for the owner.
+3. **D-Q09-7 (x-twitter impactUsd) and D-Q09-8 (psn location) stay open.** B4 and B5 found no primary record, so their V14 lines remain until a source is read.

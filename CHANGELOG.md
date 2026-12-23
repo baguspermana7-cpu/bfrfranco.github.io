@@ -12,6 +12,66 @@ release sections rather than semver.
 ---
 
 
+## v3.146.4 — 2026-12-23 — seed batches B2 and B3: four dossiers verified against primary records, two kept as seeds with the search recorded
+
+PRD-Q09 T-8, batches B2 and B3 (§12.3). Verified: london-heatwave-cooling-2022, att-nationwide-outage-2024, cloudflare-june-2022-config-19dc, fastly-global-cdn-2021. Kept as seeds: optus-australia-nationwide-2023, rogers-canada-nationwide-2022.
+
+- **london-heatwave-cooling-2022 is verified.**
+  - Google's full incident report (fmEL9i2fArADKawkZAa2, 29 Jul 2022) is now reference 2, typed official-postmortem. The seed had cited only the short Compute Engine status page, plus The Register's account of that report.
+  - The Met Office record note and The Register's 20 Jul follow-up (Oracle restoration) are new references.
+  - The sequence is rebuilt from the report: 21 events, every one citing its reference. New entries include the 07:02 engagement, the 08:06 shedding of 42% of Preemptible VMs, the 09:13 loss of about 38% of Persistent Disk volumes, the 10:05 power-down, the 12:35 routing fix, the 14:13 cooling repair and the 04:28 restoration.
+  - 22 claims were corrected:
+    - The simultaneous failure of redundant cooling, the ~35% of VMs and the region-wide routing error are Google's own words, no longer "attributed".
+    - The power-down came at 10:05, not "immediately after detection".
+    - Google's first status post (09:15) did not mention cooling.
+    - The 18 h 23 min and 35 h 15 min figures the seed called unverifiable are in the report.
+    - Duration is now 21 h 55 min (06:33 to 04:28 PDT), not the 14 h 10 min to the first "resolved" post.
+    - Google's committed actions (thermal-load reduction, failover re-test, global cooling audit) replace "no action committed".
+  - 4 claims were struck because no source makes them: London's "first day above 40C", the trade-press "above design limits" framing, "single point of failure" and "genuine media damage".
+  - The stamp reads checked 39, corrected 22, struck 4, primary refs 0 and 2. The reproduce review is C, closest input `tier:coolRedundancy`.
+- **att-nationwide-outage-2024 is verified** against FCC PSHSB report DOC-404150A1, read in full.
+  - 11 claims were corrected:
+    - The summary and severity said "92,000 blocked 911 calls". The report counts more than 92 million blocked voice calls, of which more than 25,000 were calls to 911.
+    - The location "Dallas" is not in the report.
+    - "FCC penalties + customer credits" is not in the report either.
+    - The rollback start time was invented as "03:xx". The report says only that it took close to two hours.
+  - New events: 12:30 PM registrations normalized, and 2:10 PM AT&T says service is restored to all.
+  - 3 claims were struck: the "coding error" paraphrase, "deliberately", and "detection was instantaneous".
+  - The stamp reads checked 41, corrected 11, struck 3. The reproduce review is C: change control is not a calculator input.
+- **optus-australia-nationwide-2023 stays a seed.**
+  - `sourcing.primarySearch` records 5 routes, none of which could be read:
+    - infrastructure.gov.au (Bean review) and ACMA: no response;
+    - Optus media centre and the Senate inquiry: HTTP 403;
+    - two web searches: answers with no source URL, contradicting the dossier and each other, so discarded.
+- **cloudflare-june-2022-config-19dc is verified** against Cloudflare's post-mortem, read in full.
+  - The dossier was largely right.
+  - 6 claims were corrected:
+    - The first data center was back online at 06:58.
+    - The window in which engineers overwrote each other's reverts was "07:00–07:40". The post-mortem puts no times on it; it falls inside 06:58–07:42.
+    - Multimog's loss overloaded the smaller clusters.
+    - The change was not "unvalidated" and the review was not "blind": it had a Change Request, a dry-run, a stepped rollout and peer review by several engineers. The steps were too coarse.
+    - "Large share of major internet sites" is not in the source. The figure is 50% of requests.
+  - The stamp reads checked 35, corrected 6, struck 0.
+- **fastly-global-cdn-2021 is verified** against Fastly's "Summary of June 8 outage", read in full.
+  - 9 claims were corrected:
+    - "Neither the customer nor the config was ever identified" is wrong. Fastly identified the configuration at 10:27; it has not named the customer or the configuration publicly.
+    - "49 minutes for most sites" misread "95% of our network normal within 49 minutes".
+    - Several site lists named Twitch, Spotify and Shopify. The cited record names Amazon, Reddit, gov.uk, NYT, the Guardian and the BBC.
+    - The missing-canary point is now labelled as this site's analysis.
+  - 3 claims were struck: the press site list, "Varnish/VCL-derived", and "PoPs stayed powered / healthy state forced".
+  - The stamp reads checked 35, corrected 9, struck 3.
+- **rogers-canada-nationwide-2022 stays a seed.**
+  - The CRTC Xona assessment answers both the reader and a direct request with a "Just a moment" human-verification page.
+  - The check is not bypassed; reading the report needs a person in a browser.
+- **Batch B4 stays seed: cyrusone-cme-chicago-cooling-2025, x-twitter-oregon-fire-2025, digital-realty-singapore-liion-fire-2024.**
+  - No primary record could be read, so each dossier now records its search (3–5 routes).
+  - Routes tried: the CyrusOne and CME newsrooms and notices; the Hillsboro Fire, City of Hillsboro and Digital Realty newsrooms; the SCDF media room and Alibaba Cloud status and notices.
+  - A domain-limited web search for CME returned an answer with no source URL describing a "planned 90-second test". It contradicts every press account of an unplanned outage of about 11 hours, so it was discarded.
+- **Batch B5 stays seed: digital-realty-la-el-segundo-fire-2023, virginia-dc-alley-heatdome-2022, psn-outage-2025.**
+  - Each dossier now records 3 routes. Routes tried: the El Segundo Fire and Digital Realty newsrooms; the NERC newsroom and PJM; PlayStation status, the PlayStation Blog (refused by its CDN) and X (needs a login).
+  - The NERC review of the Virginia load loss is published as a PDF. It was not opened, because downloading files needs the owner's permission.
+- T-8 seed batches B1–B5 are now all checked: 5 dossiers verified, 10 kept as seeds with their searches recorded.
+
 ## v3.146.3 — 2026-12-23 — first seed batch checked against primary sources: one dossier verified, two kept as seeds with the search recorded
 
 PRD-Q09 T-8, batch B1 (§12.3).
