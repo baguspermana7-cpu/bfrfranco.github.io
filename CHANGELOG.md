@@ -12,6 +12,35 @@ release sections rather than semver.
 ---
 
 
+## v3.146.3 — 2026-12-23 — first seed batch checked against primary sources: one dossier verified, two kept as seeds with the search recorded
+
+PRD-Q09 T-8, batch B1 (§12.3).
+
+- **azure-west-us2-thermal-2026 is verified.**
+  - Each of its 14 events and 8 metrics was checked against Azure Post Incident Review GHRP-84G, read in full.
+  - The reference now links to the PIR by tracking id.
+  - 13 claims were corrected:
+    - "Quincy" is gone; the PIR names only the West US 2 region.
+    - Thermal shutdown came 16 minutes after customer impact, not "10–16".
+    - The lockout is dated from 04:14 UTC.
+    - The generator-transfer divergence is not timed in the PIR.
+    - The fail-state review is quoted verbatim.
+    - The storage text now uses the PIR's words.
+  - 3 claims were struck because the PIR does not make them: the no-fire-detection statement, "no emergency services", "no evacuation".
+  - The stamp is `incident-verification` (R198): checked 22, corrected 13, struck 3, primary ref 0.
+  - No longer a seed, so it now has a reproduce review: C, closest input `tier:coolRedundancy`. A protection latch has no calculator input.
+- **azure-china-north3-regional-2024 stays a seed.**
+  - `sourcing.primarySearch` records 5 routes:
+    - the 21Vianet status page: certificate refused;
+    - the 21Vianet newsroom: no item;
+    - the archive: refused;
+    - two web searches that answered without a source URL and contradict each other on date and cause: discarded;
+    - Azure global history: no entry.
+- **google-council-bluffs-arcflash-2022 stays a seed.**
+  - Both OSHA inspection records answer automated readers with HTTP 403/405 and then a human-verification page.
+  - The check is not bypassed; the record needs a person in a browser.
+  - The three routes are recorded.
+
 ## v3.146.2 — 2026-12-23 — two gates that were red on every release read the page they guard again
 
 The tool-register gate and the figure spacing law on article 30 had been red since before v3.144.1. Neither red was a

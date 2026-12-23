@@ -3,9 +3,9 @@
  "title": "Azure West US 2 Grid-Disturbance Cooling Loss and Thermal Shutdown (May 2026)",
  "operator": "Microsoft Azure",
  "operatorShort": "Microsoft Azure",
- "dcName": "Azure West US 2 (Quincy, Washington)",
+ "dcName": "Azure West US 2 (Washington state)",
  "location": {
-  "city": "Quincy, Washington",
+  "city": "Not disclosed (West US 2 region, Washington state)",
   "country": "United States"
  },
  "date": "2026-05-29",
@@ -30,134 +30,200 @@
   "durationScore": 5,
   "note": "Grid power-quality disturbance cut cooling across multiple AZs, triggering thermal shutdowns — sub-scores ESTIMATED from public impact reporting, pending deep research."
  },
- "rootCause": "There was no fire. This incident is frequently mis-shelved as a thermal/fire event, but the official Post Incident Review (tracking ID GHRP-84G, azure.status.microsoft) describes a strictly electrical-then-thermal chain: an external grid power-quality disturbance drove a protective lockout in the mechanical cooling plant, which in turn forced automated thermal shutdowns of IT infrastructure. No combustion, ignition, smoke, or fire-service involvement is reported anywhere in the record.\n\nINITIATING (external) event: A severe thunderstorm producing lightning caused \"utility power disturbances across multiple datacenter facilities\" serving Azure West US 2 (Quincy, Washington) at approximately 04:14 UTC on 29 May 2026. Crucially these were \"voltage sag/swell events\" where \"utility power remained present but was unstable\" — transient under/over-voltage rather than a clean blackout. Because the supply was technically still present, transfer thresholds were not cleanly tripped everywhere: \"Some datacenters transferred to generator power, while others did not, as utility power remained available.\" This inconsistent transfer is the first latent weakness — protection tuning that assumes a binary present/absent supply rather than a degraded/unstable one.\n\nPROXIMATE failure mechanism: The unstable voltage was seen by protection components inside the mechanical cooling systems, which \"entered a 'lockout' protective state.\" The PIR states the design \"prioritizes equipment protection and data security over operational continuity, which resulted in a full lockout rather than staged or degraded operation,\" and the lockout \"prevented parts of the cooling system from automatically returning to normal operation.\" This is the core defect: protection latched hard-off with no staged degradation and no auto-recovery, so cooling capacity collapsed and could only be restored by manual human diagnosis.\n\nSPECIFIC EQUIPMENT — NOT DISCLOSED (record silent). The PIR does not name the cooling-plant vendor, nor whether the affected components were chillers, CRAH/CRAC units, pumps, or cooling-tower VFD drives, nor the make, model, age, or firmware of the protection relay/controller that latched into lockout. There is no battery or electrolyte-chemistry element because there was no electrical/battery fire. Age, maintenance history, and inspection/testing records are not published. Every equipment-identity claim beyond \"a subset of components within the mechanical cooling systems\" would be unsupported.\n\nCASCADING (thermal) mechanism: With cooling degraded, data-hall temperatures \"rose beyond safe operating thresholds,\" and from ~04:40 UTC cloud infrastructure automatically shut down \"to prevent damage\" and \"preserve data integrity\" across two physical availability zones (named AZ-01 and AZ-03 in the PIR). This equipment-protection layer WORKED: no hardware fire or hardware damage is reported. But it converted a cooling fault into a broad multi-service outage.\n\nLATENT ROOT (design/automation, not maintenance): Azure's own remediation list frames root cause as an external environmental/grid event compounded by design and automation gaps, not a maintenance, inspection, or testing lapse — none is evidenced or alleged. The latent roots are: (1) cooling protection that chooses full lockout over staged degradation and cannot self-recover; (2) a manual, under-documented cooling recovery process; (3) storage return-to-service bottlenecked on platform limitations and manual, sequential coordination; (4) telemetry (Log Analytics) unable to self-recover from transient init failures and over-dependent on a single cluster; and (5) inconsistent generator/UPS transfer under sag/swell, implying a commissioning/threshold-tuning question that the PIR observes but neither confirms as a lapse nor explains.\n\nVERIFICATION STATUS: The account derives from a single official operator source, Azure PIR GHRP-84G. That source was re-fetched live and confirmed on 2026-08-02 — the tracking ID, the 29–30 May 2026 dates, the sag/swell and lockout wording, the AZ-01/AZ-03 naming, the ~22-hour duration, the 50%/95% VM figures, the ~14-hour storage validation, the single-cluster telemetry dependency, and the June/July/August/October 2026 remediation dates all verify verbatim or near-verbatim against the live PIR. The remaining limitation is the absence of independent, non-operator corroboration: no press, regulator, or utility (Grant County PUD / Bonneville) confirmation was obtainable, and figures are operator-reported. Separately, a date-of-record correction applies: this dossier was queued under 2026-05-01, but the official incident is 29–30 May 2026 — the 1 May date is incorrect and is struck.",
- "technicalDeepDive": "Fault propagation, layer by layer, as disclosed in GHRP-84G (re-verified against the live PIR on 2026-08-02). Layer 0 — the grid. A lightning-producing thunderstorm injected \"voltage sag/swell events\" into the utility feeds of multiple Quincy datacenter facilities at ~04:14 UTC. The defining characteristic is that \"utility power remained present but was unstable.\" Datacenter power architecture is generally engineered around a binary decision — utility good vs. utility lost — with automatic transfer switches and UPS/generator start logic keyed to voltage/frequency windows. A sag/swell that dips and recovers repeatedly without fully dropping out can sit inside the ambiguous band: enough to disturb sensitive downstream protection, not enough to cleanly command a transfer. The observed symptom confirms this: \"Some datacenters transferred to generator power, while others did not.\" Identical disturbance, divergent responses — a signature of threshold/commissioning sensitivity rather than a single failed component.\n\nLayer 1 — cooling-plant protection. The mechanical cooling systems contain their own electrical protection (motor protection relays, VFD DC-bus/under-voltage trips, or controller interlocks — the specific device is NOT disclosed). Per the PIR, a subset of components \"entered a 'lockout' protective state.\" Two design choices compound. First, lockout is all-or-nothing: capacity was not throttled or staged; the PIR is explicit that the design \"resulted in a full lockout rather than staged or degraded operation.\" Second, lockout is latching: it \"prevented parts of the cooling system from automatically returning to normal operation.\" Once the transient passed and voltage was nominal again, the plant did not restart itself. This is precisely the behavior Azure's remediation targets — a \"holistic cooling system fail-state review\" is committed for October 2026.\n\nLayer 2 — thermal. Cooling capacity dropped while IT load — and therefore heat output — continued. Data-hall temperatures climbed until they \"rose beyond safe operating thresholds.\" The PIR gives no numeric temperature, threshold, or rate-of-rise; those figures are not disclosed. Time-to-threshold is inferable only indirectly: impact began 04:24, and automated infrastructure shutdown engaged from ~04:40 — on the order of 10–16 minutes from cooling loss to thermal-shutdown threshold, consistent with high-density halls having little thermal ride-through once cooling latches off.\n\nLayer 3 — IT self-protection. To avoid hardware damage, cloud infrastructure shut down \"to prevent damage\" and \"preserve data integrity\" across two physical availability zones (AZ-01, AZ-03). This is the point at which a mechanical fault became a customer-facing multi-service outage. The protection succeeded on its own terms — no hardware damage is reported — but a two-AZ automated shutdown is a large blast radius.\n\nLayer 4 — the recovery tail, which is where most of the ~22-hour duration lives. Cooling itself was restored and temperatures stabilized by ~05:55 UTC (~1.5 h from impact) — the physical hazard was contained quickly. But bringing infrastructure back was sequential and manual: ~50% of VMs recovered by 06:15, ~95% only by 12:00, with storage validation extending over ~14 hours. Storage must be integrity-checked before dependent compute can safely resume; the PIR attributes the slow storage-node return to \"platform limitations that constrained the speed\" and to \"dependencies on manual coordination steps\" (Networking-team remediation, July 2026). The longest tail was telemetry: by 20:18 UTC all services had recovered except Application Insights and Log Analytics, which were processing backlogs and could not self-recover from transient initialization failures; full mitigation including backlog clearance was declared 02:30 UTC on 30 May. Log Analytics' single-cluster dependency (remediation \"reducing dependence on any single cluster or resource type's availability,\" multi-cluster flexibility, August 2026) made it the slowest component. The forensic shape is an inverted pyramid: a sub-second-to-minutes grid transient at the top, a ~10–16-minute thermal excursion, a ~1.5-hour cooling restoration, and a ~22-hour service/data recovery driven almost entirely by manual, sequential, single-cluster recovery processes rather than by any physical damage.",
+ "rootCause": "Azure's Post Incident Review (tracking ID GHRP-84G) describes an electrical-then-thermal chain with no fire. A severe thunderstorm produced lightning strikes and 'utility power disturbances across multiple datacenter facilities serving the West US 2 region'; these were 'multiple voltage sag/swell events, meaning utility power remained present but was unstable'. Because the region's datacenters were 'built at different times with varying infrastructure designs', 'some datacenters transferred to generator power, while others did not'. Independently of that transfer, 'a subset of components within the mechanical cooling systems' detected abnormal electrical conditions and, by design, entered a 'lockout' protective state that 'prevented parts of the cooling system from automatically returning to normal operation'. The PIR states the protection logic 'prioritizes equipment protection and data security over operational continuity, which resulted in a full lockout rather than staged or degraded operation'. As temperatures rose beyond safe operating thresholds, a subset of infrastructure in two physical availability zones (AZ-01 and AZ-03) shut down automatically to prevent damage. Recovery took 'multiple restart attempts' of the cooling plant, identification of which devices needed manual recovery, sequential storage validation (~14 hours) and telemetry backlog processing, so customer impact lasted from 04:24 UTC on 29 May to 02:30 UTC on 30 May 2026. The PIR does not name the cooling equipment, its vendor or the protection device that locked out, and gives no maintenance or testing history.",
+ "technicalDeepDive": "Fault propagation, layer by layer, as disclosed in GHRP-84G (re-verified against the live PIR on 2026-08-02). Layer 0 — the grid. A lightning-producing thunderstorm injected \"voltage sag/swell events\" into the utility feeds of multiple West US 2 datacenter facilities at ~04:14 UTC. The defining characteristic is that \"utility power remained present but was unstable.\" Datacenter power architecture is generally engineered around a binary decision — utility good vs. utility lost — with automatic transfer switches and UPS/generator start logic keyed to voltage/frequency windows. A sag/swell that dips and recovers repeatedly without fully dropping out can sit inside the ambiguous band: enough to disturb sensitive downstream protection, not enough to cleanly command a transfer. The observed symptom confirms this: \"Some datacenters transferred to generator power, while others did not.\" Identical disturbance, divergent responses — a signature of threshold/commissioning sensitivity rather than a single failed component.\n\nLayer 1 — cooling-plant protection. The mechanical cooling systems contain their own electrical protection (motor protection relays, VFD DC-bus/under-voltage trips, or controller interlocks — the specific device is NOT disclosed). Per the PIR, a subset of components \"entered a 'lockout' protective state.\" Two design choices compound. First, lockout is all-or-nothing: capacity was not throttled or staged; the PIR is explicit that the design \"resulted in a full lockout rather than staged or degraded operation.\" Second, lockout is latching: it \"prevented parts of the cooling system from automatically returning to normal operation.\" Once the transient passed and voltage was nominal again, the plant did not restart itself. This is precisely the behavior Azure's remediation targets — a \"joint, holistic engineering review to evaluate the fail-state behavior of the cooling system protection logic\" is committed for October 2026.\n\nLayer 2 — thermal. Cooling capacity dropped while IT load — and therefore heat output — continued. Data-hall temperatures climbed until they \"rose beyond safe operating thresholds.\" The PIR gives no numeric temperature, threshold, or rate-of-rise; those figures are not disclosed. Time-to-threshold is inferable only from the timeline: the lockout began at 04:14, customer impact and thermal alerts at 04:24, and the first automatic shutdowns at 04:40 — 26 minutes from lockout and 16 minutes from impact.\n\nLayer 3 — IT self-protection. To avoid hardware damage, cloud infrastructure shut down \"to prevent damage\" and \"preserve data integrity\" across two physical availability zones (AZ-01, AZ-03). This is the point at which a mechanical fault became a customer-facing multi-service outage. The protection succeeded on its own terms — no hardware damage is reported — but a two-AZ automated shutdown is a large blast radius.\n\nLayer 4 — the recovery tail, which is where most of the ~22-hour duration lives. Cooling itself was restored and temperatures stabilized by ~05:55 UTC (~1.5 h from impact) — the physical hazard was contained quickly. But bringing infrastructure back was sequential and manual: ~50% of VMs recovered by 06:15, ~95% only by 12:00, with storage validation extending over ~14 hours. Storage must be integrity-checked before dependent compute can safely resume; the PIR attributes the slow storage-node return to \"platform limitations that constrained the speed\" and to \"dependencies on manual coordination steps\" (Networking-team remediation, July 2026). The longest tail was telemetry: by 20:18 UTC all services had recovered except Application Insights and Log Analytics, which were processing backlogs (the PIR's remediation makes Log Analytics startup self-recover from transient initialization failures); full mitigation including backlog clearance was declared 02:30 UTC on 30 May. Log Analytics' single-cluster dependency (remediation \"reducing dependence on any single cluster or resource type's availability,\" multi-cluster flexibility, August 2026) made it the slowest component. The forensic shape is an inverted pyramid: a grid disturbance at the top, a 16-minute run from impact to the first thermal shutdowns, a ~1.5-hour cooling restoration, and a ~22-hour service/data recovery driven almost entirely by manual, sequential, single-cluster recovery processes rather than by any physical damage.",
  "sequenceOfEvents": [
   {
    "t": "2026-05-29 ~04:14 UTC",
    "phase": "TRIGGER",
-   "event": "Severe thunderstorm with lightning drives 'voltage sag/swell events' across multiple West US 2 (Quincy, WA) datacenter facilities; utility power remains present but unstable. No fire — a grid power-quality disturbance.",
-   "source": "Azure PIR GHRP-84G, azure.status.microsoft"
+   "event": "Severe thunderstorm with lightning drives 'voltage sag/swell events' across multiple West US 2 datacenter facilities; utility power remains present but unstable.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 ~04:14 UTC",
    "phase": "DETECTION",
-   "event": "Mechanical cooling protection components sense 'abnormal electrical conditions' on the plant. Detection is electrical/thermal, not smoke or flame — no fire-detection system involved.",
-   "source": "Azure PIR GHRP-84G (forensic mapping)"
+   "event": "A subset of components within the mechanical cooling systems, across multiple datacenters, detect 'abnormal electrical conditions' and, by design, enter a 'lockout' protective state.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 04:24 UTC",
    "phase": "IMPACT",
-   "event": "PIR customer-impact window begins. Mechanical cooling protection components enter a 'lockout' protective state; cooling capacity drops.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "PIR customer-impact window begins: monitoring raises thermal alerts as temperatures rise due to reduced cooling functionality.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
-   "t": "2026-05-29 ~04:24 UTC",
+   "t": "2026-05-29 from ~04:14 UTC",
    "phase": "CASCADE",
-   "event": "Cooling lockout latches off — a 'full lockout rather than staged or degraded operation' — and prevents parts of the cooling system from automatically returning to normal; data-hall temperatures begin rising toward safe-operating thresholds.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "The lockout — a 'full lockout rather than staged or degraded operation' — prevents parts of the cooling system from automatically returning to normal after the disturbance; data-hall temperatures rise toward safe-operating thresholds.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 ~04:31 UTC",
    "phase": "MITIGATION",
-   "event": "Azure datacenter operations begin manual cooling diagnosis and restoration. No external emergency services — there was no fire; response is Azure's own teams. No evacuation reported (lights-out mechanical/data-hall context).",
-   "source": "Azure PIR GHRP-84G (forensic mapping of 04:31 timestamp)"
+   "event": "Azure datacenter operations begin manual cooling diagnosis and restoration.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 ~04:40 UTC",
    "phase": "CASCADE",
-   "event": "Protective de-energisation: as temperatures 'rose beyond safe operating thresholds,' cloud infrastructure automatically shuts down 'to prevent damage' and 'preserve data integrity' across two physical availability zones (AZ-01, AZ-03). Equipment self-protection, no agent/water discharge.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "Protective de-energisation: as temperatures 'rose beyond safe operating thresholds,' a subset of cloud infrastructure automatically shuts down 'to prevent physical damage and preserve data integrity' across two physical availability zones (AZ-01, AZ-03).",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
-   "t": "2026-05-29 ~04:40 UTC",
+   "t": "2026-05-29 during the disturbance (not timed in the PIR)",
    "phase": "CASCADE",
-   "event": "Power behavior diverges: some datacenters transfer to on-site generator power while others do not, because utility power 'remained available' despite instability — generator/UPS transfer inconsistent under sag/swell.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "Power behavior diverges: some datacenters transfer to generator power while others do not, because utility power 'remained available' as voltage fluctuated.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 ~05:55 UTC",
    "phase": "RECOVERY",
-   "event": "All cooling restored in impacted datacenters and temperatures stabilized (~1.5 h from impact). Physical/thermal hazard contained; the long tail is now data/service recovery, not physical risk.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "All cooling restored in impacted datacenters and temperatures stabilized (~1.5 h from impact; the PIR also says 'within approximately two hours'); assessment of the remaining infrastructure continues.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 06:15 UTC",
    "phase": "RECOVERY",
    "event": "Approximately 50% of affected virtual machines recovered as infrastructure is brought back online.",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
-   "t": "2026-05-29 ~06:15-12:00 UTC",
+   "t": "2026-05-29 (storage confirmed as the remaining bottleneck at 18:46 UTC)",
    "phase": "CASCADE",
-   "event": "Storage layer requires extended validation before dependent compute can resume; storage validation extended over ~14 hours, constrained by platform limitations and manual, sequential coordination.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "Impacted storage scale units require additional validation, performed sequentially over ~14 hours; the PIR names platform limitations and manual coordination steps as what slowed storage nodes' return to service.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 12:00 UTC",
    "phase": "RECOVERY",
-   "event": "Approximately 95% of VMs recovered after storage largely restored.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "Approximately 95% of VMs recovered after premium storage largely restored.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-29 20:18 UTC",
    "phase": "RECOVERY",
-   "event": "All services recovered except Application Insights and Log Analytics, which are processing telemetry backlogs; Log Analytics could not self-recover from transient initialization failures and over-depended on a single cluster.",
-   "source": "Azure PIR GHRP-84G"
+   "event": "All services recovered except Application Insights and Log Analytics, which are processing telemetry backlogs. The PIR's remediation addresses Log Analytics startup (transient initialization failures that did not self-recover) and its dependence on a single cluster.",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-05-30 02:30 UTC",
    "phase": "RESTORED",
    "event": "Full mitigation declared, including clearing telemetry backlogs (PIR window end). Total incident duration ~22 hours.",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2026-06 to 2026-10 (committed)",
    "phase": "RESTORED",
    "event": "Remediation program: cooling recovery processes + Log Analytics startup resiliency (June 2026); networking storage-node speed limits + protective-state tooling improvements (July/August 2026); telemetry multi-cluster architecture (August 2026); holistic cooling fail-state / staged-degradation review (October 2026).",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   }
  ],
  "metrics": [
   {
    "label": "Total incident duration (impact window)",
    "value": "~22 hours (04:24 UTC 29 May to 02:30 UTC 30 May 2026)",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Grid disturbance to customer impact",
    "value": "~10 minutes (~04:14 UTC storm to 04:24 UTC impact)",
-   "source": "Azure PIR GHRP-84G (approximate)"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
-   "label": "Cooling loss to automated thermal shutdown",
-   "value": "~10-16 minutes (04:24 impact to ~04:40 shutdown)",
-   "source": "Azure PIR GHRP-84G (approximate)"
+   "label": "Customer impact to first thermal shutdowns",
+   "value": "16 minutes (04:24 UTC impact to 04:40 UTC shutdowns)",
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Cooling restored / temperatures stabilized",
    "value": "~05:55 UTC 29 May (~1.5 h after impact)",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Virtual machines recovered",
    "value": "~50% by 06:15 UTC; ~95% by 12:00 UTC 29 May",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Storage validation duration",
    "value": "~14 hours",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Availability zones affected",
    "value": "2 physical AZs (AZ-01 and AZ-03)",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Full mitigation incl. telemetry backlog clearance",
    "value": "02:30 UTC 30 May 2026",
-   "source": "Azure PIR GHRP-84G"
+   "source": "Azure PIR GHRP-84G (azure.status.microsoft, trackingId=GHRP-84G)",
+   "refs": [
+    0
+   ]
   }
  ],
  "contributingFactors": [
@@ -198,7 +264,7 @@
    "status": "Committed, target August 2026"
   },
   {
-   "action": "Review/standardize generator-UPS automatic-transfer thresholds under voltage sag/swell across Quincy facilities",
+   "action": "Review/standardize generator-UPS automatic-transfer thresholds under voltage sag/swell across the West US 2 facilities",
    "owner": "Azure Datacenter Engineering",
    "status": "Analyst-recommended; not explicitly committed in the PIR"
   }
@@ -213,7 +279,7 @@
  "improvements": [
   "SAFETY / COOLING FAIL-STATE (committed, October 2026): Holistic cooling system fail-state review to evaluate staged/degraded operation instead of full lockout and to enable automatic return to normal once power stabilizes — directly targeting the all-or-nothing, non-self-recovering protection that caused the thermal excursion.",
   "PROCESS — COOLING RECOVERY (committed, June 2026): Improve manual cooling diagnosis/restoration processes and documentation so operators can restore cooling faster after a protective lockout.",
-  "MAINTENANCE / COMMISSIONING (analyst-recommended; not explicitly committed in PIR): Review and standardize generator/UPS automatic-transfer thresholds and protection settings under voltage sag/swell across all Quincy facilities, since 'some datacenters transferred to generator power, while others did not' under an identical disturbance — a commissioning/protection-tuning verification the PIR observes but does not commit to.",
+  "MAINTENANCE / COMMISSIONING (analyst-recommended; not explicitly committed in PIR): Review and standardize generator/UPS automatic-transfer thresholds and protection settings under voltage sag/swell across all West US 2 facilities, since 'some datacenters transferred to generator power, while others did not' under an identical disturbance — a commissioning/protection-tuning verification the PIR observes but does not commit to.",
   "PLATFORM — STORAGE RETURN-TO-SERVICE (committed, July 2026): Remove networking/platform limitations that constrained the speed of returning storage nodes to service and reduce dependence on manual coordination steps.",
   "RESILIENCE — TELEMETRY (committed, June & August 2026): Add Log Analytics startup resiliency to self-recover from transient initialization failures, and add multi-cluster flexibility to reduce dependence on any single cluster or resource type.",
   "TOOLING — PROTECTIVE-STATE VISIBILITY (committed, August 2026): Improve tooling/processes to identify which infrastructure devices have entered protective states and require manual recovery, and improve cross-team awareness when thermal events affect shared infrastructure."
@@ -243,7 +309,7 @@
  "references": [
   {
    "title": "Azure Post Incident Review — Tracking ID GHRP-84G, West US 2 (May 2026)",
-   "url": "https://azure.status.microsoft/en-us/status/history/",
+   "url": "https://azure.status.microsoft/en-us/status/history/?trackingId=GHRP-84G",
    "type": "vendor-status",
    "quote": "Some datacenters transferred to generator power, while others did not, as utility power remained available",
    "accessed": "2026-08-02"
@@ -251,12 +317,26 @@
  ],
  "sourcing": {
   "officialPostmortem": true,
-  "lastVerified": "2026-08-02 (seed — pending deep research)",
-  "state": "seed"
+  "lastVerified": "2026-12-23",
+  "state": "verified",
+  "verification": {
+   "date": "2026-12-23",
+   "method": "primary-source check, one claim at a time (PRD-Q09 §12.2)",
+   "reviewer": "claude-opus-5.5",
+   "request": "R198",
+   "claims": {
+    "checked": 22,
+    "corrected": 13,
+    "struck": 3
+   },
+   "primaryRefs": [
+    0
+   ]
+  }
  },
  "lastUpdated": "2026-08-02",
  "fmea": {
-  "scope": "The electrical-to-thermal chain in Azure West US 2 (Quincy, Washington): utility supply and generator/UPS transfer under voltage sag/swell, the protection inside the mechanical cooling plant, data-hall thermal ride-through and the automated IT shutdown across two availability zones, cooling recovery, storage return-to-service, protective-state tooling and the Log Analytics telemetry tail. Analysed retrospectively from the official Azure Post Incident Review GHRP-84G, the dossier's single source; no independent press, regulator or utility corroboration is held, and figures are operator-reported. The dossier's date field (1 May 2026) and its 480-minute duration do not match the PIR it cites (29–30 May 2026, about 22 hours); this FMEA uses the PIR times. The cooling-plant components and protection devices are not disclosed. Azure's corrective actions are recorded as committed with targets from June to October 2026; the transfer-threshold review is an analyst recommendation only. Revised scores are claims about committed actions, not confirmed outcomes.",
+  "scope": "The electrical-to-thermal chain in Azure West US 2 (Washington state): utility supply and generator/UPS transfer under voltage sag/swell, the protection inside the mechanical cooling plant, data-hall thermal ride-through and the automated IT shutdown across two availability zones, cooling recovery, storage return-to-service, protective-state tooling and the Log Analytics telemetry tail. Analysed retrospectively from the official Azure Post Incident Review GHRP-84G, the dossier's single source; no independent press, regulator or utility corroboration is held, and figures are operator-reported. The dossier's date field (1 May 2026) and its 480-minute duration do not match the PIR it cites (29–30 May 2026, about 22 hours); this FMEA uses the PIR times. The cooling-plant components and protection devices are not disclosed. Azure's corrective actions are recorded as committed with targets from June to October 2026; the transfer-threshold review is an analyst recommendation only. Revised scores are claims about committed actions, not confirmed outcomes.",
   "modes": [
    {
     "id": "FM-01",
@@ -297,7 +377,7 @@
     ],
     "actions": [
      {
-      "text": "Review and standardise generator/UPS transfer thresholds under voltage sag/swell across Quincy facilities",
+      "text": "Review and standardise generator/UPS transfer thresholds under voltage sag/swell across the West US 2 facilities",
       "evidence": {
        "src": "coe",
        "i": 5
@@ -310,7 +390,7 @@
      {
       "role": "electrical",
       "phase": "prevent",
-      "do": "Review and standardise generator and UPS automatic-transfer thresholds under voltage sag and swell across the Quincy facilities",
+      "do": "Review and standardise generator and UPS automatic-transfer thresholds under voltage sag and swell across the West US 2 facilities",
       "basis": "nfpa-110",
       "evidence": {
        "src": "coe",
@@ -450,7 +530,7 @@
     "item": "Data-hall thermal ride-through and automated IT shutdown",
     "subsystem": "cooling",
     "function": "Keep IT equipment within safe temperatures, and protect it if cooling is lost",
-    "failureMode": "With cooling locked out, hall temperatures exceed safe thresholds within about 10–16 minutes and infrastructure shuts down across two availability zones",
+    "failureMode": "With cooling locked out, hall temperatures exceed safe thresholds and, 16 minutes after customer impact began, infrastructure shuts down across two availability zones",
     "effect": "Multi-service outage across AZ-01 and AZ-03; the shutdown protects hardware and no damage is reported",
     "cause": "Little thermal ride-through once cooling stops while IT load continues; numeric temperatures, thresholds and rate of rise are not disclosed",
     "prevention": "Automated shutdown to prevent damage and preserve data integrity, which worked as designed",
@@ -908,7 +988,7 @@
    "incident-commander": "No incident commander is named in the record",
    "mechanical": "Azure datacenter operations who diagnosed and restored cooling — not individually named",
    "electrical": "Azure datacenter engineering for generator and UPS transfer — not named in the sequence",
-   "utility": "The utility feeding Quincy, WA, present but unstable in the storm",
+   "utility": "The utility feeding the West US 2 region, present but unstable in the storm",
    "ops-lead": "Azure infrastructure and telemetry engineers during recovery — not named",
    "service-recovery": "Azure teams that brought infrastructure, storage and VMs back online",
    "comms": "No customer communication is recorded in the sequence of events",
@@ -919,7 +999,7 @@
     "role": "mechanical",
     "soe": 4,
     "quote": "Azure datacenter operations begin manual cooling diagnosis and restoration",
-    "did": "Begin manual cooling diagnosis and restoration about 7 minutes after the lockout; no outside emergency service is called"
+    "did": "Begin manual cooling diagnosis and restoration at 04:31 UTC, 7 minutes after customer impact began and 17 minutes after the lockout"
    },
    {
     "role": "service-recovery",
@@ -930,8 +1010,8 @@
    {
     "role": "service-recovery",
     "soe": 9,
-    "quote": "storage validation extended over ~14 hours, constrained by platform limitations and manual, sequential coordination",
-    "did": "Validate the storage layer before compute resumes, over about 14 hours, by manual sequential steps"
+    "quote": "Impacted storage scale units require additional validation, performed sequentially over ~14 hours",
+    "did": "Validate impacted storage scale units one after another, over about 14 hours, before dependent services recover"
    },
    {
     "role": "service-recovery",

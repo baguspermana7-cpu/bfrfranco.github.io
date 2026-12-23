@@ -296,7 +296,27 @@
  "sourcing": {
   "officialPostmortem": true,
   "lastVerified": "2026-08-02 (seed — pending deep research)",
-  "state": "seed"
+  "state": "seed",
+  "primarySearch": {
+   "date": "2026-12-23",
+   "routes": [
+    {
+     "route": "OSHA inspection detail (regulatory), direct HTTP",
+     "query": "osha.gov/ords/imis/establishment.inspection_detail?id=1615410.015 and id=1615423.015",
+     "result": "HTTP 403 'Request blocked' from the CDN; no record text read"
+    },
+    {
+     "route": "OSHA inspection detail through a text reader and a fetch tool",
+     "query": "same two URLs",
+     "result": "reader returned 467 bytes of error; fetch tool HTTP 405; not read"
+    },
+    {
+     "route": "OSHA inspection detail in a headless browser",
+     "query": "same two URLs",
+     "result": "HTTP 405 with a human-verification page; stopped there (bot checks are never bypassed). The record must be read by a person in a browser"
+    }
+   ]
+  }
  },
  "lastUpdated": "2026-08-02",
  "fmea": {

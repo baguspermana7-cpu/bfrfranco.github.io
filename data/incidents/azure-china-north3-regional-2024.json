@@ -282,7 +282,37 @@
  "sourcing": {
   "officialPostmortem": false,
   "lastVerified": "2026-08-02 (seed — pending deep research)",
-  "state": "seed"
+  "state": "seed",
+  "primarySearch": {
+   "date": "2026-12-23",
+   "routes": [
+    {
+     "route": "operator status history (21Vianet)",
+     "query": "https://status.azure.cn/en-us/status/history/",
+     "result": "not reachable: the reader refused the host's TLS certificate (ERR_CERT_COMMON_NAME_INVALID); no incident text read"
+    },
+    {
+     "route": "operator newsroom (Shanghai Blue Cloud / 21Vianet)",
+     "query": "https://www.21vbluecloud.com/news/ (redirects to /newsroom/)",
+     "result": "page read; no item names China North 3 or an outage"
+    },
+    {
+     "route": "archive fallback of the operator status page",
+     "query": "web.archive.org snapshot of status.azure.cn/zh-cn/status/history/ (2024)",
+     "result": "archive refused anonymous access through the reader (HTTP 403); not read"
+    },
+    {
+     "route": "web search, English and Chinese",
+     "query": "'Azure China North 3 outage 50 hours 21Vianet 2024'; 'Azure 中国北三 宕机 世纪互联 故障报告'",
+     "result": "two answers without any source URL that contradict each other (18 Nov 2024 fire vs 18 Oct 2024 UPS test); neither is a source, both discarded"
+    },
+    {
+     "route": "Azure global status history",
+     "query": "https://azure.status.microsoft/en-us/status/history/",
+     "result": "lists recent PIRs only; no China North 3 entry (consistent with references[2])"
+    }
+   ]
+  }
  },
  "lastUpdated": "2026-08-02",
  "fmea": {
