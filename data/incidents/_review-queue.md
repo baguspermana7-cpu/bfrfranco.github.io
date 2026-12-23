@@ -53,12 +53,13 @@ wrong. `tools/test-incidents-corpus.mjs` now fails both classes.
   and for services interrupted; 5 charged (SOE 16) vs "Lee and three other officials"
   (ref 13); G-Drive users 191,000 (brief) vs ~125,000 (metric 8).
   - Decision R198 (2026-12-23): D-Q09-1 A: re-read the MOIS and National Fire Agency releases, keep what they state, state both where two primaries differ, split "96" into its two meanings.
+  - Note (2026-12-23): the two korea.kr releases cited (newsId 156734578, NFA forum of 10 Dec 2025; 156770075, MOIS visit of 8 Jul 2026) give none of these times; the item needs the MOIS and NFA incident-day releases.
   - Status: open
 - **kakao-sk-cc-pangyo-fire-2022** — ignition ~15:30 (rootCause) vs spark 15:19 (SOE 1);
   services normalised ~19:00 (SOE 14) vs 23:00 (rootCause; matches durationMin 7650);
   national disruption from ~15:20 (SOE 17) vs whole-building cut at 16:52.
   - Decision R198 (2026-12-23): D-Q09-2 A: keep 15:19 where MSIT/NFS state it; 15:20 onset of disruption and 16:52 full cut are two events.
-  - Status: open
+  - Status: done v3.146.8
 - **equinix-ld8-london-ups-2020** — customers lost power ~04:23–04:24, SOE puts the
   static-switch failure at 04:33, rootCause cites Equinix onset 04:40; rootCause says
   21:49 "could not be verified" while SOE and metrics cite it from LINX.

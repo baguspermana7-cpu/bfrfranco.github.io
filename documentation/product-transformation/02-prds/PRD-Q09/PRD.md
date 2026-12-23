@@ -1753,3 +1753,9 @@ D-Q09-3, D-Q09-4 and D-Q09-5 are applied after reading their primary sources:
 | D-Q09-5 | Red Sea | Kentik's analysis |
 
 Equinix's "04:40" onset had no supporting reference, so it was replaced by the LINX time. `check --all` now has 2 V14 lines: D-Q09-1 (NIRS) and D-Q09-2 (Kakao).
+
+## Delivery note — T-13 part 4, v3.146.8 (2026-12-23)
+
+D-Q09-2 (Kakao) is applied against the MSIT investigation report of 6 Dec 2022. The report states ignition at 15:19, extinguishment at 23:45 and recovery of 127 h 33 min. The report body sits in korea.kr's HTML document viewer, so it was read by rendering the page on lane 5. The attachment was not downloaded.
+
+D-Q09-1 (NIRS) is the last open V14 item. The dossier's two korea.kr references are later releases that give none of the disputed times.

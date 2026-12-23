@@ -12,6 +12,16 @@ release sections rather than semver.
 ---
 
 
+## v3.146.8 — 2026-12-23 — Kakao/SK C&C fire checked against the ministry's investigation report: ignition 15:19, restoration 23:00 on 20 October
+
+PRD-Q09 T-13 (part 4): D-Q09-2 is applied. The source is the Ministry of Science and ICT investigation report of 6 December 2022, read on korea.kr. `incidents_verify.py check --all` now reports 1 open V14 item, D-Q09-1.
+
+- **Ignition.** The root cause said the fire broke out "at approximately 15:30 KST" in a "basement electrical room". The ministry report gives 15:19, in the battery room on the third basement level. The root cause now quotes the report and notes that early press put it at about 15:30.
+- **Restoration.** The sequence put full Kakao restoration at "~19:00" on 20 October, while the root cause said 23:00. The ministry counts 127 hours 33 minutes of recovery, which ends at about 23:00, and Kakao gives 23:00 too. The sequence, the restored-time evidence and `durationMin` now follow 23:00: 7,660 min, up from 7,420. The recovery metric reads 127 h 33 min.
+- **Extinguishment.** The press gives 23:46. The ministry report gives 23:45, the time confirmed by the National Fire Agency. The sequence now states both.
+- **Onset.** The sequence now marks ~15:20 as the onset of the disruption and 16:52 as the later whole-building power cut: two events, not a conflict.
+- **D-Q09-1 (NIRS) stays open.** The two korea.kr releases the dossier cites give none of the disputed times. One covers a fire-safety forum of 10 December 2025, the other a ministerial visit of 8 July 2026. The queue item now says so, and names the incident-day releases that are needed.
+
 ## v3.146.7 — 2026-12-23 — three more incident contradictions closed against primary sources: UniSuper, Red Sea, Equinix LD8
 
 PRD-Q09 T-13 (part 3): D-Q09-3, D-Q09-4 and D-Q09-5 are applied. `incidents_verify.py check --all` now reports 2 open V14 items, down from 5.
