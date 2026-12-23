@@ -5,7 +5,7 @@
  "operatorShort": "AT&T Mobility",
  "dcName": "AT&T national wireless core network",
  "location": {
-  "city": "Dallas, Texas",
+  "city": "Not disclosed (nationwide US network; times in Central Standard Time)",
   "country": "United States"
  },
  "date": "2024-02-22",
@@ -16,182 +16,284 @@
   "human"
  ],
  "severity": {
-  "usersAffected": "~125 million devices nationwide; 92,000+ blocked 911 calls",
-  "impactUsd": "FCC penalties + customer credits",
+  "usersAffected": "More than 125 million registered devices; more than 92 million voice calls and more than 25,000 calls to 911 blocked",
+  "impactUsd": "Not published in the FCC report",
   "servicesDown": [
    "AT&T wireless voice/data nationwide",
    "911 emergency calling (partial)"
   ],
   "tier": "Sev-1 national wireless core (config)"
  },
- "brief": "During a network expansion, an AT&T engineer used an incorrect process that introduced a misconfiguration into the wireless network, causing a roughly 12-hour nationwide outage affecting an estimated 125 million devices and blocking more than 92,000 emergency 911 calls.",
+ "brief": "During a night maintenance window to expand the network, an AT&T Mobility employee placed a misconfigured network element into production without the required peer review; the network's Protection Mode disconnected every device, causing a nationwide outage of at least 12 hours that affected more than 125 million devices and blocked more than 92 million voice calls, including more than 25,000 calls to 911.",
  "magnitude": {
   "blastRadiusScore": 8,
   "usersScore": 8,
   "financialScore": 5,
   "durationScore": 6,
-  "note": "A network misconfiguration during a capacity expansion caused a ~12h nationwide wireless outage, ~125M devices, tens of thousands of blocked 911 calls — sub-scores ESTIMATED from public impact reporting, pending deep research."
+  "note": "A misconfigured network element caused a nationwide wireless outage of at least 12 hours: more than 125 million devices, more than 92 million blocked calls, more than 25,000 blocked 911 calls; sub-scores estimated from the FCC report."
  },
- "rootCause": "The proximate trigger was not combustion but a NEW NETWORK ELEMENT placed into AT&T Mobility's production wireless core at 2:42 AM CT on February 22, 2024, during a routine night maintenance window to expand network capacity (FCC DOC-404150A1, para 6). That element was misconfigured. Its configuration \"did not conform to AT&T's established network element design and installment procedures, which require peer review\" (para 6). MAKE / MODEL / VENDOR / ELEMENT-TYPE / AGE ARE NOT DISCLOSED: the FCC report deliberately describes only a generic \"network element\" and \"downstream network elements,\" names no vendor, hardware/software make or model, or core function, and — being a software/configuration fault, not a physical one — there is no \"chemistry.\" AT&T's own public account attributed the event to \"the application and execution of an incorrect process\" during a capacity expansion, and explicitly \"not a cyberattack\" (AT&T 6:46 PM statement quoted at para 11); AT&T's separate public wording of a \"coding error\" is consistent paraphrase, not the FCC's language.\n\nThe failure mechanism (the ignition-to-fire chain) is a four-step cascade: (1) the non-conforming configuration was loaded without the required peer review; (2) \"As a result of the error in configuration, downstream network elements propagated the error further into the network\" (para 6); (3) this \"triggered an automated response that shut down all network connections to prevent the traffic from propagating further\" — the designed \"Protection Mode\" trip; and (4) that shutdown \"isolated all voice and 5G data processing elements from the wireless towers and switching elements,\" disconnecting registered devices nationwide at 2:45 AM, \"just three minutes after the misconfigured network element was placed into production\" (para 6). Critically, \"the downstream network element lacked controls specific to mitigating this error and therefore was unable to mitigate the effects\" (para 25) — there was no granular quarantine, so the only available containment was a nationwide disconnect.\n\nThe LATENT ROOT is a stack of design, testing and process (maintenance) failures. Design: Protection Mode was engineered as all-or-nothing containment with no ability to isolate a single bad element (para 25), and the network had no plan for the device re-registration storm that a Protection-Mode recovery guarantees (para 27). Testing/maintenance: \"Lab testing by AT&T did not discover the improper configuration of the network element that caused the outage and did not identify the potential impact\" (para 22), and post-installation testing on the night of Feb 22 was inadequate to identify the incorrect behavior, contrary to CSRIC Best Practice 13-10-0615 (para 21). Process: the mandatory peer review did not take place, and \"Adequate peer review should have prevented the network change from being approved, and, in turn, from being loaded onto the network\" (para 20). The single latent root that most directly caused the event is therefore the failure to perform — and to enforce as a gate — the required peer review of a production change to the wireless core.",
- "technicalDeepDive": "This was a \"sunny day\" outage — no weather, no attack, no hardware fire — in which an automated protective mechanism, functioning exactly as designed, converted a single misconfigured element into a nationwide loss of service. At 2:42 AM CT an AT&T Mobility employee placed a new, misconfigured network element into the production core during a routine night maintenance window (DOC-404150A1, para 6). The misconfiguration violated AT&T's design-and-installment procedures, which require peer review, and that peer review was never performed (para 6, 20). Within moments the error propagated to downstream elements, which \"lacked controls specific to mitigating this error\" (para 25) and instead invoked \"Protection Mode\" — an automated total shutdown that isolates processing elements to stop error propagation. Protection Mode is the network analogue of a fire-suppression system: it activated as designed and DID contain the fault (no wider corruption), but it was catastrophically over-broad, \"isolat[ing] all voice and 5G data processing elements from the wireless towers and switching elements\" and disconnecting every device — including FirstNet public-safety devices — across all 50 states, DC, Puerto Rico and the US Virgin Islands at 2:45 AM, three minutes after insertion (para 1, 6). Detection was automated and effectively instantaneous, indistinguishable from the protective trip itself; the report describes no separate alarm/telemetry step and gives no human-detection time. Recovery required a manual rollback that \"took close to two hours\" (para 2); FirstNet infrastructure was prioritized and restored by 5:00 AM (para 8). Lifting Protection Mode then produced a second-order failure: \"once the misconfigured network element was backed out, all user devices automatically tried to simultaneously re-register,\" and \"The influx of device registration attempts far exceeded what AT&T Mobility's network management systems could handle, resulting in widespread congestion\" that \"caused devices to be delayed in registering to the network, thereby prolonging the outage\" (para 26). AT&T \"failed to prepare for the registration congestion associated with the network recovering from Protection Mode, or to sufficiently mitigate that congestion after the fact,\" and it took \"more than 10 hours once the network was restored to fully remediate the network congestion\" (para 27). The regulatory record is emphatic on public-safety impact: more than 25,000 calls to PSAPs/911 were blocked (para 1), no 911 call from an AT&T-served device could be routed to its PSAP while voice was down (para 14), and Wireless Priority Service volume ran at \"less than two thirds of the typical volume,\" implying some priority public-safety calls also failed (para 17). The FCC's Public Safety and Homeland Security Bureau referred the matter to the Enforcement Bureau for potential violations of Parts 4 and 9 of the Commission's rules (para 29).",
+ "rootCause": "The proximate trigger was not combustion but a NEW NETWORK ELEMENT placed into AT&T Mobility's production wireless core at 2:42 AM CT on February 22, 2024, during a routine night maintenance window to expand network functionality and capacity (FCC DOC-404150A1, para 6). That element was misconfigured. Its configuration \"did not conform to AT&T's established network element design and installment procedures, which require peer review\" (para 6). MAKE / MODEL / VENDOR / ELEMENT-TYPE / AGE ARE NOT DISCLOSED: the FCC report describes only a generic \"network element\" and \"downstream network elements,\" names no vendor, hardware/software make or model, or core function, and — being a software/configuration fault, not a physical one — there is no \"chemistry.\" AT&T's own public account attributed the event to \"the application and execution of an incorrect process\" during a capacity expansion, and explicitly \"not a cyberattack\" (AT&T 6:46 PM statement quoted at para 11). Two steps put the error on the network: one employee configured the element incorrectly and another loaded the change (para 24).\n\nThe failure mechanism (the ignition-to-fire chain) is a four-step cascade: (1) the non-conforming configuration was loaded without the required peer review; (2) \"As a result of the error in configuration, downstream network elements propagated the error further into the network\" (para 6); (3) this \"triggered an automated response that shut down all network connections to prevent the traffic from propagating further\" — the designed \"Protection Mode\" trip; and (4) that shutdown \"isolated all voice and 5G data processing elements from the wireless towers and switching elements,\" disconnecting registered devices nationwide at 2:45 AM, \"just three minutes after the misconfigured network element was placed into production\" (para 6). Critically, \"the downstream network element lacked controls specific to mitigating this error and therefore was unable to mitigate the effects\" (para 25) — there was no granular quarantine, so the only available containment was a nationwide disconnect.\n\nThe LATENT ROOT is a stack of design, testing and process (maintenance) failures. Design: the downstream element had no controls for this error, so the only containment left was Protection Mode, which disconnected every customer (para 25); and AT&T \"failed to prepare for the registration congestion associated with the network recovering from Protection Mode\" (para 27). Testing/maintenance: \"Lab testing by AT&T did not discover the improper configuration of the network element that caused the outage and did not identify the potential impact\" (para 22), and post-installation testing on the night of Feb 22 was inadequate to identify the incorrect behavior, contrary to CSRIC Best Practice 13-10-0615 (para 21). Process: the mandatory peer review did not take place, and \"Adequate peer review should have prevented the network change from being approved, and, in turn, from being loaded onto the network\" (para 20). The single latent root that most directly caused the event is therefore the failure to perform — and to enforce as a gate — the required peer review of a production change to the wireless core.",
+ "technicalDeepDive": "This was a \"sunny day\" outage — no weather, no attack, no hardware fire — in which an automated protective mechanism, functioning exactly as designed, converted a single misconfigured element into a nationwide loss of service. At 2:42 AM CT an AT&T Mobility employee placed a new, misconfigured network element into the production core during a routine night maintenance window (DOC-404150A1, para 6). The misconfiguration violated AT&T's design-and-installment procedures, which require peer review, and that peer review was never performed (para 6, 20). Within moments the error propagated to downstream elements, which \"lacked controls specific to mitigating this error\" (para 25) and instead invoked \"Protection Mode\" — an automated total shutdown that isolates processing elements to stop error propagation. Protection Mode is the network analogue of a fire-suppression system: it activated as designed and DID contain the fault (no wider corruption), but it was catastrophically over-broad, \"isolat[ing] all voice and 5G data processing elements from the wireless towers and switching elements\" and disconnecting every device — including FirstNet public-safety devices — across all 50 states, DC, Puerto Rico and the US Virgin Islands at 2:45 AM, three minutes after insertion (para 1, 6). AT&T Mobility technical and leadership personnel were engaged to identify the issue; the report gives no time for when staff found the cause (para 7). Recovery required a manual rollback that \"took close to two hours\" (para 2); FirstNet infrastructure was prioritized and restored by 5:00 AM (para 8). Lifting Protection Mode then produced a second-order failure: \"once the misconfigured network element was backed out, all user devices automatically tried to simultaneously re-register,\" and \"The influx of device registration attempts far exceeded what AT&T Mobility's network management systems could handle, resulting in widespread congestion\" that \"caused devices to be delayed in registering to the network, thereby prolonging the outage\" (para 26). AT&T \"failed to prepare for the registration congestion associated with the network recovering from Protection Mode, or to sufficiently mitigate that congestion after the fact,\" and it took \"more than 10 hours once the network was restored to fully remediate the network congestion\" (para 27). The regulatory record is emphatic on public-safety impact: more than 25,000 calls to PSAPs/911 were blocked (para 1), no 911 call from an AT&T-served device could be routed to its PSAP while voice was down (para 14), and Wireless Priority Service volume ran at \"less than two thirds of the typical volume,\" implying some priority public-safety calls also failed (para 17). The FCC's Public Safety and Homeland Security Bureau referred the matter to the Enforcement Bureau for potential violations of Parts 4 and 9 of the Commission's rules (para 29).",
  "sequenceOfEvents": [
   {
    "t": "2024-02-22 02:42 AM CT",
    "phase": "TRIGGER",
-   "event": "An AT&T Mobility employee places a new, misconfigured network element into the production wireless core during a routine night maintenance window to expand capacity; the configuration does not conform to procedures requiring peer review, and that peer review was never performed.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "event": "An AT&T Mobility employee places a new, misconfigured network element into the production wireless core during a routine night maintenance window to expand network functionality and capacity; the configuration does not conform to procedures requiring peer review, and that peer review was never performed.",
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "~02:42-02:45 AM CT",
    "phase": "CASCADE",
    "event": "'As a result of the error in configuration, downstream network elements propagated the error further into the network' — the fault spreads from the single new element to downstream elements within ~3 minutes.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
-   "t": "~02:42-02:45 AM CT",
+   "t": "2024-02-22 from 02:45 AM CT (not timed in the report)",
    "phase": "DETECTION",
-   "event": "Detection is AUTOMATED and effectively instantaneous, indistinguishable from the protective response: the propagating error 'triggered an automated response that shut down all network connections.' The report describes no separate alarm/telemetry step and states no human-detection time.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "event": "The propagating error 'triggered an automated response that shut down all network connections'; AT&T Mobility technical and leadership personnel were engaged to identify the issue. The report gives no time for when staff identified the cause.",
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 02:45 AM CT",
    "phase": "MITIGATION",
    "event": "Automated 'Protection Mode' trip fires 'just three minutes after the misconfigured network element was placed into production' — the designed containment (fire-suppression analogue) activates as intended to stop error propagation.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 02:45 AM CT",
    "phase": "IMPACT",
    "event": "Protection Mode is over-broad: the shutdown 'isolated all voice and 5G data processing elements from the wireless towers and switching elements,' disconnecting all registered devices — including FirstNet — from voice and 5G data, beginning a nationwide outage.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 from 02:45 AM CT",
    "phase": "IMPACT",
    "event": "Outage affects more than 125 million registered devices across all 50 states, DC, Puerto Rico and the US Virgin Islands, including AT&T MVNO and roaming subscribers on AT&T's network.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 during outage",
    "phase": "IMPACT",
    "event": "Emergency services crippled: no 911 calls from AT&T Mobility-served wireless devices could be routed to the destination PSAP while voice services were disconnected; more than 25,000 calls to PSAPs/911 were blocked.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 during outage",
    "phase": "IMPACT",
    "event": "Priority public-safety calling degraded: Wireless Priority Service (WPS) call volume ran at 'less than two thirds of the typical volume,' indicating some priority calls also failed.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
-   "t": "2024-02-22 (starts ~03:xx AM CT)",
+   "t": "2024-02-22 after 02:45 AM CT (start not timed in the report)",
    "phase": "RECOVERY",
-   "event": "AT&T performs a rollback that backs out / removes the misconfigured network element and begins restoration of the network — the corrective isolation step (removing the faulty element).",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "event": "AT&T performs a rollback that removes the misconfigured network element and begins the restoration of the network to normal operations.",
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "~2 hours",
    "phase": "RECOVERY",
    "event": "'It took close to two hours to roll back the network change' before normal-operations restoration could proceed.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 05:00 AM CT",
    "phase": "RECOVERY",
    "event": "'By 5:00 AM on February 22, 2024, FirstNet infrastructure was restored' — public-safety infrastructure prioritized.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 after rollback",
    "phase": "CASCADE",
    "event": "Re-registration STORM (second-order failure): once the element was backed out, 'all user devices automatically tried to simultaneously re-register'; 'The influx of device registration attempts far exceeded what AT&T Mobility's network management systems could handle, resulting in widespread congestion,' prolonging the outage.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 05:53 AM CT",
    "phase": "MITIGATION",
-   "event": "FirstNet-customer notification begins, 'more than three hours after the outage began' and nearly one hour after FirstNet service was restored — the evacuation/notification analogue, sent late.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "event": "FirstNet-customer notification begins, 'more than three hours after the outage began' and approximately 53 minutes after FirstNet infrastructure was restored — the evacuation/notification analogue, sent late.",
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 07:05 AM CT",
    "phase": "MITIGATION",
-   "event": "AT&T Mobility issues its first public statement about the outage.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "event": "AT&T Mobility issues its first public statement about the outage: '[s]ome of our customers are experiencing wireless service interruptions this morning', encouraging Wi-Fi calling.",
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
+  },
+  {
+   "t": "2024-02-22 12:30 PM CT",
+   "phase": "RECOVERY",
+   "event": "After hours of turning off access to congested systems and rebooting, AT&T Mobility determines that registrations have normalized, nearly ten hours after the outage began; call failures, including some 911 calls, continue into the afternoon.",
+   "source": "FCC PSHSB report DOC-404150A1, para 8 and 26",
+   "refs": [
+    0
+   ]
+  },
+  {
+   "t": "2024-02-22 2:10 PM CT",
+   "phase": "RECOVERY",
+   "event": "AT&T Mobility tells media outlets that wireless service has been restored to all of its affected customers.",
+   "source": "FCC PSHSB report DOC-404150A1, para 11",
+   "refs": [
+    0
+   ]
+  },
+  {
+   "t": "2024-02-22 (over 12 h after 02:45 AM CT)",
+   "phase": "RESTORED",
+   "event": "Performance indicators return to normal and full voice and data services are restored to all customers, over 12 hours after the incident began; the FCC PSHSB later referred the matter to the Enforcement Bureau for potential violations of Parts 4 and 9 of the Commission's rules.",
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   },
   {
    "t": "2024-02-22 06:46 PM CT",
    "phase": "RESTORED",
    "event": "AT&T Mobility publicly states initial findings: the outage 'was caused by the application and execution of an incorrect process' during a capacity expansion, and was 'not a cyberattack.'",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
-  },
-  {
-   "t": "2024-02-22 (~12h+ from 02:45 AM)",
-   "phase": "RESTORED",
-   "event": "Full voice and 5G data service restored after an outage lasting at least twelve hours; the FCC PSHSB later referred the matter to the Enforcement Bureau for potential violations of Parts 4 and 9 of the Commission's rules.",
-   "source": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt"
+   "source": "FCC PSHSB report DOC-404150A1",
+   "refs": [
+    0
+   ]
   }
  ],
  "metrics": [
   {
    "label": "Time from misconfigured element insertion to nationwide protective shutdown",
    "value": "3 minutes (02:42 AM to 02:45 AM CT)",
-   "source": "FCC DOC-404150A1, para 6"
+   "source": "FCC DOC-404150A1, para 6",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Total outage duration",
    "value": "At least twelve hours",
-   "source": "FCC DOC-404150A1, para 1"
+   "source": "FCC DOC-404150A1, para 1",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Registered devices affected",
    "value": "More than 125 million",
-   "source": "FCC DOC-404150A1, para 1"
+   "source": "FCC DOC-404150A1, para 1",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Voice calls blocked",
    "value": "More than 92 million",
-   "source": "FCC DOC-404150A1, para 1"
+   "source": "FCC DOC-404150A1, para 1",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "911/PSAP call attempts blocked",
    "value": "More than 25,000",
-   "source": "FCC DOC-404150A1, para 1"
+   "source": "FCC DOC-404150A1, para 1",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Time to roll back the network change",
    "value": "Close to 2 hours",
-   "source": "FCC DOC-404150A1, para 2"
+   "source": "FCC DOC-404150A1, para 2",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "FirstNet infrastructure restoration completed",
    "value": "By 05:00 AM CT",
-   "source": "FCC DOC-404150A1, para 8"
+   "source": "FCC DOC-404150A1, para 8",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Delay before FirstNet customers were notified",
    "value": "Notification began 05:53 AM, more than 3 hours after outage began",
-   "source": "FCC DOC-404150A1, para 9"
+   "source": "FCC DOC-404150A1, para 9",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Geographic scope",
    "value": "All 50 states, DC, Puerto Rico, and US Virgin Islands",
-   "source": "FCC DOC-404150A1, para 1"
+   "source": "FCC DOC-404150A1, para 1",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Wireless Priority Service call volume during outage",
    "value": "Less than two-thirds of typical volume",
-   "source": "FCC DOC-404150A1, para 17"
+   "source": "FCC DOC-404150A1, para 17",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Time to fully remediate registration congestion after restoration",
    "value": "More than 10 hours",
-   "source": "FCC DOC-404150A1, para 27"
+   "source": "FCC DOC-404150A1, para 27",
+   "refs": [
+    0
+   ]
   },
   {
    "label": "Post-outage window to scan network and add missing mitigating controls",
    "value": "Within 48 hours",
-   "source": "FCC DOC-404150A1, para 28"
+   "source": "FCC DOC-404150A1, para 28",
+   "refs": [
+    0
+   ]
   }
  ],
  "contributingFactors": [
@@ -236,7 +338,7 @@
  ],
  "lessonsLearnt": [
   "A single unreviewed configuration change to a shared core can become a nationwide outage in minutes — process controls (peer review) are not paperwork, they are the primary safety barrier, and they must be an enforced gate, not an advisory step (para 6, 20).",
-  "Automated protective mechanisms must be scoped to the smallest blast radius that still contains the fault; an all-or-nothing 'Protection Mode' that isolates every processing element trades a local error for a national one (para 25).",
+  "Automated protective mechanisms must be scoped to the smallest blast radius that still contains the fault; a Protection Mode that isolates every voice and 5G data processing element trades a local error for a national one (para 25).",
   "Design for the recovery, not just the failure: a protective shutdown guarantees a synchronized device re-registration storm, and without pre-planned capacity that storm becomes the dominant driver of outage duration (over 10 hours of remediation) (para 26, 27).",
   "Testing that does not reproduce production topology and does not model network-wide impact provides false assurance — lab and post-installation testing must be able to catch a misconfiguration and its downstream propagation (para 21, 22).",
   "Public-safety resilience is a distinct design requirement: 911/PSAP routing and FirstNet must be prioritized in restoration and public-safety users must be notified fast — a 3-hour notification lag is itself a failure (para 9, 14)."
@@ -277,17 +379,31 @@
    "url": "https://docs.fcc.gov/public/attachments/DOC-404150A1.txt",
    "type": "regulatory",
    "quote": "an AT&T Mobility employee placed a new network element into its production network during a routine night maintenance window ... The configuration of the network element did not conform to AT&T's established network element design and installment procedures, which require peer review.",
-   "accessed": "2026-08-02"
+   "accessed": "2026-12-23"
   }
  ],
  "sourcing": {
   "officialPostmortem": true,
-  "lastVerified": "2026-08-02 (seed — pending deep research)",
-  "state": "seed"
+  "lastVerified": "2026-12-23",
+  "state": "verified",
+  "verification": {
+   "date": "2026-12-23",
+   "method": "primary-source check, one claim at a time (PRD-Q09 §12.2)",
+   "reviewer": "claude-opus-5.5",
+   "request": "R198",
+   "claims": {
+    "checked": 41,
+    "corrected": 11,
+    "struck": 3
+   },
+   "primaryRefs": [
+    0
+   ]
+  }
  },
  "lastUpdated": "2026-08-02",
  "fmea": {
-  "scope": "AT&T Mobility's production wireless core during a capacity-expansion change: the change-approval and peer-review gate, lab and post-installation testing, the downstream elements' mitigating controls and the automated Protection Mode shutdown, the device re-registration path on recovery, and the 911, Wireless Priority Service and FirstNet public-safety paths. Analysed retrospectively from the FCC Public Safety and Homeland Security Bureau report (DOC-404150A1) as quoted in this dossier; the dossier's sourcing is marked as a seed pending deep research, and no element make, vendor or function is disclosed. Several corrective items are FCC recommendations that the dossier does not record AT&T adopting; those modes carry no revised score.",
+  "scope": "AT&T Mobility's production wireless core during a capacity-expansion change: the change-approval and peer-review gate, lab and post-installation testing, the downstream elements' mitigating controls and the automated Protection Mode shutdown, the device re-registration path on recovery, and the 911, Wireless Priority Service and FirstNet public-safety paths. Analysed retrospectively from the FCC Public Safety and Homeland Security Bureau report (DOC-404150A1) (read in full; times are Central Standard Time), and no element make, vendor or function is disclosed. Several corrective items are FCC recommendations that the dossier does not record AT&T adopting; those modes carry no revised score.",
   "modes": [
    {
     "id": "FM-01",
@@ -475,7 +591,7 @@
     "function": "Contain a propagating configuration error to the element that caused it",
     "failureMode": "Downstream elements lack controls specific to the error, so the only available containment is an automated shutdown of all network connections",
     "effect": "Protection Mode isolates all voice and 5G data processing elements from towers and switching, disconnecting every registered device, including FirstNet, across all 50 states, DC, Puerto Rico and the US Virgin Islands",
-    "cause": "All-or-nothing containment design with no ability to quarantine a single bad element",
+    "cause": "The downstream network element lacked controls specific to this error, so the only containment left was Protection Mode, which disconnected every customer (para 25)",
     "prevention": "Protection Mode (stopped propagation, at the cost of all service)",
     "detection": "Automated and immediate: the protective trip fired three minutes after insertion",
     "S": 10,
@@ -523,7 +639,7 @@
      "D": 6
     },
     "revisedRationale": "With element-specific controls in place, the same class of error is meant to be quarantined at the element rather than disconnecting the country (S 10→6). The FCC report records the scan and controls as completed within 48 hours; the dossier records no later event that tested them, so the reduction is a claim about the controls, not an observed outcome. O and D are unchanged.",
-    "short": "All-or-nothing Protection Mode",
+    "short": "Protection Mode drops all",
     "playbook": [
      {
       "role": "change-owner",
@@ -833,8 +949,8 @@
   },
   "restored": {
    "src": "soe",
-   "i": 15,
-   "quote": "Full voice and 5G data service restored after an outage lasting at least twelve hours"
+   "i": 16,
+   "quote": "full voice and data services are restored to all customers, over 12 hours after the incident began"
   }
  },
  "durationBasis": "Protection Mode shutdown 02:45 CT 22 Feb → full voice/5G restored after at least 12 h",
@@ -859,7 +975,7 @@
    {
     "role": "ops-lead",
     "soe": 8,
-    "quote": "AT&T performs a rollback that backs out / removes the misconfigured network element",
+    "quote": "AT&T performs a rollback that removes the misconfigured network element",
     "did": "Rolls back the change and removes the element; this takes close to two hours"
    },
    {
@@ -871,12 +987,18 @@
    {
     "role": "comms",
     "soe": 13,
-    "quote": "AT&T Mobility issues its first public statement about the outage.",
+    "quote": "AT&T Mobility issues its first public statement about the outage",
     "did": "Issues the first public statement at 07:05 CT"
    },
    {
+    "role": "service-recovery",
+    "soe": 14,
+    "quote": "AT&T Mobility determines that registrations have normalized",
+    "did": "Turns off access to congested systems and reboots until registrations normalize at 12:30 CT"
+   },
+   {
     "role": "authority",
-    "soe": 15,
+    "soe": 16,
     "quote": "the FCC PSHSB later referred the matter to the Enforcement Bureau for potential violations",
     "did": "Refers the outage to the FCC Enforcement Bureau for Part 4 and Part 9 review"
    }
