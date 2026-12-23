@@ -31,7 +31,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.min.css?v=20261108-ff5c7268">
 <link rel="stylesheet" href="css/rz-cockpit-instrument.css?v=20261222-4ef27be1"><!-- P23: the instrument register this page declares -->
-    <script src="js/rz-version.js?v=20261223-65af1be6" defer></script>
+    <script src="js/rz-version.js?v=20261223-eaabc063" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
     <script type="application/ld+json">
@@ -179,6 +179,15 @@
         /* decorative pipes must not intercept clicks meant for the instruments beneath them */
         #pidBox .pipe-s, #pidBox .pipe-r, #pidBox .pipe-hot{ pointer-events:none; }
         .pid-inst{ cursor:pointer; }
+        /* PRD-CONV-CDU-MINI-TRACE: a simulated value shows the SIM mark (as the inspector and the chiller loop dialog) */
+        #tiles .v[data-rz-sim]::before, #tdVal [data-rz-sim]::before{ content:"SIM"; display:inline-block; margin-right:5px; padding:0 3px; border:1px solid rgba(176,103,143,.7); border-radius:2px; font:600 8.5px/1.4 var(--bm-mono),monospace; letter-spacing:.04em; color:#e3a6c6; vertical-align:middle; }
+        [data-theme="light"] #tiles .v[data-rz-sim]::before, [data-theme="light"] #tdVal [data-rz-sim]::before{ color:#7d2f58; border-color:rgba(125,47,88,.6); }
+        [data-rz-equipment]{ cursor:pointer; }
+        /* an unfilled outline (rack, valve bowtie) would only take a tap on its 1 px stroke; the whole shape answers */
+        [data-rz-equipment] rect, [data-rz-equipment] path, [data-rz-equipment] circle{ pointer-events:all; }
+        [data-rz-equipment]:focus{ outline:none; }
+        [data-rz-equipment]:focus-visible rect, [data-rz-equipment]:focus-visible path, [data-rz-equipment]:focus-visible circle{ stroke:var(--bm-cyan); stroke-width:2; }
+        #tdOpenTrend{ margin-top:10px; padding:4px 10px; font-size:13px !important; border:1px solid var(--bm-border,rgba(255,255,255,.18)); border-radius:3px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
         .pid-inst circle.sch-eq2{ transition:stroke-width .12s, stroke .12s; }
         .pid-inst:hover circle.sch-eq2, .pid-inst.linked circle.sch-eq2{ stroke:var(--bm-cyan); stroke-width:2.6; }
         .pid-inst:focus{ outline:none; }
@@ -218,8 +227,8 @@
         body[data-sim-speed="4"] .flow.on{ animation-duration:.28s; } body[data-sim-speed="4"] .flow.slow{ animation-duration:.65s; } body[data-sim-speed="4"] .pump-rot.on{ animation-duration:.35s; }
         /* Phase 3 — trend history drawer */
         .trend-drawer[hidden], .trend-backdrop[hidden]{ display:none !important; }
-        .trend-backdrop{ position:fixed; inset:0; background:rgba(10,10,12,.5); z-index:90; }
-        .trend-drawer{ position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:91; background:var(--bm-panel);
+        .trend-backdrop{ position:fixed; inset:0; background:rgba(10,10,12,.5); z-index:1090; }
+        .trend-drawer{ position:fixed; top:0; right:0; bottom:0; width:min(420px,92vw); z-index:1091; /* a modal dialog sits above the site bar (z 1000), which hid its title and close button */ background:var(--bm-panel);
             border-left:1px solid var(--bm-border); box-shadow:-8px 0 32px rgba(0,0,0,.28); display:flex; flex-direction:column; }
         @media (prefers-reduced-motion:no-preference){ .trend-drawer{ animation:tdslide .22s ease; } @keyframes tdslide{ from{ transform:translateX(20px); opacity:.4; } to{ transform:none; opacity:1; } } }
         .td-hd{ display:flex; align-items:center; justify-content:space-between; padding:.9rem 1.1rem; border-bottom:1px solid var(--bm-border); background:var(--bm-inset); }
@@ -422,11 +431,11 @@
 
         <div class="bm-grid">
             <div class="panel">
-                <div class="panel-hd"><h3>Datahall installation layout — plan view</h3><span class="tag" id="layoutTag">in-row</span></div>
+                <div class="panel-hd"><h3>Datahall installation layout — plan view</h3><span class="tag" id="layoutTag" data-rz-authored-basis="The selected CDU type and its architecture (TYPES table)">in-row</span></div>
                 <div class="panel-bd"><div id="layoutBox" data-const></div></div>
             </div>
             <div class="panel">
-                <div class="panel-hd"><h3>Simulated parameters</h3><span class="tag" id="capTag" data-const title="Rated capacity of the selected CDU type (TYPES table): a rating, not a reading"></span></div>
+                <div class="panel-hd"><h3>Simulated parameters</h3><span class="tag" id="capTag" data-const data-rz-authored-basis="Rating: the TYPES table rated capacity of the selected type, not a reading" title="Rated capacity of the selected CDU type (TYPES table): a rating, not a reading"></span></div>
                 <div class="panel-bd">
                     <p class="rz-prov" id="rz-prov-cdu-params" data-rz-provenance="simulated" data-rz-prov-basis="values generated in your browser from typical operating bands; fault injection changes them"><b>Simulated</b> · values generated in your browser from typical operating bands; fault injection changes them</p>
                     <details class="tile-guide-d"><summary>How to read a tile</summary><p class="tile-guide">How to read a tile: <span class="tg-tag">FT-01</span> instrument tag (matches the P&amp;ID) · big value &amp; unit · the bar shows the <b>normal band</b> (shaded) with a marker for the <b>current value</b> · the status line reads <b style="color:var(--bm-green)">NORMAL</b> / <b style="color:var(--bm-amber)">WARN</b> / <b style="color:var(--bm-red)">ALARM</b>. Click a tile for its trend &amp; reference.</p></details>
@@ -463,6 +472,7 @@
             </div>
             <div class="td-band" id="tdBand"></div>
             <div class="td-ref" id="tdRef"></div>
+            <button type="button" id="tdOpenTrend" class="td-btn" hidden>Open trend</button>
             <a class="td-cklink" href="cdu-checklist.html#params">↗ Full parameter bands &amp; standards (checklist §01)</a>
         </div>
     </aside>
@@ -565,8 +575,8 @@
                     html+='<rect class="cdu-block" x="'+rx+'" y="62" width="36" height="82" rx="3"/><text class="sch-lbl" x="'+(rx+18)+'" y="106" text-anchor="middle" transform="rotate(-90 '+(rx+18)+' 106)">CDU</text>';
                     continue;
                 }
-                html+='<rect class="rack'+(hot?' hot':'')+'" x="'+rx+'" y="62" width="36" height="82" rx="3"/>';
-                html+='<text class="sch-sub" x="'+(rx+18)+'" y="107" text-anchor="middle">R'+(i+1)+'</text>';
+                html+='<g data-rz-equipment="R'+(i+1)+'" role="button" tabindex="0" aria-label="Rack R'+(i+1)+'"><rect class="rack'+(hot?' hot':'')+'" x="'+rx+'" y="62" width="36" height="82" rx="3"/>';
+                html+='<text class="sch-sub" x="'+(rx+18)+'" y="107" text-anchor="middle">R'+(i+1)+'</text></g>';
                 // in-rack: CDU slice inside each rack (show on one)
                 if(curType==='inrack' && i===3){
                     html+='<rect class="cdu-block" x="'+rx+'" y="62" width="36" height="20" rx="2"/><text class="sch-sub" x="'+(rx+18)+'" y="76" text-anchor="middle">CDU</text>';
@@ -596,7 +606,7 @@
             // rack-pitch dimension line, on the third slot: clear of the facility return riser (x 30) and of its own label
             var dx0=x+2*slot;
             html+='<g stroke="var(--bm-muted)" stroke-width=".6"><line x1="'+dx0+'" y1="187" x2="'+(dx0+slot)+'" y2="187"/><line x1="'+dx0+'" y1="184" x2="'+dx0+'" y2="190"/><line x1="'+(dx0+slot)+'" y1="184" x2="'+(dx0+slot)+'" y2="190"/></g>';
-            html+='<text class="sch-sub" x="'+(dx0+slot/2)+'" y="180.5" text-anchor="middle">600 mm pitch</text>';
+            html+='<text class="sch-sub" x="'+(dx0+slot/2)+'" y="180.5" text-anchor="middle" data-rz-authored-basis="Drawing dimension: a typical 600 mm rack pitch, drawn, not measured">600 mm pitch</text>';
             // per-type dims caption
             var DIMS={ inrack:'CDU = 4U in-rack · ~80–200 kW/rack · shortest tube run · one unit per rack',
                 inrow:'CDU cabinet ~600×1100 mm footprint · serves 4–6 racks · ~0.3–2.3 MW/row',
@@ -612,18 +622,18 @@
         /* ---------- P&ID SVG (ISA-instrumented) ---------- */
         // symbol helpers (ES5 string concat)
         function pHV(x,y,tag){ // isolation (gate) valve — bowtie
-            return '<g><path class="sch-eq" d="M'+(x-7)+' '+(y-6)+' L'+x+' '+y+' L'+(x-7)+' '+(y+6)+' Z"/>'
+            return '<g'+(tag?' data-rz-equipment="'+tag+'" role="button" tabindex="0" aria-label="'+tag+'"':'')+'><path class="sch-eq" d="M'+(x-7)+' '+(y-6)+' L'+x+' '+y+' L'+(x-7)+' '+(y+6)+' Z"/>'
                  + '<path class="sch-eq" d="M'+(x+7)+' '+(y-6)+' L'+x+' '+y+' L'+(x+7)+' '+(y+6)+' Z"/>'
                  + (tag?'<text class="sch-sub" x="'+x+'" y="'+(y-9)+'" text-anchor="middle">'+tag+'</text>':'')+'</g>'; }
         function pCHK(x,y,tag){ // check valve — bowtie + seat bar
             return pHV(x,y,tag).replace('</g>','')+'<line x1="'+(x+7)+'" y1="'+(y-7)+'" x2="'+(x+7)+'" y2="'+(y+7)+'" stroke="var(--bm-cyan)" stroke-width="1.4"/></g>'; }
         function pTCV(x,y,tag){ // 3-way control valve + actuator
-            return '<g data-tag="'+tag+'"><path class="sch-eq" d="M'+(x-7)+' '+(y-6)+' L'+x+' '+y+' L'+(x-7)+' '+(y+6)+' Z"/>'
+            return '<g data-tag="'+tag+'" data-rz-equipment="'+tag+'" role="button" tabindex="0" aria-label="'+tag+'"'+'><path class="sch-eq" d="M'+(x-7)+' '+(y-6)+' L'+x+' '+y+' L'+(x-7)+' '+(y+6)+' Z"/>'
                  + '<path class="sch-eq" d="M'+(x+7)+' '+(y-6)+' L'+x+' '+y+' L'+(x+7)+' '+(y+6)+' Z"/>'
                  + '<path class="sch-eq" d="M'+(x-6)+' '+(y+7)+' L'+x+' '+y+' L'+(x+6)+' '+(y+7)+' Z"/>'
                  + '<rect class="sch-eq2" x="'+(x-5)+'" y="'+(y-18)+'" width="10" height="8"/><line x1="'+x+'" y1="'+(y-10)+'" x2="'+x+'" y2="'+(y-6)+'" stroke="var(--bm-muted)" stroke-width="1"/>'
                  + '<text class="sch-sub" x="'+x+'" y="'+(y-21)+'" text-anchor="middle">'+tag+'</text></g>'; }
-        function pPump(x,y,tag,on,slow){ return '<g><circle class="'+(on?'sch-eq':'sch-eq2')+'" cx="'+x+'" cy="'+y+'" r="12"/>'
+        function pPump(x,y,tag,on,slow){ return '<g'+' data-rz-equipment="'+tag+'" role="button" tabindex="0" aria-label="'+tag+'"'+'><circle class="'+(on?'sch-eq':'sch-eq2')+'" cx="'+x+'" cy="'+y+'" r="12"/>'
                  + '<path class="pump-rot '+(on?(slow?'slow':'on'):'off')+'" d="M'+x+' '+(y-8)+' L'+x+' '+(y+8)+' M'+(x-8)+' '+y+' L'+(x+8)+' '+y+'" stroke="var(--bm-cyan)" stroke-width="1.5"/>'
                  + '<text class="sch-sub" x="'+(x+4)+'" y="'+(y+24)+'" text-anchor="middle">'+tag+'</text></g>'; }   // +4: clear of the suction header (x 148)
         function pInst(x,y,top,tag,valId,link){
@@ -633,7 +643,7 @@
                  + '<line x1="'+(x-11)+'" y1="'+y+'" x2="'+(x+11)+'" y2="'+y+'" stroke="var(--bm-muted)" stroke-width=".5"/>'
                  + '<text class="sch-sub" x="'+x+'" y="'+(y-2.5)+'" text-anchor="middle">'+top+'</text>'
                  + '<text class="sch-sub" x="'+x+'" y="'+(y+7)+'" text-anchor="middle">'+tag+'</text>'
-                 + (valId?'<text class="sch-val" id="'+valId+'"'+(PV_PT[valId]?' data-point="'+PV_PT[valId][0]+'" data-pt-label="'+PV_PT[valId][1]+'"':'')+' x="'+x+'" y="'+(y+21)+'" text-anchor="middle"></text>':'')+'</g>'; }
+                 + (valId?'<text class="sch-val" id="'+valId+'" data-rz-sim data-rz-authored-basis="Simulated: the same value as its tile (scenario simulation)"'+(PV_PT[valId]?' data-point="'+PV_PT[valId][0]+'" data-pt-label="'+PV_PT[valId][1]+'"':'')+' x="'+x+'" y="'+(y+21)+'" text-anchor="middle"></text>':'')+'</g>'; }
         /* PRD-SETPOINT-SIM P9 part 4: a controller of the control registry (loop.sheet 'cdu-pid'), an ISA-5.1 panel bubble
            with its setpoint printed under it. link = the tile of the value it holds (a click shows that reading). */
         function pCtl(x,y,tag,link,sp,title){ var p=tag.split('-');
@@ -643,7 +653,7 @@
                  + '<line x1="'+(x-11)+'" y1="'+y+'" x2="'+(x+11)+'" y2="'+y+'" stroke="var(--bm-muted)" stroke-width=".5"/>'
                  + '<text class="sch-sub" x="'+x+'" y="'+(y-2.5)+'" text-anchor="middle"'+(p[0].length>3?' style="font-size:6.3px"':'')+'>'+p[0]+'</text>'
                  + '<text class="sch-sub" x="'+x+'" y="'+(y+7)+'" text-anchor="middle">'+p[1]+'</text>'
-                 + '<text class="sch-sub" data-const data-sp="'+tag+'" x="'+x+'" y="'+(y+21)+'" text-anchor="middle"><title>Setpoint from the control registry; tuning and dynamics not modelled</title>'+sp+'</text></g>'; }
+                 + '<text class="sch-sub" data-const data-sp="'+tag+'" data-rz-authored-basis="Setpoint: control registry conv.cdu-mini-bms.'+(tag.indexOf('TIC')===0?'tcs_supply_sp':'loop_dp_sp')+'" x="'+x+'" y="'+(y+21)+'" text-anchor="middle"><title>Setpoint from the control registry; tuning and dynamics not modelled</title>'+sp+'</text></g>'; }
         /* P&ID label -> its point (the same ids as the tiles; PDT-01 filter dP has no tile and no limits: Informational) */
         var PV_PT={ 'pv-flow':['cdu-mini-bms.FT-01S.flow_lpm','TCS flow total'], 'pv-sysp':['cdu-mini-bms.PT-01.system_bar','System pressure'],
             'pv-dp':['cdu-mini-bms.PDT-02.loop_dp_bar','Loop dP'], 'pv-fdp':['cdu-mini-bms.PDT-01.filter_dp_bar','Filter dP'], 'pv-sup':['cdu-mini-bms.TT-01.supply_c','TCS supply'],
@@ -674,16 +684,16 @@
             h+='<rect x="130" y="18" width="270" height="318" rx="6" fill="none" stroke="var(--bm-cyan)" stroke-dasharray="3 3" stroke-width="1"/>';
             h+='<text class="sch-sub" x="340" y="30">CDU SKID</text>';
             // expansion tank T-01 + makeup MV-01 + relief PSV-01 (top)
-            h+='<rect class="sch-eq" x="150" y="40" width="22" height="30" rx="10"/><path class="sch-eq2" d="M150 58 H172"/><text class="sch-sub" x="152" y="80">T-01 EXP</text>';
+            h+='<g data-rz-equipment="T-01" role="button" tabindex="0" aria-label="T-01 expansion tank"><rect class="sch-eq" x="150" y="40" width="22" height="30" rx="10"/><path class="sch-eq2" d="M150 58 H172"/><text class="sch-sub" x="152" y="80">T-01 EXP</text></g>';
             h+=pInst(206,52,'LT','01','pv-level','level');
-            h+='<path class="pipe-s" d="M161 40 V30 H120" stroke-dasharray="2 2"/>'+pHV(140,30,'')+'<text class="sch-sub" x="128" y="16.5" text-anchor="end">MV-01</text><text class="sch-sub" x="128" y="27" text-anchor="end">makeup</text>';
-            h+='<path class="sch-eq2" d="M161 40 V26 M156 26 l5 -6 l5 6" /><text class="sch-sub" x="178" y="26">PSV-01</text>';
+            h+='<path class="pipe-s" d="M161 40 V30 H120" stroke-dasharray="2 2"/>'+'<g data-rz-equipment="MV-01" role="button" tabindex="0" aria-label="MV-01">'+pHV(140,30,'')+'<text class="sch-sub" x="128" y="16.5" text-anchor="end">MV-01</text><text class="sch-sub" x="128" y="27" text-anchor="end">makeup</text></g>';
+            h+='<g data-rz-equipment="PSV-01" role="button" tabindex="0" aria-label="PSV-01"><path class="sch-eq2" d="M161 40 V26 M156 26 l5 -6 l5 6" /><text class="sch-sub" x="178" y="26">PSV-01</text></g>';
             // pumps P-01A duty / P-01B standby (N+1) with suction iso, check, discharge iso
             h+=pPump(175,150,'P-01A '+(pumpAon?'(duty)':'(off)'),pumpAon,slow);
             h+=pPump(175,222,'P-01B '+(pumpAon?'(stby)':'(DUTY)'),!pumpAon,slow);
             h+=pCHK(205,150)+pCHK(205,222);
             // strainer/filter F-01 + filter dP PDT-01
-            h+='<rect class="sch-eq" x="230" y="138" width="18" height="22"/><path class="sch-eq2" d="M232 140 l14 18 M232 158 l14 -18"/><text class="sch-sub" x="239" y="134" text-anchor="middle">F-01 · 50µm</text>';
+            h+='<g data-rz-equipment="F-01" role="button" tabindex="0" aria-label="F-01 strainer"><rect class="sch-eq" x="230" y="138" width="18" height="22"/><path class="sch-eq2" d="M232 140 l14 18 M232 158 l14 -18"/><text class="sch-sub" x="239" y="134" text-anchor="middle" data-rz-authored-basis="Rating: a typical 50 µm strainer element, drawn, not measured">F-01 · 50µm</text></g>';
             h+=pInst(266,150,'FT','01','pv-flow','flow');
             h+=pInst(350,150,'PT','01','pv-sysp','sysP');
             h+=pInst(266,222,'PDT','01','pv-fdp','filter');
@@ -696,7 +706,7 @@
             h+='<path class="pipe-s '+fcls+'" d="M248 150 H388 V60"/>';                  // filter → TCS supply header out
             // ===== secondary TCS to rack =====
             h+=pInst(330,60,'TT','01','pv-sup','supply')+'<text class="sch-sub" x="330" y="44" text-anchor="middle">TCS supply</text>';
-            h+=pHV(388,90,'')+'<text class="sch-sub" x="379" y="88.5" text-anchor="end">HV-03</text><text class="sch-sub" x="379" y="99.5" text-anchor="end">bal BV-01</text>';
+            h+='<g data-rz-equipment="HV-03" role="button" tabindex="0" aria-label="HV-03 balancing valve">'+pHV(388,90,'')+'<text class="sch-sub" x="379" y="88.5" text-anchor="end">HV-03</text><text class="sch-sub" x="379" y="99.5" text-anchor="end">bal BV-01</text></g>';
             h+='<text class="sch-sub" x="412" y="56">TCS →</text>';
             h+='<path class="pipe-s '+fcls+'" d="M388 60 H430 V120"/>';
             // rack manifold M-01 + QD couplers + cold plates
@@ -712,7 +722,7 @@
             h+='<text class="sch-sub" x="355" y="283" text-anchor="middle">TCS return</text>'+pInst(355,300,'TT','02','pv-ret','return');
             h+=pHV(300,270,'HV-04');
             // pump status readout
-            h+='<text class="sch-val" id="pv-pump" x="175" y="120" text-anchor="middle"></text>';
+            h+='<text class="sch-val" id="pv-pump" data-rz-sim data-rz-authored-basis="Simulated: duty / standby state set by the scenario" x="175" y="120" text-anchor="middle"></text>';
             // ===== control loops (registry, sheet 'cdu-pid'); drawn after the transmitters so a tile's highlight finds the
             // transmitter first. TIC-01: TT-01 -> TIC-01 -> TCV-01 (L2A: the air-coil fans). PDIC-02: PDT-02 -> PDIC-02 -> VFD.
             h+='<path class="sch-sig" d="M319 60 H300 V104 H71"/>';
@@ -764,15 +774,23 @@
         function dispRange(lo,hi){ var span=(hi-lo)||1; return {lo:lo-span*0.35,hi:hi+span*0.35}; }
         function markPct(v,lo,hi){ var d=dispRange(lo,hi); var p=(v-d.lo)/(d.hi-d.lo); return Math.max(0,Math.min(1,p))*100; }
         function zoneCss(lo,hi){ var d=dispRange(lo,hi); var z0=(lo-d.lo)/(d.hi-d.lo)*100, z1=(hi-d.lo)/(d.hi-d.lo)*100; return 'left:'+z0.toFixed(1)+'%;width:'+(z1-z0).toFixed(1)+'%'; }
+        /* PRD-CONV-CDU-MINI-TRACE: no engine here. Each value states the simulation formula that makes it (D1), each band its source (D2) */
+        var SIMB={ flow:'Simulated: TYPES[type].flow (design LPM/kW) + scenario offset + noise', flowtot:'Simulated: flow × TYPES[type].cap (rated kW)',
+            supply:'Simulated: TCS supply setpoint (control registry conv.cdu-mini-bms.tcs_supply_sp) + scenario offset + noise', 'return':'Simulated: supply + ΔT',
+            dT:'Simulated: TYPES[type].dT + scenario offset + noise', dP:'Simulated: loop dP setpoint (control registry conv.cdu-mini-bms.loop_dp_sp) + scenario offset + noise',
+            sysP:'Simulated: TYPES[type].sysP + scenario offset + noise', level:'Simulated: nominal expansion-tank level + scenario offset + noise',
+            atd:'Simulated: nominal HX approach + scenario offset + noise (not applicable to L2A)', pump:'Simulated: duty / standby state set by the scenario',
+            filter:'Simulated: filter state set by the scenario', leak:'Simulated: leak detector state set by the scenario', chem:'Simulated: coolant chemistry held in spec (not modelled)' };
+        function bandBasis(t){ if(t.info) return 'Derived: '+t.info; if(t.lo!=null && t.basis!==undefined && t.pt) return 'Normal band: registry limits '+t.pt+(t.basis?' — '+t.basis:''); return 'Normal condition: authored for this page (not a registry limit)'; }
         function buildTiles(){
             var h=''; for(var i=0;i<TILES.length;i++){ var t=TILES[i];
                 var inner='<span class="led"></span><div class="th"><span class="tag">'+t.tag+'</span><span class="k">'+t.label+'</span></div>'
-                        + '<div class="v" id="val-'+t.k+'"'+ptAttrs(t)+'>–</div>';
+                        + '<div class="v" id="val-'+t.k+'"'+ptAttrs(t)+' data-rz-sim data-rz-authored-basis="'+(SIMB[t.k]||'Simulated: scenario simulation')+'">–</div>';
                 if(t.state){
-                    inner+='<div class="st"><span id="sttxt-'+t.k+'">NORMAL</span><span class="rngtxt" id="rng-'+t.k+'">'+t.norm+'</span></div>';
+                    inner+='<div class="st"><span id="sttxt-'+t.k+'">NORMAL</span><span class="rngtxt" id="rng-'+t.k+'" data-rz-authored-basis="'+bandBasis(t).replace(/"/g,'&quot;')+'">'+t.norm+'</span></div>';
                 } else {
                     if(t.lo!=null) inner+='<div class="bar"><span class="zone" style="'+zoneCss(t.lo,t.hi)+'"></span><span class="mark" id="mark-'+t.k+'" style="left:0%"></span></div>';
-                    inner+='<div class="st"><span id="sttxt-'+t.k+'">'+(t.info?'DERIVED':'NORMAL')+'</span><span class="rngtxt" id="rng-'+t.k+'"'+(t.info?'':' data-const title="Normal band (warning limits) from the limits registry — '+String(t.basis||'').replace(/"/g,'&quot;')+'"')+'>'+(t.info?t.info:(t.lo+'–'+t.hi+' '+t.unit))+'</span></div>';
+                    inner+='<div class="st"><span id="sttxt-'+t.k+'">'+(t.info?'DERIVED':'NORMAL')+'</span><span class="rngtxt" id="rng-'+t.k+'" data-rz-authored-basis="'+bandBasis(t).replace(/"/g,'&quot;')+'"'+(t.info?'':' data-const title="Normal band (warning limits) from the limits registry — '+String(t.basis||'').replace(/"/g,'&quot;')+'"')+'>'+(t.info?t.info:(t.lo+'–'+t.hi+' '+t.unit))+'</span></div>';
                     inner+='<svg class="spark" id="spark-'+t.k+'" viewBox="0 0 60 15" preserveAspectRatio="none"><polygon class="fillarea" points=""/><polyline points=""/></svg>';
                 }
                 h+='<div class="tile" id="tile-'+t.k+'" data-link="'+t.k+'">'+inner+'</div>';
@@ -968,8 +986,42 @@
             document.getElementById('tdMax').textContent=fmtStat(k,mx);
             document.getElementById('tdSamples').textContent=n+' samples';
         }
-        function openTrend(k){ window._tdOpenKey=k; renderTrend(k); document.getElementById('trendBackdrop').hidden=false; document.getElementById('trendDrawer').hidden=false; document.getElementById('tdClose').focus(); }
-        function closeTrend(){ window._tdOpenKey=null; document.getElementById('trendDrawer').hidden=true; document.getElementById('trendBackdrop').hidden=true; }
+        function openTrend(k){ window._tdOpenKey=k; document.getElementById('tdOpenTrend').hidden=true; document.querySelector('.td-nowlbl').textContent='Current'; renderTrend(k); document.getElementById('trendBackdrop').hidden=false; document.getElementById('trendDrawer').hidden=false; document.getElementById('tdClose').focus(); }
+        function closeTrend(){ window._tdOpenKey=null; document.getElementById('trendDrawer').hidden=true; document.getElementById('trendBackdrop').hidden=true;
+            var op=window._tdOpener; window._tdOpener=null; if(op && op.isConnected) op.focus(); }
+        /* PRD-CONV-CDU-MINI-TRACE D3: a device card. Words for what the device is and what the simulation carries for it;
+           a number only where a point is linked, copied from its tile with the SIM mark. Nothing is invented for a device
+           the model does not carry (valve position, relief set pressure, rack heat). */
+        function devInfo(tag){
+            var L2A=TYPES[curType].arch==='L2A';
+            if(/^R\d+$/.test(tag)) return { name:'Rack '+tag, role:'A rack in the row this CDU serves. Rack heat is not modelled per rack; the CDU rated capacity covers the row.' };
+            if(tag==='TCV-01') return { name:'Temperature control valve', role:'Three-way valve on the facility-water side. TIC-01 drives it to hold the TCS supply at its setpoint from the control registry. Its position is not modelled.', link:'supply' };
+            if(tag==='MV-01') return { name:'Makeup valve', role:'Refills the loop when the expansion tank level falls. Its position is not modelled; the tank level is.', link:'level' };
+            if(tag==='PSV-01') return { name:'Pressure relief valve', role:'Protects the loop against overpressure. Its set pressure is not modelled.', link:'sysP' };
+            if(tag==='T-01') return { name:'Expansion tank', role:'Takes up coolant expansion and holds the loop pressure. Its level is the LT-01 reading.', link:'level' };
+            if(/^P-\d+[AB]$/.test(tag)) return { name:'Coolant pump', role:'One of the duty and standby pumps on the technology cooling loop. The scenario sets which one runs.', link:'pump' };
+            if(tag==='F-01') return { name:'Strainer', role:'Catches particles before the heat exchanger. Its clogging is the filter scenario; its dP is the PDT-01 reading.', link:'filter' };
+            if(tag==='HV-03') return { name:'Balancing valve', role:'Sets the loop flow split by hand. Its position is not modelled.', link:'flow' };
+            if(/^HV-/.test(tag)) return { name:'Hand isolation valve', role:'A manual valve for isolating equipment. Shown open; its position is not modelled.' };
+            if(/^(CV|NRV)-/.test(tag)) return { name:'Check valve', role:'Stops reverse flow. Not modelled.' };
+            return { name:'Device', role:'Not modelled.' };
+        }
+        function openDevice(tag, opener){
+            var d=devInfo(tag), t=d.link?tileOf(d.link):null, v=d.link?document.getElementById('val-'+d.link):null;
+            window._tdOpenKey='dev:'+tag; window._tdOpener=opener||null;
+            document.getElementById('tdTitle').textContent=tag+' · '+d.name;
+            document.querySelector('.td-nowlbl').textContent=t?('Linked point · '+t.label):'State';
+            var tv=document.getElementById('tdVal');
+            if(v){ tv.innerHTML=''; var sp=document.createElement('span'); sp.setAttribute('data-rz-sim',''); sp.setAttribute('data-rz-authored-basis', v.getAttribute('data-rz-authored-basis')||'Simulated'); sp.innerHTML=v.innerHTML; tv.appendChild(sp); }
+            else tv.textContent='not modelled';
+            document.getElementById('tdBand').textContent=d.role;
+            document.getElementById('tdRef').textContent=t?('Linked point: '+t.label+' ('+t.tag+'), from the scenario simulation.'):'';
+            document.getElementById('tdChart').style.display='none';
+            var b=document.getElementById('tdOpenTrend'); b.hidden=!t; b.onclick=t?function(){ var op=window._tdOpener; openTrend(d.link); window._tdOpener=op; }:null;
+            document.getElementById('trendBackdrop').hidden=false; document.getElementById('trendDrawer').hidden=false; document.getElementById('tdClose').focus();
+        }
+        document.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('[data-rz-equipment]'); if(g){ e.preventDefault(); openDevice(g.getAttribute('data-rz-equipment'), g); } });
+        document.addEventListener('keydown',function(e){ var g=e.target.closest&&e.target.closest('[data-rz-equipment]'); if(g && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openDevice(g.getAttribute('data-rz-equipment'), g); } });
         document.getElementById('tdClose').addEventListener('click', closeTrend);
         document.getElementById('trendBackdrop').addEventListener('click', closeTrend);
 
@@ -1050,7 +1102,7 @@
             var scale=1, tx=0, ty=0, drag=false, sx=0, sy=0, stx=0, sty=0;
             // zoom control cluster
             var ctl=document.createElement('div'); ctl.className='zoom-ctl';
-            ctl.innerHTML='<button type="button" data-z="out" aria-label="Zoom out">−</button><span class="zlvl" data-const>100%</span><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="reset" aria-label="Reset view">⤢</button>';
+            ctl.innerHTML='<button type="button" data-z="out" aria-label="Zoom out">−</button><span class="zlvl" data-const data-rz-control>100%</span><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="reset" aria-label="Reset view">⤢</button>';
             (panel.querySelector('.panel-hd')||panel).appendChild(ctl);
             var lvl=ctl.querySelector('.zlvl');
             function clampPan(){
@@ -1068,10 +1120,17 @@
             function zoomAt(vx,vy,ns){ ns=Math.max(1,Math.min(5,ns)); var k=ns/scale; tx=vx-k*(vx-tx); ty=vy-k*(vy-ty); scale=ns; apply(); }
             function localXY(e){ var pr=box.parentNode.getBoundingClientRect(), cs=getComputedStyle(box.parentNode); return [e.clientX-pr.left-parseFloat(cs.paddingLeft), e.clientY-pr.top-parseFloat(cs.paddingTop)]; }
             box.addEventListener('wheel', function(e){ if(document.activeElement!==box && !e.ctrlKey) return; e.preventDefault(); var c=localXY(e); zoomAt(c[0],c[1], scale*(e.deltaY<0?1.15:1/1.15)); }, {passive:false});
-            box.addEventListener('pointerdown', function(e){ box.focus({preventScroll:true}); if(scale<=1 && !wide()) return; drag=true; sx=e.clientX; sy=e.clientY; stx=tx; sty=ty; panel.classList.add('dragging'); box.setPointerCapture&&box.setPointerCapture(e.pointerId); });
-            box.addEventListener('pointermove', function(e){ if(!drag) return; tx=stx+(e.clientX-sx); ty=sty+(e.clientY-sy); apply(); });
-            function endDrag(){ drag=false; panel.classList.remove('dragging'); }
-            box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag); box.addEventListener('pointerleave', endDrag);
+            /* the pan takes the pointer only once it has moved 6 px: capturing on pointerdown retargeted every tap to the
+               box, so on a phone (wide()) a tap on a rack, a valve or an instrument bubble never reached it */
+            var pend=null;
+            box.addEventListener('pointerdown', function(e){ box.focus({preventScroll:true}); if(scale<=1 && !wide()) return; pend={id:e.pointerId,x:e.clientX,y:e.clientY}; sx=e.clientX; sy=e.clientY; stx=tx; sty=ty; });
+            box.addEventListener('pointermove', function(e){
+                if(pend && !drag && Math.abs(e.clientX-pend.x)+Math.abs(e.clientY-pend.y) > 6){ drag=true; panel.classList.add('dragging'); box.setPointerCapture&&box.setPointerCapture(pend.id); }
+                if(!drag) return; tx=stx+(e.clientX-sx); ty=sty+(e.clientY-sy); apply(); });
+            function endDrag(){ drag=false; pend=null; panel.classList.remove('dragging'); }
+            box.addEventListener('pointerup', endDrag); box.addEventListener('pointercancel', endDrag);
+            /* taking the capture mid-gesture fires a boundary pointerleave; a captured drag ends on pointerup only */
+            box.addEventListener('pointerleave', function(){ if(!drag) pend=null; });
             box.addEventListener('keydown', function(e){ var pw=box.parentNode.clientWidth, ph=box.parentNode.clientHeight; if(e.key==='+'||e.key==='='){ e.preventDefault(); zoomAt(pw/2,ph/2,scale*1.2); } else if(e.key==='-'){ e.preventDefault(); zoomAt(pw/2,ph/2,scale/1.2); } else if(e.key==='0'){ e.preventDefault(); scale=1; tx=0; ty=0; apply(); } else if((e.key==='ArrowLeft'||e.key==='ArrowRight') && (scale>1||wide())){ e.preventDefault(); tx+=(e.key==='ArrowLeft'?48:-48); apply(); } });
             ctl.addEventListener('click', function(e){ var bt=e.target.closest('button'); if(!bt) return; var pw=box.parentNode.clientWidth, ph=box.parentNode.clientHeight, z=bt.getAttribute('data-z'); if(z==='in') zoomAt(pw/2,ph/2,scale*1.25); else if(z==='out') zoomAt(pw/2,ph/2,scale/1.25); else { scale=1; tx=0; ty=0; apply(); } });
             apply();

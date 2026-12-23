@@ -1232,3 +1232,24 @@ The marking rules above hold unchanged; what the three pages add:
   (jockey / FP start pressures) are `data-const`. A number a page used to colour by its own band (`pf-*`, `.th.ok`,
   `.metric-val.warn` by value) lost that colour: the state is the point's.
 - STRICT in `tools/test-conv-point-coverage.mjs`: chiller-plant, cdu-mini-bms, fuel-system, water-system, fire-system.
+
+### 2026-12-23 — CDU mini-BMS traceability (PRD-CONV-CDU-MINI-TRACE, audit D4)
+
+- **A page with no engine declares its simulation per value.** Each simulated value carries `data-rz-sim` and a basis
+  naming its formula. A tile value shows the visible SIM mark. A footnote alone is not a declaration.
+- **A band names its source:** the registry limit id when one exists (`data/conv-parameters.json` `limits`), the
+  authored band otherwise. A rating (capacity chip, strainer mesh) says it is a rating.
+- **Every tagged item opens.** A device the model does not carry opens a card that says so in words. It never shows an
+  invented number (valve position, relief set pressure, rack heat). A linked point is shown with its SIM mark.
+- **Identifiers are not quantities.** `tools/lib/numeral-rules.mjs` `isIdentifierText` is the one rule for probes. A
+  text is an identifier when every token with a digit is a tag (`FT-01`, `R1`, `ΔT-01`, `P-01A`), an ISA bubble number
+  (`01`), a type code (`L2L`), a reference (`§01`, `F11.3`), a redundancy designation (`N+1`) or a speed (`0.5×`).
+  Probes also skip button text and `[data-rz-control]`.
+- **Lesson.** A pan that calls `setPointerCapture` on pointerdown retargets every tap to the pan box, so on a phone no
+  symbol inside a pannable drawing can be clicked. Capture only after the pointer moves (6 px), and keep a drag alive
+  through the boundary `pointerleave` that capture fires.
+- **Lesson.** A modal drawer at a z-index below the site bar (z 1000) loses its title and close button under the bar.
+  The gate checks that both are the topmost element at their centre.
+- **Lesson.** A probe that clicks after `scrollIntoView` with smooth scrolling reads the coordinates before the scroll
+  ends and reports dead symbols. Use `behavior: 'instant'` and measure again before pressing.
+- Gates: `test-cdu-mini-trace.mjs` (C1–C8), `test-conv-depth.mjs` (cdu-mini STRICT: opened 100 %, bare 0).

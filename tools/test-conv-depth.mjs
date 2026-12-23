@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { primeCockpitAuditDocument, enterAuthorizedAuditState } from './lib/cockpit-audit-state.mjs';
+import { isIdentifierText } from './lib/numeral-rules.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const only = (process.argv.find((a) => a.startsWith('--page=')) || '').split('=')[1];
@@ -45,7 +46,9 @@ for (const page of PAGES) {
   try { await enterAuthorizedAuditState(pg, page === 'EPMS_Telemetry.html' ? 'epms-telemetry' : page.replace('.html', '')); } catch (e) { errs.push('auditState: ' + e.message.slice(0, 120)); }
   await new Promise((r) => setTimeout(r, 2500));
 
-  const T = await pg.evaluate(() => {
+  const T = await pg.evaluate((idSrc) => {
+    /* PRD-CONV-CDU-MINI-TRACE D4: identifiers (tags, bubble numbers, codes, references) and controls are not quantities */
+    const isId = (0, eval)('(' + idSrc + ')');
     const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
     const out = { numerals: 0, hooked: 0, hookedMarked: 0, declared: 0, bare: 0, tipNum: 0, labels: 0, tipLabel: 0, bareSamples: [], untipSamples: [], explain: document.querySelectorAll('[data-explain]').length };
     const hasTip = (el) => { for (let e = el, i = 0; e && i < 4; e = e.parentElement, i++) { if (e.hasAttribute && (e.hasAttribute('data-explain') || e.hasAttribute('title') || e.hasAttribute('aria-describedby') || e.hasAttribute('data-tip') || e.hasAttribute('data-tooltip'))) return true; if (e.querySelector && e.querySelector(':scope > title')) return true; } return false; };
@@ -55,10 +58,10 @@ for (const page of PAGES) {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const t = n.nodeValue.trim(); if (!t) continue;
       const el = n.parentElement; if (!el || seen.has(el)) continue;
-      if (el.closest('script,style,noscript,nav,footer,header .brand,[aria-hidden="true"],.rz-command-palette,#rz-cookie')) continue;
+      if (el.closest('script,style,noscript,nav,footer,header .brand,[aria-hidden="true"],.rz-command-palette,#rz-cookie,button,[data-rz-control]')) continue;
       if (!vis(el)) continue;
       seen.add(el);
-      if (/\d/.test(t) && /\d[\d.,]*\s*(%|°|kW|MW|kVA|L|m|A|V|bar|kPa|Pa|h|s|K|C|Gb|ms|RT|ppm|µS|NTU|Hz|\b)/.test(t) && !/^\d{1,2}:\d{2}/.test(t) && t.length < 40) {
+      if (/\d/.test(t) && /\d[\d.,]*\s*(%|°|kW|MW|kVA|L|m|A|V|bar|kPa|Pa|h|s|K|C|Gb|ms|RT|ppm|µS|NTU|Hz|\b)/.test(t) && !/^\d{1,2}:\d{2}/.test(t) && t.length < 40 && !isId(t)) {
         out.numerals++;
         const hook = el.closest('[data-basis-param]');
         const decl = el.closest('[data-rz-authored-basis],[data-rz-distribution]');
@@ -71,7 +74,7 @@ for (const page of PAGES) {
       }
     }
     return out;
-  });
+  }, isIdentifierText.toString());
 
   /* M: tagged SVG equipment */
   const cands = await pg.evaluate(() => {
@@ -94,7 +97,7 @@ for (const page of PAGES) {
   M.unique = byTag.size; M.clicked = uniq.length;
   for (const c of uniq) {
     const before = await pg.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length, OPEN_SEL);
-    const pt = await pg.evaluate((i) => { const g = document.querySelector('[data-probe-eq="' + i + '"]'); if (!g) return null; g.scrollIntoView({ block: 'center' }); const b = g.querySelector('.b, rect, circle, path, polygon') || g; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, c.i);
+    const pt = await pg.evaluate((i) => { const g = document.querySelector('[data-probe-eq="' + i + '"]'); if (!g) return null; g.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const b = g.querySelector('.b, rect, circle, path, polygon') || g; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, c.i);
     const ok = !!pt; if (pt) await pg.mouse.click(pt.x, pt.y);
     await new Promise((r) => setTimeout(r, 350));
     const after = await pg.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length, OPEN_SEL);

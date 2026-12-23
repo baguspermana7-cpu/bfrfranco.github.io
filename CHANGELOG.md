@@ -12,6 +12,40 @@ release sections rather than semver.
 ---
 
 
+## v3.146.5 — 2026-12-23 — CDU mini-BMS: every number says where it comes from, every tag opens
+
+Audit row D4 (CONV_TOTAL_AUDIT_2026-11-16, HIGH), PRD-CONV-CDU-MINI-TRACE Phase A. The page has no engine: each value
+comes from its own scenario simulation. Before this release, no single value on the page said so.
+
+### Changed
+- **Values declare themselves simulated.** Each of the 11 tile values and the P&ID live labels carries `data-rz-sim` and
+  a basis naming its formula. Tile values show a visible SIM mark, the same mark the chiller loop dialog uses.
+- **Bands name their source.** Each normal-band text names its registry limit id (`data/conv-parameters.json`) or says
+  it is authored. The rated-capacity chip and the 50 µm strainer label say they are ratings, not readings.
+- **Every tagged item opens.** Racks R1–R7, the hand valves, TCV-01, MV-01, PSV-01, T-01, F-01, HV-03 and the pumps open
+  the trend drawer in device mode. The card says what the device is and what the simulation models for it. Where a
+  point is linked, it shows that value with its SIM mark and an "Open trend" button. Otherwise it says "not modelled".
+  No number is invented for valve position, relief set pressure or rack heat.
+- **Probe rule (`tools/lib/numeral-rules.mjs`).** `tools/test-conv-depth.mjs` no longer counts identifiers as
+  quantities. Identifiers here are tags, ISA bubble numbers, type codes, clause references and N+1. It also skips button
+  text and `[data-rz-control]`. cdu-mini enters the depth ratchet: opened 100 %, bare 0.
+
+### Fixed
+- **Phone taps on the drawings.** The pan grabbed the pointer on pointerdown, so at 390 px no tap on a rack, valve or
+  instrument bubble reached it. The pan now takes the pointer only after a 6 px move. A 40 px drag still pans.
+- **Drawer under the site bar.** The trend drawer sat at z 91, under the site bar (z 1000), which hid its title and
+  close button. It now sits above the bar.
+- **Setpoint label attribute.** A stray quote in the P&ID setpoint text broke the inline script once the basis was added.
+  The page caught it before shipping.
+
+### Proof
+- `tools/test-cdu-mini-trace.mjs` C1–C8, 326 checks at 1440/390 in dark and light. On a55c52e1a it failed 128 of 136.
+- Depth probe, before and after the identifier rule (numerals / hooked / declared / bare):
+  dc-conventional 39/32/0/7 → 38/31/0/7 · datahall 174/6/162/6 → 172/6/160/6 · chiller 249/8/197/44 → 183/8/139/36 ·
+  water 80/16/43/21 → 57/16/22/19 · fire 68/4/45/19 → 46/4/27/15 · fuel 171/2/130/39 → 112/2/89/21 ·
+  ict 82/4/70/8 → 74/4/63/7 · EPMS 177/17/157/3 → 138/17/118/3 · cdu-mini 90/0/0/90 → 29/0/29/0. cdu-mini tags
+  opened: 0/13 → 13/13.
+
 ## v3.146.4 — 2026-12-23 — seed batches B2 and B3: four dossiers verified against primary records, two kept as seeds with the search recorded
 
 PRD-Q09 T-8, batches B2 and B3 (§12.3). Verified: london-heatwave-cooling-2022, att-nationwide-outage-2024, cloudflare-june-2022-config-19dc, fastly-global-cdn-2021. Kept as seeds: optus-australia-nationwide-2023, rogers-canada-nationwide-2022.

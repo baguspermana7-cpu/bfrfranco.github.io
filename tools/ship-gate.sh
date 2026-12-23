@@ -238,6 +238,7 @@ gate "Conventional HMI sheets — alarm reaches its mark <= 250 ms, motion stops
 gate "Conventional payloads — every symbol class: 6 tabs with content, basis rows resolve and equal the registry, rest SIM/declared, deterministic" node --test tools/test-conv-payloads.mjs
 gate "Conventional equipment modal — open, focus trap, inert page, Esc, focus return, no timers left, traced cells (390 + 1440)" node tools/test-conv-equipment-modal.mjs
 gate "Conventional depth ratchet — symbols open, inspector depth, engine-hooked cells (tools/conv-depth-thresholds.json)" node tools/test-conv-depth.mjs
+gate "Conventional CDU trace (PRD-CONV-CDU-MINI-TRACE) — cdu-mini numbers all declared, tiles SIM-marked, bands sourced, every tag opens, card readable, phone pan kept (C1-C8)" node tools/test-cdu-mini-trace.mjs
 gate "Conventional modals — no modal repeats the sheet it was opened from (owner C10)" node tools/test-conv-modal-no-self-repeat.mjs
 gate "Conventional equipment internals — chiller model = engine 2.4.0, energy balance on displayed values, standby still, PRD §5.1 catalogue, no typed digit, red proofs" node --test tools/test-conv-internals-core.mjs
 gate "Conventional equipment internals in the modal — CH-01 inside drawn (not a clone), blocks select, values = model, navigator 01→08 standby still, fleet 10/7, Thermal, reduced motion, text clear (1440 + 390)" node tools/test-conv-internals-render.mjs
