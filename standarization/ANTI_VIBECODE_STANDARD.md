@@ -198,6 +198,10 @@ Allowed there and nowhere else: a 12 px radius, a soft two-layer shadow, a trans
 `backdrop-filter: blur(12–16 px)`. It is the ONE painted backdrop-filter on a page (§A blur and glass bans stand for
 every other element). Labels hold 4.5:1 against the bar composited over white AND over the darkest page ink. Gate:
 `tools/test-nav-float.mjs` F1–F10.
+Other gates exempt exactly these elements and nothing inside them: `tools/test-tool-register.mjs` T3/T15 skip the
+bar's and the panel's own backdrop-filter and shadow, and T18 does not read the menu's word links (`.rz-mm-top`) as
+logo tiles (v3.146.2; before that the gate was red on every refit calculator). A blur or shadow on any other element
+stays red (proven with a planted footer).
 
 ## C. REQUIRED (present = good; absence is itself a vibecode tell)
 - **Terms of Service** (`terms.html`) and **Privacy Policy** (`privacy.html`) — must exist + be linked.

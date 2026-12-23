@@ -62,7 +62,11 @@ try {
     const f5 = await page.evaluate((fig) => ({ hidden: document.querySelector(fig + ' .rz-fx-panel').hidden, name: document.querySelector(fig + ' .rz-fx-name').textContent }), fig);
     await page.keyboard.press('Escape');
     ok(PAGE + ' F5 keyboard: Enter on a focused node opens it', !f5.hidden && f5.name === C.key[1], f5);
-    const f6 = await page.evaluate(() => ({ H: document.documentElement.scrollHeight, maxTable: Math.max(...[...document.querySelectorAll('.article-body .ws-table')].map((t) => Math.round(t.getBoundingClientRect().height))) }));
+    /* the budget measures the article's own spacing (K24/K30); generator-owned blocks added by a LATER PRD (the Q01
+       related rows, data-rz-rel) are content, so their outer height is reported and taken off the page */
+    const f6 = await page.evaluate(() => ({ rel: [...document.querySelectorAll('[data-rz-rel]')].reduce((n, e) => { const c = getComputedStyle(e); return n + Math.round(e.getBoundingClientRect().height + parseFloat(c.marginTop) + parseFloat(c.marginBottom)); }, 0),
+      Hraw: document.documentElement.scrollHeight, maxTable: Math.max(...[...document.querySelectorAll('.article-body .ws-table')].map((t) => Math.round(t.getBoundingClientRect().height))) }));
+    f6.H = f6.Hraw - f6.rel;
     ok(PAGE + ' F6 spacing at 1440: tallest table <= ' + C.maxTable + ' px and the page <= ' + C.maxH + ' px (each >= 10 % under its measured value before K24/K30)', f6.maxTable <= C.maxTable && f6.H <= C.maxH, f6);
     const ph = await browser.newPage(); await ph.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await ph.goto(`http://127.0.0.1:${port}/${PAGE}`, { waitUntil: 'networkidle2', timeout: 60000 }); await new Promise((r) => setTimeout(r, 500));

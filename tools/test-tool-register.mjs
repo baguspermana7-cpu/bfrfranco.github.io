@@ -104,7 +104,10 @@ function scan() {
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const bg = parse(cs.backgroundColor);
     if (bg && bg[0] >= 200 && bg[0] <= 250 && bg[1] >= .25 && bg[2] <= .22 && r.width * r.height > VA * 0.02) o.navy.push(name(e));
-    if (cs.backdropFilter && cs.backdropFilter !== 'none') o.glass.push(name(e));
+    /* owner exception ANTI_VIBECODE §B-2026-11-20: the floating site bar and its one mega panel carry the page's ONE
+       backdrop-filter and a soft shadow; the element itself only, never a descendant (gate tools/test-nav-float.mjs) */
+    const ownerBar = e.matches('.navbar[data-rz-bar], .navbar[data-rz-float], .rz-mm-panel');
+    if (cs.backdropFilter && cs.backdropFilter !== 'none' && !ownerBar) o.glass.push(name(e));
     if (/gradient/.test(cs.backgroundImage) && (cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text')) o.gradText.push(name(e));
     const chrome = e.matches('button, a, [role=button], .btn, [class*="btn"], [class*="chip"], [class*="pill"], [class*="tag"], [class*="tab"], [class*="logo"], h1, h2, h3, h4, label');
     // a gradient fill on a button or logo is a second accent whatever its size (cx's teal Calculate button)
@@ -268,7 +271,7 @@ function scan2() {
   for (const e of all) {
     if (e.closest('svg, canvas')) continue; const c = getComputedStyle(e);
     if (['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(c['border' + s + 'Width']) > 0 && /dashed|dotted/.test(c['border' + s + 'Style']))) o.style.push('dash ' + nm(e));
-    if (c.boxShadow !== 'none' && !e.matches('input, select, textarea, button')) o.style.push('shadow ' + nm(e));
+    if (c.boxShadow !== 'none' && !e.matches('input, select, textarea, button, .navbar[data-rz-bar], .navbar[data-rz-float], .rz-mm-panel')) o.style.push('shadow ' + nm(e));
     if (c.transitionProperty === 'all' && parseFloat(c.transitionDuration) > 0) o.style.push('trans-all ' + nm(e));
     const r = e.getBoundingClientRect();
     if (r.width >= 120 && r.height >= 60 && !e.matches('input, select, textarea, button, nav, nav *') && !e.closest('.tool-bar, .hub-nav, .dropdown-menu, canvas')) {
@@ -311,7 +314,8 @@ function scan2() {
     return !!filled; };
   const onlyGlyph = (e) => { const t = e.textContent.trim(); if (t.length > 0 && t.length <= 3 && !e.querySelector('img, svg, i')) return true; return !t && !!e.querySelector('img, svg, i') ; };
   for (const e of document.querySelectorAll('nav a, nav div, nav span, .nav-logo, .nav-brand, [class*="logo"], [class*="brand"]')) {
-    if (!vis(e) || e.matches('button, .nav-icon, .theme-toggle, .hamburger, .rz-nav-burger') || e.closest('button')) continue;
+    /* .rz-mm-top is a WORD link of the mega menu (a short label such as "Ops" with its here-border), not a logo */
+    if (!vis(e) || e.matches('button, .nav-icon, .theme-toggle, .hamburger, .rz-nav-burger, .rz-mm-top') || e.closest('button')) continue;
     if (tileBox(e) && onlyGlyph(e)) o.logo.push('nav tile ' + nm(e));
   }
   const heads2 = [...document.querySelectorAll('h1, h2, h3')].filter(vis);

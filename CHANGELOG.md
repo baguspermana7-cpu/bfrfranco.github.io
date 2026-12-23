@@ -12,6 +12,25 @@ release sections rather than semver.
 ---
 
 
+## v3.146.2 — 2026-12-23 — two gates that were red on every release read the page they guard again
+
+The tool-register gate and the figure spacing law on article 30 had been red since before v3.144.1. Neither red was a
+defect on the page. No page content changed in this release.
+
+### Fixed
+- **Tool register vs the floating site bar.** `tools/test-tool-register.mjs` flagged the owner-approved floating bar
+  (ANTI_VIBECODE §B-2026-11-20: one backdrop-filter and a soft shadow on the bar and its mega panel) as glass and
+  shadow, and read the menu's short word links (`.rz-mm-top`) as logo tiles: 20 failures on capex and pue. It now
+  exempts exactly the bar element, the panel element and the word links. A blur or a shadow anywhere else stays red.
+- **Article 30 spacing law (F6).** The page budget (62,100 px at 1440) was set in K30 for the article's own spacing.
+  v3.14x added the generated "Related terms" rows (PRD-Q01) at the end: 172 px, against an overage of 174 px.
+  `tools/test-figure-interact.mjs` F6 now reports the height of `[data-rz-rel]` blocks and takes it off the page.
+
+### Proof
+- Tool register: 20 failed on cb2bf6ed8, all pass now (2 pages × 2 themes × 2 widths). A page with a blur and a
+  shadow planted on the footer fails T3 and T15 in both themes.
+- Figure interact: 24 passed. Adding 3 px to every paragraph gap turns article 30 F6 red (62,851 px against 62,100).
+
 ## v3.146.1 — 2026-12-23 — incident references say who published them; a dossier can now be verified, and only through a named check
 
 PRD-Q09 T-4, T-5, T-7 and part of T-13 (R198 delegation). Two old ship-gate reds closed.
