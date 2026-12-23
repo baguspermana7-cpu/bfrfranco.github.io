@@ -1741,3 +1741,15 @@ D-Q09-6, D-Q09-7 and D-Q09-8 are applied, and their queue items read "done v3.14
 - facebook: the two Wikipedia metric times name their source, with Cloudflare's times beside them.
 
 `check --all` now has 5 V14 lines, D-Q09-1…5. Each needs its primary source read before the fix (§23).
+
+## Delivery note — T-13 part 3, v3.146.7 (2026-12-23)
+
+D-Q09-3, D-Q09-4 and D-Q09-5 are applied after reading their primary sources:
+
+| Decision | Dossier | Source read |
+|---|---|---|
+| D-Q09-3 | Equinix LD8 | the two LINX notices |
+| D-Q09-4 | UniSuper | the UniSuper and Google Cloud joint statement of 8 May 2024 |
+| D-Q09-5 | Red Sea | Kentik's analysis |
+
+Equinix's "04:40" onset had no supporting reference, so it was replaced by the LINX time. `check --all` now has 2 V14 lines: D-Q09-1 (NIRS) and D-Q09-2 (Kakao).

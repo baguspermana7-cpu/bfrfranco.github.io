@@ -63,17 +63,17 @@ wrong. `tools/test-incidents-corpus.mjs` now fails both classes.
   static-switch failure at 04:33, rootCause cites Equinix onset 04:40; rootCause says
   21:49 "could not be verified" while SOE and metrics cite it from LINX.
   - Decision R198 (2026-12-23): D-Q09-3 A: three attributed times; drop "could not be verified" if LINX states 21:49.
-  - Status: open
+  - Status: done v3.146.7
 - **unisuper-gcp-account-deletion-2024** — comprehensiveAnalysis says member count and
   FUM "could not be verified … omitted", but severity and metrics carry 647,000+ and
   A$135B; joint statement dated ~9 May (SOE 13) vs 8 May (ref 5).
   - Decision R198 (2026-12-23): D-Q09-4 A: use the date printed on the joint statement.
-  - Status: open
+  - Status: done v3.146.7
 - **red-sea-subsea-cables-2024** — metric 7 says the exact UTC time was not published,
   ref 6 (Kentik) gives 09:46 UTC; brief "TGN-EA" vs SOE "TGN-Eurasia"; durationMin implies
   a mid-July end the SOE gives only as "July 2024".
   - Decision R198 (2026-12-23): D-Q09-5 A: "no operator time published; Kentik measured 09:46 UTC"; one cable name as its owner publishes it.
-  - Status: open
+  - Status: done v3.146.7
 - **facebook-meta-bgp-dns-2021** — BGP back ~21:50 / DNS 22:05 (Wikipedia) vs DNS 21:20 /
   full reconnection 21:28 (Cloudflare). Two sources, not one error — state both.
   - Decision R198 (2026-12-23): D-Q09-6 A: confirm both times are attributed; close.

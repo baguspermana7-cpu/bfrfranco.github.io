@@ -112,10 +112,10 @@
    "source": "iTnews — itnews.com.au/news/google-cloud-accidentally-deletes-unisupers-online-account-608286"
   },
   {
-   "t": "~9 May 2024",
+   "t": "8 May 2024",
    "phase": "RECOVERY",
    "event": "UniSuper CEO Peter Chun and Google Cloud CEO Thomas Kurian issue a joint statement attributing the loss to an 'inadvertent misconfiguration,' calling it 'an isolated, one-of-a-kind occurrence' and stating 'This should not have happened.'",
-   "source": "The Register — theregister.com/2024/05/09/unisuper_google_cloud_outage_caused/"
+   "source": "UniSuper and Google Cloud joint statement, dated 8 May 2024 (ref 5)"
   },
   {
    "t": "mid-May 2024 (after ~nine days)",
@@ -138,7 +138,7 @@
   },
   {
    "label": "Funds under management exposed",
-   "value": "A$135 billion+",
+   "value": "A$135 billion+ (as at 31 Mar 2024)",
    "source": "UniSuper/Google joint statement"
   },
   {
@@ -253,7 +253,7 @@
   },
   {
    "heading": "Disclosed gaps (not fabricated)",
-   "body": "The sources accessible this session do not provide exact deletion timestamps, the precise UniSuper member count or funds-under-management, byte-level recovered volumes, or per-member downtime. Figures such as '~600,000 members' and 'AU$135 billion,' which the proposed draft attributed to The Register, are NOT present in that article or in iTnews and could not be independently verified here; they are therefore omitted rather than asserted. Timing is scoped to 'early May 2024' and provisioning to '~2023' because no source pins exact dates."
+   "body": "The sources accessible this session do not provide exact deletion timestamps, byte-level recovered volumes, or per-member downtime. The member count and funds under management come from the 8 May 2024 joint statement itself: 'more than 647,000 members' and 'over $135 billion', as at 31 March 2024. The '~600,000 members' figure an earlier draft attributed to The Register is not in that article and is not used. Timing is scoped to 'early May 2024' and provisioning to '~2023' because no source pins exact dates."
   }
  ],
  "technicalDeepDive": "This is a rare, cleanly documented example of a control-plane deletion defeating a data-plane redundancy design, and of out-of-band backups succeeding exactly where geographic duplication failed.\\n\\nThe failure lived in Google's provisioning control plane, not in any running workload. During initial provisioning (~2023), a Google operator using a now-deprecated internal capacity-management tool left one required input parameter blank. Rather than rejecting the operation, the system substituted 'a then unknown default fixed 1 year term value' (Google RCA). That term was not inert metadata — it was bound to a lifecycle action. When it matured one year later (early May 2024), an automated lifecycle process interpreted expiry as an instruction to delete the GCVE Private Cloud. Because deletion operated at the subscription/Private Cloud level, it took out the whole logical construct, and the redundant copy in the second geography went with it: the deletion 'caused deletion across both of these geographies' (The Register); the deployment ran 'across two zones' (iTnews).\\n\\nCentral architectural lesson: geographic redundancy inside a single logical subscription protects against zone/region physical failure, but NOT against a control-plane action that names the subscription itself. A delete propagated to both zones precisely because both were dependents of the same deleted object. Redundancy and backup are not substitutes — redundancy shares fate with its parent; backup does not.\\n\\nRecovery succeeded because UniSuper held data outside that shared fate. Google confirms: 'Data backups that were stored in Google Cloud Storage in the same region were not impacted by the deletion, and, along with third party backup software, were instrumental in aiding the rapid restoration.' The Register adds a further out-of-band layer: 'UniSuper had backups at another cloud provider,' which prevented complete data loss. Note the subtlety — the GCS backups survived even though co-located in the same region, because they were a different service object, not a dependent of the deleted Private Cloud. That is the definition of out-of-band: independent blast radius, not merely independent geography.\\n\\nDetection was the weakest link. There was no automated alarm, no anomaly guard, and no human confirmation on a destructive lifecycle action. The first signal was the outage itself in early May 2024 — detection at the point of total loss. The ~one-year gap between misconfiguration and detonation meant the defect sat latent past any provisioning-review window, with no telemetry surfacing an impending destructive expiry. UniSuper's online services were then inaccessible for 'nine days' (iTnews).\\n\\nBlast radius was tightly contained to a single tenant. Per the RCA the event did not impact any other Google Cloud customer, service, or UniSuper's other GCVE Private Clouds/Account/Orgs/Folders/Projects; UniSuper ran 'more than one private cloud' and only one was destroyed (iTnews). Google's remediation attacked the mechanism, not just the instance: it deprecated the internal tool ('This aspect is now fully automated and controlled by customers via the user interface'), 'corrected the system behavior that sets GCVE Private Clouds for deletion,' and ran a fleet-wide audit — 'We scrubbed the system database and manually reviewed all GCVE Private Clouds to ensure that no other GCVE deployments are at risk' — concluding 'It is not a systemic issue.' Uncertainty disclosed: the public record accessible this session does not give exact deletion timestamps, the precise UniSuper member count or funds-under-management, byte-level recovered volumes, or per-member downtime, so those are described qualitatively or omitted rather than fabricated.",

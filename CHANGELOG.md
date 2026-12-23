@@ -12,6 +12,21 @@ release sections rather than semver.
 ---
 
 
+## v3.146.7 — 2026-12-23 — three more incident contradictions closed against primary sources: UniSuper, Red Sea, Equinix LD8
+
+PRD-Q09 T-13 (part 3): D-Q09-3, D-Q09-4 and D-Q09-5 are applied. `incidents_verify.py check --all` now reports 2 open V14 items, down from 5.
+
+- **unisuper-gcp-account-deletion-2024**, checked against the UniSuper and Google Cloud joint statement:
+  - The statement is dated 8 May 2024. The sequence had "~9 May"; it now reads 8 May and cites the statement.
+  - The analysis said the member count and funds under management "could not be verified" and were omitted, while the metrics carried both. The statement itself gives "more than 647,000 members" and "over $135 billion" as at 31 March 2024. The analysis now says so, and the funds metric carries the date.
+- **red-sea-subsea-cables-2024**, checked against Kentik's analysis:
+  - The detection metric said "exact UTC not published". It now says no operator time was published, and that Kentik inferred the Seacom/TGN-EA cut at 09:46 UTC and a second cluster at about 09:51 UTC from BGP data.
+  - The cable is named one way throughout: Seacom/TGN-EA, Kentik's name. Its first mention adds that TeleGeography lists it as SEACOM/Tata TGN-Eurasia.
+- **equinix-ld8-london-ups-2020**, checked against the two LINX notices:
+  - The root cause gave an "Equinix stated onset 04:40", which no reference in the dossier supports. It now gives three attributed times: customers at about 04:23–04:24 BST (Giganet, The Register), LINX "approximately 04:30BST", and the static-switch failure at 04:33 (the Equinix RFO, as relayed by Comtec).
+  - It also said the 21:49 whole-site restoration "could not be verified". LINX states it: "Equinix have confirmed that complete and stable power was restored to the whole site by 21:49 on August 18th." That quote replaces the claim.
+- D-Q09-1 (NIRS) and D-Q09-2 (Kakao) stay open until the Korean government releases are read.
+
 ## v3.146.6 — 2026-12-23 — three incident contradictions closed: PSN location, X fire damage, Facebook restoration times
 
 PRD-Q09 T-13 (part): decisions D-Q09-6, D-Q09-7 and D-Q09-8 are applied. Each queue item in `_review-queue.md` now reads "done v3.146.6", so `incidents_verify.py check --all` reports 5 open V14 items instead of 8.
