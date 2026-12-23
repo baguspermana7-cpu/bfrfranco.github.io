@@ -12,6 +12,15 @@ release sections rather than semver.
 ---
 
 
+## v3.146.6 — 2026-12-23 — three incident contradictions closed: PSN location, X fire damage, Facebook restoration times
+
+PRD-Q09 T-13 (part): decisions D-Q09-6, D-Q09-7 and D-Q09-8 are applied. Each queue item in `_review-queue.md` now reads "done v3.146.6", so `incidents_verify.py check --all` reports 5 open V14 items instead of 8.
+
+- **psn-outage-2025:** the location said San Mateo, while the dossier's own root cause says no source ties the outage to San Mateo. `location.city` now reads "Not disclosed", and states that the map pin sits at Sony Interactive Entertainment's head office as an anchor, not the outage site. This follows the AT&T and Azure West US 2 dossiers.
+- **x-twitter-oregon-fire-2025:** `impactUsd` gave about $260k, a secondary figure the dossier itself marks unverified. It now gives about $250,000, the Hillsboro Fire & Rescue report's figure as quoted by CRN. No copy of the fire authority's report could be read in batch B4, so the figure stays attributed to CRN.
+- **facebook-meta-bgp-dns-2021:** the hub metrics gave BGP back at about 21:50 UTC and DNS at 22:05 UTC without saying whose times they were. Both values now name Wikipedia and give Cloudflare's measured times beside them (renewed BGP from about 21:00 UTC, DNS back at 21:20 UTC). The text already attributed both sources.
+- D-Q09-1…5 stay open. Each needs a primary source read first: korea.kr releases (NIRS, Kakao), the Equinix and LINX notices, the UniSuper joint statement, and the cable owners' notices (Red Sea).
+
 ## v3.146.5 — 2026-12-23 — CDU mini-BMS: every number says where it comes from, every tag opens
 
 Audit row D4 (CONV_TOTAL_AUDIT_2026-11-16, HIGH), PRD-CONV-CDU-MINI-TRACE Phase A. The page has no engine: each value

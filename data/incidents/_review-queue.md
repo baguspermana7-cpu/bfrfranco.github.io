@@ -77,15 +77,15 @@ wrong. `tools/test-incidents-corpus.mjs` now fails both classes.
 - **facebook-meta-bgp-dns-2021** — BGP back ~21:50 / DNS 22:05 (Wikipedia) vs DNS 21:20 /
   full reconnection 21:28 (Cloudflare). Two sources, not one error — state both.
   - Decision R198 (2026-12-23): D-Q09-6 A: confirm both times are attributed; close.
-  - Status: open
+  - Status: done v3.146.6
 - **x-twitter-oregon-fire-2025** — `severity.impactUsd` ~$260k (flagged unverified) vs the
   official ~$250k.
   - Decision R198 (2026-12-23): D-Q09-7 A: the fire authority's figure if found, else the press figure attributed.
-  - Status: open
+  - Status: done v3.146.6
 - **psn-outage-2025** — `location` San Mateo, while rootCause says no source ties the
   outage to San Mateo.
   - Decision R198 (2026-12-23): D-Q09-8 A: location.city "Not disclosed"; map anchor at the head office, labelled as an anchor.
-  - Status: open
+  - Status: done v3.146.6
 - **sourcing.referenceCount** is stale on kakao (9 vs 22), ovhcloud (4 vs 8) and red-sea
   (4 vs 8). It is derivable; consider computing it in the builder instead of storing it.
   - Decision R198 (2026-12-23): D-Q09-9 A: delete the field (no reader).

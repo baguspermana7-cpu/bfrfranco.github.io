@@ -1732,3 +1732,12 @@ Deviations:
 1. **Web search is not a route that can confirm anything.** Five searches returned answers with no source URL. Each contradicted the dossier or the other answer, for example on the Optus cause, the CME "planned 90-second test" and the China North 3 date. They are recorded as routes tried and discarded, never cited.
 2. **Human-verification pages are not bypassed** (OSHA, CRTC). Those records need a person in a browser, and they are listed for the owner.
 3. **D-Q09-7 (x-twitter impactUsd) and D-Q09-8 (psn location) stay open.** B4 and B5 found no primary record, so their V14 lines remain until a source is read.
+
+## Delivery note — T-13 part 2, v3.146.6 (2026-12-23)
+
+D-Q09-6, D-Q09-7 and D-Q09-8 are applied, and their queue items read "done v3.146.6":
+- psn: `location.city` is "Not disclosed", with the map pin named as an anchor at the operator's head office;
+- x-twitter-oregon: `impactUsd` is the fire report's ~$250,000, quoted by CRN;
+- facebook: the two Wikipedia metric times name their source, with Cloudflare's times beside them.
+
+`check --all` now has 5 V14 lines, D-Q09-1…5. Each needs its primary source read before the fix (§23).
