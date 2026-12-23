@@ -52,26 +52,46 @@ wrong. `tools/test-incidents-corpus.mjs` now fails both classes.
   (SOE 4); "extinguished" 06:30 (ref 11) vs ~18:30 (SOE 11); "96" used for systems destroyed
   and for services interrupted; 5 charged (SOE 16) vs "Lee and three other officials"
   (ref 13); G-Drive users 191,000 (brief) vs ~125,000 (metric 8).
+  - Decision R198 (2026-12-23): D-Q09-1 A: re-read the MOIS and National Fire Agency releases, keep what they state, state both where two primaries differ, split "96" into its two meanings.
+  - Status: open
 - **kakao-sk-cc-pangyo-fire-2022** — ignition ~15:30 (rootCause) vs spark 15:19 (SOE 1);
   services normalised ~19:00 (SOE 14) vs 23:00 (rootCause; matches durationMin 7650);
   national disruption from ~15:20 (SOE 17) vs whole-building cut at 16:52.
+  - Decision R198 (2026-12-23): D-Q09-2 A: keep 15:19 where MSIT/NFS state it; 15:20 onset of disruption and 16:52 full cut are two events.
+  - Status: open
 - **equinix-ld8-london-ups-2020** — customers lost power ~04:23–04:24, SOE puts the
   static-switch failure at 04:33, rootCause cites Equinix onset 04:40; rootCause says
   21:49 "could not be verified" while SOE and metrics cite it from LINX.
+  - Decision R198 (2026-12-23): D-Q09-3 A: three attributed times; drop "could not be verified" if LINX states 21:49.
+  - Status: open
 - **unisuper-gcp-account-deletion-2024** — comprehensiveAnalysis says member count and
   FUM "could not be verified … omitted", but severity and metrics carry 647,000+ and
   A$135B; joint statement dated ~9 May (SOE 13) vs 8 May (ref 5).
+  - Decision R198 (2026-12-23): D-Q09-4 A: use the date printed on the joint statement.
+  - Status: open
 - **red-sea-subsea-cables-2024** — metric 7 says the exact UTC time was not published,
   ref 6 (Kentik) gives 09:46 UTC; brief "TGN-EA" vs SOE "TGN-Eurasia"; durationMin implies
   a mid-July end the SOE gives only as "July 2024".
+  - Decision R198 (2026-12-23): D-Q09-5 A: "no operator time published; Kentik measured 09:46 UTC"; one cable name as its owner publishes it.
+  - Status: open
 - **facebook-meta-bgp-dns-2021** — BGP back ~21:50 / DNS 22:05 (Wikipedia) vs DNS 21:20 /
   full reconnection 21:28 (Cloudflare). Two sources, not one error — state both.
+  - Decision R198 (2026-12-23): D-Q09-6 A: confirm both times are attributed; close.
+  - Status: open
 - **x-twitter-oregon-fire-2025** — `severity.impactUsd` ~$260k (flagged unverified) vs the
   official ~$250k.
+  - Decision R198 (2026-12-23): D-Q09-7 A: the fire authority's figure if found, else the press figure attributed.
+  - Status: open
 - **psn-outage-2025** — `location` San Mateo, while rootCause says no source ties the
   outage to San Mateo.
+  - Decision R198 (2026-12-23): D-Q09-8 A: location.city "Not disclosed"; map anchor at the head office, labelled as an anchor.
+  - Status: open
 - **sourcing.referenceCount** is stale on kakao (9 vs 22), ovhcloud (4 vs 8) and red-sea
   (4 vs 8). It is derivable; consider computing it in the builder instead of storing it.
+  - Decision R198 (2026-12-23): D-Q09-9 A: delete the field (no reader).
+  - Status: done v3.146.0
 - **google-council-bluffs-arcflash-2022** — `officialPostmortem: true` rests on the OSHA
   record (regulatory), not an operator post-mortem. Correct under the corpus gate's
   definition; worth stating on the page.
+  - Decision R198 (2026-12-23): D-Q09-10 A: hub word becomes "Official record"; the page states the basis through its references.
+  - Status: done v3.146.0

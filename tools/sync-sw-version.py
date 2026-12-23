@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """sync-sw-version — keep sw.js CACHE_NAME in lockstep with js/rz-version.js.
 
+Also stamps "Last updated:" in standarization/AGENT_HARNESS_STANDARD.md with RZ_VERSION_DATE. The rule
+"the agent harness standard date follows the release" (v3.76.0, gate tools/test-agent-harness-standard.mjs)
+had no step that applied it, so the date stood at 2026-11-20 while releases moved on and the gate stayed red.
+
 Run after every version bump. Idempotent.
 
 Usage:
@@ -14,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VERSION_FILE = ROOT / "js" / "rz-version.js"
 SW_FILE = ROOT / "sw.js"
+HARNESS_STD = ROOT / "standarization" / "AGENT_HARNESS_STANDARD.md"
 
 
 def read_version() -> str:
@@ -44,11 +49,36 @@ def sync_sw(version: str, dry_run: bool = False) -> bool:
     return True
 
 
+def read_date() -> str:
+    m = re.search(r"window\.RZ_VERSION_DATE\s*=\s*['\"](\d{4}-\d{2}-\d{2})['\"]", VERSION_FILE.read_text(encoding="utf-8"))
+    if not m:
+        sys.exit(f"[error] could not parse RZ_VERSION_DATE from {VERSION_FILE}")
+    return m.group(1)
+
+
+def sync_harness_date(date: str, dry_run: bool = False) -> bool:
+    content = HARNESS_STD.read_text(encoding="utf-8")
+    pattern = re.compile(r"^> Last updated: (\d{4}-\d{2}-\d{2})$", re.M)
+    m = pattern.search(content)
+    if not m:
+        sys.exit(f"[error] no '> Last updated: YYYY-MM-DD' line in {HARNESS_STD}")
+    if m.group(1) == date:
+        print(f"[skip] harness standard date already {date}")
+        return False
+    if dry_run:
+        print(f"[dry-run] would update harness standard date {m.group(1)} -> {date}")
+        return False
+    HARNESS_STD.write_text(pattern.sub(f"> Last updated: {date}", content, count=1), encoding="utf-8")
+    print(f"[sync] harness standard date: {m.group(1)} -> {date}")
+    return True
+
+
 def main():
     dry = "--dry-run" in sys.argv
     version = read_version()
     print(f"Site version: {version}")
     sync_sw(version, dry_run=dry)
+    sync_harness_date(read_date(), dry_run=dry)
 
 
 if __name__ == "__main__":

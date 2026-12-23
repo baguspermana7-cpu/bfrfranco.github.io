@@ -94,6 +94,7 @@ gate "incident reproduce — owner-accepted links decode to baseline + set, vali
 gate "incident reproduce — each link restores the calculator and shows the gap, section clean at 390/1440 (Q03)" node tools/test-incidents-reproduce.mjs
 gate "incident figures — drawn by the diagram engine, zero warnings, file current" node tools/build-incident-diagrams.mjs --check
 gate "incident verification — state visible, official means official, primary sources, queue decided, build order current (PRD-Q09)" node tools/test-incident-verification.mjs --strict --phase A
+gate "incident verify CLI + record kind — U1-U10, U14: state forms, vocabulary, publisher resolution, brief/check, the stamp refuses and writes nothing, F15 round trip (PRD-Q09 T-5)" python3 tools/test-incidents-verify.py
 gate "incident patterns — every count equals a recount, links to its modes, sample stated, seeds flagged (PRD-Q18)" node tools/test-incident-patterns.mjs --strict
 gate "relations — accepted links render on both ends, resolve, and are static; every article has a Tool row or an exemption; dossier rows say Root access and auth.js locks them (PRD-Q01, phase 2)" node tools/test-relations.mjs --strict
 gate "relations — data rules, proposal rules, decisions and splicing (PRD-Q01 unit U1-U19)" python3 tools/test-relations-lib.py

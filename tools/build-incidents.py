@@ -46,7 +46,7 @@ CATEGORY_TONE = {
     "human": "red", "fire": "red", "flood": "cyan", "supply": "amber",
 }
 REF_TONE = {
-    "official-postmortem": "green", "regulatory": "green", "vendor-status": "cyan",
+    "official-postmortem": "green", "regulatory": "green", "vendor-status": "cyan", "party-statement": "cyan",
     "news": "amber", "linkedin": "cyan", "x": "cyan", "forum": "muted",
 }
 
@@ -599,7 +599,7 @@ def render_hub(incidents):
         cats = inc.get("category", [])
         band = _severity_band(mag)
         pm = bool((inc.get("sourcing", {}) or {}).get("officialPostmortem") or inc.get("officialPostmortem"))
-        st_txt, st_cls = ("Official RCA", "st-off") if pm else ("Press-sourced", "st-press")
+        st_txt, st_cls = ("Official record", "st-off") if pm else ("Press-sourced", "st-press")
         iid = f"INC-{(inc.get('date','') or '----')[:4]}-{i:03d}"
         blast = float((inc.get("magnitude", {}) or {}).get("blastRadiusScore", 0))
         brief = inc.get("brief", "") or ""
@@ -627,14 +627,14 @@ def render_hub(incidents):
         <div class="eyebrow">Root-only · Post-incident dossier</div>
         <h1>Data-Center Incidents — Case Library</h1>
         <p class="lede">Major data-center and cloud incidents, ranked by magnitude. Each dossier: sequence of events, root cause, correction of errors, lessons, improvements and a scored FMEA you can replay and re-score. Every fact cites a public source; a dossier marked “Seed — sources pending” has not yet been checked against primary sources.</p>
-        <div class="metabar"><b>{len(incidents)}</b> catalogued<span class="sep">·</span><b>{_pm_count}</b> with official RCA{_seed_seg}<span class="sep">·</span>provenance-mandatory<span class="sep">·</span>root access</div>
+        <div class="metabar"><b>{len(incidents)}</b> catalogued<span class="sep">·</span><b>{_pm_count}</b> with an official record{_seed_seg}<span class="sep">·</span>provenance-mandatory<span class="sep">·</span>root access</div>
         <details class="faq" id="faq-methodology"><summary>About this library · how to read it</summary><div class="faq-body">
             <h4>What this is</h4>
             <p>A root-gated, source-cited engineering reference on major data-center and cloud-infrastructure incidents worldwide — each a structured post-incident dossier (sequence of events, root-cause analysis, correction-of-errors, lessons learnt, engineering improvements). It exists for internal engineering education; every material fact cites a public source, primary wherever one exists, and where an authoritative cause was never published the dossier says so rather than invent one. Dossiers marked “Seed — sources pending” keep that mark until their facts are checked against primary sources.</p>
             <h4>How incidents are ranked</h4>
             <p>By a transparent <b>magnitude composite</b> — a weighted sum of four sourced sub-scores (each 0–10): <b>blast radius 0.35 · users 0.25 · financial 0.20 · duration 0.20</b>. Hover any magnitude bar or a dossier's radar for the exact breakdown. Ranking never uses a hidden score.</p>
-            <h4>What “official RCA” means</h4>
-            <p>The <b>official-RCA</b> filter and the count above mark incidents backed by a genuine vendor post-incident review, regulator/government report, or court record — not press reporting. The provenance gate refuses to set that flag unless such a source is actually cited.</p>
+            <h4>What “official record” means</h4>
+            <p>The <b>Official record</b> filter and the count above mark incidents backed by the operator's own post-incident review or status record, or by a regulator's or court's record — not press reporting, and not a statement from an affected party. The publisher of that source must be confirmed (the domain belongs to the operator or the authority); the build refuses the flag otherwise.</p>
             <h4>Reading the visualizations</h4>
             <ul class="tight">
             <li><b>Where these happened</b> — a real map at each incident's origin site; gold = facility failures (power/cooling/fire), green = network/logical. Co-located incidents are fanned onto a small ring; hover a marker for the brief.</li>
@@ -657,7 +657,7 @@ def render_hub(incidents):
                 <button class="fb-chip active" data-f="all">All</button>
                 <button class="fb-chip" data-domain="facility" title="Power · cooling · fire · flood">Facility</button>
                 <button class="fb-chip" data-domain="logical" title="Network · software · human error">Network / logical</button>
-                <button class="fb-chip" data-pm="1" title="Has an official post-mortem / regulatory report">Official RCA</button>
+                <button class="fb-chip" data-pm="1" title="The operator's own report or status record, or a regulator's record">Official record</button>
             </div>
             <div class="fb-group" role="group" aria-label="Filter by category">
                 <button class="fb-chip" data-cat="power">Power</button>
@@ -1410,7 +1410,7 @@ def hero_dashboard(incidents):
     footer = (f'<div class="iid-foot"><span><b>Source</b> cited public reports, primary where one exists</span>'
               f'<span><b>Coverage</b> {esc(stats["span"])}</span>'
               f'<span><b>Catalogued</b> {stats["total"]} incidents</span>'
-              f'<span><b>Official RCA</b> {stats["official"]} of {stats["total"]}</span>'
+              f'<span><b>Official record</b> {stats["official"]} of {stats["total"]}</span>'
               f'<a href="#faq-methodology" class="iid-foot-link">Methodology →</a></div>')
     return (
         '<section class="iid" id="dashboard" aria-label="Incident intelligence dashboard">'

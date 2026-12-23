@@ -24,8 +24,13 @@ _ACCEPTED = {"official-postmortem", "regulatory", "vendor-status"}
 _TYPE_MAP = {
     "official": "official-postmortem", "officialPostmortem": "official-postmortem",
     "official-postmortem": "official-postmortem", "official-status": "vendor-status",
-    "vendor-status": "vendor-status", "vendor": "vendor-status",
+    "vendor-status": "vendor-status",
     "regulatory": "regulatory", "court": "regulatory", "press": "press", "news": "press",
+    # PRD-Q09 FR-4: an affected party's own statement is primary but never "official"; third-party analysis,
+    # encyclopedia, forum and aggregator keep their own type instead of falling through to press.
+    "party-statement": "party-statement", "official-statement": "party-statement", "statement": "party-statement",
+    "press-release": "party-statement", "vendor": "party-statement",
+    "analysis": "analysis", "encyclopedia": "encyclopedia", "forum": "forum", "aggregator": "aggregator",
 }
 
 

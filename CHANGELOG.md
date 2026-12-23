@@ -12,6 +12,45 @@ release sections rather than semver.
 ---
 
 
+## v3.146.1 — 2026-12-23 — incident references say who published them; a dossier can now be verified, and only through a named check
+
+PRD-Q09 T-4, T-5, T-7 and part of T-13 (R198 delegation). Two old ship-gate reds closed.
+
+### Changed
+- **Reference corrections (T-4, Appendix C).** 35 references on 21 dossiers are retyped by who published them.
+  Before each change its index was checked against the type it held.
+  - A third party's write-up is `analysis`: Cloudflare on Rogers, the Red Sea cables and Mirai; ThousandEyes on Google Cloud.
+  - An affected party's own statement is the new type `party-statement`: LINX on Equinix LD8, Microsoft on CrowdStrike, UniSuper, OVHcloud news.
+  - Korean government and French IGEDD reports are `regulatory`.
+  - Documentation, index and certificate pages are `other`.
+  - The official flag changed on exactly three dossiers:
+    - Equinix LD8 (it rested on LINX, an affected party) and X Oregon (it rested on a news site) now read "Press-sourced".
+    - NorthC Almere now counts, because its own update log is the operator's record.
+  - The hub count went from 37 to 36.
+  - Publisher-rule failures fell from 19 references on 14 dossiers to 1: OVHcloud reference 2, which needs its PDF read first.
+  - Dossiers with no confirmed primary source fell from 8 to 5.
+- **Two Azure retrospective videos** (`aka.ms` links on the Australia East and Southeast Asia chiller dossiers) are marked as Microsoft's own. Each resolves to Microsoft's Microsoft Reactor channel on YouTube; the oEmbed author was checked.
+- **Hub word.** "Official RCA" becomes **Official record** in the row, the filter, the metabar and the footer. A regulator's record or the operator's status log counts, not only a post-mortem (D-Q09-10).
+- **`sourcing.referenceCount` removed** from 35 dossiers. Nothing read it, and it was stale on three (D-Q09-9).
+- **Decisions.** D-Q09-1…16 recorded in `DECISIONS.md`. Every "Internal contradictions" item in `_review-queue.md` has a decision line. D-Q09-1…8 stay open until their primary sources are read.
+
+### Added
+- **`tools/incidents_verify.py brief|check`** (T-5), read-only.
+  - `brief <slug>` prints the worksheet: references with their resolved publisher, every event and metric, root-cause sentences, severity, master-list leads, open queue items, checklist.
+  - `check <slug>|--all` runs V1–V15 and exits 1 naming each failure.
+- **The stamp.** `python3 tools/owner_decisions.py record incident-verification <slug> --request R<nnn> --set reviewer=… --set checked=n --set corrected=n --set struck=n` is the only way a dossier becomes Verified. It refuses and writes nothing unless every event and metric cites a reference and the checks pass. A refusal from a record kind is now a clean "refused", not a traceback.
+- **Gate `tools/test-incidents-verify.py`** (U1–U10, U14), wired in the ship gate. Three planted defects each turn one law red.
+
+### Fixed
+- **Share link copy (ship-gate red since before v3.144.1).** At 800×600 the unanswered cookie banner covered the cx Share button, so the gate's click hit the banner. The gate now acts as a visitor who has answered the banner. It also asserts the button is the element under the pointer; with the banner left up, both checks go red.
+- **Agent harness standard date (red since v3.76.0).** The rule "the standard's date follows the release" had no step that applied it. `tools/sync-sw-version.py`, already run on every release, now writes the date.
+
+### Gates
+- Full ship gate (370 gates, gates 1–346 on the content before the rebase, the rest and every gate the rebase touches after it).
+  - T3, the sp-inspector navy and pillar-sustainability closed with v3.146.0.
+  - Still red, each identical on v3.144.1: tool register (192 checks) and article-30 F6 (page 62,274 px). Both are unowned.
+  - The DCMOC capex and Cx-bridge gates pass once `dcmoc/node_modules` is linked into the worktree. Conventional geometry and the sequence palette timed out under load once and pass when run alone.
+
 ## v3.146.0 — 2026-12-23 — the sequence diagram finds its colours on every cockpit; the DC AI setpoint block leaves navy; the sustainability page matches its generator
 
 PRD-CONV-SEQUENCE-PALETTE. Three ship-gate lines that were red on the live tree are green again.

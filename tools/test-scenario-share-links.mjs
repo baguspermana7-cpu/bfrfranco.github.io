@@ -84,8 +84,9 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 const ALLOW = [base, 'https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/'];
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-async function open(url, ctx) {
+async function open(url, ctx, before) {
   const tab = await (ctx || browser).newPage();
+  if (before) await tab.evaluateOnNewDocument(before);
   await tab.setRequestInterception(true);
   tab.on('request', (r) => (ALLOW.some((a) => r.url().startsWith(a)) ? r.continue() : r.abort()));
   await tab.goto(url, { waitUntil: 'load', timeout: 60000 });
@@ -210,7 +211,14 @@ try {
   {
     const ctx = await browser.createBrowserContext();
     await ctx.overridePermissions(base.replace(/\/$/, ''), ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
-    const tab = await open(base + 'cx-calculator.html', ctx);
+    // A visitor who has answered the cookie banner. Unanswered, the fixed banner covers the bottom of an
+    // 800x600 view, where the Share button sits since the cx tool bar grew; the click then landed on the banner
+    // and the law failed for a reason that is not the share link (found 2026-12-23 on v3.144.1). The check
+    // below names that cause if it returns; RZ_SHARE_PLANT_BANNER=1 leaves the banner up and must turn both B checks red.
+    const answered = process.env.RZ_SHARE_PLANT_BANNER ? null : () => { try { localStorage.setItem('rz_cookie_consent', 'declined'); } catch (e) {} };
+    const tab = await open(base + 'cx-calculator.html', ctx, answered);
+    const hitOk = await tab.evaluate(() => { const b = document.getElementById('btnCopyLink'); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && b.contains(e); });
+    check('B copy link button is the element under the pointer (not covered)', hitOk, String(hitOk));
     await tab.click('#btnCopyLink');
     await sleep(300);
     const r = await tab.evaluate(async () => {

@@ -1654,3 +1654,48 @@ Deviations, each with its reason:
 4. **Seed note opts out of glossary wiring** (`data-explain=""`), so "report" in the note is plain text.
 5. **Counts at ship time:** 130 list entries (29 built, 8 covered-duplicate, 1 duplicate-of, 92 candidates; 16 dossiers
    outside the list); L2 reports 19 references on 14 dossiers (17 on 12 at `fcaa892df`; the 7 newer dossiers add 2).
+
+## Delivery note — T-4, v3.146.0 (2026-12-23, R198 delegation)
+
+Applied 35 of the 36 Appendix C rows. Every index was checked against its From type before it changed, and all 36 still matched at `1cd465f5c`. D-Q09-11 and D-Q09-12 were decided A under the delegation and recorded in `DECISIONS.md`. Results:
+- `officialPostmortem` changed on exactly the 3 dossiers §10.4 names: Equinix LD8 and X Oregon became false, NorthC became true. The hub count fell from 37 to 36.
+- L2 fell from 19 references on 14 dossiers to 1 on 1.
+- L3 fell from 8 to the 5 F6 lists.
+- V4 mismatches: 0.
+
+FR-4 shipped too: `party-statement` in `REF_TONE`, and both ingest `_TYPE_MAP`s changed as described.
+
+Deviations:
+1. **ovhcloud-sbg2-fire-2021 reference 2 is not changed.** The table allows the change only after the PDF has been read. A HEAD request shows a different file from reference 1: 4.7 MB against 8.4 MB, published 10 Jun 2022 against 27 May 2022. Its quote is an English rendering of reference 1's sentence. Reading it means downloading the file, which is held for T-13. It stays as the one L2 report item.
+2. **Two references outside the table** (newer dossiers): `aka.ms` links on azure-australia-east-chiller-restart-2023 and azure-southeast-asia-chiller-lockout-2023. Each resolves to an Azure Incident Retrospective video on YouTube. The YouTube oEmbed author is Microsoft Reactor, Microsoft's own channel. Both are marked `mirror: true`, `publisher: microsoft`, with a `mirrorNote` saying how this was checked.
+
+## Delivery note — T-5, v3.146.0 (2026-12-23)
+
+Shipped:
+- `tools/incidents_verify.py brief|check`, which never writes.
+- V6, V7, V9 and V12–V14 in `tools/lib/incident_rules.py`.
+- The record kind `incident-verification` in its `RECORD_KINDS`.
+- Unit gate `tools/test-incidents-verify.py` (U1–U10, U14; U8 and U9 run in a temporary copy of the tree). It is wired in `ship-gate.sh` and CLAUDE.md.
+- Red proof: three planted defects each turn one law red:
+  - a precondition that passes everything turns U8 red;
+  - a writer that keeps `referenceCount` turns U9 red;
+  - an unescaped marker title turns U5 red.
+
+`check --all` today: 9 V14 (open queue items), 5 V5, 1 V3 (OVH ref 2), 35 V8.
+
+Deviations:
+1. **Flags go through the shared CLI's `--set`.** The PRD writes `--reviewer … --checked n`. The CLI built under D15 takes `--set key=value`, so the stamp is `--set reviewer=… --set checked=n --set corrected=n --set struck=n [--set primary-refs=i,j] [--set date=…] [--set restamp=1]`.
+2. **A refusal from a record kind's writer is now a refusal of the CLI.** `owner_decisions.py` turns a `ValueError` raised in `apply` into its "refused" exit 1. Before this, it surfaced as a traceback. The precondition still refuses first (U8 asserts the refusal names the slug's V6 lines).
+3. **U14 for a missing field** checks the V15 failure line, not a raise. This follows deviation 2 of Phase A, where `state()` falls back to the derived state.
+4. **V10 and V11** run the FMEA, response and corpus gates once and attribute failing lines that name the slug. `--no-gates` skips them.
+
+## Delivery note — T-7 decisions and part of T-13, v3.146.0 (2026-12-23)
+
+D-Q09-1…10 and D-Q09-13…16 were decided A under the R198 delegation and recorded in `DECISIONS.md`. Every "Internal contradictions" item in `_review-queue.md` now carries a decision line in §10.8 form, so L4 passes. Status:
+- **Done in this release:**
+  - D-Q09-9: `referenceCount` removed from 35 dossiers; nothing reads it.
+  - D-Q09-10: the hub says "Official record".
+  - D-Q09-11 and D-Q09-12 (T-4).
+- **Open:** D-Q09-1…8. They need the primary sources read and are applied in their seed batches or in T-13.
+- `incidents_verify.py check` reports these items as V14 until each status reads done.
+- No packet was sent to the owner (T-7 as written): the owner delegated these decisions ("Kmu yg putuskan").

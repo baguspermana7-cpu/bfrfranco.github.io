@@ -182,7 +182,10 @@ def cmd_record(a):
     args = dict(extra, request=a.request, kind=a.kind)
     for rid in a.ids:
         before = k["load"](rid)
-        after = k["apply"](before, args)
+        try:
+            after = k["apply"](before, args)
+        except ValueError as e:  # a record kind states a refusal as ValueError; nothing has been written
+            raise Refused(f"{rid}: {e}")
         if after is before:
             raise Refused(f"{a.kind}.apply mutated the record in place instead of returning a new dict")
         k["save"](rid, after)
