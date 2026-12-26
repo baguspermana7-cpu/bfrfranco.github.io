@@ -1775,3 +1775,19 @@ The Ministry of the Interior and Safety (MOIS) incident releases are not on kore
 | 191,000 vs ~125,000 users | Korea Herald citing MOIS: 191,000 allotted G-Drive; AA: ~125,000 | both kept, attributed |
 
 New from MOIS: 709 systems affected in total and all restored at 09:30 on 30 Dec 2025. The dossier's duration is now measured, at 136,155 min (94 days 13 h 15 min). Before, it was "not established", with only 231 of 647 systems restored.
+
+## Delivery note — T-14, v3.146.10 (2026-12-26)
+
+T-14 is done: law L3 now reports PASS. Before it listed 5 dossiers with no confirmed primary source; now it lists none.
+
+| dossier | result |
+|---|---|
+| red-sea-subsea-cables-2024 | primary found: HGC Global Communications' statement of 29 Feb 2024 (hgc.com.hk, read). It says 4 of 15+ Red Sea cables were damaged and that HGC rerouted affected traffic. Typed `party-statement`; HGC is added to `_publishers.json` |
+| alibaba-cloud-global-2023 | `primarySearch`, 3 routes. Alibaba's status history keeps only 12 months; the help centre has no notice; the cited analysis links no official page |
+| aws-us-east-1-thermal-2025 | `primarySearch`, 3 routes. AWS has published no Post-Event Summary for the event; the Health RSS feed and the current-events feed hold current items only |
+| british-airways-heathrow-power-2017 | `primarySearch`, 3 routes. No media-centre statement was found; the IAG release is behind a Cloudflare check (not bypassed); the reports are PDFs (not opened) |
+| delta-atlanta-switchgear-2016 | `primarySearch`, 3 routes. Newsroom search returns 403; the found statements return 404; the 2016 CSR report is a PDF (not opened) |
+
+Each search record is accepted as R198, under D-Q09-16 A (delegated), and carries the note "revisit if a route opens". The state line on those four pages still reads "0 primary", as D-Q09-16 requires.
+
+Two PDFs could close BA and Delta if the owner allows downloads: the IAG/BA results reports and Delta's 2016 Corporate Responsibility Report. One process slip: during the Delta search the headless browser was pointed at the CSR PDF URL once. Nothing was saved and no text was read (checked on disk).

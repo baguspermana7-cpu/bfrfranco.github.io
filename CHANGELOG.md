@@ -12,6 +12,22 @@ release sections rather than semver.
 ---
 
 
+## v3.146.10 — 2026-12-26 — every non-seed incident dossier now stands on a primary source or a recorded search (PRD-Q09 T-14)
+
+Law L3 of the incident-verification gate is now PASS. It previously listed 5 dossiers with no confirmed primary source.
+
+- **red-sea-subsea-cables-2024 gains a primary source.**
+  - HGC Global Communications' statement of 29 Feb 2024 was read on hgc.com.hk. It says HGC was aware of damage to 4 of 15+ Red Sea submarine cables and had a plan to reroute client traffic away from them.
+  - The rerouting event, the cable-count metric, the root cause and the technical section now cite that statement. Before, they said "HGC reportedly…" or "not re-fetched".
+  - The ~25% capacity figure stays attributed to Wikipedia. HGC's supplementary statement, which is said to give it, refused the reader (HTTP 403).
+  - HGC is added to the publisher registry.
+- **Four dossiers now carry a search record (3 routes each)**, accepted under owner decision D-Q09-16 (R198, delegated). Their pages still read "0 primary".
+  - alibaba-cloud-global-2023: the status history keeps only 12 months; no help-centre notice; the cited analysis links no official page.
+  - aws-us-east-1-thermal-2025: no AWS Post-Event Summary exists for the event; the Health RSS feed and the current-events feed hold current items only.
+  - british-airways-heathrow-power-2017: no media-centre statement was found. The IAG release is behind a Cloudflare check, which was not bypassed. The reports are PDFs and were not opened.
+  - delta-atlanta-switchgear-2016: newsroom search returns 403 and the found statements return 404. The 2016 CSR report is a PDF and was not opened.
+- PRD-Q09 delivery note: T-14.
+
 ## v3.146.9 — 2026-12-26 — NIRS Daejeon fire checked against the interior ministry's own releases: ignition 20:15, 709 systems, all restored 30 Dec 2025
 
 PRD-Q09 D-Q09-1, the last open contradiction in the incident review queue (V14 1 → 0).

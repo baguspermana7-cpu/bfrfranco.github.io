@@ -352,7 +352,29 @@
   "officialPostmortem": false,
   "lastVerified": "2026-08-01",
   "state": "legacy",
-  "confidence": "Medium-high on impact, timeline, and cost (corroborated across Availability Digest and Data Center Knowledge, both re-fetched and confirmed this pass, though both ultimately trace to Delta's own estimate); medium on the physical failure mechanism, which is analytic reconstruction from secondary sources with no equipment-level RCA. No official Delta engineering post-mortem exists; primary sources (BBC article body, ECN Magazine technical piece, SEC filings) were unreachable this pass. Feed-count wording ('both feeds' vs 'one of two') is reconciled at the shared transfer node and is a terminology difference, not a contradiction in the causal chain. Note: the cited Availability Digest source gives the Ponemon average as ~$730,000 only; a previously stated '$740K / $2.4M max' range was not in the cited references and has been corrected."
+  "confidence": "Medium-high on impact, timeline, and cost (corroborated across Availability Digest and Data Center Knowledge, both re-fetched and confirmed this pass, though both ultimately trace to Delta's own estimate); medium on the physical failure mechanism, which is analytic reconstruction from secondary sources with no equipment-level RCA. No official Delta engineering post-mortem exists; primary sources (BBC article body, ECN Magazine technical piece, SEC filings) were unreachable this pass. Feed-count wording ('both feeds' vs 'one of two') is reconciled at the shared transfer node and is a terminology difference, not a contradiction in the causal chain. Note: the cited Availability Digest source gives the Ponemon average as ~$730,000 only; a previously stated '$740K / $2.4M max' range was not in the cited references and has been corrected.",
+  "primarySearch": {
+   "date": "2026-12-26",
+   "routes": [
+    {
+     "route": "operator newsroom search",
+     "query": "https://news.delta.com/search?search_api_fulltext=outage%202016",
+     "result": "HTTP 403 to a direct request; not read"
+    },
+    {
+     "route": "operator statements found by domain-limited web search (COO update, recovery update)",
+     "query": "https://news.delta.com/diretor-operacional-fornece-atualizacao-sobre-operacoes-da-delta; https://news.delta.com/normal-operations-anticipated-later-today-JP",
+     "result": "HTTP 404 to a direct request and in a rendered browser; the English originals were not found at guessed addresses (404)"
+    },
+    {
+     "route": "Delta 2016 Corporate Responsibility Report",
+     "query": "https://news.delta.com/sites/default/files/Delta_2016_CSR_0.pdf",
+     "result": "a PDF file; not read, because downloading files needs the owner's permission"
+    }
+   ],
+   "decision": "R198",
+   "decisionNote": "R198 (D-Q09-16 A, delegated 2026-12-23: search record accepted for this press-only dossier; revisit if a route opens)"
+  }
  },
  "lastUpdated": "2026-08-01",
  "operatorShort": "Delta Air Lines",
