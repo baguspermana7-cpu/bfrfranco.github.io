@@ -796,7 +796,7 @@ CSS = r"""
     @media (max-width:640px){ .fm-rp-bar { flex-wrap:wrap; } .fm-rp-track { flex-basis:100%; order:-1; margin-bottom:0.5rem; } }
     .fm-sim input[type=range] { width:100%; accent-color:var(--cyan); margin:0; }
     .fm-rp-ticks { display:flex; align-items:flex-start; gap:2px; margin-top:4px; }
-    .fm-rp-ticks i { flex:1; height:3px; background:var(--line); transition:background-color 150ms ease; }
+    .fm-rp-ticks i { flex:1; height:3px; background:var(--line); transition:background-color var(--rz-dur-tip, 160ms) ease; }
     .fm-rp-ticks i.is-past { background:var(--muted); }
     .fm-rp-ticks i.has-new { height:7px; }  /* a new failure mode appears at this event */
     .fm-rp-ticks i.has-new.is-past { background:var(--text-strong); }
@@ -819,15 +819,15 @@ CSS = r"""
       .fm-sim .fm-seg button:nth-child(2n) { border-right:0; }
       .fm-sim .fm-seg button:nth-child(-n+2) { border-bottom:1px solid var(--line); }
     }
-    .fm-sim.is-live .fm-pb-bar, .fm-sim.is-live .fm-pb-rev { transition:transform 200ms var(--fm-ease), opacity 150ms ease; }
-    .fm-sim.is-live .fm-pb-row { cursor:pointer; transition:opacity 150ms ease; }
+    .fm-sim.is-live .fm-pb-bar, .fm-sim.is-live .fm-pb-rev { transition:transform 200ms var(--fm-ease), opacity var(--rz-dur-tip, 160ms) ease; }
+    .fm-sim.is-live .fm-pb-row { cursor:pointer; transition:opacity var(--rz-dur-tip, 160ms) ease; }
     @media (hover:hover) and (pointer:fine){ .fm-sim.is-live .fm-pb-row:hover { background:var(--surface-2); } }
     .fm-pb-row[aria-current=true] { background:var(--surface-2); }
     .fm-pb-row[aria-current=true] .fm-pb-id { color:var(--cyan); }
     .fm-pb-ref { height:4px; background:var(--text-body); opacity:0.55; }
     .is-dim { opacity:0.45; }
-    .fm-matrix .fm-pt { cursor:pointer; transition:opacity 150ms ease; }
-    .fm-matrix .fm-pt-l { transition:opacity 150ms ease; pointer-events:none; }
+    .fm-matrix .fm-pt { cursor:pointer; transition:opacity var(--rz-dur-tip, 160ms) ease; }
+    .fm-matrix .fm-pt-l { transition:opacity var(--rz-dur-tip, 160ms) ease; pointer-events:none; }
     .fm-matrix .fm-pt.is-sel { stroke:var(--cyan); stroke-width:2.5; }
     .fm-matrix .fm-wi-from { fill:none; stroke:var(--muted); stroke-width:1; stroke-dasharray:2 2; }
     .fm-matrix .fm-wi-path { stroke:var(--cyan); stroke-width:1; stroke-dasharray:3 3; }
@@ -854,7 +854,7 @@ CSS = r"""
     .fm-facts dt small { display:block; font-size:0.74rem; color:var(--muted); }
     .fm-facts dd { margin:0; font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; color:var(--text-strong); }
     @media (prefers-reduced-motion:reduce){
-      .fm-sim.is-live .fm-pb-bar, .fm-sim.is-live .fm-pb-rev { transition:opacity 150ms ease; }
+      .fm-sim.is-live .fm-pb-bar, .fm-sim.is-live .fm-pb-rev { transition:opacity var(--rz-dur-tip, 160ms) ease; }
       .fm-sim button:active:not(:disabled) { transform:none; }
     }
 """

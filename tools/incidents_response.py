@@ -368,6 +368,7 @@ CSS = r"""
     .rs-who b { color:var(--text-strong); font-weight:600; }
     .rs-rec { list-style:none; margin:0; padding:0; display:grid; gap:0.5rem; font-size:0.86rem; }
     .rs-rec li { display:grid; grid-template-columns:6.5rem 1fr; gap:0.6rem; color:var(--text-body); }
+    .rs-rec li > a time, .rs-rec li > time { white-space:normal; }
     .rs-rec q { display:block; color:var(--muted); font-size:0.78rem; margin-top:0.15rem; quotes:'“' '”'; }
     .rs-gap { color:var(--amber); font-size:0.86rem; margin:0; }
     .rs-phases { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--line); border-radius:4px; }
@@ -378,11 +379,11 @@ CSS = r"""
     .rs-fm { font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--muted); margin-right:0.4rem; text-decoration:none; }
     .rs-fm:hover { color:var(--amber); }
     .rs-none { color:var(--muted); }
-    .rs-basis { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); border:1px solid var(--line); border-radius:2px; padding:0 0.3rem; margin-left:0.35rem; white-space:nowrap; vertical-align:1px; }
+    .rs-basis { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:2px; padding:0 4px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
     .rs-basis-ev { color:var(--text-body); }
     .rs-modepb { display:grid; gap:0.5rem; }
     .rs-rolepb { gap:0.8rem; }
-    .rs-mp { display:grid; grid-template-columns:5.5rem 1fr; gap:0.6rem; }
+    .rs-mp { display:grid; grid-template-columns:5.5rem 1fr; gap:8px; }
     .rs-mp-ph { font-family:'JetBrains Mono',monospace; font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); padding-top:0.15rem; }
     .rs-modepb b, .rs-at b { color:var(--text-strong); font-weight:600; margin-right:0.3rem; }
     .soe .rs-tag { font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:var(--muted); border:1px solid var(--line); border-radius:2px; padding:0 0.3rem; margin-left:0.35rem; white-space:nowrap; }
@@ -402,7 +403,7 @@ CSS = r"""
         .rs-ph { border-right:0; border-bottom:1px solid var(--line); }
         .rs-ph:last-child { border-bottom:0; }
         .rs-rec li { grid-template-columns:1fr; gap:0.1rem; }
-        .rs-mp { grid-template-columns:1fr; gap:0.2rem; }
+        .rs-mp { grid-template-columns:1fr; gap:4px; }
         .rs-roles { grid-template-columns:1fr; }
         .rs-tabs { flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); padding:0; scrollbar-width:thin; }
         .rs-tabs button { white-space:nowrap; border-left:0; border-bottom:2px solid transparent; }

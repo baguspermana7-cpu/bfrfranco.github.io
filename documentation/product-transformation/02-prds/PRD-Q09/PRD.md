@@ -1791,3 +1791,10 @@ T-14 is done: law L3 now reports PASS. Before it listed 5 dossiers with no confi
 Each search record is accepted as R198, under D-Q09-16 A (delegated), and carries the note "revisit if a route opens". The state line on those four pages still reads "0 primary", as D-Q09-16 requires.
 
 Two PDFs could close BA and Delta if the owner allows downloads: the IAG/BA results reports and Delta's 2016 Corporate Responsibility Report. One process slip: during the Delta search the headless browser was pointed at the CSR PDF URL once. Nothing was saved and no text was read (checked on disk).
+
+### Delivery note — render-scale repair, v3.146.12
+
+The T-8 B2 and T-13 dossier additions raised the editorial render-scale ratchet (`dur` and total) on AT&T, London
+heatwave, NIRS and Red Sea; the gate was not in this PRD's release gate list. Fixed at the generator: FMEA transitions
+use the `--rz-dur-tip` token, response chips sit on the 4 px grid and the 11 px type floor; ratchet tightened only.
+The render-scale gate is now part of every PRD-Q09 release run.

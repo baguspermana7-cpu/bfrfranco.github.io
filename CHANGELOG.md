@@ -12,6 +12,25 @@ release sections rather than semver.
 ---
 
 
+## v3.146.12 — 2026-12-26 — incident dossiers back under the render-scale ratchet: the FMEA replay ticks use the motion token
+
+PRD-Q09 follow-up. `tools/audit-editorial-render.mjs` was red on origin since v3.146.6 (reported by the peer session).
+
+### Fixed
+- **Off-token transition on every dossier.** The FMEA replay ticks, Pareto bars and matrix points in
+  `tools/incidents_fmea.py` ran `150ms` transitions; MOTION_STANDARD has no 150 ms token. They now use
+  `var(--rz-dur-tip, 160ms)`. Each SOE event adds one tick, so the T-8 B2 and T-13 additions (more events on AT&T,
+  London heatwave, NIRS, Red Sea) had raised the `dur` count above the ratchet (AT&T 35 -> 37, London 38 -> 43).
+- **Response-section chips off the spacing scale.** `.rs-basis` (0.62rem type, 0.3rem/0.35rem spacing) and `.rs-mp`
+  gaps (0.6rem, 0.2rem) in `tools/incidents_response.py` snap to 11 px type and 4/8 px spacing.
+- **Role-by-role timestamps overlapped the action text** at desktop width: `.rs-rec time` was `nowrap` in a 6.5rem column, so `2024-02-22 02:42 AM CT` ran into the sentence. It wraps inside its column now.
+- Ratchet tightened only (`--tighten`, 53 pages lowered); no value raised.
+
+### Proof
+- Red: `audit-editorial-render.mjs` on the two pages, before the fix: `ROSE ... 35 dur -> 37 dur`, `38 dur -> 43 dur`, exit 1.
+- After the duration fix alone, totals still rose on 4 dossiers (AT&T 1568 -> 1606, London 1594 -> 1694, NIRS, Red Sea).
+  Green after the chip fix: 282 pages, `PASS — no page rose above its ratchet`, exit 0.
+
 ## v3.146.11 — 2026-12-26 — conventional data hall: a cabinet or a CRAH unit opens the six-tab inspector
 
 Audit row D5 (CONV_TOTAL_AUDIT_2026-11-16), datahall Phase A. PRD-CONV-DATAHALL-INSPECTOR.
