@@ -9,7 +9,7 @@
   "region": "APAC"
  },
  "date": "2025-09-26",
- "durationMin": null,
+ "durationMin": 136155,
  "category": [
   "fire",
   "power"
@@ -19,8 +19,8 @@
   "impactUsd": "Not publicly quantified in reachable primary reporting; includes irrecoverable, permanent loss of all G-Drive documents for up to 30 ministries",
   "servicesDown": [
    "647 government IT systems taken offline",
-   "96 systems directly destroyed",
-   "709 government services disrupted",
+   "96 systems directly destroyed (MOIS, via Korea Herald)",
+   "709 systems affected in total; all restored by 09:30 on 30 Dec 2025 (MOIS)",
    "Digital ID / mobile identity",
    "Korea Post postal banking",
    "Korea Post mail delivery",
@@ -32,13 +32,13 @@
   ],
   "tier": "Catastrophic (national government infrastructure)"
  },
- "brief": "On the evening of 26 September 2025, a lithium-ion UPS battery that had been disconnected in order to be relocated to the basement of the NIRS Daejeon government data center entered thermal runaway and exploded in a server room, igniting a fire that took roughly ten hours to extinguish. When the fire broke out, all 647 government IT systems at the Daejeon headquarters were taken offline (96 of them directly destroyed, the rest shut down as a precautionary safety measure). Core national services including digital IDs, Korea Post postal banking, emergency GPS tracking, courts and tax were paralyzed, and all documents on the G-Drive cloud used by up to 30 ministries and nearly 191,000 employees were permanently lost because the repository was not backed up externally. Recovery reached 70.5 percent by 24 October and later exceeded 95 percent; the NIRS chief and three other officials were booked for causing the fire through on-duty negligence, the chief was relieved of duty, and Daejeon police raided NIRS.",
+ "brief": "On the evening of 26 September 2025, a lithium-ion UPS battery that had been disconnected in order to be relocated to the basement of the NIRS Daejeon government data center entered thermal runaway and exploded in a server room, igniting a fire that took roughly ten hours to extinguish. When the fire broke out, all 647 government IT systems at the Daejeon headquarters were taken offline (96 of them directly destroyed, per MOIS, the rest shut down as a precautionary safety measure). Core national services including digital IDs, Korea Post postal banking, emergency GPS tracking, courts and tax were paralyzed, and all documents on the G-Drive cloud used by up to 30 ministries and nearly 191,000 employees were permanently lost because the repository was not backed up externally. Recovery reached 70.5 percent by 24 October and later exceeded 95 percent; the NIRS chief and three other officials were booked for causing the fire through on-duty negligence, the chief was relieved of duty, and Daejeon police raided NIRS.",
  "magnitude": {
   "usersScore": 9,
   "financialScore": 8,
-  "durationScore": 9,
+  "durationScore": 10,
   "blastRadiusScore": 10,
-  "note": "Blast radius scored maximal: 647 systems offline, 96 destroyed, 709 services disrupted, and G-Drive data for up to 30 ministries permanently lost. Users score reflects both ~191,000 employees with G-Drive access and nationwide citizen exposure across digital ID, postal banking, courts and tax. Duration scored high because although the physical fire lasted ~10 hours, service recovery stretched for weeks (70.5% by Oct 24, >95% later). Financial score is high-but-unconfirmed: no KRW/USD loss figure is published in reachable primary sources, but the permanent, unrecoverable loss of an entire multi-ministry document repository represents severe realized damage."
+  "note": "Blast radius scored maximal: 647 systems offline, 96 destroyed, 709 systems affected in total, and G-Drive data for up to 30 ministries permanently lost. Users score reflects both ~191,000 employees with G-Drive access and nationwide citizen exposure across digital ID, postal banking, courts and tax. Duration scored maximal: the physical fire lasted ~10 hours, but recovery took 94 days (70.5% of services by Oct 24; all 709 systems back at 09:30 on 30 Dec 2025, MOIS). Financial score is high-but-unconfirmed: no KRW/USD loss figure is published in reachable primary sources, but the permanent, unrecoverable loss of an entire multi-ministry document repository represents severe realized damage."
  },
  "sequenceOfEvents": [
   {
@@ -56,20 +56,20 @@
   {
    "t": "2025-09-26 ~19:40 KST",
    "phase": "TRIGGER",
-   "event": "Worker switches OFF the UPS lithium-ion battery power to begin disconnection for relocation from the 5th floor to the basement — ~40 min before ignition, derived from the verified 20:20 timestamp",
+   "event": "Worker switches OFF the UPS lithium-ion battery power to begin disconnection for relocation from the 5th floor to the basement — about 40 minutes before the sparks, as Korean Wikipedia states",
    "source": "ko.wikipedia"
   },
   {
    "t": "2025-09-26 ~20:15 KST",
-   "phase": "DETECTION",
-   "event": "First fire report from the 5th-floor server room (human-noticed; no automated detection-alarm time or battery off-gas early-warning disclosed in any source)",
-   "source": "ko.wikipedia"
+   "phase": "TRIGGER",
+   "event": "A UPS lithium-ion battery catches fire at about 20:15, as the Ministry of the Interior and Safety stated that night: sparks fly from the battery for an 'unknown reason' (미상의 이유); thermal runaway/explosion ignites the fire; one worker suffers 1st-degree burns to face and arm. Korean Wikipedia puts the sparks at ~20:20 and a report at ~20:15, the reverse of the primary order",
+   "source": "MOIS release 26 Sep 2025 / ko.wikipedia"
   },
   {
-   "t": "2025-09-26 ~20:20 KST",
-   "phase": "CASCADE",
-   "event": "Sparks fly from the battery for an 'unknown reason' (미상의 이유); thermal runaway/explosion ignites the fire; one worker suffers 1st-degree burns to face and arm",
-   "source": "ko.wikipedia"
+   "t": "2025-09-26 20:20 KST",
+   "phase": "DETECTION",
+   "event": "Fire authorities receive the report of a battery fire (Korea Herald, citing the fire authorities). The fire was noticed by people: no automated detection-alarm time or battery off-gas early warning is disclosed in any source",
+   "source": "koreaherald.com (ref 11)"
   },
   {
    "t": "2025-09-26 ~20:20+ KST",
@@ -98,19 +98,19 @@
   {
    "t": "2025-09-26 night",
    "phase": "IMPACT",
-   "event": "Government online services degrade: approximately 96 government online services interrupted (mobile ID/Government24 auth and related public services)",
+   "event": "Government online services degrade: Korean Wikipedia counts about 96 government online services interrupted (Government24, mobile ID). MOIS uses 96 for a different count: the systems directly destroyed (SOE 13)",
    "source": "ko.wikipedia"
   },
   {
-   "t": "2025-09-27 early AM",
+   "t": "2025-09-27 06:30 KST",
    "phase": "MITIGATION",
-   "event": "Initial knockdown reached only after over 10 hours ('초진까지 10시간 이상이 소요'), delayed by the water constraints on the lithium-ion fire",
-   "source": "ko.wikipedia"
+   "event": "Initial knockdown reached only after over 10 hours ('초진까지 10시간 이상이 소요'), delayed by the water constraints on the lithium-ion fire; Korea Herald, citing the fire authorities, reports the fire declared extinguished at 06:30 on Saturday, about 10 hours after the 20:20 report",
+   "source": "ko.wikipedia / koreaherald.com (ref 11)"
   },
   {
    "t": "2025-09-27 ~18:30 KST",
    "phase": "RECOVERY",
-   "event": "Fire reportedly fully extinguished ~22 hours after ignition, following repeated re-ignition characteristic of thermal runaway (press-derived secondary)",
+   "event": "Fire reportedly fully extinguished ~22 hours after ignition, following repeated re-ignition characteristic of thermal runaway (press-derived secondary) — this conflicts with Korea Herald's 06:30 extinguishment (SOE 10); no fire-agency release could be read, so both are kept, attributed",
    "source": "breached.company"
   },
   {
@@ -122,7 +122,7 @@
   {
    "t": "2025-09-27",
    "phase": "IMPACT",
-   "event": "Scope reported as widening: hundreds of public-institution systems taken offline; G-Drive cited as the destroyed system without recoverable backup (press-derived)",
+   "event": "Scope reported as widening: hundreds of public-institution systems taken offline; G-Drive cited as the destroyed system without recoverable backup (press-derived); MOIS counts 96 systems directly destroyed (Korea Herald, ref 12). At 08:00 MOIS raised the crisis level from 'alert' to 'serious' and activated the Central Disaster and Safety Countermeasures Headquarters (MOIS release 27 Sep)",
    "source": "datacenterdynamics.com"
   },
   {
@@ -140,7 +140,7 @@
   {
    "t": "2025-10-22",
    "phase": "RESTORED",
-   "event": "South Korean police reportedly charge five with professional negligence: one NIRS official, one PM-firm employee, three construction workers; unqualified crew and illegal subcontracting cited (press-derived, not re-verified)",
+   "event": "South Korean police reportedly charge five with professional negligence: one NIRS official, one PM-firm employee, three construction workers; unqualified crew and illegal subcontracting cited (press-derived, not re-verified); Korea Herald had reported four booked in the first week: one NIRS official and three outsourced workers overseeing the relocation (ref 10), and a later article names NIRS head Lee Jae-yong among the four (ref 13)",
    "source": "aa.com.tr (charges)"
   },
   {
@@ -148,6 +148,12 @@
    "phase": "RESTORED",
    "event": "Final determination of the exact battery-failure cause reported as expected; formal investigation ongoing (press-derived)",
    "source": "aa.com.tr (charges)"
+  },
+  {
+   "t": "2025-12-30 09:30 KST",
+   "phase": "RESTORED",
+   "event": "MOIS states that all 709 systems affected by the fire, 40 of them grade-1, are restored as of 09:30; the 'caution' crisis alert is lifted and the disaster-response structure stood down",
+   "source": "MOIS release 30 Dec 2025"
   }
  ],
  "metrics": [
@@ -157,9 +163,9 @@
    "source": "ko.wikipedia (verified)"
   },
   {
-   "label": "Government online services interrupted",
-   "value": "~96 services",
-   "source": "ko.wikipedia (verified)"
+   "label": "Systems directly destroyed / online services interrupted (two counts of 96)",
+   "value": "96 systems destroyed (MOIS, via Korea Herald); about 96 online services interrupted (Korean Wikipedia)",
+   "source": "koreaherald.com (ref 12) / ko.wikipedia"
   },
   {
    "label": "Time to initial knockdown (초진)",
@@ -183,8 +189,8 @@
   },
   {
    "label": "Time to full extinguishment after ignition",
-   "value": "~22 hours (press-derived)",
-   "source": "breached.company"
+   "value": "Sources differ: extinguished 06:30 on 27 Sep, ~10 h (Korea Herald, citing fire authorities); ~22 h (breached.company)",
+   "source": "koreaherald.com (ref 11) / breached.company"
   },
   {
    "label": "Permanent data loss (G-Drive, no backup)",
@@ -193,8 +199,8 @@
   },
   {
    "label": "Government officials whose data was lost",
-   "value": "~125,000 (press-derived)",
-   "source": "aa.com.tr (858tb) / techspot.com"
+   "value": "~125,000 (AA/TechSpot); Korea Herald, citing MOIS: G-Drive was allotted to nearly 191,000 employees as of August 2025",
+   "source": "aa.com.tr (858tb) / techspot.com / koreaherald.com (ref 12)"
   },
   {
    "label": "Systems restored mid-recovery",
@@ -203,26 +209,31 @@
   },
   {
    "label": "Negligence charges filed",
-   "value": "5 charged (press-derived)",
-   "source": "aa.com.tr (charges)"
+   "value": "4 booked in the first week (Korea Herald); 5 charged on 22 Oct (AA/DCD)",
+   "source": "koreaherald.com (refs 10, 13) / aa.com.tr (charges)"
   },
   {
    "label": "Firefighting resources deployed",
    "value": "~101 firefighters, ~31 apparatus (press-derived)",
    "source": "breached.company"
+  },
+  {
+   "label": "Systems affected in total / fully restored",
+   "value": "709 systems; all restored at 09:30 KST on 30 Dec 2025 (MOIS)",
+   "source": "MOIS release 30 Dec 2025"
   }
  ],
- "rootCause": "At approximately 20:20 KST on 2025-09-26 a fire broke out in the fifth-floor UPS room of the National Information Resources Service (NIRS) headquarters in Yuseong-gu, Daejeon, during work to physically relocate lithium-ion UPS batteries. Per the Korean-language record, a worker switched off the UPS lithium-ion battery power and, about 40 minutes later, sparks flew from a battery 'for an unknown reason' (미상의 이유로) and ignited the fire — so the exact ignition trigger was officially still undetermined and under forensic testing, even though the surrounding negligence was established. The RCA's framing of a confirmed 'explosion during electrical work' overstates that certainty.\n\nKorean National Police investigators concluded the relocation was performed on batteries that were neither electrically isolated nor made energetically safe to handle, and filed professional-negligence charges. Two conditions compounded. First, although the building's main power was disconnected when the fire began, an auxiliary power system connected to the UPS battery-backup remained energized. Second, the cells were not discharged and sat at roughly 80-90% state of charge — near-maximum stored energy (experts note that the higher the charge, the greater the potential fire damage, and manufacturers recommend a low or moderate charge before moving lithium-ion batteries). Investigators found workers failed to follow safety protocols, did not use the required insulation materials, and did not fully discharge the batteries before moving them.\n\nHuman and procedural safeguards were absent: the staff were not qualified for the job and had no battery-relocation experience; the battery manufacturers were deliberately excluded to cut costs; and the work had been illegally subcontracted — the two firms that won the tender handed it to three other businesses in breach of Korean law, with the two primary contractors falsifying employment records to make the crews appear to be their own staff.\n\nConsequences were severe because recovery redundancy was inadequate at the data layer. The 858TB 'G-Drive' — one of 96 systems completely destroyed in the fire — had no backup, reportedly because its large capacity made backup impractical, leaving government work materials effectively unrecoverable and operations 'practically at a standstill.' The fire forced NIRS to power down all 647 affected government systems; initial fire control took over 10 hours, and one worker suffered first-degree burns to the face and arm.\n\nFive people were charged with professional negligence resulting in fire — one NIRS official, one project-management-firm worker, and three construction-company employees — with charges reported in late October 2025. Recovered batteries were undergoing disassembly testing and identical models were slated for re-creation experiments to determine the exact cause of ignition. No primary official/government or court root-cause report was available; these findings rest on press reporting of police statements, and the matter was proceeding through the criminal-justice process.\n\nOfficial confirmation. This pass newly established genuine primary official sources: two Republic-of-Korea government press releases on the official korea.kr portal — MOIS ('전산실 내 리튬이온 배터리의 안전 조치' / safety measures for lithium-ion batteries inside the server room) and the National Fire Agency ('최근 대전 국가정보자원관리원 화재를 계기로' / prompted by the recent Daejeon NIRS fire). These are genuine official documents with verbatim quotes that confirm the incident and officially direct remediation at the server-room lithium-ion UPS battery, so officialPostmortem=true and flipped=true under the source-type criterion. HONEST CAVEAT: these official docs are not a full forensic postmortem — the standalone primary forensic root-cause report (National Forensic Service / National Fire Agency investigation / Daejeon Police joint probe) was NOT directly retrievable (its cause detail sits in unrendered HWP/PDF attachments; wire services Yonhap/AP/Reuters were unreachable). The crisp verbatim root-cause statements ('lithium-ion batteries powering the UPS were identified as the source'; 'blaze broke out as the UPS was being relocated to the basement'; 'explosion of lithium-ion batteries ... cited as the main cause') come from The Korea Herald (press), attributing the cause to forensic officials and the relocation-negligence focus to police. No official cause was fabricated; the official sources corroborate the cause direction and the government's remedial response rather than supplying a cell-level forensic conclusion.",
+ "rootCause": "At about 20:15 KST on 2025-09-26 (MOIS release that night; Korean Wikipedia gives ~20:20) a fire broke out in the fifth-floor UPS room of the National Information Resources Service (NIRS) headquarters in Yuseong-gu, Daejeon, during work to physically relocate lithium-ion UPS batteries. Per the Korean-language record, a worker switched off the UPS lithium-ion battery power and, about 40 minutes later, sparks flew from a battery 'for an unknown reason' (미상의 이유로) and ignited the fire — so the exact ignition trigger was officially still undetermined and under forensic testing, even though the surrounding negligence was established. The RCA's framing of a confirmed 'explosion during electrical work' overstates that certainty.\n\nKorean National Police investigators concluded the relocation was performed on batteries that were neither electrically isolated nor made energetically safe to handle, and filed professional-negligence charges. Two conditions compounded. First, although the building's main power was disconnected when the fire began, an auxiliary power system connected to the UPS battery-backup remained energized. Second, the cells were not discharged and sat at roughly 80-90% state of charge — near-maximum stored energy (experts note that the higher the charge, the greater the potential fire damage, and manufacturers recommend a low or moderate charge before moving lithium-ion batteries). Investigators found workers failed to follow safety protocols, did not use the required insulation materials, and did not fully discharge the batteries before moving them.\n\nHuman and procedural safeguards were absent: the staff were not qualified for the job and had no battery-relocation experience; the battery manufacturers were deliberately excluded to cut costs; and the work had been illegally subcontracted — the two firms that won the tender handed it to three other businesses in breach of Korean law, with the two primary contractors falsifying employment records to make the crews appear to be their own staff.\n\nConsequences were severe because recovery redundancy was inadequate at the data layer. The 858TB 'G-Drive' — one of 96 systems completely destroyed in the fire — had no backup, reportedly because its large capacity made backup impractical, leaving government work materials effectively unrecoverable and operations 'practically at a standstill.' The fire forced NIRS to power down all 647 affected government systems; initial fire control took over 10 hours, and one worker suffered first-degree burns to the face and arm.\n\nFive people were charged with professional negligence resulting in fire — one NIRS official, one project-management-firm worker, and three construction-company employees — with charges reported in late October 2025. Recovered batteries were undergoing disassembly testing and identical models were slated for re-creation experiments to determine the exact cause of ignition. No primary official/government or court root-cause report was available; these findings rest on press reporting of police statements, and the matter was proceeding through the criminal-justice process.\n\nOfficial confirmation. This pass newly established genuine primary official sources: two Republic-of-Korea government press releases on the official korea.kr portal — MOIS ('전산실 내 리튬이온 배터리의 안전 조치' / safety measures for lithium-ion batteries inside the server room) and the National Fire Agency ('최근 대전 국가정보자원관리원 화재를 계기로' / prompted by the recent Daejeon NIRS fire). These are genuine official documents with verbatim quotes that confirm the incident and officially direct remediation at the server-room lithium-ion UPS battery, so officialPostmortem=true and flipped=true under the source-type criterion. HONEST CAVEAT: these official docs are not a full forensic postmortem — the standalone primary forensic root-cause report (National Forensic Service / National Fire Agency investigation / Daejeon Police joint probe) was NOT directly retrievable (its cause detail sits in unrendered HWP/PDF attachments; wire services Yonhap/AP/Reuters were unreachable). The crisp verbatim root-cause statements ('lithium-ion batteries powering the UPS were identified as the source'; 'blaze broke out as the UPS was being relocated to the basement'; 'explosion of lithium-ion batteries ... cited as the main cause') come from The Korea Herald (press), attributing the cause to forensic officials and the relocation-negligence focus to police. No official cause was fabricated; the official sources corroborate the cause direction and the government's remedial response rather than supplying a cell-level forensic conclusion.",
  "contributingFactors": [
   "Unqualified, inexperienced personnel performing the Li-ion relocation: police reportedly found the crew had no experience with large-scale battery relocations and deemed them unqualified (Anadolu, press-derived, not re-verified at review).",
   "Illegal subcontracting of the relocation work reportedly broke the qualification/accountability chain (Anadolu, press-derived).",
   "Safety protocol not followed during disconnection — plausibly disconnecting wiring before the pack was fully de-energised, producing an arc/voltage spike; ko.wikipedia (verified) labels the spark cause 'unknown,' and the arc hypothesis is secondary (breached.company).",
   "Aged asset kept in service and physically relocated rather than retired: reported as an LG Energy Solution bank installed August 2014, ~11 years old and past ~10-year recommended life (breached.company, single-source secondary, unverified at review).",
-  "No battery backup for the ~858 TB G-Drive ('couldn't have a backup system due to its large capacity') — a disaster-recovery governance failure that converted a contained fire into permanent data loss for ~125,000 officials (Anadolu/DCD, press-derived).",
+  "No battery backup for the ~858 TB G-Drive ('couldn't have a backup system due to its large capacity') — a disaster-recovery governance failure that converted a contained fire into permanent data loss for ~125,000 officials (Anadolu/DCD, press-derived; Korea Herald, citing MOIS, says the G-Drive was allotted to nearly 191,000 employees).",
   "Physical siting of a volatile Li-ion bank close to production servers with inadequate fire separation, exposing adjacent racks to runaway heat and smoke (breached.company, secondary).",
   "Suppression regime mismatched to chemistry: server-hall water-cautious firefighting could not arrest a self-oxidising Li-ion runaway, driving the verified >10h initial knockdown (ko.wikipedia).",
   "Loss of HVAC/CRAC (항온항습장치) forced a protective mass power-down of 647 systems, widening the outage well beyond the fire's footprint (ko.wikipedia, verified).",
-  "No disclosed battery-level off-gas/thermal-runaway early-warning detection; the event was human-noticed at ~20:15 rather than caught at cell venting (ko.wikipedia, verified)."
+  "No disclosed battery-level off-gas/thermal-runaway early-warning detection; the fire was noticed by people, and fire authorities received the report at 20:20 (Korea Herald), rather than caught at cell venting."
  ],
  "coe": [
   {
@@ -258,7 +269,7 @@
  ],
  "lessonsLearnt": [
   "A single-rack lithium-ion event defines its blast radius through shared power and cooling, not flame footprint: the 647-system outage came from the deliberate mass power-down and lost HVAC/CRAC as much as from the fire itself (ko.wikipedia, verified).",
-  "Server-hall fire doctrine is incompatible with Li-ion chemistry: water-cautious tactics could not arrest a self-oxidising runaway, producing the verified >10h initial knockdown (ko.wikipedia) and reportedly ~22h to full out with repeated re-ignition (breached.company). The one effective tactic — copious water/immersion cooling — is the one the room's mission forbids.",
+  "Server-hall fire doctrine is incompatible with Li-ion chemistry: water-cautious tactics could not arrest a self-oxidising runaway, producing the verified >10h initial knockdown (ko.wikipedia) and a reported full-out of either 06:30 next morning (Korea Herald, ~10 h) or ~22 h with repeated re-ignition (breached.company). The one effective tactic — copious water/immersion cooling — is the one the room's mission forbids.",
   "'Too big to back up' is a decision, not a fact: ~858 TB was reportedly lost solely because G-Drive had no backup 'due to its large capacity' (Anadolu/DCD). Storage cost is always cheaper than total sovereign data loss.",
   "A passed safety inspection is not proof of battery health: a reportedly passed June 2025 inspection preceded catastrophic runaway (breached.company); pass/fail inspection without cell-level off-gas/impedance/thermal diagnostics gives false assurance.",
   "Human factors dominate: the fire is attributed to a disconnection during relocation with the ignition officially 'unknown' (ko.wikipedia) and police reportedly citing unqualified crew and illegal subcontracting (Anadolu) — governance of who touches energy storage matters as much as the hardware.",
@@ -275,22 +286,22 @@
  "comprehensiveAnalysis": [
   {
    "heading": "What happened (verified core)",
-   "body": "On the evening of 2025-09-26, during relocation work on a UPS lithium-ion battery in the 5th-floor server/UPS room of the NIRS Daejeon government data center, a worker switched the battery power off and about 40 minutes later, at ~20:20 KST, sparks flew from the battery 'for an unknown reason' and a fire broke out (ko.wikipedia, verified verbatim). A first report came at ~20:15. NIRS powered off all 647 Daejeon systems as the room's HVAC/CRAC failed, and roughly 96 government online services were interrupted. Water suppression was constrained by fear of destroying the data-storage equipment, so initial knockdown took over 10 hours. One worker suffered 1st-degree burns."
+   "body": "On the evening of 2025-09-26, during relocation work on a UPS lithium-ion battery in the 5th-floor server/UPS room of the NIRS Daejeon government data center, a worker switched the battery power off and about 40 minutes later, sparks flew from the battery 'for an unknown reason' and a fire broke out (ko.wikipedia). MOIS put the fire at about 20:15; fire authorities received the report at 20:20 (Korea Herald). NIRS powered off all 647 Daejeon systems as the room's HVAC/CRAC failed, MOIS counted 96 systems directly destroyed and, by the end, 709 systems affected; Korean Wikipedia counts about 96 online services interrupted. Water suppression was constrained by fear of destroying the data-storage equipment, so initial knockdown took over 10 hours. One worker suffered 1st-degree burns."
   },
   {
    "heading": "Why it became a disaster (governance amplifiers)",
-   "body": "The physical fire was contained to a room, but the impact was national. Press reporting (Anadolu/DCD, not re-verifiable at review) states the ~858 TB G-Drive store — data for ~125,000 officials — had no backup 'due to its large capacity,' making its loss permanent, while other destroyed systems were recoverable. Police reportedly charged five people (an NIRS official, a PM-firm employee, three construction workers) with professional negligence, citing an unqualified, inexperienced crew and illegal subcontracting. The disaster scale was manufactured by DR governance, contractor governance, and asset-lifecycle failures, not by the battery alone."
+   "body": "The physical fire was contained to a room, but the impact was national. Press reporting (Anadolu/DCD, not re-verifiable at review) states the ~858 TB G-Drive store — data for ~125,000 officials — had no backup 'due to its large capacity,' making its loss permanent, while other destroyed systems were recoverable. Police booked four people in the first week (Korea Herald) and reportedly charged five (an NIRS official, a PM-firm employee, three construction workers) with professional negligence, citing an unqualified, inexperienced crew and illegal subcontracting. The disaster scale was manufactured by DR governance, contractor governance, and asset-lifecycle failures, not by the battery alone."
   },
   {
    "heading": "The Li-ion suppression conflict",
-   "body": "Lithium-ion thermal runaway is self-oxidising, so clean-agent and water-cautious server-hall firefighting cannot arrest it, and it propagates cell-to-cell. The only reliable tactic — immersion/copious-water cooling — is precisely what a server room forbids to protect equipment. This is the unresolved doctrinal conflict the incident exposes: the verified >10h knockdown (ko.wikipedia) and reportedly ~22h full-out with repeated re-ignition (breached.company, secondary) are the direct symptom. No battery-level off-gas or thermal-runaway early warning was disclosed; the fire was human-noticed, not caught at cell venting."
+   "body": "Lithium-ion thermal runaway is self-oxidising, so clean-agent and water-cautious server-hall firefighting cannot arrest it, and it propagates cell-to-cell. The only reliable tactic — immersion/copious-water cooling — is precisely what a server room forbids to protect equipment. This is the unresolved doctrinal conflict the incident exposes: the verified >10h knockdown (ko.wikipedia) and a full-out reported either at 06:30 next morning (Korea Herald, ~10 h) or ~22 h with repeated re-ignition (breached.company, secondary) are the direct symptom. No battery-level off-gas or thermal-runaway early warning was disclosed; the fire was noticed by people, not caught at cell venting."
   },
   {
    "heading": "Sourcing and confidence",
-   "body": "High-confidence, verified facts (ko.wikipedia, re-fetched at review): ignition ~20:20 with unknown spark cause, first report ~20:15, worker powered off battery ~40 min prior, 647 systems shut, HVAC/CRAC loss, water-suppression difficulty, >10h knockdown, ~96 services interrupted, 1 worker 1st-degree burns, presumed UPS lithium-battery cause. Press-derived and NOT re-verifiable at review (fetch 403/404, search budget exhausted): 858 TB, no-backup rationale, ~125,000 officials, 5 negligence charges, restoration %, and all breached.company technical specifics (LG Energy Solution, 384 modules, Aug-2014 install, ~60 cm siting, >160°C, ~22h, ~101 firefighters, June-2025 inspection). These are retained as attributed, hedged secondary claims, not established fact."
+   "body": "High-confidence, verified facts (ko.wikipedia, re-fetched at review): ignition with unknown spark cause (MOIS: about 20:15; Korean Wikipedia: ~20:20), report to fire authorities 20:20 (Korea Herald), worker powered off battery ~40 min prior, 647 systems shut, HVAC/CRAC loss, water-suppression difficulty, >10h knockdown, 96 (systems destroyed per MOIS; services interrupted per Korean Wikipedia), 709 systems affected and all restored 30 Dec 2025 (MOIS), 1 worker 1st-degree burns, presumed UPS lithium-battery cause. Press-derived and NOT re-verifiable at review (fetch 403/404, search budget exhausted): 858 TB, no-backup rationale, ~125,000 officials, 5 negligence charges, restoration %, and all breached.company technical specifics (LG Energy Solution, 384 modules, Aug-2014 install, ~60 cm siting, >160°C, ~22h, ~101 firefighters, June-2025 inspection). These are retained as attributed, hedged secondary claims, not established fact."
   }
  ],
- "technicalDeepDive": "The event is a textbook demonstration of why lithium-ion energy storage in a server hall defeats the fire-protection assumptions data centers are built on. A conventional server-hall fire regime — clean-agent (inert gas or chemical clean agent) plus cautious or prohibited water application to protect equipment — is designed for combustion that needs external oxygen. A Li-ion cell in thermal runaway is self-oxidising: the decomposing cathode liberates oxygen internally, so smothering agents cannot starve it, and the reaction propagates cell-to-cell as each venting cell heats its neighbours. With the pack reported at 384 modules, once one cell failed during disconnection the runaway chained across the bank (breached.company, secondary). This is why the fire \"reignited repeatedly\" and why full extinguishment reportedly took ~22 hours after ignition, with initial knockdown alone taking over 10 hours — the >10h figure is verified in ko.wikipedia (\"초진까지 10시간 이상이 소요되었다\"), while the ~22h full-out and >160°C peak are press-derived secondary.\n\nThe suppression dilemma is the central operational lesson. The room's fixed suppression did not arrest the event. ko.wikipedia (verified) states water-based firefighting was difficult because of concern over damaging the data-storage equipment, driving the >10-hour initial knockdown. But gas/clean agent cannot quench a self-oxidising runaway, and cautious water cannot rapidly cool cascading modules. The only reliable Li-ion tactic — total immersion / copious water cooling — was the one tactic the room's mission forbade. That unresolved conflict is what this incident exposes.\n\nThe second dynamic is the de-energisation cascade. NIRS cut power to all 647 Daejeon systems (\"647개 시스템\"), partly a protective shutdown because the fire and response knocked out the room's HVAC/CRAC (항온항습장치); without cooling and dehumidification, running servers would overheat (ko.wikipedia, verified). So the outage was driven as much by the deliberate mass power-down and lost cooling as by flame — in a dense DC the blast radius of a single-rack event is defined by shared power and cooling topology, not the fire's physical footprint. Detection specifics (VESDA/aspirating, spot smoke/heat, or battery off-gas detection) and any automated-alarm time are NOT disclosed in any source; what is documented is a human-noticed first report at ~20:15 KST and ignition at ~20:20 (ko.wikipedia). No source indicates any battery-level gas or thermal-runaway early-warning system caught cell venting before flame — a detection gap that, for Li-ion, is the difference between a vented cell and a multi-hour fire.",
+ "technicalDeepDive": "The event is a textbook demonstration of why lithium-ion energy storage in a server hall defeats the fire-protection assumptions data centers are built on. A conventional server-hall fire regime — clean-agent (inert gas or chemical clean agent) plus cautious or prohibited water application to protect equipment — is designed for combustion that needs external oxygen. A Li-ion cell in thermal runaway is self-oxidising: the decomposing cathode liberates oxygen internally, so smothering agents cannot starve it, and the reaction propagates cell-to-cell as each venting cell heats its neighbours. With the pack reported at 384 modules, once one cell failed during disconnection the runaway chained across the bank (breached.company, secondary). This is why the fire \"reignited repeatedly\" and why full extinguishment is reported at either 06:30 next morning (Korea Herald, ~10 h) or ~22 hours after ignition (breached.company), with initial knockdown alone taking over 10 hours — the >10h figure is verified in ko.wikipedia (\"초진까지 10시간 이상이 소요되었다\"), while the ~22h full-out and >160°C peak are press-derived secondary.\n\nThe suppression dilemma is the central operational lesson. The room's fixed suppression did not arrest the event. ko.wikipedia (verified) states water-based firefighting was difficult because of concern over damaging the data-storage equipment, driving the >10-hour initial knockdown. But gas/clean agent cannot quench a self-oxidising runaway, and cautious water cannot rapidly cool cascading modules. The only reliable Li-ion tactic — total immersion / copious water cooling — was the one tactic the room's mission forbade. That unresolved conflict is what this incident exposes.\n\nThe second dynamic is the de-energisation cascade. NIRS cut power to all 647 Daejeon systems (\"647개 시스템\"), partly a protective shutdown because the fire and response knocked out the room's HVAC/CRAC (항온항습장치); without cooling and dehumidification, running servers would overheat (ko.wikipedia, verified). So the outage was driven as much by the deliberate mass power-down and lost cooling as by flame — in a dense DC the blast radius of a single-rack event is defined by shared power and cooling topology, not the fire's physical footprint. Detection specifics (VESDA/aspirating, spot smoke/heat, or battery off-gas detection) and any automated-alarm time are NOT disclosed in any source; what is documented is ignition at about 20:15 KST (MOIS) and the fire authorities' receipt of the report at 20:20 (Korea Herald); Korean Wikipedia gives the two the other way round. No source indicates any battery-level gas or thermal-runaway early-warning system caught cell venting before flame — a detection gap that, for Li-ion, is the difference between a vented cell and a multi-hour fire.",
  "references": [
   {
    "title": "행정안전부 장관, 국정자원 대구센터 방문 행정정보시스템 안전관리 등 현장 점검 (Ministry of the Interior and Safety press release, korea.kr government portal)",
@@ -374,21 +385,21 @@
    "url": "https://www.koreaherald.com/article/10601773",
    "type": "news",
    "quote": "\"Fire authorities received a report of a battery fire at the national data infrastructure center at 8:20 p.m. on Friday and deployed 101 firefighters and 31 fire vehicles... extinguished at 6:30 a.m., Saturday, around 10 hours after the initial report.\"",
-   "accessed": "2026-07-31"
+   "accessed": "2026-12-26"
   },
   {
    "title": "Ignition source and G-Drive data loss (Korea Herald)",
    "url": "https://www.koreaherald.com/article/10588068",
    "type": "news",
    "quote": "\"The source of the fire was later identified as an uninterruptible power supply battery that was disconnected in order to be relocated to the basement.\" The G-Drive \"system was not backed up externally, all documents stored on the repository have been lost.\"",
-   "accessed": "2026-07-31"
+   "accessed": "2026-12-26"
   },
   {
    "title": "Root-cause corroboration and negligence booking (Korea Herald)",
    "url": "https://www.koreaherald.com/article/10626223",
    "type": "news",
    "quote": "\"An explosion of lithium-ion batteries in a server room has been cited as the main cause of the blaze... Lee and three other officials have been booked for causing a fire through negligence while on duty.\"",
-   "accessed": "2026-07-31"
+   "accessed": "2026-12-26"
   },
   {
    "title": "Restoration milestone, 70.5 percent (Korea Herald)",
@@ -396,6 +407,27 @@
    "type": "news",
    "quote": "\"500 out of 709 services disrupted by the fire... had been brought back online, marking a restoration rate of 70.5 percent... 34 out of 40 'Grade 1' services... have been restored.\"",
    "accessed": "2026-07-31"
+  },
+  {
+   "title": "국가정보자원관리원 화재로 중단된 정부 서비스를 신속히 복구하겠습니다 (Ministry of the Interior and Safety press release, 26 Sep 2025)",
+   "url": "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=120963",
+   "type": "regulatory",
+   "quote": "9월 26일(금) 20시 15분경 배터리에 화재가 발생해 (a battery caught fire at about 20:15 on Friday 26 September); at 21:20 the fire was still being fought; 12 grade-1 and 58 grade-2 systems affected; one person slightly injured",
+   "accessed": "2026-12-26"
+  },
+  {
+   "title": "국가정보자원관리원 화재, 위기 단계 '심각' 격상 및 중앙재난안전대책본부 가동 (Ministry of the Interior and Safety press release, 27 Sep 2025)",
+   "url": "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=120965",
+   "type": "regulatory",
+   "quote": "9월 27일(토) 오전 8시 … 위기경보수준을 '경계'에서 '심각'으로 … '중앙재난안전대책본부'로 격상 (crisis level raised from 'alert' to 'serious' at 08:00 on 27 September)",
+   "accessed": "2026-12-26"
+  },
+  {
+   "title": "국가정보자원관리원 709개 시스템 전체 복구 완료 (Ministry of the Interior and Safety press release, 30 Dec 2025)",
+   "url": "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=122775",
+   "type": "regulatory",
+   "quote": "총 709개 시스템의 복구작업을 마무리하고, 12월 30일(화) 9시 30분 기점으로 모든 시스템이 복구되었다 (all 709 affected systems restored as of 09:30 on 30 December); 40 grade-1 systems among them",
+   "accessed": "2026-12-26"
   }
  ],
  "sourcing": {
@@ -407,7 +439,7 @@
  "lastUpdated": "2026-07-31",
  "operatorShort": "NIRS Daejeon",
  "fmea": {
-  "scope": "The NIRS Daejeon government data center during relocation of a lithium-ion UPS battery bank: the battery asset, its isolation and discharge before handling, the contractor chain doing the work, battery-level detection, suppression and firefighting in a server room, the shared power and cooling that set how many systems went down, the G-Drive repository that had no backup, and the restoration effort. The ignition trigger is officially undetermined ('for an unknown reason'); the negligence findings (auxiliary power still connected, cells at 80-90% charge, unqualified crew, illegal subcontracting) come from press reporting of police statements, not a published forensic report; and many technical specifics (battery make, 384 modules, 2014 install, June 2025 inspection, ~22 h full extinguishment, 858 TB) are single-source or press-derived and not re-verified at review. Every corrective action in the dossier is 'Proposed' or 'In progress', none stated as done or committed by NIRS, so no revised score is claimed: all eight modes are residual risk.",
+  "scope": "The NIRS Daejeon government data center during relocation of a lithium-ion UPS battery bank: the battery asset, its isolation and discharge before handling, the contractor chain doing the work, battery-level detection, suppression and firefighting in a server room, the shared power and cooling that set how many systems went down, the G-Drive repository that had no backup, and the restoration effort. The ignition trigger is officially undetermined ('for an unknown reason'); the negligence findings (auxiliary power still connected, cells at 80-90% charge, unqualified crew, illegal subcontracting) come from press reporting of police statements, not a published forensic report; and many technical specifics (battery make, 384 modules, 2014 install, June 2025 inspection, ~22 h full extinguishment (Korea Herald reports 06:30, ~10 h), 858 TB) are single-source or press-derived and not re-verified at review. Every corrective action in the dossier is 'Proposed' or 'In progress', none stated as done or committed by NIRS, so no revised score is claimed: all eight modes are residual risk.",
   "modes": [
    {
     "id": "FM-01",
@@ -415,7 +447,7 @@
     "subsystem": "ups-battery",
     "function": "Store UPS energy safely, including while it is disconnected and moved",
     "failureMode": "A battery sparks for an undetermined reason during relocation work and thermal runaway propagates through the bank, causing an explosion and fire",
-    "effect": "Fire in the server room; one worker suffers first-degree burns to face and arm; 96 systems, including the G-Drive store, are destroyed",
+    "effect": "Fire in the server room; one worker suffers first-degree burns to face and arm; MOIS counts 96 systems, including the G-Drive store, are destroyed",
     "cause": "Officially undetermined. Reported contributing conditions: an asset ~11 years old against a ~10-year recommended life (single-source, unverified) and handling while energised and highly charged (FM-02)",
     "prevention": "A safety inspection reportedly passed in June 2025 (single-source, unverified)",
     "detection": "None recorded at battery level; the fire was noticed by people",
@@ -430,7 +462,7 @@
     "evidence": [
      {
       "src": "soe",
-      "i": 4
+      "i": 3
      },
      {
       "src": "ref",
@@ -615,7 +647,7 @@
     "subsystem": "people-process",
     "function": "Ensure energy-storage work is done by qualified, accountable crews",
     "failureMode": "The relocation is illegally subcontracted to crews with no battery-relocation experience, and battery manufacturers are excluded to cut costs",
-    "effect": "Unqualified workers perform the high-energy task; five people are reportedly charged with professional negligence and NIRS is raided",
+    "effect": "Unqualified workers perform the high-energy task; four people are booked in the first week and five reportedly charged with professional negligence and NIRS is raided",
     "cause": "Two tender-winning firms passed the work to three other businesses in breach of Korean law and falsified employment records (press reporting of police findings)",
     "prevention": "Public tender process, which the subcontracting bypassed",
     "detection": "Found after the fire by the police investigation",
@@ -704,7 +736,7 @@
     "subsystem": "fire",
     "function": "Catch cell venting or thermal runaway before open flame",
     "failureMode": "No battery off-gas or thermal-runaway early warning is disclosed; the event is noticed by people",
-    "effect": "No pre-flame warning; the first report is human-noticed at ~20:15 KST",
+    "effect": "No pre-flame warning; fire authorities receive the report at 20:20 KST, five minutes after the 20:15 ignition",
     "cause": "Detection type (aspirating, spot or off-gas) and any automated alarm time are not disclosed in any source",
     "prevention": "None recorded",
     "detection": "Human report",
@@ -719,7 +751,7 @@
     "evidence": [
      {
       "src": "soe",
-      "i": 3
+      "i": 4
      },
      {
       "src": "factor",
@@ -795,7 +827,7 @@
     "subsystem": "fire",
     "function": "Extinguish a battery fire quickly without destroying the equipment the room protects",
     "failureMode": "Gas/CO2 cannot arrest the self-oxidising runaway and water is held back to protect the servers, so the fire re-ignites and burns for hours",
-    "effect": "Initial knockdown takes more than 10 hours; full extinguishment reportedly ~22 hours after ignition; ~101 firefighters and ~31 apparatus deployed",
+    "effect": "Initial knockdown takes more than 10 hours; full extinguishment at 06:30 next morning (Korea Herald) or ~22 hours after ignition (breached.company); ~101 firefighters and ~31 apparatus deployed",
     "cause": "Server-hall suppression doctrine mismatched to Li-ion chemistry; the only reliable tactic, copious water or immersion, conflicts with protecting data equipment",
     "prevention": "Fixed server-room suppression (type not disclosed), which did not arrest the event",
     "detection": "Visible to responders at onset",
@@ -897,7 +929,7 @@
     "subsystem": "dependency",
     "function": "Confine the effect of a one-room fire to that room's systems",
     "failureMode": "The fire knocks out the room's HVAC/CRAC and NIRS powers down all 647 systems to prevent overheating",
-    "effect": "Digital ID, postal banking, emergency GPS tracking, courts and tax systems paralysed nationwide; 709 services disrupted",
+    "effect": "Digital ID, postal banking, emergency GPS tracking, courts and tax systems paralysed nationwide; 709 systems affected (MOIS)",
     "cause": "Power and cooling shared across the co-located estate, with no fault isolation per hall",
     "prevention": "None recorded",
     "detection": "Known at onset; the mass power-down was a deliberate protective action",
@@ -1199,20 +1231,20 @@
   ],
   "impactShort": "647 systems offline · 858 TB lost"
  },
- "durationStatus": "not-established",
- "durationBasis": "Fire ~20:20 KST 26 Sep; only 231 of 647 systems (~32.5%) restored weeks later.",
+ "durationStatus": "measured",
+ "durationBasis": "Battery fire about 20:15 KST 26 Sep 2025 (MOIS) → all 709 affected systems restored 09:30 KST 30 Dec 2025 (MOIS): 94 days 13 h 15 min; restoration was staged, with services returning progressively in between.",
  "response": {
   "roles": {
-   "first-responder": "Whoever noticed the fire at about 20:15 — not named",
+   "first-responder": "Whoever reported the fire (fire authorities received the report at 20:20) — not named",
    "incident-commander": "No incident commander is named in the record",
    "fire-service": "Korean fire authorities; reported ~101 firefighters and ~31 apparatus",
    "electrical": "The relocation crew that disconnected the UPS batteries — not named",
    "ops-lead": "NIRS operators who powered down the Daejeon systems",
    "change-owner": "The worker who switched off the UPS battery to start the relocation",
    "vendor": "Tender-winning firms that subcontracted the move to three others",
-   "service-recovery": "MOIS and NIRS teams restoring the 647 systems",
+   "service-recovery": "MOIS and NIRS teams restoring the 709 affected systems",
    "safety": "No safety officer or permit-holder is named for the relocation",
-   "authority": "Korean National Police, which charged five with negligence",
+   "authority": "Korean National Police, which booked four in the first week and later charged five with negligence",
    "customer": "Ministries and agencies using the Daejeon systems and G-Drive"
   },
   "recorded": [
@@ -1319,5 +1351,17 @@
     ]
    }
   ]
+ },
+ "durationEvidence": {
+  "onset": {
+   "src": "soe",
+   "i": 3,
+   "quote": "~20:15"
+  },
+  "restored": {
+   "src": "soe",
+   "i": 18,
+   "quote": "09:30"
+  }
  }
 }

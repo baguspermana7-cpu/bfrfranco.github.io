@@ -12,6 +12,31 @@ release sections rather than semver.
 ---
 
 
+## v3.146.9 — 2026-12-26 — NIRS Daejeon fire checked against the interior ministry's own releases: ignition 20:15, 709 systems, all restored 30 Dec 2025
+
+PRD-Q09 D-Q09-1, the last open contradiction in the incident review queue (V14 1 → 0).
+
+- **Source:** the Ministry of the Interior and Safety's press board on mois.go.kr carries the incident releases that korea.kr's search did not return.
+  - Three were read in the ministry's HTML document viewer: 26 Sep 2025, 27 Sep 2025 and 30 Dec 2025.
+  - No attachment was downloaded.
+- **Ignition and report.**
+  - The dossier had a first report at ~20:15 before ignition at ~20:20.
+  - MOIS states the battery caught fire at about 20:15. Korea Herald, citing the fire authorities, says the report reached them at 20:20.
+  - The sequence now has ignition (20:15) then report (20:20). Korean Wikipedia's reverse order is named, not followed.
+- **Extinguished.**
+  - Korea Herald (fire authorities) says 06:30 the next morning, about 10 hours. breached.company says about 22 hours.
+  - No National Fire Agency release could be read, so both stay, each attributed.
+- **"96".**
+  - MOIS counts 96 systems directly destroyed. Korean Wikipedia counts about 96 online services interrupted.
+  - These are now two separate, attributed counts.
+- **Charges.** Four people were booked in the first week (Korea Herald). Five were charged on 22 Oct (AA/DCD). These are two events at two dates.
+- **G-Drive users.** Korea Herald, citing MOIS, gives nearly 191,000 employees. AA gives ~125,000. Both stay, attributed.
+- **New fact.**
+  - MOIS: 709 systems were affected, 40 of them grade-1, and all were restored at 09:30 on 30 Dec 2025.
+  - The dossier's duration is now measured at 136,155 min (94 d 13 h 15 min). It was "not established", with only 231 of 647 systems restored.
+- The crisis level was raised from 'alert' to 'serious' at 08:00 on 27 Sep (MOIS). This is added to the sequence.
+- The publisher registry lists `mois.go.kr/` under the Korean government authority (`kr-gov`), so the ministry's own press board counts as a primary publisher. References failing the publisher rule: 4 → 1 (report L2).
+
 ## v3.146.8 — 2026-12-23 — Kakao/SK C&C fire checked against the ministry's investigation report: ignition 15:19, restoration 23:00 on 20 October
 
 PRD-Q09 T-13 (part 4): D-Q09-2 is applied. The source is the Ministry of Science and ICT investigation report of 6 December 2022, read on korea.kr. `incidents_verify.py check --all` now reports 1 open V14 item, D-Q09-1.

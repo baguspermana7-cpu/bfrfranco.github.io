@@ -1759,3 +1759,19 @@ Equinix's "04:40" onset had no supporting reference, so it was replaced by the L
 D-Q09-2 (Kakao) is applied against the MSIT investigation report of 6 Dec 2022. The report states ignition at 15:19, extinguishment at 23:45 and recovery of 127 h 33 min. The report body sits in korea.kr's HTML document viewer, so it was read by rendering the page on lane 5. The attachment was not downloaded.
 
 D-Q09-1 (NIRS) is the last open V14 item. The dossier's two korea.kr references are later releases that give none of the disputed times.
+
+## Delivery note — T-13 part 5, v3.146.9 (2026-12-26)
+
+D-Q09-1 (NIRS) is applied, which closes the last V14 item of PRD-Q09 §23.
+
+The Ministry of the Interior and Safety (MOIS) incident releases are not on korea.kr's keyword search but are on the ministry's own press board (mois.go.kr, search "국가정보자원관리원"). The release bodies are attachments; the site converts them to an HTML viewer, and each page's text was read from that viewer. No attachment was downloaded. Three releases were used: 26 Sep 2025 (nttId 120963), 27 Sep 2025 (120965) and 30 Dec 2025 (122775).
+
+| dispute | primary record | applied |
+|---|---|---|
+| first report (~20:15) before ignition (~20:20) | MOIS 26 Sep: battery fire at about 20:15; Korea Herald, citing the fire authorities: report received 20:20 | ignition 20:15 (SOE 3), report 20:20 (SOE 4); Korean Wikipedia's reverse order is named |
+| extinguished 06:30 vs ~18:30 | Korea Herald (fire authorities): 06:30; breached.company: ~22 h | both kept, attributed; no National Fire Agency release could be read |
+| "96" used twice | MOIS via Korea Herald: 96 systems destroyed; Korean Wikipedia: ~96 services interrupted | split into two attributed counts |
+| 5 charged vs "Lee and three" | Korea Herald: four booked in week one; AA/DCD: five charged 22 Oct | two events at two dates |
+| 191,000 vs ~125,000 users | Korea Herald citing MOIS: 191,000 allotted G-Drive; AA: ~125,000 | both kept, attributed |
+
+New from MOIS: 709 systems affected in total and all restored at 09:30 on 30 Dec 2025. The dossier's duration is now measured, at 136,155 min (94 days 13 h 15 min). Before, it was "not established", with only 231 of 647 systems restored.
