@@ -12,6 +12,28 @@ release sections rather than semver.
 ---
 
 
+## v3.146.13 — 2026-12-27 — relation gate L8 no longer flakes on root-gated pages
+
+PRD-Q01 gate repair. `test-relations` L8 failed about 1 load in 100 with "axe missed the planted line" on
+`ai-engineering-maintenance.html` (seen three times across v3.146.9 to v3.146.12, each passing on rerun).
+
+### Fixed
+- **Cause measured, not guessed.** A probe that logged every hidden ancestor of the planted line caught the miss:
+  `div.ex-locked` was `display:none`. The page is root-gated (`body.tool.locked .ex-locked {display:none}`). L8 removed
+  `body.locked` once, 900 ms after load, but `auth.js` can re-lock it asynchronously. With the block hidden, axe had no
+  node to judge, and the phone check read a 0 px row link.
+- L8 now holds the unlock with a MutationObserver for the life of the page. A new check reports a block that is
+  not drawn ("relation block not drawn (an ancestor is display:none)") instead of a misleading axe line.
+- Render plants `RZ_REL_PLANT=relock` (must stay green) and `RZ_REL_PLANT=hidden` (must go red), recorded in
+  `standarization/RELATIONS_STANDARD.md`.
+
+### Proof
+- Probe on the old unlock: 1 miss in 120 loads and 1 in 30 (`hid: DIV.ex-locked d:none`).
+- Red: `RZ_REL_PLANT=relock` on the old gate: `axe missed the planted line` on all 4 views of the page, exit 1.
+- Green: the same plant after the fix: `PASS test-relations — 1 law(s)`. `RZ_REL_PLANT=hidden`: red, "relation block not drawn".
+- Unplanted `--strict`: 9 laws PASS; `--self-test`: 11/11 planted fixtures red.
+- Stability: the held unlock over 180 loads of the page (1440 light/dark, 390 light): 0 misses.
+
 ## v3.146.12 — 2026-12-26 — incident dossiers back under the render-scale ratchet: the FMEA replay ticks use the motion token
 
 PRD-Q09 follow-up. `tools/audit-editorial-render.mjs` was red on origin since v3.146.6 (reported by the peer session).

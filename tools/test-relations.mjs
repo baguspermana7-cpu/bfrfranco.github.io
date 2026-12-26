@@ -23,6 +23,8 @@
  *      Plex/JetBrains fonts; css/rz-related.css carries no forbidden property; no rz-rel id in search-sections.json
  *   L9 a second --apply writes 0 files; each page holds at most one marker pair and one [data-rz-rel] block
  * Fixtures are planted in a scratch tree of symlinks (~/.cache), never in the repo.
+ * L8 render plants (env): RZ_REL_PLANT=relock (auth re-locks after the unlock: must stay green, the unlock is held),
+ *   RZ_REL_PLANT=hidden (the block is display:none: must go red 'relation block not drawn').
  */
 import fs from 'fs';
 import os from 'os';
@@ -230,7 +232,16 @@ async function renderChecks(root, pages) {
       await p.setViewport({ width: w, height: 900, isMobile: w < 800, hasTouch: w < 800 });
       await p.goto('file://' + path.join(root, pg), { waitUntil: 'load', timeout: 60000 });
       await new Promise((r) => setTimeout(r, 900));
-      await p.evaluate(() => { const o = document.getElementById('rzModalOverlay'); if (o) o.remove(); document.body.classList.remove('locked'); });
+      /* Read the page as root would. auth.js may re-lock asynchronously after this point (1 in ~100 loads of
+         ai-engineering-maintenance.html: body.tool.locked .ex-locked {display:none} hid the block, and axe then
+         "missed the planted line"), so the unlock is held for the life of the page, not applied once. */
+      await p.evaluate(() => {
+        const free = () => { const o = document.getElementById('rzModalOverlay'); if (o) o.remove(); if (document.body.classList.contains('locked')) document.body.classList.remove('locked'); };
+        free(); new MutationObserver(free).observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+      });
+      /* RZ_REL_PLANT=relock: auth.js re-adds body.locked after the unlock (the async gate race seen 1 in ~100 loads) */
+      if (process.env.RZ_REL_PLANT === 'hidden') await p.evaluate(() => { const x = document.querySelector('[data-rz-rel="1"]'); if (x) x.style.display = 'none'; });
+      if (process.env.RZ_REL_PLANT === 'relock') { await p.evaluate(() => setTimeout(() => document.body.classList.add('locked'), 50)); await new Promise((r) => setTimeout(r, 200)); }
       const m = await p.evaluate(() => {
         const sec = [...document.querySelectorAll('[data-rz-rel="1"]')];
         const r = { n: sec.length, over: [], all: 0, tf: 0, radius: [], fonts: new Set(), small: [] };
@@ -246,10 +257,12 @@ async function renderChecks(root, pages) {
           if (innerWidth < 800) for (const a of s.querySelectorAll('.rz-rel-body > .rz-rel-a')) if (a.getBoundingClientRect().height < 43.5) r.small.push(Math.round(a.getBoundingClientRect().height));
         }
         r.fonts = [...r.fonts];
+        r.drawn = sec.length > 0 && sec.every((x) => x.getClientRects().length > 0);
         return r;
       });
       const e = [];
       if (!m.n) e.push('no relation block');
+      else if (!m.drawn) e.push('relation block not drawn (an ancestor is display:none)');
       if (m.over.length) e.push('overflow ' + m.over.join(','));
       if (m.all) e.push(`transition-property all on ${m.all}`);
       if (m.tf) e.push(`transform on ${m.tf}`);
