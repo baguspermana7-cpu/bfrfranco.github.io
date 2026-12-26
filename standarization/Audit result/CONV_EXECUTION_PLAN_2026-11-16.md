@@ -309,7 +309,7 @@ Do NOT edit datahallAI.html or js/datahall-ai/*. Do NOT commit to main or push.
 | GD | D7 | Opus | OPEN (`test-conv-depth.mjs` MONITOR committed) |
 | D-1 | D1, D10 | Opus | **DONE v3.145.1** (D1 re-proven: payloads.js since v3.66.0, P2 six tabs per class + E1 every symbol opens; D10 fixed: the five sheet pages dock the inspector, E3) |
 | D-2 | D2, D9, chiller part of D6/D8 | Opus | **PARTIAL v3.145.1** (D2 re-proven by E1; D9 fixed, CU1-CU6; chiller part of D6/D8 unverified) |
-| D-3 fire / fuel / water / ict / EPMS / datahall / cdu-mini / dc-conv | D3, D4, D5, D6, D8, U4 | Ark | **PARTIAL v3.146.5** (D3 re-proven by E1 on E-S-101/102; D4 Phase A closed v3.146.5: cdu-mini bare 90→0, tags opened 0/13→13/13, `test-cdu-mini-trace.mjs`; D5, D6, D8, U4 open) |
+| D-3 fire / fuel / water / ict / EPMS / datahall / cdu-mini / dc-conv | D3, D4, D5, D6, D8, U4 | Ark | **PARTIAL v3.146.5** (D3 re-proven by E1 on E-S-101/102; D4 Phase A closed v3.146.5: cdu-mini bare 90→0, tags opened 0/13→13/13, `test-cdu-mini-trace.mjs`; D5 datahall Phase A PARTIAL v3.146.11: cabinets and CRAH units open the six-tab inspector, `test-conv-datahall-inspector.mjs`; D6, D8, U4 open) |
 | F-1 | C-A8, A9, A10, A11 | Ark | OPEN |
 | F-2 | C-A1…A6, A12 | Ark | OPEN |
 | F-3 | E-H4, E-H6, C-A13 | Ark | OPEN |

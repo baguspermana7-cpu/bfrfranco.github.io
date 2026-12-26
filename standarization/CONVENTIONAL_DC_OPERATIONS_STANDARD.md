@@ -1253,3 +1253,23 @@ The marking rules above hold unchanged; what the three pages add:
 - **Lesson.** A probe that clicks after `scrollIntoView` with smooth scrolling reads the coordinates before the scroll
   ends and reports dead symbols. Use `behavior: 'instant'` and measure again before pressing.
 - Gates: `test-cdu-mini-trace.mjs` (C1–C8), `test-conv-depth.mjs` (cdu-mini STRICT: opened 100 %, bare 0).
+
+### 2026-12-26 — Data hall six-tab inspector (PRD-CONV-DATAHALL-INSPECTOR, audit D5 Phase A)
+
+- **A cabinet or a CRAH unit on `datahall.html` opens `RZInspector.openPayload`** (`js/rz-inspector.js`), the same
+  six tabs as water and fuel: LIVE, CAPACITY, DEPS, ALARMS, TREND, MAINT. The side card and the CRAH popover stay as
+  the quick read. The page builds the payload in `rackPayload(idx)` / `crahPayload(n)` from the numbers the card
+  already prints; it computes nothing new.
+- **Every cell is a registry id or a declared sentence.** A simulated cabinet value (the load split, rack inlet, row air
+  state) carries `sim: true` and shows the SIM mark. Alarm points read the limits registry
+  (`datahall.rack.inlet_c`, `datahall.rack.load_pct`); the status chip and the active records use the same limits.
+- **No invented dependency.** The engine has no cabinet-to-CRAH or cabinet-to-PDU assignment, so DEPS names the cold
+  aisle, the hall CRAH pool and the row's hot aisle only.
+- **A CRAH unit states the engine's fan, valve and duty** (`cooling.crah_fan_speed_pct`, `cooling.crah_valve_open_pct`,
+  `cooling.crah_unit_duty_kw`). The page had written 72 % and 64 % for every running unit against the engine's 99.5 %.
+- **One panel per tap on a phone.** A floor tap at ≤ 600 px opens the six-tab inspector only; the bottom-sheet copy of
+  the side card stays closed (it covered the inspector).
+- **Lesson.** A side card that looks complete can still carry authored literals that contradict the engine on the
+  same page. Moving its rows into a payload that must name a basis per cell exposed the fan and valve literals at once.
+- Open: `js/rz-inspector.js` has no light theme; its panel is the old navy in light mode on every page that uses it.
+- Gate: `test-conv-datahall-inspector.mjs` (I1–I7).

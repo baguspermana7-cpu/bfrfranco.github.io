@@ -281,6 +281,7 @@ gate "Conventional cockpit bar — one 48 px bar, same slot positions on 9 pages
 gate "Conventional air section core — no airflow no motion, speed follows airflow, colour is temperature, deterministic" node --test tools/test-conv-air-section.mjs
 gate "Conventional data hall air path — one-number row strip + row panel, Plan / Air path views, section readings = plan and engine, bound motion, reduced motion" node tools/test-conv-datahall-air.mjs
 gate "Conventional data hall space — the hall gets the screen (SP1-SP10)" node tools/test-conv-datahall-space.mjs
+gate "Conventional data hall inspector (PRD-CONV-DATAHALL-INSPECTOR) — cabinets and CRAH units open six tabs, every cell traced, engine CRAH fan/valve/duty, drill alarm, keyboard, 390 fit (I1-I7)" node tools/test-conv-datahall-inspector.mjs
 gate "Conventional motion — state marks, pointer dialogs, press, panel swaps, arrival, reduced motion (MO1-MO7)" node tools/test-conv-motion.mjs
 gate "Conventional live plant — moving flow, medium colour, current, data-hall air, ict traffic, speed from the process (LV0-LV8)" node tools/test-conv-live.mjs
 gate "Conventional floor plan module — fixture FL/FX laws" node tools/test-conv-floor-plan.mjs

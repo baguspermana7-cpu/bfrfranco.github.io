@@ -474,7 +474,7 @@
          page used to carry its own hand-written basisFor dictionary; a drawer that restates
          provenance by hand is how v1.132.0 shipped a drawer explaining a density it had not
          derived. The drawer renders the registry now, so it cannot claim what is not there. -->
-    <script src="js/conv-parameters.js?v=20261222-2cfb597d"></script>
+    <script src="js/conv-parameters.js?v=20261226-f856c459"></script>
     <link rel="stylesheet" href="css/conv-vfx.css?v=20261118-5eed9b2f">
     <script src="js/conv/vfx.js?v=20261123-3fd25115"></script>
     <script src="js/conv/air-section.js?v=20261117-99ef3c34"></script>
@@ -485,6 +485,7 @@
     <script src="js/rz-explain-db.js?v=20261222-49741071" defer></script>
     <script src="js/rz-explain.js?v=20261103-f581e6ac" defer></script>
     <script src="js/rz-basis-drawer.js?v=20261222-66645b76"></script>
+    <script src="js/rz-inspector.js?v=20261204-18436a8a" defer></script>
 <script src="js/rz-ask.js?v=20261113-42137266" data-rz-ask-index="data/explain/datahall.json" defer></script>
     <!-- BMS Shell (v1.23.0+) — shared dark-operations console components.
          Loaded for cross-page consistency; body does NOT carry rz-bms-shell
@@ -495,7 +496,7 @@
          CRAH grid + all displayed values are unchanged. P1 datahall metadata. -->
     <script src="js/rz-telemetry-quality.js?v=20261113-8feb0dfd" defer></script>
     <script src="js/rz-provenance.js?v=20261219-a64a4a20" defer></script>
-    <script src="js/rz-version.js?v=20261226-ecfef3c4" defer></script>
+    <script src="js/rz-version.js?v=20261226-28322dc7" defer></script>
     <script src="js/rz-mobile-nav.js?v=20261218-f6de8d17" defer></script>
     <script src="js/rz-cookie-consent.js?v=20261110-c3b9ad79" defer></script>
 <style id="rz-skiplink-v1">
@@ -1385,16 +1386,17 @@
         var crahUnits = [];
         for (var c = 1; c <= CRAH_TOTAL; c++) {
             var running = c <= CRAH_RUNNING;
-            // supply/return tied to engine CHW + assigned zone heat share
-            var zoneShare = COOL_DEMAND_KW / CRAH_RUNNING;
+            // supply/return tied to the engine planes
             var leavingAirC = Math.round(CRAH_LEAVING_AIR_C * 10) / 10;
             var returnAirC = running ? zones.reduce(function (sum, zone) { return sum + zone.returnAirC; }, 0) / zones.length : leavingAirC;
             crahUnits.push({
                 n: c, tag: crahTag(c), running: running,
                 leavingAirC: leavingAirC, returnAirC: Math.round(returnAirC * 10) / 10,
-                fan: running ? 72 : 0,
-                valve: running ? 64 : 0,
-                capKw: running ? Math.round(zoneShare) : 0,
+                /* engine-published (PRD-CONV-DATAHALL-INSPECTOR D5): these were the literals 72 % and 64 % against the
+                   engine's 99.5 %, and a rounded heat share instead of the published unit duty */
+                fan: running ? S.cooling.crah_fan_speed_pct : 0,
+                valve: running ? S.cooling.crah_valve_open_pct : 0,
+                capKw: running ? S.cooling.crah_unit_duty_kw : 0,
                 state: running ? 'RUN' : 'STBY'
             });
         }
@@ -1786,8 +1788,8 @@
                 zoneTag: zoneAisleTag,
                 crahTag: function (n) { return crahTag(n); },
                 crahAttrs: { north: { 'data-rz-authored-basis': CRAH_RAIL_BASIS }, south: { 'data-rz-authored-basis': CRAH_RAIL_BASIS } },
-                onRack: function (idx) { selectRack(idx); },
-                onCrah: function (n) { window.__inspectCrah(n); },
+                onRack: function (idx, el) { dhNoSheet = !!window.RZInspector; try { selectRack(idx); } finally { dhNoSheet = false; } window.__dhInspectRack(idx, el); },
+                onCrah: function (n, el) { dhNoSheet = !!window.RZInspector; try { window.__inspectCrah(n); } finally { dhNoSheet = false; } window.__dhInspectCrah(n, el); },
                 onRow: function (z) { window.__openRow(z); },
                 onBuild: function () { paintStrips(); syncPoints(); },
                 projKey: 'rz.dh.proj', tags: true
@@ -1886,6 +1888,9 @@
            On a phone a selection opens it as a bottom sheet (js/rz-sheet.js); on a tablet it is a right drawer (CSS). --- */
         var insp = document.getElementById('dh-inspector');
         var inspState = 'hall', inspRow = -1, sheetOpen = false;
+        /* a floor click on a phone opens the six-tab inspector only: the bottom-sheet copy of the side card would cover it
+           (PRD-CONV-DATAHALL-INSPECTOR, found on the 390 px screenshot) */
+        var dhNoSheet = false;
         var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null;
         function hallTitle() { return 'Hall ' + SELECTED_HALL; }
         function setInspState(state, title) {
@@ -1897,7 +1902,7 @@
                microtask, before the frame paints, so the new content never shows a frame at rest first */
             var ib = insp.querySelector('[data-inspector-body]');
             if (window.RZConvMotion && ib) Promise.resolve().then(function () { window.RZConvMotion.swap(ib, { stagger: true }); });
-            if (state !== 'hall' && phoneMq && phoneMq.matches && window.RZSheet && !sheetOpen) {
+            if (state !== 'hall' && !dhNoSheet && phoneMq && phoneMq.matches && window.RZSheet && !sheetOpen) {
                 sheetOpen = true;
                 window.RZSheet.open({
                     title: title || hallTitle(), content: insp,
@@ -1940,7 +1945,7 @@
             var coolingDutyUtilization = allocatedCoolingKw > 0 ? (rk.kw / allocatedCoolingKw) * 100 : 0;
             document.getElementById('sel-detail').innerHTML =
                 '<div class="rack-card-title">' + rackTag(idx) + '</div>' +
-                row('Status', rk.occupied ? t.name : 'Spare / unoccupied') +
+                row(rk.occupied ? 'Load band' : 'Status', rk.occupied ? t.name : 'Spare / unoccupied') +
                 (rk.occupied ? (
                     row('Electrical load', rk.kw.toFixed(2) + ' kW') +
                     row('Rating', RACK_RATING_KW + ' kW') +
@@ -1984,9 +1989,9 @@
                 cprow('CRAH return air', u.running ? u.returnAirC.toFixed(1) + ' °C' : '—') +
                 cprow('Rack-inlet design SP', RACK_INLET_DESIGN_C.toFixed(1) + ' °C') +
                 cprow('Air-side ΔT', u.running ? (u.returnAirC - u.leavingAirC).toFixed(1) + ' K' : '—') +
-                cprow('Fan speed', u.running ? u.fan + ' %' : '0 %') +
-                cprow('CHW valve', u.running ? u.valve + ' %' : '0 %') +
-                cprow('Cooling duty', u.running ? u.capKw + ' kW' : '0 kW') +
+                cprow('Fan speed', u.running ? u.fan.toFixed(1) + ' %' : '0 %') +
+                cprow('CHW valve', u.running ? u.valve.toFixed(1) + ' %' : '0 %') +
+                cprow('Cooling duty', u.running ? u.capKw.toFixed(1) + ' kW' : '0 kW') +
                 cprow('CHWS / CHWR', S.cooling.chws_c.toFixed(1) + ' / ' + S.cooling.chwr_c.toFixed(1) + ' °C') +
                 cprow('Redundancy', N1_PASS ? 'N+1 ✓' : 'N+1 ✗') +
                 cprow('Source', S.meta.scenario + ' · ' + S.meta.data_quality);
@@ -1995,6 +2000,139 @@
             setInspState('crah', u.tag);
         };
         window.__closeCrahPop = function () { document.getElementById('crahPop').classList.remove('open'); };
+
+        /* --- Six-tab inspector (PRD-CONV-DATAHALL-INSPECTOR, audit row D5) ---------------------------------------
+           A cabinet or a CRAH unit opens js/rz-inspector.js. Every row is either a registry value (basis = an id in
+           data/conv-parameters.json, hooked to the basis drawer) or a declared value (a sentence saying where it comes
+           from; simulated values carry the SIM mark). Nothing here computes a number the side card does not. */
+        var DH_SIM_FIELD = 'SIMULATED cabinet field: the per-cabinet split of the hall IT load is generated on this page and its sum is checked against hall.it_load_kw; no field device is read';
+        var DH_SIM_AIR = 'SIMULATED row air state: the engine publishes the design planes (rack inlet target, hot aisle) and this page spreads them over the rows; no sensor is read';
+        function nfmt(v) { return Math.round(v).toLocaleString('en-US'); }
+        function dhLimit(id) {
+            var r = window.RZ_CONV_PARAMETERS, l = r && r.limits;
+            if (!Array.isArray(l)) return null;
+            for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return l[i];
+            return null;
+        }
+        function dhE(label, id, text, unit) { return { label: label, text: text, unit: unit || '', quality: 'derived', basis: id }; }
+        function dhS(label, text, unit, why) { return { label: label, text: text, unit: unit || '', quality: 'simulated', sim: true, declared: why }; }
+        function dhD(label, text, unit, why) { return { label: label, text: text, unit: unit || '', quality: 'state', declared: why }; }
+        function dhLim(label, id, key) {
+            var l = dhLimit(id); if (!l || l[key] === null || l[key] === undefined) return null;
+            return dhD(label, String(l[key]), l.unit, 'Configured alarm point from the limits registry ' + id + ' ' + key + ' (data/conv-limits.curated.json)');
+        }
+        function dhTrend(label, unit, base, ref, seed, amp) {
+            var s = [], ph = (seed % 20) / 20 * Math.PI * 2;
+            for (var i = 0; i < 60; i++) s.push(Math.round((base + amp * Math.sin(i * Math.PI / 10 + ph)) * 10) / 10);
+            return { label: label, unit: unit, series: s, ref: ref, declared: 'TRAINING TREND: 60 seeded deterministic ticks around the current simulated value, phase from the unit index; not a historian record' };
+        }
+        function dhProv(rows) {
+            var c = { derived: 0, published: 0, simulated: 0, state: 0 };
+            rows.forEach(function (r) { if (r.basis) c.derived++; else if (r.quality === 'simulated') c.simulated++; else c.state++; });
+            return { engineVersion: S.meta.version, registryVersion: '—', scenarioId: S.meta.scenario, coolingScenarioId: 'hall ' + SELECTED_HALL, tick: 0, counts: c };
+        }
+        function dhRackState(inletC, loadPct) {
+            var li = dhLimit('datahall.rack.inlet_c') || {}, ll = dhLimit('datahall.rack.load_pct') || {}, out = [];
+            function chk(v, L, id, what) {
+                if (L.hi_alarm != null && v > L.hi_alarm) out.push({ sev: 'CRITICAL', id: id, msg: what + ' above the high alarm ' + L.hi_alarm + ' ' + L.unit });
+                else if (L.hi_warn != null && v > L.hi_warn) out.push({ sev: 'WARNING', id: id, msg: what + ' above the high warning ' + L.hi_warn + ' ' + L.unit });
+            }
+            chk(inletC, li, 'datahall.rack.inlet_c', 'Rack inlet'); chk(loadPct, ll, 'datahall.rack.load_pct', 'Rack load');
+            return out;
+        }
+        function rackPayload(idx) {
+            var rk = racks[idx]; if (!rk) return null;
+            var z = Math.floor(idx / RACKS_PER_ZONE), zn = zones[z], letter = String.fromCharCode(65 + z), tag = rackTag(idx);
+            var inletC = rackInletFor(idx), loadPct = rk.occupied ? rk.util * 100 : 0;
+            var cov = COOL_AVAIL_KW / COOL_DEMAND_KW, alloc = rk.kw * cov;
+            var live = rk.occupied ? [
+                dhS('Electrical load', rk.kw.toFixed(2), 'kW', DH_SIM_FIELD),
+                dhS('Share of rating', loadPct.toFixed(0), '%', DH_SIM_FIELD),
+                dhS('Rack inlet', inletC.toFixed(1), '°C', DH_SIM_AIR + '; this cabinet adds its aisle-end allowance to the row inlet'),
+                dhE('Rack inlet design target', 'cooling.rack_inlet_target_c', RACK_INLET_DESIGN_C.toFixed(1), '°C'),
+                dhS('Hot aisle (row ' + letter + ')', zn.hotAisleC.toFixed(1), '°C', DH_SIM_AIR),
+                dhS('Relative humidity (row ' + letter + ')', zn.rhPct.toFixed(1), '%', DH_SIM_AIR),
+                dhS('Dew point (row ' + letter + ')', zn.dewPointC.toFixed(1), '°C', DH_SIM_AIR)
+            ] : [dhD('State', 'spare', '', 'Spare position in the simulated occupancy pattern of this hall: no IT load is placed here'),
+                 dhS('Cold-aisle inlet at this position', inletC.toFixed(1), '°C', DH_SIM_AIR + '; the position adds its aisle-end allowance to the row inlet'),
+                 dhE('Rack inlet design target', 'cooling.rack_inlet_target_c', RACK_INLET_DESIGN_C.toFixed(1), '°C')];
+            var cap = [
+                dhE('Rating', 'hall.rack_design_avg_kw', RACK_RATING_KW.toFixed(0), 'kW'),
+                dhE('Selected peak', 'hall.rack_selected_peak_kw', String(HALL.rack_selected_peak_kw), 'kW'),
+                dhE('Hall cooling available', 'cooling.crah_available_kw', nfmt(COOL_AVAIL_KW), 'kW'),
+                dhE('Hall IT load', 'hall.it_load_kw', nfmt(COOL_DEMAND_KW), 'kW'),
+                dhD('Allocated cooling', alloc.toFixed(2), 'kWth', 'DERIVED on this page: cabinet heat (electrical kW, sensible) times the hall cooling coverage (available / demand)'),
+                dhD('Cooling coverage', (cov * 100).toFixed(1), '%', 'DERIVED on this page: cooling.crah_available_kw / hall.it_load_kw, one CRAH pool for the hall')
+            ];
+            var events = rk.occupied ? dhRackState(inletC, loadPct) : [];
+            var alarmPoints = [dhLim('Rack inlet high warning', 'datahall.rack.inlet_c', 'hi_warn'), dhLim('Rack inlet high alarm', 'datahall.rack.inlet_c', 'hi_alarm'),
+                dhLim('Rack load high warning', 'datahall.rack.load_pct', 'hi_warn'), dhLim('Rack load high alarm', 'datahall.rack.load_pct', 'hi_alarm')].filter(Boolean);
+            var worst = events.some(function (e) { return e.sev === 'CRITICAL'; }) ? 'alarm' : events.length ? 'warning' : 'normal';
+            var tr = dhTrend(rk.occupied ? 'Rack inlet' : 'Cold-aisle inlet at this position', '°C', inletC, RACK_INLET_DESIGN_C, idx, 0.15);
+            var maint = [
+                dhD('Thermal survey', 'quarterly', '', 'Site practice for this training hall: inlet temperatures read at the top, middle and bottom of the cabinet front'),
+                dhD('Blanking panels and brush strips', 'at every move, add or change', '', 'Site practice for this training hall: open U positions blanked so hot exhaust cannot recirculate to the inlet')
+            ];
+            return {
+                classId: 'datahall-rack', id: tag, title: tag, kind: 'cabinet', label: 'row ' + letter + ' · ' + zoneAisleTag(z),
+                statusChip: rk.occupied ? (worst === 'normal' ? { label: 'NORMAL', state: 'normal' } : worst === 'warning' ? { label: 'WARNING', state: 'standby' } : { label: 'ALARM', state: 'fault' }) : { label: 'SPARE', state: 'standby' },
+                tabs: {
+                    live: live, capacity: cap,
+                    deps: { upstream: [{ id: 'aisle:' + z, label: 'Cold aisle ' + zoneAisleTag(z) }, { id: 'crah-pool', label: 'Hall CRAH pool (' + CRAH_RUNNING + ' running / ' + CRAH_TOTAL + ' installed)' }],
+                            downstream: [{ id: 'row:' + z, label: 'Row ' + letter + ' hot aisle' }], edges: [] },
+                    alarms: events.map(function (e) { return { severity: e.sev, lifecycle: 'active', tag: tag, point: e.id, message: e.msg }; }),
+                    alarmPoints: alarmPoints, trend: tr, maint: maint
+                },
+                actions: { openHmi: null, related: [] },
+                provenance: dhProv(live.concat(cap))
+            };
+        }
+        function crahPayload(n) {
+            var u = crahUnits[n - 1]; if (!u) return null;
+            var C = S.cooling, run = u.running, why = 'state of this unit in the hall CRAH fleet (running = the first ' + CRAH_RUNNING + ' of ' + CRAH_TOTAL + ', the rest on standby)';
+            var live = [dhD('State', u.state, '', 'Fleet ' + why)];
+            if (run) live.push(
+                dhE('Leaving air', 'cooling.crah_supply_air_c', u.leavingAirC.toFixed(1), '°C'),
+                dhS('Return air', u.returnAirC.toFixed(1), '°C', DH_SIM_AIR + '; the unit return is the average of the row returns'),
+                dhE('Fan speed', 'cooling.crah_fan_speed_pct', C.crah_fan_speed_pct.toFixed(1), '%'),
+                dhE('CHW valve', 'cooling.crah_valve_open_pct', C.crah_valve_open_pct.toFixed(1), '%'),
+                dhE('Cooling duty', 'cooling.crah_unit_duty_kw', C.crah_unit_duty_kw.toFixed(1), 'kW'));
+            else live.push(dhD('Fan speed', '0', '%', 'Standby unit: ' + why), dhD('Cooling duty', '0', 'kW', 'Standby unit: ' + why));
+            var cap = [
+                dhE('Unit sensible capacity', 'cooling.crah_unit_sensible_kw', C.crah_unit_sensible_kw.toFixed(0), 'kW'),
+                dhE('Units running', 'cooling.crah_running', String(CRAH_RUNNING), ''),
+                dhE('Units required', 'cooling.crah_required', String(CRAH_REQUIRED), ''),
+                dhE('Units installed', 'cooling.crah_installed', String(CRAH_TOTAL), ''),
+                dhE('Available with one unit lost', 'cooling.crah_n1_available_kw', nfmt(COOL_AVAIL_N1_KW), 'kW')
+            ];
+            var maint = [dhD('Coil and filter inspection', 'quarterly', '', 'ASHRAE/ACCA 180, air handling units table (the coil row the chiller sheet uses)')];
+            return {
+                classId: 'datahall-crah', id: u.tag, title: u.tag, kind: 'CRAH', label: 'hall ' + SELECTED_HALL + ' CRAH fleet',
+                statusChip: run ? { label: 'RUN', state: 'normal' } : { label: 'STANDBY', state: 'standby' },
+                tabs: {
+                    live: live, capacity: cap,
+                    deps: { upstream: [{ id: 'chw', label: 'Chilled-water loop (CHWS ' + C.chws_c.toFixed(1) + ' °C)' }], downstream: [{ id: 'hall', label: 'Data hall ' + SELECTED_HALL + ' cold aisles' }], edges: [] },
+                    alarms: [],
+                    alarmPoints: [dhD('High supply air', 'rack inlet target + 2 K', '', 'Class alarm point declared for the CRAH coil in js/conv/payloads.js (chiller sheet)'),
+                        dhD('Valve saturated', '100 % open for 5 min', '', 'Class alarm point declared for the CRAH coil in js/conv/payloads.js (chiller sheet)')],
+                    trend: run ? dhTrend('Leaving air', '°C', u.leavingAirC, RACK_INLET_DESIGN_C, n, 0.2)
+                        : { label: 'Fan speed', unit: '%', series: Array(60).fill(0), ref: null, declared: 'Standby unit: the fan is stopped, so its speed is 0 % on every tick until the fleet starts it' },
+                    maint: maint
+                },
+                actions: { openHmi: null, related: [] },
+                provenance: dhProv(live.concat(cap))
+            };
+        }
+        function dhInspect(payload, trigger) {
+            if (!payload || !window.RZInspector || typeof window.RZInspector.openPayload !== 'function') return;
+            window.RZInspector.openPayload(payload, { trigger: trigger, onNavigate: function (id) {
+                if (id === 'crah-pool') { var first = crahUnits.filter(function (u) { return u.running; })[0]; if (first) dhInspect(crahPayload(first.n), trigger); }
+            } });
+        }
+        /* the floor is the trigger: Escape returns focus to the svg, so the keyboard cursor carries on */
+        function dhFloorOf(el) { return (el && el.ownerSVGElement) || (el && el.closest && el.closest('svg')) || el; }
+        window.__dhInspectRack = function (idx, el) { dhInspect(rackPayload(idx), dhFloorOf(el)); };
+        window.__dhInspectCrah = function (n, el) { dhInspect(crahPayload(n), dhFloorOf(el)); };
 
         /* PRD-CONV-DATAHALL-FLOOR 3.6: the row strip prints only the row kW; the row panel carries the rest as points
            (heat, inlet, hot aisle, air-side delta T, and min / avg / max of cabinet load and of inlet). The engine has no

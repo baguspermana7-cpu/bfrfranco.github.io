@@ -12,6 +12,31 @@ release sections rather than semver.
 ---
 
 
+## v3.146.11 — 2026-12-26 — conventional data hall: a cabinet or a CRAH unit opens the six-tab inspector
+
+Audit row D5 (CONV_TOTAL_AUDIT_2026-11-16), datahall Phase A. PRD-CONV-DATAHALL-INSPECTOR.
+
+### Added
+- **Cabinet and CRAH inspector on `datahall.html`.** A click (or Enter on the floor's keyboard cursor) opens the shared
+  six-tab inspector (`js/rz-inspector.js`): LIVE, CAPACITY, DEPS, ALARMS, TREND, MAINT. Every cell is a registry id
+  hooked to the basis drawer, or a declared value. Simulated cabinet values (load split, rack inlet, row air state)
+  carry the SIM mark. Alarm points and the status chip read the limits registry (`datahall.rack.inlet_c`,
+  `datahall.rack.load_pct`). DEPS names only what the engine models: cold aisle, hall CRAH pool, hot aisle.
+- Gate `tools/test-conv-datahall-inspector.mjs` I1–I7 in the ship gate.
+
+### Fixed
+- **CRAH fan speed and CHW valve were literals.** Every running unit read 72 % fan and 64 % valve. The engine publishes
+  99.5 % for both (`cooling.crah_fan_speed_pct`, `cooling.crah_valve_open_pct`) and a 129.3 kW unit duty. The
+  popover, the floor's valve bar and the inspector now read the engine.
+- On a phone a floor tap opened the bottom-sheet card over the inspector; a tap now opens the inspector only.
+- The cabinet card's "Status" row printed the load band (`70-85%`); it is labelled "Load band".
+
+### Proof
+- New gate red on 455a0bb7d: 140 of 153 checks failed (no inspector, literals present). Green: 2618 checks at
+  1440 and 390, dark and light. Mutation: re-enabling the phone sheet turns I7 red (2 checks).
+- Datahall gates unchanged: space 43, air 48, floor plan, drill DR1–DR6, authority, operator runtime, accuracy probe
+  82/82, live 41.
+
 ## v3.146.10 — 2026-12-26 — every non-seed incident dossier now stands on a primary source or a recorded search (PRD-Q09 T-14)
 
 Law L3 of the incident-verification gate is now PASS. It previously listed 5 dossiers with no confirmed primary source.
