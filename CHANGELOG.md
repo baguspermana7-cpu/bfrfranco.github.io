@@ -12,6 +12,28 @@ release sections rather than semver.
 ---
 
 
+## v3.146.14 — 2026-12-27 — the shared six-tab inspector follows the page theme
+
+PRD-INSPECTOR-LIGHT. Closes the open item of PRD-CONV-DATAHALL-INSPECTOR, corrected.
+
+### Fixed
+- **The inspector stayed navy on the light DC AI cockpit.** `js/rz-inspector.js` (1.47.0) gets one light block, every
+  selector `[data-theme="light"]`: white panel, AA text, the accent on `#0e7490`, states keep their hue (run green,
+  standby amber, fault red, maintenance cyan) at AA, the SIM mark and the sparkline readable on white, no blur. The
+  dark rules are unchanged.
+- The DC AI setpoint block inside the panel (`js/datahall-ai/sp-inspector.js`) and the basis record
+  (`css/datahall-ai-operator.css`, plus the basis drawer's inline colours in basis mode) follow the same scope.
+
+### Measured
+- Only `datahallAI.html` of the eight cockpits that load the inspector has a light theme. The seven Conventional
+  cockpits paint dark whatever is stored, so the panel follows the theme the page paints, never a stored preference.
+  The 2026-12-26 note that the data hall inspector was "navy in light mode" was wrong: that page has no light mode.
+
+### Proof
+- Gate `tools/test-inspector-light.mjs` (L1-L6) in the ship gate. Red on 886a3d1e0: 21 failed (L1 × 19, L5 × 2).
+  Green: 772 checks, 32 page runs (8 cockpits × both themes × 1440/390), axe 0 contrast nodes on six tabs and basis
+  mode. A wrong scope (`:root:not([data-theme="dark"])`) turned 186 checks red on the dark-only cockpits.
+
 ## v3.146.13 — 2026-12-27 — relation gate L8 no longer flakes on root-gated pages
 
 PRD-Q01 gate repair. `test-relations` L8 failed about 1 load in 100 with "axe missed the planted line" on

@@ -1271,5 +1271,22 @@ The marking rules above hold unchanged; what the three pages add:
   the side card stays closed (it covered the inspector).
 - **Lesson.** A side card that looks complete can still carry authored literals that contradict the engine on the
   same page. Moving its rows into a payload that must name a basis per cell exposed the fan and valve literals at once.
-- Open: `js/rz-inspector.js` has no light theme; its panel is the old navy in light mode on every page that uses it.
+- ~~Open: `js/rz-inspector.js` has no light theme.~~ Corrected and closed in v3.146.14 (PRD-INSPECTOR-LIGHT, below): the
+  data hall cockpit has no light theme, so this panel was never shown on white there; the DC AI cockpit was the case.
 - Gate: `test-conv-datahall-inspector.mjs` (I1–I7).
+
+## 2026-12-27 — The shared inspector follows the page theme (v3.146.14, PRD-INSPECTOR-LIGHT)
+
+- **Scope.** `js/rz-inspector.js` 1.47.0 carries one light block, every selector `[data-theme="light"] .rz-inspector…`;
+  the dark rules are unchanged byte for byte. The DC AI setpoint block (`js/datahall-ai/sp-inspector.js`) and the
+  basis record (`css/datahall-ai-operator.css`) follow. Basis mode maps the basis drawer's six inline text colours to AA
+  counterparts (`!important` is the only way past an inline style).
+- **Light palette.** Panel `#fff`, text `#1b2430`, keys `#4b5563`, accent `#0e7490`. States keep their hue: run
+  `#15803d`, standby `#92400e`, fault `#b91c1c`, maintenance `#0e7490`; SIM mark `#8a3866`. No blur on the light panel.
+- **Measured fact.** Of the eight cockpits that load the inspector, only `datahallAI.html` has a light theme. The seven
+  Conventional ones (water, fuel, fire, chiller, datahall, ict, EPMS) have no theme button and no light rules: asked for
+  light, they paint dark. The panel therefore follows the theme the page PAINTED, never a stored preference. Scoping by
+  `:root:not([data-theme="dark"])` (no attribute = light) painted it white on those seven dark pages; the gate caught it.
+- **Follow-up (not done).** The dark panel is still navy `rgba(15,23,42,.97)` on graphite cockpits.
+- Gate: `test-inspector-light.mjs` (L1–L6: follows the painted theme, axe 0 on six tabs and basis mode × both themes ×
+  1440/390 × 8 cockpits, state hue + AA in light, dark pinned, setpoint block light, 0 page errors).

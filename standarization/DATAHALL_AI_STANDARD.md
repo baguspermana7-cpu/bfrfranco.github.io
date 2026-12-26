@@ -1069,3 +1069,10 @@ Gate `tools/test-dh-hall.mjs` (DH1-DH4, DH6, DH9-DH11).
 - Two gates keep this:
   - fire-points F1 asserts `===` for the same geometry;
   - deferred-panels D8 asserts that the page and the workstation share the object at load.
+
+## Inspector in the light theme (v3.146.14, PRD-INSPECTOR-LIGHT)
+
+- The shared inspector, its setpoint block and its basis record follow `<html data-theme="light">`: white panel, AA
+  text, states keep their hue. Any new block appended to the panel through `rz-inspector-payload` carries its own
+  `[data-theme="light"]` rules, or `tools/test-inspector-light.mjs` L2 fails on it.
+

@@ -282,6 +282,7 @@ gate "Conventional air section core — no airflow no motion, speed follows airf
 gate "Conventional data hall air path — one-number row strip + row panel, Plan / Air path views, section readings = plan and engine, bound motion, reduced motion" node tools/test-conv-datahall-air.mjs
 gate "Conventional data hall space — the hall gets the screen (SP1-SP10)" node tools/test-conv-datahall-space.mjs
 gate "Conventional data hall inspector (PRD-CONV-DATAHALL-INSPECTOR) — cabinets and CRAH units open six tabs, every cell traced, engine CRAH fan/valve/duty, drill alarm, keyboard, 390 fit (I1-I7)" node tools/test-conv-datahall-inspector.mjs
+gate "Shared inspector follows the page theme (PRD-INSPECTOR-LIGHT) — light panel on light cockpits, dark on dark-only, axe 0 on six tabs and basis mode, state hue kept, dark pinned, setpoint block (L1-L6)" node tools/test-inspector-light.mjs
 gate "Conventional motion — state marks, pointer dialogs, press, panel swaps, arrival, reduced motion (MO1-MO7)" node tools/test-conv-motion.mjs
 gate "Conventional live plant — moving flow, medium colour, current, data-hall air, ict traffic, speed from the process (LV0-LV8)" node tools/test-conv-live.mjs
 gate "Conventional floor plan module — fixture FL/FX laws" node tools/test-conv-floor-plan.mjs

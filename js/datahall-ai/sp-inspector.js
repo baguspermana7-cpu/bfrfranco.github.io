@@ -69,7 +69,19 @@
     /* v3.117.18: the block reads as part of the inspector, so its heading is the inspector's section heading
        (.rz-inspector-sec) and its control label is the inspector's small text, not the page's h3 and 16 px */
     '.rz-inspector-sp .rz-cvm-seq > h3{margin:10px 0 2px;font:600 10px/1.3 IBM Plex Sans,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8}' +
-    '.rz-inspector-sp .rz-cvm-seq-ctl label{display:grid;gap:4px;font-size:11.5px;color:#94a3b8;flex:1 1 100%}';
+    '.rz-inspector-sp .rz-cvm-seq-ctl label{display:grid;gap:4px;font-size:11.5px;color:#94a3b8;flex:1 1 100%}' +
+    /* PRD-INSPECTOR-LIGHT: the block follows the inspector into the light theme (dark rules above unchanged) */
+    '[data-theme="light"] .rz-inspector-sp{--cvm-bg:#fff;--cvm-panel:#f5f7fa;--cvm-text:#1b2430;--cvm-mute:#4b5563;--cvm-line:rgba(20,22,26,.14);--cvm-acc:#7a4800;--o:#7a4800;--c:#0e7490;--g:#15803d;--r:#b91c1c}' +
+    '[data-theme="light"] .rz-inspector-sp th,[data-theme="light"] .rz-inspector-sp td,[data-theme="light"] .rz-inspector-sp .rz-cvm-seq-t tr:not([hidden]){border-bottom-color:rgba(20,22,26,.12)}' +
+    '[data-theme="light"] .rz-inspector-sp .rz-cvm-wi{border-top-color:rgba(20,22,26,.12)}' +
+    '[data-theme="light"] .rz-inspector-sp tr[data-design-bin] th,[data-theme="light"] .rz-inspector-sp tr[data-design-bin] td{border-top-color:rgba(20,22,26,.45);border-bottom-color:rgba(20,22,26,.45)}' +
+    '[data-theme="light"] .rz-inspector-sp thead th,[data-theme="light"] .rz-inspector-sp caption,[data-theme="light"] .rz-inspector-sp .rz-loops caption,[data-theme="light"] .rz-inspector-sp .rz-cvm-note,[data-theme="light"] .rz-inspector-sp .rz-cvm-seq-t td::before,[data-theme="light"] .rz-inspector-sp .rz-cvm-seq > h3,[data-theme="light"] .rz-inspector-sp .rz-cvm-seq-ctl label{color:#4b5563}' +
+    '[data-theme="light"] .rz-inspector-sp .rz-loops td[data-sat]{color:#7a4800}' +
+    '[data-theme="light"] .rz-inspector-sp .rz-cvm-wi-ctl input[type="range"]{accent-color:#7a4800}' +
+    '[data-theme="light"] .rz-inspector-sp [data-wi-active] output{color:#8a3866}' +
+    '[data-theme="light"] .rz-inspector-sp button[data-wi-reset]{border-color:rgba(20,22,26,.3)}' +
+    '[data-theme="light"] .rz-inspector-sp button[data-wi-reset]:focus-visible,[data-theme="light"] .rz-inspector-sp input:focus-visible{outline-color:#7a4800}' +
+    '[data-theme="light"] .rz-inspector-sp [data-mode="mechanical"]{color:#b91c1c}';
   function style(doc) {
     if (doc.getElementById('rz-inspector-sp-css')) return;
     var st = doc.createElement('style'); st.id = 'rz-inspector-sp-css'; st.textContent = CSS; doc.head.appendChild(st);
